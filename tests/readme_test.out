@@ -1,0 +1,4 @@
+Host:sts.us-east-1.amazonaws.com
+X-Amz-Date:20150830T123600Z
+Authorization:AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/sts/aws4_request, SignedHeaders=host;x-amz-date, Signature=eae8b47793e7adf3c9ab0cc5919e416e71400aeeaf23655a39cf7a291a5de182
+account element 2

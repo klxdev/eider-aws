@@ -1,0 +1,111 @@
+// SigV4 beyond AWS's test suite (tests/sigv4_suite_test.ei): the S3 rules, checked against the
+// worked examples of the Amazon S3 API reference ("Signature Calculations for the
+// Authorization Header" and "Authenticating Requests: Using Query Parameters"), and the
+// SDK's own behaviour (re-signing, skipped headers, session tokens, encoding).
+
+import core.sys
+import std.bytes
+import std.io
+import std.time
+import aws.sigv4
+
+fn at(s: str) -> time.Timestamp {
+    match time.parse_timestamp(sys.lit(s)) {
+        Ok(t) => t
+        Err(_) => panic("bad timestamp")
+    }
+}
+
+fn header(r: sigv4.Request, n: str) -> List[u8] {
+    for h in r.headers {
+        if bytes.eq(h.name, sys.lit(n)) { return h.value.copy() }
+    }
+    sys.lit("(none)")
+}
+
+fn count(r: sigv4.Request, n: str) -> u64 {
+    let mut k: u64 = 0
+    for h in r.headers {
+        if bytes.eq(h.name, sys.lit(n)) { k += 1 }
+    }
+    k
+}
+
+fn s3_params() -> sigv4.Params {
+    sigv4.for_s3(sigv4.params(sys.lit("AKIAIOSFODNN7EXAMPLE"), sys.lit("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"), List.new(), sys.lit("us-east-1"), sys.lit("s3"), at("2013-05-24T00:00:00Z")))
+}
+
+fn main() uses io {
+    // S3: GET Object with a Range header
+    let mut get = sigv4.request("GET", "/test.txt", "")
+    get.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("examplebucket.s3.amazonaws.com")))
+    get.headers.push(sigv4.Header(sys.lit("Range"), sys.lit("bytes=0-9")))
+    let g = sigv4.sign(get, s3_params())
+    io.outln(g.signature)
+    io.outln(header(g.request, "Authorization"))
+    io.outln(header(g.request, "x-amz-content-sha256"))
+
+    // S3: PUT Object, a `$` in the key (sent encoded, not encoded again), a Date header
+    let mut put = sigv4.request("PUT", "/test%24file.text", "")
+    put.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("examplebucket.s3.amazonaws.com")))
+    put.headers.push(sigv4.Header(sys.lit("Date"), sys.lit("Fri, 24 May 2013 00:00:00 GMT")))
+    put.headers.push(sigv4.Header(sys.lit("x-amz-storage-class"), sys.lit("REDUCED_REDUNDANCY")))
+    put.body = sys.lit("Welcome to Amazon S3.")
+    io.outln(sigv4.sign(put, s3_params()).signature)
+
+    // S3: GET Bucket lifecycle (an empty query value)
+    let mut lc = sigv4.request("GET", "/", "lifecycle")
+    lc.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("examplebucket.s3.amazonaws.com")))
+    io.outln(sigv4.sign(lc, s3_params()).signature)
+
+    // S3: presigned GET, valid for a day, payload unsigned
+    let mut pg = sigv4.request("GET", "/test.txt", "")
+    pg.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("examplebucket.s3.amazonaws.com")))
+    let mut pp = s3_params()
+    pp.expires_secs = 86400
+    pp.payload_hash = sys.lit(sigv4.UNSIGNED_PAYLOAD)
+    let ps = sigv4.presign(pg, pp)
+    io.outln(ps.signature)
+    io.outln(ps.request.query)
+    print("--")
+
+    // re-signing replaces the earlier signature's headers instead of adding to them
+    let p = sigv4.params(sys.lit("AKIDEXAMPLE"), sys.lit("wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"), sys.lit("TOKEN"), sys.lit("us-east-1"), sys.lit("service"), at("2015-08-30T12:36:00Z"))
+    let mut r = sigv4.request("GET", "/", "")
+    r.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("example.amazonaws.com")))
+    let once = sigv4.sign(r, p)
+    let twice = sigv4.sign(once.request, p)
+    io.outln(bytes.from_u64(count(twice.request, "Authorization")))
+    io.outln(bytes.from_u64(count(twice.request, "X-Amz-Date")))
+    io.outln(bytes.from_u64(count(twice.request, "X-Amz-Security-Token")))
+    print(if bytes.eq(once.signature, twice.signature) { "same signature" } else { "different signature" })
+
+    // user-agent and x-amzn-trace-id are not signed
+    let mut ua = r.copy()
+    ua.headers.push(sigv4.Header(sys.lit("User-Agent"), sys.lit("eider-aws/0.10.0")))
+    ua.headers.push(sigv4.Header(sys.lit("X-Amzn-Trace-Id"), sys.lit("Root=1-abc")))
+    print(if bytes.eq(sigv4.sign(ua, p).signature, once.signature) { "user-agent not signed" } else { "user-agent signed?" })
+
+    // the session token goes on the presigned URL
+    let pr = sigv4.presign(r, p)
+    print(if bytes.find(pr.request.query, sys.lit("X-Amz-Security-Token=TOKEN"), 0).is_some() { "token in the query" } else { "no token?" })
+
+    // a path already encoded is encoded again for every service but S3
+    let mut enc = sigv4.request("GET", "/a%20b/c", "")
+    enc.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("example.amazonaws.com")))
+    let e = sigv4.sign(enc, p)
+    io.outln(bytes.split(e.canonical_request, 10)[1])
+    let mut s3p = p.copy()
+    s3p.normalize_path = false
+    s3p.double_encode = false
+    io.outln(bytes.split(sigv4.sign(enc, s3p).canonical_request, 10)[1])
+
+    // encoding helpers
+    io.outln(sigv4.uri_encode(sys.lit("a b/c+d=e~f_g.h-i*"), false))
+    io.outln(sigv4.uri_encode(sys.lit("a b/c"), true))
+    io.outln(sigv4.uri_decode(sys.lit("a%20b%2Fc+%zz%4")))
+    io.outln(sigv4.normalize_path(sys.lit("/a/./b/../../c//d/")))
+    io.outln(sigv4.normalize_path(sys.lit("")))
+    io.outln(sigv4.amz_date(at("1999-12-31T23:59:59Z")))
+    io.outln(sigv4.amz_date(time.unix(0)))
+}

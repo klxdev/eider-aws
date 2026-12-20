@@ -1,0 +1,64 @@
+GetCallerIdentityResponse xmlns=[https://sts.amazonaws.com/doc/2011-06-15/] @2
+  GetCallerIdentityResult @3
+    Arn text=[arn:aws:iam::123456789012:user/Alice] @4
+    UserId text=[AIDAEXAMPLE] @5
+    Account text=[123456789012] @6
+  ResponseMetadata @8
+    RequestId text=[01234567-89ab-cdef-0123-456789abcdef] @9
+--
+arn:aws:iam::123456789012:user/Alice
+123456789012
+(no Nope)
+https://sts.amazonaws.com/doc/2011-06-15/
+--
+s3:List xmlns:s3=[urn:x] @1
+  s3:Key text=[a&b <c> ABé] @1
+  Empty @1
+  E a=[1] b=[x"y] @1
+  C text=[<raw> &] @1
+--
+1
+2
+3
+R
+--
+a v=[x y z w] text=[l1
+l2
+l3] @1
+--
+error 1:1: a DOCTYPE is not accepted (no DTDs or entity declarations)
+--
+error 1:4: unknown entity (only lt, gt, amp, quot, apos and character references)
+--
+error 1:9: end tag does not match the start tag
+--
+error 1:8: content after the root element
+--
+error 1:4: unexpected end of input: an element is not closed
+--
+error 1:1: expected the root element
+--
+error 1:6: expected a quoted attribute value
+--
+error 1:11: duplicate attribute
+--
+error 1:4: character reference to a character XML does not allow
+--
+error 1:4: character reference to a character XML does not allow
+--
+error 1:6: `]]>` in text
+--
+error 1:4: unterminated CDATA section
+--
+error 1:5: content after the root element
+--
+error 1:7: `<` in an attribute value
+--
+error 1:1: expected the root element
+--
+<?xml version="1.0" encoding="UTF-8"?><PutThing xmlns="urn:a&quot;b&quot;&#xA;"><Name>a &lt; b &amp; c &gt; d</Name><Empty/></PutThing>
+a < b & c > d
+urn:a"b"
+
+unclosed refused
+bad name refused

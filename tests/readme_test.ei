@@ -1,0 +1,35 @@
+// The README's examples, word for word, compiled and run.
+
+import core.sys
+import std.bytes
+import std.io
+import std.time
+import aws.sigv4
+import aws.xml
+
+fn signed(at: time.Timestamp) -> sigv4.Request {
+    let mut req = sigv4.request("GET", "/", "Action=GetCallerIdentity&Version=2011-06-15")
+    req.headers.push(sigv4.Header(sys.lit("Host"), sys.lit("sts.us-east-1.amazonaws.com")))
+    let p = sigv4.params(sys.lit("AKIDEXAMPLE"), sys.lit("secret"), List.new(), sys.lit("us-east-1"), sys.lit("sts"), at)
+    sigv4.sign(req, p).request      // with X-Amz-Date and Authorization added
+}
+
+fn account(body: List[u8]) -> Result[Option[u32], xml.Error] {
+    let d = xml.parse(body)?
+    let account = xml.path(d, xml.root(d), "GetCallerIdentityResult/Account")
+    Ok(account)
+}
+
+fn main() uses io {
+    for h in signed(time.unix(1440938160)).headers {
+        let mut l = h.name.copy()
+        l.push(58)
+        bytes.append(inout l, h.value)
+        io.outln(l)
+    }
+    match account(sys.lit("<R><GetCallerIdentityResult><Account>1</Account></GetCallerIdentityResult></R>")) {
+        Ok(Some(id)) => print(if id == 2 { "account element 2" } else { "another element" })
+        Ok(None) => print("none")
+        Err(e) => io.outln(xml.error_text(e))
+    }
+}
