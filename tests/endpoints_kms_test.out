@@ -1,0 +1,201 @@
+case 000 For region af-south-1 with FIPS disabled and DualStack disabled
+  url https://kms.af-south-1.amazonaws.com
+  props {}
+case 001 For region af-south-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.af-south-1.amazonaws.com
+  props {}
+case 002 For region ap-east-1 with FIPS disabled and DualStack disabled
+  url https://kms.ap-east-1.amazonaws.com
+  props {}
+case 003 For region ap-east-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-east-1.amazonaws.com
+  props {}
+case 004 For region ap-northeast-1 with FIPS disabled and DualStack disabled
+  url https://kms.ap-northeast-1.amazonaws.com
+  props {}
+case 005 For region ap-northeast-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-northeast-1.amazonaws.com
+  props {}
+case 006 For region ap-northeast-2 with FIPS disabled and DualStack disabled
+  url https://kms.ap-northeast-2.amazonaws.com
+  props {}
+case 007 For region ap-northeast-2 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-northeast-2.amazonaws.com
+  props {}
+case 008 For region ap-northeast-3 with FIPS disabled and DualStack disabled
+  url https://kms.ap-northeast-3.amazonaws.com
+  props {}
+case 009 For region ap-northeast-3 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-northeast-3.amazonaws.com
+  props {}
+case 010 For region ap-south-1 with FIPS disabled and DualStack disabled
+  url https://kms.ap-south-1.amazonaws.com
+  props {}
+case 011 For region ap-south-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-south-1.amazonaws.com
+  props {}
+case 012 For region ap-southeast-1 with FIPS disabled and DualStack disabled
+  url https://kms.ap-southeast-1.amazonaws.com
+  props {}
+case 013 For region ap-southeast-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-southeast-1.amazonaws.com
+  props {}
+case 014 For region ap-southeast-2 with FIPS disabled and DualStack disabled
+  url https://kms.ap-southeast-2.amazonaws.com
+  props {}
+case 015 For region ap-southeast-2 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-southeast-2.amazonaws.com
+  props {}
+case 016 For region ap-southeast-3 with FIPS disabled and DualStack disabled
+  url https://kms.ap-southeast-3.amazonaws.com
+  props {}
+case 017 For region ap-southeast-3 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ap-southeast-3.amazonaws.com
+  props {}
+case 018 For region ca-central-1 with FIPS disabled and DualStack disabled
+  url https://kms.ca-central-1.amazonaws.com
+  props {}
+case 019 For region ca-central-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.ca-central-1.amazonaws.com
+  props {}
+case 020 For region eu-central-1 with FIPS disabled and DualStack disabled
+  url https://kms.eu-central-1.amazonaws.com
+  props {}
+case 021 For region eu-central-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.eu-central-1.amazonaws.com
+  props {}
+case 022 For region eu-north-1 with FIPS disabled and DualStack disabled
+  url https://kms.eu-north-1.amazonaws.com
+  props {}
+case 023 For region eu-north-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.eu-north-1.amazonaws.com
+  props {}
+case 024 For region eu-south-1 with FIPS disabled and DualStack disabled
+  url https://kms.eu-south-1.amazonaws.com
+  props {}
+case 025 For region eu-south-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.eu-south-1.amazonaws.com
+  props {}
+case 026 For region eu-west-1 with FIPS disabled and DualStack disabled
+  url https://kms.eu-west-1.amazonaws.com
+  props {}
+case 027 For region eu-west-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.eu-west-1.amazonaws.com
+  props {}
+case 028 For region eu-west-2 with FIPS disabled and DualStack disabled
+  url https://kms.eu-west-2.amazonaws.com
+  props {}
+case 029 For region eu-west-2 with FIPS enabled and DualStack disabled
+  url https://kms-fips.eu-west-2.amazonaws.com
+  props {}
+case 030 For region eu-west-3 with FIPS disabled and DualStack disabled
+  url https://kms.eu-west-3.amazonaws.com
+  props {}
+case 031 For region eu-west-3 with FIPS enabled and DualStack disabled
+  url https://kms-fips.eu-west-3.amazonaws.com
+  props {}
+case 032 For region me-south-1 with FIPS disabled and DualStack disabled
+  url https://kms.me-south-1.amazonaws.com
+  props {}
+case 033 For region me-south-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.me-south-1.amazonaws.com
+  props {}
+case 034 For region sa-east-1 with FIPS disabled and DualStack disabled
+  url https://kms.sa-east-1.amazonaws.com
+  props {}
+case 035 For region sa-east-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.sa-east-1.amazonaws.com
+  props {}
+case 036 For region us-east-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-east-1.amazonaws.com
+  props {}
+case 037 For region us-east-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-east-1.amazonaws.com
+  props {}
+case 038 For region us-east-2 with FIPS disabled and DualStack disabled
+  url https://kms.us-east-2.amazonaws.com
+  props {}
+case 039 For region us-east-2 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-east-2.amazonaws.com
+  props {}
+case 040 For region us-west-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-west-1.amazonaws.com
+  props {}
+case 041 For region us-west-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-west-1.amazonaws.com
+  props {}
+case 042 For region us-west-2 with FIPS disabled and DualStack disabled
+  url https://kms.us-west-2.amazonaws.com
+  props {}
+case 043 For region us-west-2 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-west-2.amazonaws.com
+  props {}
+case 044 For region us-east-1 with FIPS enabled and DualStack enabled
+  url https://kms-fips.us-east-1.api.aws
+  props {}
+case 045 For region us-east-1 with FIPS disabled and DualStack enabled
+  url https://kms.us-east-1.api.aws
+  props {}
+case 046 For region cn-north-1 with FIPS disabled and DualStack disabled
+  url https://kms.cn-north-1.amazonaws.com.cn
+  props {}
+case 047 For region cn-northwest-1 with FIPS disabled and DualStack disabled
+  url https://kms.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 048 For region cn-north-1 with FIPS enabled and DualStack enabled
+  url https://kms-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 049 For region cn-north-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 050 For region cn-north-1 with FIPS disabled and DualStack enabled
+  url https://kms.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 051 For region us-gov-east-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-gov-east-1.amazonaws.com
+  props {}
+case 052 For region us-gov-east-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 053 For region us-gov-west-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-gov-west-1.amazonaws.com
+  props {}
+case 054 For region us-gov-west-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 055 For region us-gov-east-1 with FIPS enabled and DualStack enabled
+  url https://kms-fips.us-gov-east-1.api.aws
+  props {}
+case 056 For region us-gov-east-1 with FIPS disabled and DualStack enabled
+  url https://kms.us-gov-east-1.api.aws
+  props {}
+case 057 For region us-iso-east-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-iso-east-1.c2s.ic.gov
+  props {}
+case 058 For region us-iso-east-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 059 For region us-iso-west-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-iso-west-1.c2s.ic.gov
+  props {}
+case 060 For region us-iso-west-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-iso-west-1.c2s.ic.gov
+  props {}
+case 061 For region us-isob-east-1 with FIPS disabled and DualStack disabled
+  url https://kms.us-isob-east-1.sc2s.sgov.gov
+  props {}
+case 062 For region us-isob-east-1 with FIPS enabled and DualStack disabled
+  url https://kms-fips.us-isob-east-1.sc2s.sgov.gov
+  props {}
+case 063 For custom endpoint with region set and fips disabled and dualstack disabled
+  url https://example.com
+  props {}
+case 064 For custom endpoint with region not set and fips disabled and dualstack disabled
+  url https://example.com
+  props {}
+case 065 For custom endpoint with fips enabled and dualstack disabled
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 066 For custom endpoint with fips disabled and dualstack enabled
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 067 Missing region
+  error Invalid Configuration: Missing Region

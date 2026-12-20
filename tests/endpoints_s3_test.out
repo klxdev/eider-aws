@@ -1,0 +1,1053 @@
+case 000 region is not a valid DNS-suffix
+  error Invalid region: region was not a valid DNS name.
+case 001 Invalid access point ARN: Not S3
+  error Invalid ARN: The ARN was not for the S3 service, found: not-s3
+case 002 Invalid access point ARN: invalid resource
+  error Invalid ARN: The ARN may only contain a single resource component after `accesspoint`.
+case 003 Invalid access point ARN: invalid no ap name
+  error Invalid ARN: Expected a resource of the format `accesspoint:<accesspoint name>` but no name was provided
+case 004 Invalid access point ARN: AccountId is invalid
+  error Invalid ARN: The account id may only contain a-z, A-Z, 0-9 and `-`. Found: `123456_789012`
+case 005 Invalid access point ARN: access point name is invalid
+  error Invalid ARN: The access point name may only contain a-z, A-Z, 0-9 and `-`. Found: `ap_name`
+case 006 Access points (disable access points explicitly false)
+  url https://myendpoint-123456789012.s3-accesspoint.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 007 Access points: partition does not support FIPS
+  error Partition does not support FIPS
+case 008 Bucket region is invalid
+  error Invalid region in ARN: `us-west -2` (invalid DNS name)
+case 009 Access points when Access points explicitly disabled (used for CreateBucket)
+  error Access points are not supported for this operation
+case 010 missing arn type
+  error Invalid ARN: `arn:aws:s3:us-west-2:123456789012:` was not a valid ARN
+case 011 SDK::Host + access point + Dualstack is an error
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 012 Access point ARN with FIPS & Dualstack
+  url https://myendpoint-123456789012.s3-accesspoint-fips.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 013 Access point ARN with Dualstack
+  url https://myendpoint-123456789012.s3-accesspoint.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 014 vanilla MRAP
+  url https://mfzwi23gnjvgw.mrap.accesspoint.s3-global.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3","signingRegionSet":["*"]}]}
+case 015 MRAP does not support FIPS
+  error S3 MRAP does not support FIPS
+case 016 MRAP does not support DualStack
+  error S3 MRAP does not support dual-stack
+case 017 MRAP does not support S3 Accelerate
+  error S3 MRAP does not support S3 Accelerate
+case 018 MRAP explicitly disabled
+  error Invalid configuration: Multi-Region Access Point ARNs are disabled.
+case 019 Dual-stack endpoint with path-style forced
+  url https://s3.dualstack.us-west-2.amazonaws.com/bucketname
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 020 Dual-stack endpoint + SDK::Host is error
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 021 path style + ARN bucket
+  error Path-style addressing cannot be used with ARN buckets
+case 022 implicit path style bucket + dualstack
+  url https://s3.dualstack.us-west-2.amazonaws.com/99_ab
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 023 implicit path style bucket + dualstack
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 024 don't allow URL injections in the bucket
+  url https://s3.us-west-2.amazonaws.com/example.com%23
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 025 URI encode bucket names in the path
+  url https://s3.us-west-2.amazonaws.com/bucket%20name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 026 scheme is respected
+  url http://control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com/99_ab
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 027 scheme is respected (virtual addressing)
+  url http://bucketname.control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com/foo
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 028 path style + implicit private link
+  url https://control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com/99_ab
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 029 invalid Endpoint override
+  error Custom endpoint `abcde://nota#url` was not a valid URI
+case 030 using an IPv4 address forces path style
+  url https://123.123.0.1/bucketname
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 031 vanilla access point arn with region mismatch and UseArnRegion=false
+  error Invalid configuration: region from ARN `us-east-1` does not match client region `us-west-2` and UseArnRegion is `false`
+case 032 vanilla access point arn with region mismatch and UseArnRegion unset
+  url https://myendpoint-123456789012.s3-accesspoint.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 033 vanilla access point arn with region mismatch and UseArnRegion=true
+  url https://myendpoint-123456789012.s3-accesspoint.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 034 subdomains are not allowed in virtual buckets
+  url https://s3.us-east-1.amazonaws.com/bucket.name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 035 bucket names with 3 characters are allowed in virtual buckets
+  url https://aaa.s3.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 036 bucket names with fewer than 3 characters are not allowed in virtual host
+  url https://s3.us-east-1.amazonaws.com/aa
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 037 bucket names with uppercase characters are not allowed in virtual host
+  url https://s3.us-east-1.amazonaws.com/BucketName
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 038 subdomains are allowed in virtual buckets on http endpoints
+  url http://bucket.name.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 039 no region set
+  error A region must be set when sending requests to S3.
+case 040 UseGlobalEndpoints=true, region=us-east-1 uses the global endpoint
+  url https://s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 041 UseGlobalEndpoints=true, region=us-west-2 uses the regional endpoint
+  url https://s3.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 042 UseGlobalEndpoints=true, region=cn-north-1 uses the regional endpoint
+  url https://s3.cn-north-1.amazonaws.com.cn
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 043 UseGlobalEndpoints=true, region=us-east-1, fips=true uses the regional endpoint with fips
+  url https://s3-fips.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 044 UseGlobalEndpoints=true, region=us-east-1, dualstack=true uses the regional endpoint with dualstack
+  url https://s3.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 045 UseGlobalEndpoints=true, region=us-east-1, dualstack and fips uses the regional endpoint with fips/dualstack
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 046 UseGlobalEndpoints=true, region=us-east-1 with custom endpoint, uses custom
+  url https://example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 047 UseGlobalEndpoints=true, region=us-west-2 with custom endpoint, uses custom
+  url https://example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 048 UseGlobalEndpoints=true, region=us-east-1 with accelerate on non bucket case uses the global endpoint and ignores accelerate
+  url https://s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 049 aws-global region uses the global endpoint
+  url https://s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 050 aws-global region with fips uses the regional endpoint
+  url https://s3-fips.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 051 aws-global region with dualstack uses the regional endpoint
+  url https://s3.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 052 aws-global region with fips and dualstack uses the regional endpoint
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 053 aws-global region with accelerate on non-bucket case, uses global endpoint and ignores accelerate
+  url https://s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 054 aws-global region with custom endpoint, uses custom
+  url https://example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 055 virtual addressing, aws-global region uses the global endpoint
+  url https://bucket-name.s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 056 virtual addressing, aws-global region with Prefix, and Key uses the global endpoint. Prefix and Key parameters should not be used in endpoint evaluation.
+  url https://bucket-name.s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 057 virtual addressing, aws-global region with Copy Source, and Key uses the global endpoint. Copy Source and Key parameters should not be used in endpoint evaluation.
+  url https://bucket-name.s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 058 virtual addressing, aws-global region with fips uses the regional fips endpoint
+  url https://bucket-name.s3-fips.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 059 virtual addressing, aws-global region with dualstack uses the regional dualstack endpoint
+  url https://bucket-name.s3.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 060 virtual addressing, aws-global region with fips/dualstack uses the regional fips/dualstack endpoint
+  url https://bucket-name.s3-fips.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 061 virtual addressing, aws-global region with accelerate uses the global accelerate endpoint
+  url https://bucket-name.s3-accelerate.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 062 virtual addressing, aws-global region with custom endpoint
+  url https://bucket-name.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 063 virtual addressing, UseGlobalEndpoint and us-east-1 region uses the global endpoint
+  url https://bucket-name.s3.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 064 virtual addressing, UseGlobalEndpoint and us-west-2 region uses the regional endpoint
+  url https://bucket-name.s3.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 065 virtual addressing, UseGlobalEndpoint and us-east-1 region and fips uses the regional fips endpoint
+  url https://bucket-name.s3-fips.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 066 virtual addressing, UseGlobalEndpoint and us-east-1 region and dualstack uses the regional dualstack endpoint
+  url https://bucket-name.s3.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 067 virtual addressing, UseGlobalEndpoint and us-east-1 region and accelerate uses the global accelerate endpoint
+  url https://bucket-name.s3-accelerate.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 068 virtual addressing, UseGlobalEndpoint and us-east-1 region with custom endpoint
+  url https://bucket-name.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 069 ForcePathStyle, aws-global region uses the global endpoint
+  url https://s3.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 070 ForcePathStyle, aws-global region with fips is invalid
+  url https://s3-fips.us-east-1.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 071 ForcePathStyle, aws-global region with dualstack uses regional dualstack endpoint
+  url https://s3.dualstack.us-east-1.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 072 ForcePathStyle, aws-global region custom endpoint uses the custom endpoint
+  url https://example.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 073 ForcePathStyle, UseGlobalEndpoint us-east-1 region uses the global endpoint
+  url https://s3.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 074 ForcePathStyle, UseGlobalEndpoint us-west-2 region uses the regional endpoint
+  url https://s3.us-west-2.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 075 ForcePathStyle, UseGlobalEndpoint us-east-1 region, dualstack uses the regional dualstack endpoint
+  url https://s3.dualstack.us-east-1.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 076 ForcePathStyle, UseGlobalEndpoint us-east-1 region custom endpoint uses the custom endpoint
+  url https://example.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 077 ARN with aws-global region and  UseArnRegion uses the regional endpoint
+  url https://reports-123456789012.op-01234567890123456.s3-outposts.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 078 cross partition MRAP ARN is an error
+  error Client was configured for partition `aws` but bucket referred to partition `aws-cn`
+case 079 Endpoint override, accesspoint with HTTP, port
+  url http://myendpoint-123456789012.beta.example.com:1234
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 080 Endpoint override, accesspoint with http, path, query, and port
+  url http://myendpoint-123456789012.beta.example.com:1234/path
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 081 non-bucket endpoint override with FIPS = error
+  error A custom endpoint cannot be combined with FIPS
+case 082 FIPS + dualstack + custom endpoint
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 083 dualstack + custom endpoint
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 084 custom endpoint without FIPS/dualstack
+  url http://beta.example.com:1234/path
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 085 s3 object lambda with access points disabled
+  error Access points are not supported for this operation
+case 086 non bucket + FIPS
+  url https://s3-fips.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 087 standard non bucket endpoint
+  url https://s3.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 088 non bucket endpoint with FIPS + Dualstack
+  url https://s3-fips.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 089 non bucket endpoint with dualstack
+  url https://s3.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 090 use global endpoint + IP address endpoint override
+  url http://127.0.0.1/bucket
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 091 non-dns endpoint + global endpoint
+  url https://s3.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 092 endpoint override + use global endpoint
+  url http://foo.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 093 FIPS + dualstack + non-bucket endpoint
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 094 FIPS + dualstack + non-DNS endpoint
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 095 endpoint override + FIPS + dualstack (BUG)
+  error A custom endpoint cannot be combined with FIPS
+case 096 endpoint override + non-dns bucket + FIPS (BUG)
+  error A custom endpoint cannot be combined with FIPS
+case 097 FIPS + bucket endpoint + force path style
+  url https://s3-fips.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 098 bucket + FIPS + force path style
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com/bucket
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 099 FIPS + dualstack + use global endpoint
+  url https://bucket.s3-fips.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 100 URI encoded bucket + use global endpoint
+  error A custom endpoint cannot be combined with FIPS
+case 101 FIPS + path based endpoint
+  url https://s3-fips.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 102 accelerate + dualstack + global endpoint
+  url https://bucket.s3-accelerate.dualstack.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 103 dualstack + global endpoint + non URI safe bucket
+  url https://s3.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 104 FIPS + uri encoded bucket
+  url https://s3-fips.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 105 endpoint override + non-uri safe endpoint + force path style
+  error A custom endpoint cannot be combined with FIPS
+case 106 FIPS + Dualstack + global endpoint + non-dns bucket
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 107 endpoint override + FIPS + dualstack
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 108 non-bucket endpoint override + dualstack + global endpoint
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 109 Endpoint override + UseGlobalEndpoint + us-east-1
+  error A custom endpoint cannot be combined with FIPS
+case 110 non-FIPS partition with FIPS set + custom endpoint
+  error Partition does not support FIPS
+case 111 aws-global signs as us-east-1
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 112 aws-global signs as us-east-1
+  url https://bucket.foo.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 113 aws-global + dualstack + path-only bucket
+  url https://s3.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 114 aws-global + path-only bucket
+  url https://s3.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 115 aws-global + fips + custom endpoint
+  error A custom endpoint cannot be combined with FIPS
+case 116 aws-global, endpoint override & path only-bucket
+  url http://foo.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 117 aws-global + dualstack + custom endpoint
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 118 accelerate, dualstack + aws-global
+  url https://bucket.s3-accelerate.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 119 FIPS + aws-global + path only bucket. This is not supported by S3 but we allow garbage in garbage out
+  url https://s3-fips.dualstack.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 120 aws-global + FIPS + endpoint override.
+  error A custom endpoint cannot be combined with FIPS
+case 121 force path style, FIPS, aws-global & endpoint override
+  error A custom endpoint cannot be combined with FIPS
+case 122 ip address causes path style to be forced
+  url http://192.168.1.1/bucket
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 123 endpoint override with aws-global region
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 124 FIPS + path-only (TODO: consider making this an error)
+  url https://s3-fips.us-east-1.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-1"}]}
+case 125 empty arn type
+  error Invalid ARN: No ARN type specified
+case 126 path style can't be used with accelerate
+  error Path-style addressing cannot be used with S3 Accelerate
+case 127 invalid region
+  error Invalid region: region was not a valid DNS name.
+case 128 invalid region
+  error Invalid region: region was not a valid DNS name.
+case 129 empty arn type
+  error Invalid Access Point Name
+case 130 empty arn type
+  error Client was configured for partition `aws` but ARN (`arn:aws:s3:cn-north-1:123456789012:accesspoint:my-endpoint`) has `aws-cn`
+case 131 invalid arn region
+  error Invalid region in ARN: `us-east_2` (invalid DNS name)
+case 132 invalid ARN outpost
+  error Invalid ARN: The outpost Id may only contain a-z, A-Z, 0-9 and `-`. Found: `op_01234567890123456`
+case 133 invalid ARN
+  error Invalid ARN: expected an access point name
+case 134 invalid ARN
+  error Invalid ARN: Expected a 4-component resource
+case 135 invalid outpost type
+  error Expected an outpost type `accesspoint`, found not-accesspoint
+case 136 invalid outpost type
+  error Invalid region in ARN: `us-east_1` (invalid DNS name)
+case 137 invalid outpost type
+  error Invalid ARN: The account id may only contain a-z, A-Z, 0-9 and `-`. Found: `12345_789012`
+case 138 invalid outpost type
+  error Invalid ARN: The Outpost Id was not set
+case 139 use global endpoint virtual addressing
+  url http://bucket.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-2"}]}
+case 140 global endpoint + ip address
+  url http://192.168.0.1/bucket
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-2"}]}
+case 141 invalid outpost type
+  url https://s3.us-east-2.amazonaws.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-2"}]}
+case 142 invalid outpost type
+  url https://bucket.s3-accelerate.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-2"}]}
+case 143 use global endpoint + custom endpoint
+  url http://foo.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-2"}]}
+case 144 use global endpoint, not us-east-1, force path style
+  url http://foo.com/bucket%21
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-east-2"}]}
+case 145 vanilla virtual addressing@us-west-2
+  url https://bucket-name.s3.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 146 virtual addressing + dualstack@us-west-2
+  url https://bucket-name.s3.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 147 accelerate + dualstack@us-west-2
+  url https://bucket-name.s3-accelerate.dualstack.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 148 accelerate (dualstack=false)@us-west-2
+  url https://bucket-name.s3-accelerate.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 149 virtual addressing + fips@us-west-2
+  url https://bucket-name.s3-fips.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 150 virtual addressing + dualstack + fips@us-west-2
+  url https://bucket-name.s3-fips.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 151 accelerate + fips = error@us-west-2
+  error Accelerate cannot be used with FIPS
+case 152 vanilla virtual addressing@cn-north-1
+  url https://bucket-name.s3.cn-north-1.amazonaws.com.cn
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 153 virtual addressing + dualstack@cn-north-1
+  url https://bucket-name.s3.dualstack.cn-north-1.amazonaws.com.cn
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 154 accelerate (dualstack=false)@cn-north-1
+  error S3 Accelerate cannot be used in this region
+case 155 virtual addressing + fips@cn-north-1
+  error Partition does not support FIPS
+case 156 vanilla virtual addressing@af-south-1
+  url https://bucket-name.s3.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 157 virtual addressing + dualstack@af-south-1
+  url https://bucket-name.s3.dualstack.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 158 accelerate + dualstack@af-south-1
+  url https://bucket-name.s3-accelerate.dualstack.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 159 accelerate (dualstack=false)@af-south-1
+  url https://bucket-name.s3-accelerate.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 160 virtual addressing + fips@af-south-1
+  url https://bucket-name.s3-fips.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 161 virtual addressing + dualstack + fips@af-south-1
+  url https://bucket-name.s3-fips.dualstack.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 162 accelerate + fips = error@af-south-1
+  error Accelerate cannot be used with FIPS
+case 163 vanilla path style@us-west-2
+  url https://s3.us-west-2.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 164 fips@us-gov-west-2, bucket is not S3-dns-compatible (subdomains)
+  url https://s3-fips.us-gov-west-1.amazonaws.com/bucket.with.dots
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-gov-west-1"}]}
+case 165 path style + accelerate = error@us-west-2
+  error Path-style addressing cannot be used with S3 Accelerate
+case 166 path style + dualstack@us-west-2
+  url https://s3.dualstack.us-west-2.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 167 path style + arn is error@us-west-2
+  error Path-style addressing cannot be used with ARN buckets
+case 168 path style + invalid DNS name@us-west-2
+  url https://s3.us-west-2.amazonaws.com/99a_b
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 169 no path style + invalid DNS name@us-west-2
+  url https://s3.us-west-2.amazonaws.com/99a_b
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 170 vanilla path style@cn-north-1
+  url https://s3.cn-north-1.amazonaws.com.cn/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 171 path style + fips@cn-north-1
+  error Partition does not support FIPS
+case 172 path style + accelerate = error@cn-north-1
+  error Path-style addressing cannot be used with S3 Accelerate
+case 173 path style + dualstack@cn-north-1
+  url https://s3.dualstack.cn-north-1.amazonaws.com.cn/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 174 path style + arn is error@cn-north-1
+  error Path-style addressing cannot be used with ARN buckets
+case 175 path style + invalid DNS name@cn-north-1
+  url https://s3.cn-north-1.amazonaws.com.cn/99a_b
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 176 no path style + invalid DNS name@cn-north-1
+  url https://s3.cn-north-1.amazonaws.com.cn/99a_b
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 177 vanilla path style@af-south-1
+  url https://s3.af-south-1.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 178 path style + fips@af-south-1
+  url https://s3-fips.af-south-1.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 179 path style + accelerate = error@af-south-1
+  error Path-style addressing cannot be used with S3 Accelerate
+case 180 path style + dualstack@af-south-1
+  url https://s3.dualstack.af-south-1.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 181 path style + arn is error@af-south-1
+  error Path-style addressing cannot be used with ARN buckets
+case 182 path style + invalid DNS name@af-south-1
+  url https://s3.af-south-1.amazonaws.com/99a_b
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 183 no path style + invalid DNS name@af-south-1
+  url https://s3.af-south-1.amazonaws.com/99a_b
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 184 virtual addressing + private link@us-west-2
+  url http://bucket-name.control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 185 path style + private link@us-west-2
+  url https://control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 186 SDK::Host + FIPS@us-west-2
+  error A custom endpoint cannot be combined with FIPS
+case 187 SDK::Host + DualStack@us-west-2
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 188 SDK::HOST + accelerate@us-west-2
+  error A custom endpoint cannot be combined with S3 Accelerate
+case 189 SDK::Host + access point ARN@us-west-2
+  url https://myendpoint-123456789012.beta.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 190 virtual addressing + private link@cn-north-1
+  url https://bucket-name.control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 191 path style + private link@cn-north-1
+  url https://control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 192 FIPS@cn-north-1
+  error Partition does not support FIPS
+case 193 SDK::Host + DualStack@cn-north-1
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 194 SDK::HOST + accelerate@cn-north-1
+  error A custom endpoint cannot be combined with S3 Accelerate
+case 195 SDK::Host + access point ARN@cn-north-1
+  url https://myendpoint-123456789012.beta.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 196 virtual addressing + private link@af-south-1
+  url https://bucket-name.control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 197 path style + private link@af-south-1
+  url https://control.vpce-1a2b3c4d-5e6f.s3.us-west-2.vpce.amazonaws.com/bucket-name
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 198 SDK::Host + FIPS@af-south-1
+  error A custom endpoint cannot be combined with FIPS
+case 199 SDK::Host + DualStack@af-south-1
+  error Cannot set dual-stack in combination with a custom endpoint.
+case 200 SDK::HOST + accelerate@af-south-1
+  error A custom endpoint cannot be combined with S3 Accelerate
+case 201 SDK::Host + access point ARN@af-south-1
+  url https://myendpoint-123456789012.beta.example.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 202 vanilla access point arn@us-west-2
+  url https://myendpoint-123456789012.s3-accesspoint.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 203 access point arn + FIPS@us-west-2
+  url https://myendpoint-123456789012.s3-accesspoint-fips.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 204 access point arn + accelerate = error@us-west-2
+  error Access Points do not support S3 Accelerate
+case 205 access point arn + FIPS + DualStack@us-west-2
+  url https://myendpoint-123456789012.s3-accesspoint-fips.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"us-west-2"}]}
+case 206 vanilla access point arn@cn-north-1
+  url https://myendpoint-123456789012.s3-accesspoint.cn-north-1.amazonaws.com.cn
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"cn-north-1"}]}
+case 207 access point arn + FIPS@cn-north-1
+  error Partition does not support FIPS
+case 208 access point arn + accelerate = error@cn-north-1
+  error Access Points do not support S3 Accelerate
+case 209 access point arn + FIPS + DualStack@cn-north-1
+  error Partition does not support FIPS
+case 210 vanilla access point arn@af-south-1
+  url https://myendpoint-123456789012.s3-accesspoint.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 211 access point arn + FIPS@af-south-1
+  url https://myendpoint-123456789012.s3-accesspoint-fips.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 212 access point arn + accelerate = error@af-south-1
+  error Access Points do not support S3 Accelerate
+case 213 access point arn + FIPS + DualStack@af-south-1
+  url https://myendpoint-123456789012.s3-accesspoint-fips.dualstack.af-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"af-south-1"}]}
+case 214 S3 outposts vanilla test
+  url https://reports-123456789012.op-01234567890123456.s3-outposts.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-west-2"}]}
+case 215 S3 outposts custom endpoint
+  url https://reports-123456789012.op-01234567890123456.example.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-west-2"}]}
+case 216 outposts arn with region mismatch and UseArnRegion=false
+  error Invalid configuration: region from ARN `us-east-1` does not match client region `us-west-2` and UseArnRegion is `false`
+case 217 outposts arn with region mismatch, custom region and UseArnRegion=false
+  error Invalid configuration: region from ARN `us-east-1` does not match client region `us-west-2` and UseArnRegion is `false`
+case 218 outposts arn with region mismatch and UseArnRegion=true
+  url https://myaccesspoint-123456789012.op-01234567890123456.s3-outposts.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 219 outposts arn with region mismatch and UseArnRegion unset
+  url https://myaccesspoint-123456789012.op-01234567890123456.s3-outposts.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 220 outposts arn with partition mismatch and UseArnRegion=true
+  error Client was configured for partition `aws` but ARN (`arn:aws:s3-outposts:cn-north-1:123456789012:outpost:op-01234567890123456:accesspoint:myaccesspoint`) has `aws-cn`
+case 221 ARN with UseGlobalEndpoint and use-east-1 region uses the regional endpoint
+  url https://reports-123456789012.op-01234567890123456.s3-outposts.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 222 S3 outposts does not support dualstack
+  error S3 Outposts does not support Dual-stack
+case 223 S3 outposts does not support fips
+  error S3 Outposts does not support FIPS
+case 224 S3 outposts does not support accelerate
+  error S3 Outposts does not support S3 Accelerate
+case 225 validates against subresource
+  error Invalid Arn: Outpost Access Point ARN contains sub resources
+case 226 validates against access point host label
+  error Invalid ARN: The access point name may only contain a-z, A-Z, 0-9 and `-`. Found: `invalid.bucket#`
+case 227 object lambda @us-east-1
+  url https://mybanner-123456789012.s3-object-lambda.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east-1"}]}
+case 228 object lambda @us-west-2
+  url https://mybanner-123456789012.s3-object-lambda.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-west-2"}]}
+case 229 object lambda, colon resource deliminator @us-west-2
+  url https://mybanner-123456789012.s3-object-lambda.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-west-2"}]}
+case 230 object lambda @us-east-1, client region us-west-2, useArnRegion=true
+  url https://mybanner-123456789012.s3-object-lambda.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east-1"}]}
+case 231 object lambda @us-east-1, client region s3-external-1, useArnRegion=true
+  url https://mybanner-123456789012.s3-object-lambda.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east-1"}]}
+case 232 object lambda @us-east-1, client region s3-external-1, useArnRegion=false
+  error Invalid configuration: region from ARN `us-east-1` does not match client region `s3-external-1` and UseArnRegion is `false`
+case 233 object lambda @us-east-1, client region aws-global, useArnRegion=true
+  url https://mybanner-123456789012.s3-object-lambda.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east-1"}]}
+case 234 object lambda @us-east-1, client region aws-global, useArnRegion=false
+  error Invalid configuration: region from ARN `us-east-1` does not match client region `aws-global` and UseArnRegion is `false`
+case 235 object lambda @cn-north-1, client region us-west-2 (cross partition), useArnRegion=true
+  error Client was configured for partition `aws` but ARN (`arn:aws-cn:s3-object-lambda:cn-north-1:123456789012:accesspoint/mybanner`) has `aws-cn`
+case 236 object lambda with dualstack
+  error S3 Object Lambda does not support Dual-stack
+case 237 object lambda @us-gov-east-1
+  url https://mybanner-123456789012.s3-object-lambda.us-gov-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-gov-east-1"}]}
+case 238 object lambda @us-gov-east-1, with fips
+  url https://mybanner-123456789012.s3-object-lambda-fips.us-gov-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-gov-east-1"}]}
+case 239 object lambda @cn-north-1, with fips
+  error Partition does not support FIPS
+case 240 object lambda with accelerate
+  error S3 Object Lambda does not support S3 Accelerate
+case 241 object lambda with invalid arn - bad service and someresource
+  error Invalid ARN: Unrecognized format: arn:aws:sqs:us-west-2:123456789012:someresource (type: someresource)
+case 242 object lambda with invalid arn - invalid resource
+  error Invalid ARN: Object Lambda ARNs only support `accesspoint` arn types, but found: `bucket_name`
+case 243 object lambda with invalid arn - missing region
+  error Invalid ARN: bucket ARN is missing a region
+case 244 object lambda with invalid arn - missing account-id
+  error Invalid ARN: Missing account id
+case 245 object lambda with invalid arn - account id contains invalid characters
+  error Invalid ARN: The account id may only contain a-z, A-Z, 0-9 and `-`. Found: `123.45678.9012`
+case 246 object lambda with invalid arn - missing access point name
+  error Invalid ARN: Expected a resource of the format `accesspoint:<accesspoint name>` but no name was provided
+case 247 object lambda with invalid arn - access point name contains invalid character: *
+  error Invalid ARN: The access point name may only contain a-z, A-Z, 0-9 and `-`. Found: `*`
+case 248 object lambda with invalid arn - access point name contains invalid character: .
+  error Invalid ARN: The access point name may only contain a-z, A-Z, 0-9 and `-`. Found: `my.bucket`
+case 249 object lambda with invalid arn - access point name contains sub resources
+  error Invalid ARN: The ARN may only contain a single resource component after `accesspoint`.
+case 250 object lambda with custom endpoint
+  url https://mybanner-123456789012.my-endpoint.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-west-2"}]}
+case 251 object lambda arn with region mismatch and UseArnRegion=false
+  error Invalid configuration: region from ARN `us-east-1` does not match client region `us-west-2` and UseArnRegion is `false`
+case 252 WriteGetObjectResponse @ us-west-2
+  url https://s3-object-lambda.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-west-2"}]}
+case 253 WriteGetObjectResponse with custom endpoint
+  url https://my-endpoint.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-west-2"}]}
+case 254 WriteGetObjectResponse @ us-east-1
+  url https://s3-object-lambda.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east-1"}]}
+case 255 WriteGetObjectResponse with fips
+  url https://s3-object-lambda-fips.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east-1"}]}
+case 256 WriteGetObjectResponse with dualstack
+  error S3 Object Lambda does not support Dual-stack
+case 257 WriteGetObjectResponse with accelerate
+  error S3 Object Lambda does not support S3 Accelerate
+case 258 WriteGetObjectResponse with fips in CN
+  error Partition does not support FIPS
+case 259 WriteGetObjectResponse with invalid partition
+  error Invalid region: region was not a valid DNS name.
+case 260 WriteGetObjectResponse with an unknown partition
+  url https://s3-object-lambda.us-east.special.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-object-lambda","signingRegion":"us-east.special"}]}
+case 261 S3 Outposts bucketAlias Real Outpost Prod us-west-1
+  url https://test-accessp-o0b1d075431d83bebde8xz5w8ijx1qzlbp3i3kuse10--op-s3.op-0b1d075431d83bebd.s3-outposts.us-west-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-west-1"}]}
+case 262 S3 Outposts bucketAlias Real Outpost Prod ap-east-1
+  url https://test-accessp-o0b1d075431d83bebde8xz5w8ijx1qzlbp3i3kuse10--op-s3.op-0b1d075431d83bebd.s3-outposts.ap-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"ap-east-1"}]}
+case 263 S3 Outposts bucketAlias Ec2 Outpost Prod us-east-1
+  url https://test-accessp-e0000075431d83bebde8xz5w8ijx1qzlbp3i3kuse10--op-s3.ec2.s3-outposts.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 264 S3 Outposts bucketAlias Ec2 Outpost Prod me-south-1
+  url https://test-accessp-e0000075431d83bebde8xz5w8ijx1qzlbp3i3kuse10--op-s3.ec2.s3-outposts.me-south-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"me-south-1"}]}
+case 265 S3 Outposts bucketAlias Real Outpost Beta
+  url https://test-accessp-o0b1d075431d83bebde8xz5w8ijx1qzlbp3i3kbeta0--op-s3.op-0b1d075431d83bebd.example.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 266 S3 Outposts bucketAlias Ec2 Outpost Beta
+  url https://161743052723-e00000136899934034jeahy1t8gpzpbwjj8kb7beta0--op-s3.ec2.example.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4a","signingName":"s3-outposts","signingRegionSet":["*"]},{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3-outposts","signingRegion":"us-east-1"}]}
+case 267 S3 Outposts bucketAlias - No endpoint set for beta
+  error Expected a endpoint to be specified but no endpoint was found
+case 268 S3 Outposts invalid bucket name
+  error Invalid Outposts Bucket alias - it must be a valid bucket name.
+case 269 S3 Outposts bucketAlias Invalid hardware type
+  error Unrecognized hardware type: "Expected hardware type o or e but got h"
+case 270 S3 Outposts bucketAlias Special character in Outpost Arn
+  error Invalid ARN: The outpost Id must only contain a-z, A-Z, 0-9 and `-`.
+case 271 S3 Outposts bucketAlias - No endpoint set for beta
+  error Expected a endpoint to be specified but no endpoint was found
+case 272 S3 Snow with bucket
+  url http://10.0.1.12:433/bucketName
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"snow"}]}
+case 273 S3 Snow without bucket
+  url https://10.0.1.12:433
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"snow"}]}
+case 274 S3 Snow no port
+  url http://10.0.1.12/bucketName
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"snow"}]}
+case 275 S3 Snow dns endpoint
+  url https://amazonaws.com/bucketName
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3","signingRegion":"snow"}]}
+case 276 Data Plane with short zone name
+  url https://mybucket--abcd-ab1--x-s3.s3express-abcd-ab1.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 277 Data Plane with short zone name china region
+  url https://mybucket--abcd-ab1--x-s3.s3express-abcd-ab1.cn-north-1.amazonaws.com.cn
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"cn-north-1"}],"backend":"S3Express"}
+case 278 Data Plane with short zone name with AP
+  url https://myaccesspoint--abcd-ab1--xa-s3.s3express-abcd-ab1.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 279 Data Plane with short zone name with AP china region
+  url https://myaccesspoint--abcd-ab1--xa-s3.s3express-abcd-ab1.cn-north-1.amazonaws.com.cn
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"cn-north-1"}],"backend":"S3Express"}
+case 280 Data Plane with short zone names (13 chars)
+  url https://mybucket--test-zone-ab1--x-s3.s3express-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 281 Data Plane with short zone names (13 chars) with AP
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 282 Data Plane with medium zone names (14 chars)
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 283 Data Plane with medium zone names (14 chars) with AP
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 284 Data Plane with long zone names (20 chars)
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 285 Data Plane with long zone names (20 chars)
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 286 Data Plane with short zone fips
+  url https://mybucket--test-ab1--x-s3.s3express-fips-test-ab1.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 287 Data Plane with short zone fips china region
+  error Partition does not support FIPS
+case 288 Data Plane with short zone fips with AP
+  url https://myaccesspoint--test-ab1--xa-s3.s3express-fips-test-ab1.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 289 Data Plane with short zone fips with AP china region
+  error Partition does not support FIPS
+case 290 Data Plane with short zone (13 chars) fips
+  url https://mybucket--test-zone-ab1--x-s3.s3express-fips-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 291 Data Plane with short zone (13 chars) fips with AP
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-fips-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 292 Data Plane with medium zone (14 chars) fips
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-fips-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 293 Data Plane with medium zone (14 chars) fips with AP
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-fips-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 294 Data Plane with long zone (20 chars) fips
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-fips-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 295 Data Plane with long zone (20 chars) fips with AP
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-fips-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 296 Data Plane with long AZ
+  url https://mybucket--test1-az1--x-s3.s3express-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 297 Data Plane with long AZ with AP
+  url https://myaccesspoint--test1-az1--xa-s3.s3express-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 298 Data Plane with long AZ fips
+  url https://mybucket--test1-az1--x-s3.s3express-fips-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 299 Data Plane with long AZ fips with AP
+  url https://myaccesspoint--test1-az1--xa-s3.s3express-fips-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 300 Control plane with short AZ bucket
+  url https://s3express-control.us-east-1.amazonaws.com/mybucket--test-ab1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 301 Control plane with short AZ bucket china region
+  url https://s3express-control.cn-north-1.amazonaws.com.cn/mybucket--test-ab1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"cn-north-1"}],"backend":"S3Express"}
+case 302 Control plane with short AZ bucket and fips
+  url https://s3express-control-fips.us-east-1.amazonaws.com/mybucket--test-ab1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 303 Control plane with short AZ bucket and fips china region
+  error Partition does not support FIPS
+case 304 Control plane without bucket
+  url https://s3express-control.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 305 Control plane without bucket and fips
+  url https://s3express-control-fips.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 306 Data Plane sigv4 auth with short AZ
+  url https://mybucket--usw2-az1--x-s3.s3express-usw2-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 307 Data Plane sigv4 auth with short AZ with AP
+  url https://myaccesspoint--usw2-az1--xa-s3.s3express-usw2-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 308 Data Plane sigv4 auth with short zone (13 chars)
+  url https://mybucket--test-zone-ab1--x-s3.s3express-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 309 Data Plane sigv4 auth with short zone (13 chars) with AP
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 310 Data Plane sigv4 auth with short AZ fips
+  url https://mybucket--usw2-az1--x-s3.s3express-fips-usw2-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 311 Data Plane sigv4 auth with short AZ fips with AP
+  url https://myaccesspoint--usw2-az1--xa-s3.s3express-fips-usw2-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 312 Data Plane sigv4 auth with short zone (13 chars) fips
+  url https://mybucket--test-zone-ab1--x-s3.s3express-fips-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 313 Data Plane sigv4 auth with short zone (13 chars) fips with AP
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-fips-test-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 314 Data Plane sigv4 auth with long AZ
+  url https://mybucket--test1-az1--x-s3.s3express-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 315 Data Plane sigv4 auth with long AZ with AP
+  url https://myaccesspoint--test1-az1--xa-s3.s3express-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 316 Data Plane sigv4 auth with medium zone(14 chars)
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 317 Data Plane sigv4 auth with medium zone(14 chars) with AP
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 318 Data Plane sigv4 auth with long zone(20 chars)
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 319 Data Plane sigv4 auth with long zone(20 chars) with AP
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 320 Data Plane sigv4 auth with long AZ fips
+  url https://mybucket--test1-az1--x-s3.s3express-fips-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 321 Data Plane sigv4 auth with long AZ fips with AP
+  url https://myaccesspoint--test1-az1--xa-s3.s3express-fips-test1-az1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 322 Data Plane sigv4 auth with medium zone (14 chars) fips
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-fips-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 323 Data Plane sigv4 auth with medium zone (14 chars) fips with AP
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-fips-test1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 324 Data Plane sigv4 auth with long zone (20 chars) fips
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-fips-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 325 Data Plane sigv4 auth with long zone (20 chars) fips with AP
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-fips-test1-long1-zone-ab1.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 326 Control Plane host override
+  url https://mybucket--usw2-az1--x-s3.custom.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 327 Control Plane host override with AP
+  url https://myaccesspoint--usw2-az1--xa-s3.custom.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 328 Control Plane host override no bucket
+  url https://custom.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 329 Data plane host override non virtual session auth
+  url https://10.0.0.1/mybucket--usw2-az1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 330 Data plane host override non virtual session auth with AP
+  url https://10.0.0.1/myaccesspoint--usw2-az1--xa-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 331 Control Plane host override ip
+  url https://10.0.0.1/mybucket--usw2-az1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 332 Control Plane host override ip with AP
+  url https://10.0.0.1/myaccesspoint--usw2-az1--xa-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 333 Data plane host override
+  url https://mybucket--usw2-az1--x-s3.custom.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 334 Data plane host override with AP
+  url https://myaccesspoint--usw2-az1--xa-s3.custom.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 335 bad format error
+  error Unrecognized S3Express bucket name format.
+case 336 bad AP format error
+  error Unrecognized S3Express bucket name format.
+case 337 bad format error no session auth
+  error Unrecognized S3Express bucket name format.
+case 338 bad AP format error no session auth
+  error Unrecognized S3Express bucket name format.
+case 339 accelerate error
+  error S3Express does not support S3 Accelerate.
+case 340 accelerate error with AP
+  error S3Express does not support S3 Accelerate.
+case 341 Data plane bucket format error
+  error S3Express bucket name is not a valid virtual hostable name.
+case 342 Data plane AP format error
+  error S3Express bucket name is not a valid virtual hostable name.
+case 343 host override data plane bucket error session auth
+  error S3Express bucket name is not a valid virtual hostable name.
+case 344 host override data plane AP error session auth
+  error S3Express bucket name is not a valid virtual hostable name.
+case 345 host override data plane bucket error
+  error S3Express bucket name is not a valid virtual hostable name.
+case 346 host override data plane AP error
+  error S3Express bucket name is not a valid virtual hostable name.
+case 347 Control plane without bucket and dualstack
+  url https://s3express-control.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 348 Control plane without bucket, fips and dualstack
+  url https://s3express-control-fips.dualstack.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 349 Data Plane with bucket containing delimiters
+  url https://my--s3--bucket--abcd-ab1--x-s3.s3express-abcd-ab1.us-east-1.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 350 Control plane with with bucket containing delimiters
+  url https://s3express-control.us-east-1.amazonaws.com/my--s3--bucket--abcd-ab1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 351 Data Plane with short AZ and dualstack
+  url https://mybucket--usw2-az1--x-s3.s3express-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 352 Data Plane with short AZ and FIPS with dualstack
+  url https://mybucket--usw2-az1--x-s3.s3express-fips-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 353 Data Plane sigv4 auth with short AZ and dualstack
+  url https://mybucket--usw2-az1--x-s3.s3express-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 354 Data Plane sigv4 auth with short AZ and FIPS with dualstack
+  url https://mybucket--usw2-az1--x-s3.s3express-fips-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 355 Data Plane with zone and dualstack
+  url https://mybucket--usw2-az12--x-s3.s3express-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 356 Data Plane with zone and FIPS with dualstack
+  url https://mybucket--usw2-az12--x-s3.s3express-fips-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 357 Data Plane sigv4 auth with zone and dualstack
+  url https://mybucket--usw2-az12--x-s3.s3express-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 358 Data Plane sigv4 auth with 9-char zone and FIPS with dualstack
+  url https://mybucket--usw2-az12--x-s3.s3express-fips-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 359 Data Plane with 13-char zone and dualstack
+  url https://mybucket--test-zone-ab1--x-s3.s3express-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 360 Data Plane with 13-char zone and FIPS with dualstack
+  url https://mybucket--test-zone-ab1--x-s3.s3express-fips-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 361 Data Plane sigv4 auth with 13-char zone and dualstack
+  url https://mybucket--test-zone-ab1--x-s3.s3express-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 362 Data Plane sigv4 auth with 13-char zone and FIPS with dualstack
+  url https://mybucket--test-zone-ab1--x-s3.s3express-fips-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 363 Data Plane with 14-char zone and dualstack
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 364 Data Plane with 14-char zone and FIPS with dualstack
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-fips-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 365 Data Plane sigv4 auth with 14-char zone and dualstack
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 366 Data Plane sigv4 auth with 14-char zone and FIPS with dualstack
+  url https://mybucket--test1-zone-ab1--x-s3.s3express-fips-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 367 Data Plane with long zone (20 cha) and dualstack
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 368 Data Plane with long zone (20 char) and FIPS with dualstack
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-fips-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 369 Data Plane sigv4 auth with long zone (20 char) and dualstack
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 370 Data Plane sigv4 auth with long zone (20 char) and FIPS with dualstack
+  url https://mybucket--test1-long1-zone-ab1--x-s3.s3express-fips-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 371 Control plane and FIPS with dualstack
+  url https://s3express-control-fips.dualstack.us-east-1.amazonaws.com/mybucket--test-ab1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}
+case 372 Data plane with zone and dualstack and AP
+  url https://myaccesspoint--usw2-az1--xa-s3.s3express-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 373 Data plane with zone and FIPS with dualstack and AP
+  url https://myaccesspoint--usw2-az1--xa-s3.s3express-fips-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 374 Data Plane sigv4 auth with zone and dualstack and AP
+  url https://myaccesspoint--usw2-az1--xa-s3.s3express-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 375 Data Plane AP sigv4 auth with zone and FIPS with dualstack
+  url https://myaccesspoint--usw2-az1--xa-s3.s3express-fips-usw2-az1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 376 Data Plane with zone (9 char) and AP with dualstack
+  url https://myaccesspoint--usw2-az12--xa-s3.s3express-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 377 Data Plane with zone (9 char) and FIPS with AP and dualstack
+  url https://myaccesspoint--usw2-az12--xa-s3.s3express-fips-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 378 Data Plane sigv4 auth with (9 char) zone and dualstack with AP
+  url https://myaccesspoint--usw2-az12--xa-s3.s3express-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 379 Access Point sigv4 auth with (9 char) zone and FIPS with dualstack
+  url https://myaccesspoint--usw2-az12--xa-s3.s3express-fips-usw2-az12.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 380 Data Plane with zone (13 char) and AP with dualstack
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 381 Data Plane with zone (13 char) and AP with FIPS and dualstack
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-fips-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 382 Data Plane sigv4 auth with (13 char) zone with AP and dualstack
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 383 Data Plane sigv4 auth with (13 char) zone with AP and FIPS and dualstack
+  url https://myaccesspoint--test-zone-ab1--xa-s3.s3express-fips-test-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 384 Data Plane with (14 char) zone and AP with dualstack
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 385 Data Plane with (14 char) zone and AP with FIPS and dualstack
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-fips-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 386 Data Plane sigv4 auth with (14 char) zone and AP with dualstack
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 387 Data Plane with (14 char) zone and AP with FIPS and dualstack
+  url https://myaccesspoint--test1-zone-ab1--xa-s3.s3express-fips-test1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 388 Data Plane with (20 char) zone and AP with dualstack
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 389 Data Plane with (20 char) zone and AP with FIPS and dualstack
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-fips-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4-s3express","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 390 Data plane AP with sigv4 and dualstack
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 391 Data plane AP sigv4 with fips and dualstack
+  url https://myaccesspoint--test1-long1-zone-ab1--xa-s3.s3express-fips-test1-long1-zone-ab1.dualstack.us-west-2.amazonaws.com
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-west-2"}],"backend":"S3Express"}
+case 392 Control plane with dualstack and bucket
+  url https://s3express-control.dualstack.us-east-1.amazonaws.com/mybucket--test-ab1--x-s3
+  props {"authSchemes":[{"disableDoubleEncoding":true,"name":"sigv4","signingName":"s3express","signingRegion":"us-east-1"}],"backend":"S3Express"}

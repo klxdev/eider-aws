@@ -1,0 +1,1181 @@
+case 000 For region af-south-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.af-south-1.amazonaws.com
+  props {}
+case 001 For region ap-east-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-east-1.amazonaws.com
+  props {}
+case 002 For region ap-northeast-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-northeast-1.amazonaws.com
+  props {}
+case 003 For region ap-northeast-2 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-northeast-2.amazonaws.com
+  props {}
+case 004 For region ap-northeast-3 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-northeast-3.amazonaws.com
+  props {}
+case 005 For region ap-south-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-south-1.amazonaws.com
+  props {}
+case 006 For region ap-southeast-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-southeast-1.amazonaws.com
+  props {}
+case 007 For region ap-southeast-2 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-southeast-2.amazonaws.com
+  props {}
+case 008 For region ap-southeast-3 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ap-southeast-3.amazonaws.com
+  props {}
+case 009 For region ca-central-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.ca-central-1.amazonaws.com
+  props {}
+case 010 For region ca-central-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.ca-central-1.amazonaws.com
+  props {}
+case 011 For region eu-central-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.eu-central-1.amazonaws.com
+  props {}
+case 012 For region eu-north-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.eu-north-1.amazonaws.com
+  props {}
+case 013 For region eu-south-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.eu-south-1.amazonaws.com
+  props {}
+case 014 For region eu-west-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.eu-west-1.amazonaws.com
+  props {}
+case 015 For region eu-west-2 with FIPS disabled and DualStack disabled
+  url https://dynamodb.eu-west-2.amazonaws.com
+  props {}
+case 016 For region eu-west-3 with FIPS disabled and DualStack disabled
+  url https://dynamodb.eu-west-3.amazonaws.com
+  props {}
+case 017 For region local with FIPS disabled and DualStack disabled
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 018 For region me-south-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.me-south-1.amazonaws.com
+  props {}
+case 019 For region sa-east-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.sa-east-1.amazonaws.com
+  props {}
+case 020 For region us-east-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 021 For region us-east-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 022 For region us-east-2 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-east-2.amazonaws.com
+  props {}
+case 023 For region us-east-2 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.us-east-2.amazonaws.com
+  props {}
+case 024 For region us-west-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-west-1.amazonaws.com
+  props {}
+case 025 For region us-west-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.us-west-1.amazonaws.com
+  props {}
+case 026 For region us-west-2 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-west-2.amazonaws.com
+  props {}
+case 027 For region us-west-2 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.us-west-2.amazonaws.com
+  props {}
+case 028 For region us-east-1 with FIPS enabled and DualStack enabled
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 029 For region us-east-1 with FIPS disabled and DualStack enabled
+  url https://dynamodb.us-east-1.api.aws
+  props {}
+case 030 For region cn-north-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 031 For region cn-northwest-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 032 For region cn-north-1 with FIPS enabled and DualStack enabled
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 033 For region cn-north-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 034 For region cn-north-1 with FIPS disabled and DualStack enabled
+  url https://dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 035 For region us-gov-east-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 036 For region us-gov-east-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 037 For region us-gov-west-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 038 For region us-gov-west-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 039 For region us-gov-east-1 with FIPS enabled and DualStack enabled
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 040 For region us-gov-east-1 with FIPS disabled and DualStack enabled
+  url https://dynamodb.us-gov-east-1.api.aws
+  props {}
+case 041 For region us-iso-east-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 042 For region us-iso-west-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-iso-west-1.c2s.ic.gov
+  props {}
+case 043 For region us-iso-east-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 044 For region us-isob-east-1 with FIPS disabled and DualStack disabled
+  url https://dynamodb.us-isob-east-1.sc2s.sgov.gov
+  props {}
+case 045 For region us-isob-east-1 with FIPS enabled and DualStack disabled
+  url https://dynamodb-fips.us-isob-east-1.sc2s.sgov.gov
+  props {}
+case 046 For custom endpoint with region set and fips disabled and dualstack disabled
+  url https://example.com
+  props {}
+case 047 For custom endpoint with region not set and fips disabled and dualstack disabled
+  url https://example.com
+  props {}
+case 048 For custom endpoint with fips enabled and dualstack disabled
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 049 For custom endpoint with fips disabled and dualstack enabled
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 050 Missing region
+  error Invalid Configuration: Missing Region
+case 051 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com}
+  url https://example.com
+  props {}
+case 052 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 053 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 054 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 055 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com}
+  url https://example.com
+  props {}
+case 056 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 057 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 058 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 059 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com}
+  url https://example.com
+  props {}
+case 060 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 061 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 062 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 063 {Endpoint=https://dynamodb.cn-north-1.api.amazonwebservices.com.cn, Region=cn-north-1, AccountIdEndpointMode=preferred}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 064 {Endpoint=https://dynamodb.us-gov-east-1.api.aws, Region=us-gov-east-1, AccountIdEndpointMode=preferred}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 065 {Endpoint=https://dynamodb.us-east-1.api.aws, Region=us-east-1, AccountIdEndpointMode=preferred}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 066 {Endpoint=https://111111111111.ddb.us-east-1.api.aws, Region=us-east-1, AccountIdEndpointMode=preferred}
+  url https://111111111111.ddb.us-east-1.api.aws
+  props {}
+case 067 {Endpoint=https://vpce-1a2b3c4d-5e6f.dynamodb.us-east-1.vpce.api.aws, Region=us-east-1, AccountIdEndpointMode=preferred}
+  url https://vpce-1a2b3c4d-5e6f.dynamodb.us-east-1.vpce.api.aws
+  props {}
+case 068 {Endpoint=https://dynamodb.eu-west-1.api.aws, Region=eu-west-1, AccountIdEndpointMode=preferred}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 069 {Endpoint=https://dynamodb.us-west-2.api.aws, Region=us-west-2, AccountIdEndpointMode=preferred}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 070 {Endpoint=https://dynamodb.us-east-1.api.aws/, Region=us-east-1, AccountIdEndpointMode=preferred}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 071 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 072 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: Dualstack and local endpoint are not supported
+case 073 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 074 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 075 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 076 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: Dualstack and local endpoint are not supported
+case 077 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 078 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 079 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 080 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: Dualstack and local endpoint are not supported
+case 081 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 082 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 083 {UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: Missing Region
+case 084 {Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, ResourceArn=arn:aws:dynamodb:us-east-1:not_an_account:table/table_name}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 085 {Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 086 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 087 {AccountId=, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  error Credentials-sourced account ID parameter is invalid
+case 088 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 089 {ResourceArn=, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 090 {ResourceArnList=[], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 091 {ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 092 {ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 093 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 094 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 095 {AccountId=111111111111, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 096 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 097 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 098 {AccountId=111111111111, ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 099 {AccountId=111111111111, ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 100 {AccountId=111111111111, ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:s3:us-east-1:333333333333:stream/testStream], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 101 {ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 102 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:af-south-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 103 {AccountId=111111111111, ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:s3:us-east-1:333333333333:stream/testStream], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 104 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 105 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 106 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 107 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 108 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 109 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 110 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 111 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 112 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 113 {Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 114 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 115 {AccountId=, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 116 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 117 {ResourceArn=, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 118 {ResourceArnList=[], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 119 {ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 120 {ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 121 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 122 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 123 {AccountId=111111111111, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 124 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 125 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 126 {AccountId=111111111111, ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 127 {AccountId=111111111111, ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 128 {AccountId=111111111111, ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:s3:us-east-1:333333333333:stream/testStream], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 129 {ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 130 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:af-south-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 131 {AccountId=111111111111, ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:s3:us-east-1:333333333333:stream/testStream], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-east-1.amazonaws.com
+  props {}
+case 132 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-east-1.api.aws
+  props {}
+case 133 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-east-1.api.aws
+  props {}
+case 134 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-east-1.api.aws
+  props {}
+case 135 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 136 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 137 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 138 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 139 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 140 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-east-1.api.aws
+  props {}
+case 141 {Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 142 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 143 {AccountId=, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Credentials-sourced account ID parameter is invalid
+case 144 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 145 {ResourceArn=, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 146 {ResourceArnList=[], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 147 {ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 148 {ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 149 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 150 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 151 {AccountId=111111111111, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 152 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 153 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 154 {AccountId=111111111111, ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 155 {AccountId=111111111111, ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 156 {AccountId=111111111111, ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:s3:us-east-1:333333333333:stream/testStream], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 157 {ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 158 {AccountId=111111111111, ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, ResourceArnList=[arn:aws:dynamodb:af-south-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 159 {AccountId=111111111111, ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, ResourceArnList=[arn:aws:s3:us-east-1:333333333333:stream/testStream], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 160 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 161 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 162 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 163 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 164 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 165 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 166 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 167 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 168 {ResourceArnList=[arn:aws:dynamodb:us-east-1:333333333333:table/table_name], Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 169 {Region=us-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-new-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 170 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 171 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 172 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 173 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 174 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 175 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 176 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 177 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 178 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 179 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 180 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 181 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 182 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 183 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 184 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 185 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 186 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 187 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 188 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 189 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 190 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 191 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 192 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 193 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 194 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 195 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 196 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 197 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 198 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 199 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 200 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 201 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 202 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 203 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 204 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 205 {ResourceArnList=[arn:aws-cn:dynamodb:cn-north-1:333333333333:table/table_name], Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 206 {Region=cn-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.cn-new-1.amazonaws.com.cn
+  props {}
+case 207 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 208 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 209 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 210 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 211 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 212 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 213 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 214 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 215 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 216 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 217 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 218 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 219 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 220 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 221 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 222 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-gov-east-1.api.aws
+  props {}
+case 223 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-gov-east-1.api.aws
+  props {}
+case 224 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-gov-east-1.api.aws
+  props {}
+case 225 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 226 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 227 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 228 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 229 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 230 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 231 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 232 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 233 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 234 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 235 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 236 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 237 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 238 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 239 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 240 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 241 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 242 {ResourceArnList=[arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/table_name], Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 243 {Region=us-gov-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-gov-new-1.amazonaws.com
+  props {}
+case 244 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 245 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 246 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 247 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 248 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 249 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 250 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 251 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 252 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 253 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 254 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 255 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 256 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 257 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 258 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 259 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 260 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 261 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 262 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 263 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 264 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 265 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 266 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 267 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 268 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 269 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 270 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 271 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 272 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 273 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 274 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 275 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 276 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 277 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 278 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 279 {ResourceArnList=[arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/table_name], Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 280 {Region=us-iso-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://dynamodb.us-iso-new-1.c2s.ic.gov
+  props {}
+case 281 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com, IsSearchOperation=true}
+  url https://example.com
+  props {}
+case 282 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 283 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 284 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 285 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com, IsSearchOperation=true}
+  url https://example.com
+  props {}
+case 286 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 287 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 288 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 289 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com, IsSearchOperation=true}
+  url https://example.com
+  props {}
+case 290 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 291 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 292 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 293 {Endpoint=https://dynamodb.cn-north-1.api.amazonwebservices.com.cn, Region=cn-north-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 294 {Endpoint=https://dynamodb.us-gov-east-1.api.aws, Region=us-gov-east-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 295 {Endpoint=https://dynamodb.us-east-1.api.aws, Region=us-east-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 296 {Endpoint=https://111111111111.ddb.us-east-1.api.aws, Region=us-east-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  url https://111111111111.ddb.us-east-1.api.aws
+  props {}
+case 297 {Endpoint=https://vpce-1a2b3c4d-5e6f.dynamodb.us-east-1.vpce.api.aws, Region=us-east-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  url https://vpce-1a2b3c4d-5e6f.dynamodb.us-east-1.vpce.api.aws
+  props {}
+case 298 {Endpoint=https://dynamodb.eu-west-1.api.aws, Region=eu-west-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 299 {Endpoint=https://dynamodb.us-west-2.api.aws, Region=us-west-2, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 300 {Endpoint=https://dynamodb.us-east-1.api.aws/, Region=us-east-1, AccountIdEndpointMode=preferred, IsSearchOperation=true}
+  error Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html
+case 301 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 302 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: Dualstack and local endpoint are not supported
+case 303 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 304 {AccountId=111111111111, Region=local, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 305 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 306 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: Dualstack and local endpoint are not supported
+case 307 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 308 {AccountId=111111111111, Region=local, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 309 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url http://localhost:8000
+  props {"authSchemes":[{"name":"sigv4","signingName":"dynamodb","signingRegion":"us-east-1"}]}
+case 310 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: Dualstack and local endpoint are not supported
+case 311 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 312 {AccountId=111111111111, Region=local, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: FIPS and local endpoint are not supported
+case 313 {UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: Missing Region
+case 314 {Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, ResourceArn=arn:aws:dynamodb:us-east-1:not_an_account:table/table_name, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 315 {Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 316 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 317 {AccountId=, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error Credentials-sourced account ID parameter is invalid
+case 318 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 319 {ResourceArn=, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 320 {ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 321 {ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 322 {ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 323 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 324 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 325 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 326 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 327 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 328 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 329 {Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 330 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 331 {AccountId=, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 332 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 333 {ResourceArn=, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 334 {ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 335 {ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 336 {ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.amazonaws.com
+  props {}
+case 337 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.api.aws
+  props {}
+case 338 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-east-1.api.aws
+  props {}
+case 339 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 340 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 341 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 342 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 343 {Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 344 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 345 {AccountId=, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error Credentials-sourced account ID parameter is invalid
+case 346 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 347 {ResourceArn=, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 348 {ResourceArn=arn:aws:dynamodb:af-south-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 349 {ResourceArn=arn:aws:s3:us-east-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 350 {ResourceArn=arn:aws:s3:af-south-1:222222222222:stream/testStream, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 351 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 352 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-east-1.api.aws
+  props {"metricValues":["O"]}
+case 353 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 354 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 355 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 356 {ResourceArn=arn:aws:dynamodb:us-east-1:222222222222:table/table_name, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 357 {Region=us-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-new-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 358 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 359 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://222222222222.search-ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 360 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://111111111111.search-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 361 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://222222222222.search-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 362 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 363 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 364 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 365 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 366 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 367 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 368 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 369 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 370 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 371 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 372 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 373 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 374 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 375 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://222222222222.search-ddb.cn-north-1.amazonaws.com.cn
+  props {"metricValues":["O"]}
+case 376 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://111111111111.search-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 377 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://222222222222.search-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {"metricValues":["O"]}
+case 378 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 379 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 380 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 381 {ResourceArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/table_name, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 382 {Region=cn-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.cn-new-1.amazonaws.com.cn
+  props {}
+case 383 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 384 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 385 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 386 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 387 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 388 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 389 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 390 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 391 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 392 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 393 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.api.aws
+  props {}
+case 394 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.api.aws
+  props {}
+case 395 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 396 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 397 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 398 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 399 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 400 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-gov-east-1.amazonaws.com
+  props {"metricValues":["O"]}
+case 401 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://111111111111.search-ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 402 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://222222222222.search-ddb.us-gov-east-1.api.aws
+  props {"metricValues":["O"]}
+case 403 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 404 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 405 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 406 {ResourceArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/table_name, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 407 {Region=us-gov-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-gov-new-1.amazonaws.com
+  props {}
+case 408 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 409 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 410 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 411 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 412 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 413 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 414 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 415 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 416 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 417 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 418 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 419 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 420 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 421 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 422 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 423 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  url https://search-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 424 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 425 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 426 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 427 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 428 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 429 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 430 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 431 {ResourceArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/table_name, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, IsSearchOperation=true}
+  error Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported
+case 432 {Region=us-iso-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false, IsSearchOperation=true}
+  url https://search-dynamodb.us-iso-new-1.c2s.ic.gov
+  props {}

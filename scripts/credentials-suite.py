@@ -16,8 +16,10 @@ REL = "aws/rust-runtime/aws-config/test-data"
 def ei_str(s):
     out = '"'
     for ch in s:
-        if ch in '"\\{}':
+        if ch in '"\\':
             out += "\\" + ch
+        elif ch in "{}":
+            out += ch + ch
         elif ch == "\n":
             out += "\\n"
         else:

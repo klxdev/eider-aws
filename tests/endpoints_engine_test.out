@@ -1,0 +1,242 @@
+case aws-region 00 basic region templating
+  url https://us-east-1.amazonaws.com
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"us-east-1"}]}
+case aws-region 01 test case where region is unset
+  error Region must be set to resolve a valid endpoint
+case custom_object_condition 00 Condition object mem usage
+  error Invalid arn use
+case custom_partition 00 aws-iso-e region
+  url https://aws-iso-e.eu-isoe-west-1.cloud.adc-e.uk
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"eu-isoe-west-1"}],"meta":{"baseSuffix":"cloud.adc-e.uk","dualStackSuffix":"cloud.adc-e.uk"}}
+case custom_partition 01 aws-iso-f region
+  url https://aws-iso-f.us-isof-south-1.csp.hci.ic.gov
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"us-isof-south-1"}],"meta":{"baseSuffix":"csp.hci.ic.gov","dualStackSuffix":"csp.hci.ic.gov"}}
+case default-values 00 default endpoint
+  url https://fips.us-west-5.amazonaws.com
+  props {}
+case default-values 01 test case where FIPS is disabled
+  error UseFips = false
+case default-values 02 test case where FIPS is enabled explicitly
+  url https://fips.us-west-5.amazonaws.com
+  props {}
+case default-values 03 defaults can be overridden
+  url https://fips.us-east-1.amazonaws.com
+  props {}
+case eventbridge 00 simple region endpoint
+  url https://events.us-east-1.amazonaws.com
+  props {}
+case eventbridge 01 basic case of endpointId
+  url https://myendpoint.endpoint.events.amazonaws.com
+  props {"authSchemes":[{"name":"sigv4a","signingName":"events","signingRegionSet":["*"]}]}
+case eventbridge 02 endpointId & FIPS
+  error FIPS endpoints not supported with multi-region endpoints
+case fns 00 test where URI is set and flows to URI and header
+  url https://www.example.com
+  header x-arn-region: us-east-2
+  header x-uri: https://www.example.com
+  props {}
+case fns 01 test where explicit error is set
+  error This is an error!
+case fns 02 test where an ARN field is used in the error directly
+  error This is an error!
+case fns 03 test case where no fields are set
+  error No fields were set
+case headers 00 header set to region
+  url https://us-east-1.amazonaws.com
+  header x-amz-multi: *,us-east-1
+  header x-amz-region: us-east-1
+  props {}
+case is-virtual-hostable-s3-bucket 00 bucket-name:  isVirtualHostable
+  url https://bucket-name.s3.amazonaws.com
+  props {}
+case is-virtual-hostable-s3-bucket 01 bucket-with-number-1: isVirtualHostable
+  url https://bucket-with-number-1.s3.amazonaws.com
+  props {}
+case is-virtual-hostable-s3-bucket 02 BucketName: not isVirtualHostable (uppercase characters)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 03 bucket_name: not isVirtualHostable (underscore)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 04 bucket.name: isVirtualHostable (http only)
+  url http://bucket.name.s3.amazonaws.com
+  props {}
+case is-virtual-hostable-s3-bucket 05 bucket.name.multiple.dots1: isVirtualHostable (http only)
+  url http://bucket.name.multiple.dots1.s3.amazonaws.com
+  props {}
+case is-virtual-hostable-s3-bucket 06 -bucket-name: not isVirtualHostable (leading dash)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 07 bucket-name-: not isVirtualHostable (trailing dash)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 08 aa: not isVirtualHostable (< 3 characters)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 09 'a'*64: not isVirtualHostable (> 63 characters)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 10 .bucket-name: not isVirtualHostable (leading dot)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 11 bucket-name.: not isVirtualHostable (trailing dot)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 12 192.168.5.4: not isVirtualHostable (formatted like an ip address)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 13 bucket-.name: not isVirtualHostable (invalid label, ends with a -)
+  error not isVirtualHostableS3Bucket
+case is-virtual-hostable-s3-bucket 14 bucket.-name: not isVirtualHostable (invalid label, starts with a -)
+  error not isVirtualHostableS3Bucket
+case parse-arn 00 arn + region resolution
+  url https://op-1234-012345678.us-east-2.amazonaws.com
+  props {}
+case parse-arn 01 arn, unset outpost id
+  error Invalid ARN: outpostId was not set
+case parse-arn 02 arn, empty outpost id (tests that empty strings are handled properly during matching)
+  error OutpostId was empty
+case parse-arn 03 arn, empty outpost id (tests that ARN parsing considers a trailing colon)
+  error OutpostId was empty
+case parse-arn 04 valid hostlabel + region resolution
+  url https://mybucket.us-east-2.amazonaws.com
+  props {}
+case parse-arn 05 not a valid hostlabel + region resolution
+  url https://us-east-2.amazonaws.com/99_a
+  props {}
+case parse-arn 06 no bucket
+  url https://us-east-2.amazonaws.com
+  props {}
+case parse-arn 07 a string that is not a 6-part ARN
+  error Test case passed: `asdf` is not a valid ARN.
+case parse-arn 08 resource id MUST not be null
+  error Test case passed: `arn:aws:s3:us-west-2:123456789012:` is not a valid ARN.
+case parse-arn 09 service MUST not be null
+  error Test case passed: `arn:aws::us-west-2:123456789012:resource-id` is not a valid ARN.
+case parse-arn 10 partition MUST not be null
+  error Test case passed: `arn::s3:us-west-2:123456789012:resource-id` is not a valid ARN.
+case parse-arn 11 region MAY be null
+  error Test case passed: A valid ARN was parsed: service: `s3`, partition: `aws, region: ``, accountId: `123456789012`, resource: `resource-id`
+case parse-arn 12 accountId MAY be null
+  error Test case passed: A valid ARN was parsed: service: `s3`, partition: `aws, region: `us-east-1`, accountId: ``, resource: `resource-id`
+case parse-arn 13 accountId MAY be non-numeric
+  error Test case passed: A valid ARN was parsed: service: `s3`, partition: `aws, region: `us-east-1`, accountId: `abcd`, resource: `resource-id`
+case parse-url 00 simple URL parsing
+  url https://https-authority.com.example.com/path-is/custom-path
+  props {}
+case parse-url 01 empty path no slash
+  url https://https-authority.com-nopath.example.com
+  props {}
+case parse-url 02 empty path with slash
+  url https://https-authority.com-nopath.example.com
+  props {}
+case parse-url 03 authority with port
+  url https://authority.com:8000/uri-with-port
+  props {}
+case parse-url 04 http schemes
+  url http://authority.com:8000/uri-with-port
+  props {}
+case parse-url 05 arbitrary schemes are not supported
+  error endpoint was invalid
+case parse-url 06 host labels are not validated
+  url https://http-99_ab.com-nopath.example.com
+  props {}
+case parse-url 07 host labels are not validated
+  url https://http-99_ab-.com-nopath.example.com
+  props {}
+case parse-url 08 invalid URL
+  error endpoint was invalid
+case parse-url 09 IP Address
+  url http://192.168.1.1/foo/is-ip-addr
+  props {}
+case parse-url 10 IP Address with port
+  url http://192.168.1.1:1234/foo/is-ip-addr
+  props {}
+case parse-url 11 IPv6 Address
+  url https://[2001:db8:85a3:8d3:1319:8a2e:370:7348]:443/is-ip-addr
+  props {}
+case parse-url 12 weird DNS name
+  url https://https-999.999.abc.blah-nopath.example.com
+  props {}
+case parse-url 13 query in resolved endpoint is not supported
+  error endpoint was invalid
+case partition-fn 00 standard AWS region
+  url https://aws-partition.us-east-2.amazonaws.com
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"us-east-2"}],"meta":{"baseSuffix":"amazonaws.com","dualStackSuffix":"api.aws"}}
+case partition-fn 01 AWS region that doesn't match any regexes
+  url https://aws-partition.mars-global.amazonaws.com
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"mars-global"}],"meta":{"baseSuffix":"amazonaws.com","dualStackSuffix":"api.aws"}}
+case partition-fn 02 AWS region that matches the AWS regex
+  url https://aws-partition.us-east-10.amazonaws.com
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"us-east-10"}],"meta":{"baseSuffix":"amazonaws.com","dualStackSuffix":"api.aws"}}
+case partition-fn 03 CN region that matches the AWS regex
+  url https://aws-cn.cn-north-5.amazonaws.com.cn
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"cn-north-5"}],"meta":{"baseSuffix":"amazonaws.com.cn","dualStackSuffix":"api.amazonwebservices.com.cn"}}
+case partition-fn 04 CN region that is in the explicit list
+  url https://aws-cn.aws-cn-global.amazonaws.com.cn
+  props {"authSchemes":[{"name":"sigv4","signingName":"serviceName","signingRegion":"aws-cn-global"}],"meta":{"baseSuffix":"amazonaws.com.cn","dualStackSuffix":"api.amazonwebservices.com.cn"}}
+case string_array 00 Default array values used
+  url https://example.com/defaultValue1
+  props {}
+case string_array 01 Empty array
+  error no array values set
+case string_array 02 Static value
+  url https://example.com/staticValue1
+  props {}
+case string_array 03 bound value from input
+  url https://example.com/key1
+  props {}
+case substring 00 substring when string is long enough
+  error The value is: `abcd`
+case substring 01 substring when string is exactly the right length
+  error The value is: `abcd`
+case substring 02 substring when string is too short
+  error No tests matched
+case substring 03 substring when string is too short
+  error No tests matched
+case substring 04 substring on wide characters (ensure that unicode code points are properly counted)
+  error No tests matched
+case substring 05 unicode characters always return `None`
+  error No tests matched
+case substring 06 non-ascii cause substring to always return `None`
+  error No tests matched
+case substring 07 the full set of ascii is supported, including non-printable characters
+  error The value is: `abc`
+case substring 08 substring when string is long enough
+  error The value is: `defg`
+case substring 09 substring when string is exactly the right length
+  error The value is: `defg`
+case substring 10 substring when string is too short
+  error No tests matched
+case substring 11 substring when string is too short
+  error No tests matched
+case substring 12 substring on wide characters (ensure that unicode code points are properly counted)
+  error No tests matched
+case substring 13 substring when string is longer
+  error The value is: `ef`
+case substring 14 substring when string is exact length
+  error The value is: `ef`
+case substring 15 substring when string is too short
+  error No tests matched
+case substring 16 substring when string is too short
+  error No tests matched
+case substring 17 substring on wide characters (ensure that unicode code points are properly counted)
+  error No tests matched
+case uri-encode 00 uriEncode when the string has nothing to encode returns the input
+  error The value is: `abcdefg`
+case uri-encode 01 uriEncode with single character to encode encodes only that character
+  error The value is: `abc%3Adefg`
+case uri-encode 02 uriEncode with all ASCII characters to encode encodes all characters
+  error The value is: `%2F%3A%2C%3F%23%5B%5D%7B%7D%7C%40%21%20%24%26%27%28%29%2A%2B%3B%3D%25%3C%3E%22%5E%60%5C`
+case uri-encode 03 uriEncode with ASCII characters that should not be encoded returns the input
+  error The value is: `0123456789.underscore_dash-Tilda~`
+case uri-encode 04 uriEncode encodes unicode characters
+  error The value is: `%F0%9F%98%B9`
+case uri-encode 05 uriEncode on all printable ASCII characters
+  error The value is: `%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~`
+case uri-encode 06 uriEncode on an empty string
+  error The value is: ``
+case valid-hostlabel 00 standard region is a valid hostlabel
+  url https://us-east-1.amazonaws.com
+  props {}
+case valid-hostlabel 01 starting with a number is a valid hostlabel
+  url https://3aws4.amazonaws.com
+  props {}
+case valid-hostlabel 02 when there are dots, only match if subdomains are allowed
+  url https://part1.part2-subdomains.amazonaws.com
+  props {}
+case valid-hostlabel 03 a space is never a valid hostlabel
+  error Invalid hostlabel
+case valid-hostlabel 04 an empty string is not a valid hostlabel
+  error Invalid hostlabel
