@@ -1,0 +1,8 @@
+//! aws: an AWS SDK for Eider (klxdev/eider-aws#13).
+//!
+//! Modules so far:
+//! - `aws.xml`: the XML the restXml and query protocols use (#1)
+//! - `aws.sigv4`: AWS Signature Version 4 request signing (#2)
+
+/// The SDK's version, as sent in the user agent.
+pub const VERSION: str = "0.10.0"
