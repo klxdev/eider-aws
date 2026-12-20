@@ -900,24 +900,24 @@ class Gen:
         k = self.kind(sid)
         p = "    " * ind
         if k in ("string", "enum", "bigInteger", "bigDecimal", "document"):
-            return [p + "x.leaf(%s, %s.bytes())" % (name_expr, expr)]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), %s.bytes())" % (name_expr, expr)]
         if k == "boolean":
-            return [p + "x.leaf(%s, codec.bool_text(%s).bytes())" % (name_expr, expr)]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), codec.bool_text(%s).bytes())" % (name_expr, expr)]
         if k in ("byte", "short", "integer", "intEnum"):
-            return [p + "x.leaf(%s, codec.int_text(%s as i64).bytes())" % (name_expr, expr)]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), codec.int_text(%s as i64).bytes())" % (name_expr, expr)]
         if k == "long":
-            return [p + "x.leaf(%s, codec.int_text(%s).bytes())" % (name_expr, expr)]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), codec.int_text(%s).bytes())" % (name_expr, expr)]
         if k in ("float", "double"):
-            return [p + "x.leaf(%s, codec.f64_text(%s).bytes())" % (name_expr, expr)]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), codec.f64_text(%s).bytes())" % (name_expr, expr)]
         if k == "blob":
-            return [p + "x.leaf(%s, codec.blob_text(%s.copy()).bytes())" % (name_expr, expr)]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), codec.blob_text(%s.copy()).bytes())" % (name_expr, expr)]
         if k == "timestamp":
-            return [p + "x.leaf(%s, codec.ts_text(%s, %s).bytes())" % (name_expr, expr, self.ts_format(mem or {}, sid, "date-time"))]
+            return [p + "xml.leaf(inout xw, sys.lit(%s), codec.ts_text(%s, %s).bytes())" % (name_expr, expr, self.ts_format(mem or {}, sid, "date-time"))]
         if k in ("list", "map"):
             flat = "true" if "smithy.api#xmlFlattened" in (mem or {}).get("traits", {}) else "false"
-            return [p + "xs_%s(inout x, %s, %s, %s)" % (self.coll_fn(sid), name_expr, expr, flat)]
+            return [p + "xs_%s(inout xw, %s, %s, %s)" % (self.coll_fn(sid), name_expr, expr, flat)]
         if k in ("structure", "union"):
-            return [p + "x.start(%s)" % name_expr, p + "xs_%s(inout x, %s)" % (self.type_name(sid), expr), p + "x.end()"]
+            return [p + "xml.start(inout xw, sys.lit(%s))" % name_expr, p + "xs_%s(inout xw, %s)" % (self.type_name(sid), expr), p + "xml.end(inout xw)"]
         raise SystemExit("xs " + k)
 
     def emit_xml_ser(self, shapes):
@@ -926,7 +926,7 @@ class Gen:
             k = s["type"]
             if k == "structure":
                 name = self.type_name(sid)
-                self.w("fn xs_%s(inout x: xml.Writer, v: %s) {" % (name, name))
+                self.w("fn xs_%s(inout xw: xml.Writer, v: %s) {" % (name, name))
                 # attributes first
                 for mn, mem in self.members(sid):
                     if "smithy.api#xmlAttribute" in mem.get("traits", {}):
@@ -934,11 +934,11 @@ class Gen:
                         an = ei_str(self.xml_name(mem, mn))
                         if self.field_mode(sid, mn, mem) == "opt":
                             self.w("    match %s {" % fld)
-                            self.w("        Some(a) => x.attr_put(%s, a.bytes())" % an)
+                            self.w("        Some(a) => xml.attr_put(inout xw, sys.lit(%s), a.bytes())" % an)
                             self.w("        None => {}")
                             self.w("    }")
                         else:
-                            self.w("    x.attr_put(%s, %s.bytes())" % (an, fld))
+                            self.w("    xml.attr_put(inout xw, sys.lit(%s), %s.bytes())" % (an, fld))
                 for mn, mem in self.members(sid):
                     tr = mem.get("traits", {})
                     if "smithy.api#xmlAttribute" in tr or self.rest_bound(mem):
@@ -967,14 +967,14 @@ class Gen:
                 self.w()
             elif k == "union":
                 name = self.type_name(sid)
-                self.w("fn xs_%s(inout x: xml.Writer, v: %s) {" % (name, name))
+                self.w("fn xs_%s(inout xw: xml.Writer, v: %s) {" % (name, name))
                 self.w("    match v {")
                 for mn, mem in self.members(sid):
                     nm = ei_str(self.xml_name(mem, mn))
                     if self.kind(mem["target"]) == "structure" and not self.members(mem["target"]) and (sid, mn) not in self.boxed:
                         self.w("        %s_%s => {" % (name, mn))
-                        self.w("            x.start(%s)" % nm)
-                        self.w("            x.end()")
+                        self.w("            xml.start(inout xw, sys.lit(%s))" % nm)
+                        self.w("            xml.end(inout xw)")
                         self.w("        }")
                         continue
                     self.w("        %s_%s(y) => {" % (name, mn))
@@ -994,8 +994,8 @@ class Gen:
                 mem = s["member"]
                 et = self.ety(mem["target"])
                 mname = mem.get("traits", {}).get("smithy.api#xmlName", "member")
-                self.w("fn xs_%s(inout x: xml.Writer, name: str, v: List[%s], flat: bool) {" % (fn, et))
-                self.w("    if !flat { x.start(name) }")
+                self.w("fn xs_%s(inout xw: xml.Writer, name: str, v: List[%s], flat: bool) {" % (fn, et))
+                self.w("    if !flat { xml.start(inout xw, sys.lit(name)) }")
                 self.w("    for y in v {")
                 self.w("        if flat {")
                 self.out += self.xs_value("name", "y", mem["target"], mem, 3)
@@ -1003,7 +1003,7 @@ class Gen:
                 self.out += self.xs_value(ei_str(mname), "y", mem["target"], mem, 3)
                 self.w("        }")
                 self.w("    }")
-                self.w("    if !flat { x.end() }")
+                self.w("    if !flat { xml.end(inout xw) }")
                 self.w("}")
                 self.w()
             elif k == "map":
@@ -1011,15 +1011,15 @@ class Gen:
                 vt = self.ety(s["value"]["target"])
                 kn = ei_str(s["key"].get("traits", {}).get("smithy.api#xmlName", "key"))
                 vn = ei_str(s["value"].get("traits", {}).get("smithy.api#xmlName", "value"))
-                self.w("fn xs_%s(inout x: xml.Writer, name: str, v: Map[String, %s], flat: bool) {" % (fn, vt))
-                self.w("    if !flat { x.start(name) }")
+                self.w("fn xs_%s(inout xw: xml.Writer, name: str, v: Map[String, %s], flat: bool) {" % (fn, vt))
+                self.w("    if !flat { xml.start(inout xw, sys.lit(name)) }")
                 self.w("    for (k, y) in v.entries() {")
-                self.w("        x.start(if flat { name } else { \"entry\" })")
-                self.w("        x.leaf(%s, k.bytes())" % kn)
+                self.w("        xml.start(inout xw, sys.lit(if flat { name } else { \"entry\" }))")
+                self.w("        xml.leaf(inout xw, sys.lit(%s), k.bytes())" % kn)
                 self.out += self.xs_value(vn, "y", s["value"]["target"], s["value"], 2)
-                self.w("        x.end()")
+                self.w("        xml.end(inout xw)")
                 self.w("    }")
-                self.w("    if !flat { x.end() }")
+                self.w("    if !flat { xml.end(inout xw) }")
                 self.w("}")
                 self.w()
 
@@ -1206,13 +1206,13 @@ class Gen:
                     self.w(p + "req.header(\"Content-Type\", sys.lit(\"application/json\"))")
                 else:
                     root = mem.get("traits", {}).get("smithy.api#xmlName") or self.shape(t).get("traits", {}).get("smithy.api#xmlName") or local(t)
-                    self.w(p + "let mut x = xml.writer()")
-                    self.w(p + "x.start(%s)" % ei_str(root))
+                    self.w(p + "let mut xw = xml.writer()")
+                    self.w(p + "xml.start(inout xw, sys.lit(%s))" % ei_str(root))
                     if self.xmlns:
-                        self.w(p + "x.attr_put(\"xmlns\", sys.lit(%s))" % ei_str(self.xmlns))
-                    self.w(p + "xs_%s(inout x, %s)" % (self.type_name(t), v))
-                    self.w(p + "x.end()")
-                    self.w(p + "req.body = x.finish().unwrap_or(List.new())")
+                        self.w(p + "xml.attr_put(inout xw, sys.lit(\"xmlns\"), sys.lit(%s))" % ei_str(self.xmlns))
+                    self.w(p + "xs_%s(inout xw, %s)" % (self.type_name(t), v))
+                    self.w(p + "xml.end(inout xw)")
+                    self.w(p + "req.body = xml.finish(xw).unwrap_or(List.new())")
                     self.w(p + "req.header(\"Content-Type\", sys.lit(\"application/xml\"))")
             else:
                 self.w(p + "req.body = %s.bytes()" % self.text_of(v, t, mem, "date-time"))
@@ -1228,13 +1228,13 @@ class Gen:
                 self.w("    req.header(\"Content-Type\", sys.lit(\"application/json\"))")
             else:
                 root = self.shape(inp).get("traits", {}).get("smithy.api#xmlName") or local(inp)
-                self.w("    let mut x = xml.writer()")
-                self.w("    x.start(%s)" % ei_str(root))
+                self.w("    let mut xw = xml.writer()")
+                self.w("    xml.start(inout xw, sys.lit(%s))" % ei_str(root))
                 if self.xmlns:
-                    self.w("    x.attr_put(\"xmlns\", sys.lit(%s))" % ei_str(self.xmlns))
-                self.w("    xs_%s(inout x, input)" % self.type_name(inp))
-                self.w("    x.end()")
-                self.w("    req.body = x.finish().unwrap_or(List.new())")
+                    self.w("    xml.attr_put(inout xw, sys.lit(\"xmlns\"), sys.lit(%s))" % ei_str(self.xmlns))
+                self.w("    xs_%s(inout xw, input)" % self.type_name(inp))
+                self.w("    xml.end(inout xw)")
+                self.w("    req.body = xml.finish(xw).unwrap_or(List.new())")
                 self.w("    req.header(\"Content-Type\", sys.lit(\"application/xml\"))")
 
     def emit_rest_output(self, op, out_sid):

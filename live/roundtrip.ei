@@ -1,0 +1,242 @@
+// Live check, not run by scripts/test.sh: writes and reads with S3, SQS, SNS, Secrets
+// Manager, SSM, CloudWatch Logs and EventBridge, using resources named eider-aws-test-<id>
+// that it deletes at the end.
+import std.bytes
+import std.time
+import aws.client
+import aws.eventbridge
+import aws.logs
+import aws.s3
+import aws.secretsmanager
+import aws.sns
+import aws.sqs
+import aws.ssm
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL  {what}: {m}")
+}
+
+fn txt(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("?")) }
+
+fn main() uses io, fs, net, clock, threads {
+    let id = String.from_bytes(client.token().bytes().slice(0, 8)).unwrap()
+    let mut name = String.from("eider-aws-test-")
+    name.append(id)
+
+    // ---- S3: bucket, put, head, list, get, delete
+    let s = s3.new(client.load().unwrap()).unwrap()
+    match s3.create_bucket(s, s3.new_create_bucket_request(name.copy())) {
+        Ok(_) => print("ok    s3 create bucket")
+        Err(e) => fail("s3 create bucket", e)
+    }
+    let mut body = String.from("hello from eider: ")
+    body.append(name.copy())
+    let mut p = s3.new_put_object_request(name.copy(), String.from("dir/a file+ü.txt"))
+    p.body = Some(body.bytes())
+    p.content_type = Some(String.from("text/plain"))
+    p.metadata.insert(String.from("purpose"), String.from("eider-test"))
+    match s3.put_object(s, p) {
+        Ok(o) => {
+            let et = o.e_tag.unwrap_or(String.from("?"))
+            print("ok    s3 put object (etag {et})")
+        }
+        Err(e) => fail("s3 put", e)
+    }
+    match s3.head_object(s, s3.new_head_object_request(name.copy(), String.from("dir/a file+ü.txt"))) {
+        Ok(o) => {
+            let n = o.content_length.unwrap_or(-1)
+            let ct = o.content_type.unwrap_or(String.from("?"))
+            let meta = match o.metadata.get(String.from("purpose")) { Some(v) => v, None => String.from("(none)") }
+            print("ok    s3 head ({n} bytes, {ct}, purpose={meta})")
+        }
+        Err(e) => fail("s3 head", e)
+    }
+    match s3.list_objects_v2(s, s3.new_list_objects_v2_request(name.copy())) {
+        Ok(o) => {
+            let n = o.contents.len()
+            let k = match o.contents.len() { 0 => String.from("-"), _ => o.contents[0].key.copy().unwrap_or(String.from("?")) }
+            print("ok    s3 list ({n}: {k})")
+        }
+        Err(e) => fail("s3 list", e)
+    }
+    match s3.get_object(s, s3.new_get_object_request(name.copy(), String.from("dir/a file+ü.txt"))) {
+        Ok(o) => {
+            let b = txt(o.body.unwrap_or(List.new()))
+            let same = b == body
+            print("ok    s3 get (same body {same})")
+        }
+        Err(e) => fail("s3 get", e)
+    }
+    match s3.get_object(s, s3.new_get_object_request(name.copy(), String.from("missing"))) {
+        Ok(_) => print("FAIL  s3 get missing: no error")
+        Err(e) => {
+            let c = client.code(e).unwrap_or(String.from("?"))
+            print("ok    s3 get missing ({c})")
+        }
+    }
+    match s3.delete_object(s, s3.new_delete_object_request(name.copy(), String.from("dir/a file+ü.txt"))) {
+        Ok(_) => print("ok    s3 delete object")
+        Err(e) => fail("s3 delete object", e)
+    }
+    match s3.delete_bucket(s, s3.new_delete_bucket_request(name.copy())) {
+        Ok(_) => print("ok    s3 delete bucket")
+        Err(e) => fail("s3 delete bucket", e)
+    }
+
+    // ---- SQS: queue, send, receive, delete
+    let q = sqs.new(client.load().unwrap()).unwrap()
+    match sqs.create_queue(q, sqs.new_create_queue_request(name.copy())) {
+        Ok(o) => {
+            let url = o.queue_url.unwrap_or(String.from(""))
+            print("ok    sqs create queue")
+            match sqs.send_message(q, sqs.new_send_message_request(url.copy(), String.from("ping {{\"x\": 1}} & <tag>"))) {
+                Ok(m) => {
+                    let mid = m.message_id.unwrap_or(String.from("?"))
+                    print("ok    sqs send ({mid})")
+                }
+                Err(e) => fail("sqs send", e)
+            }
+            let mut r = sqs.new_receive_message_request(url.copy())
+            r.wait_time_seconds = Some(5)
+            match sqs.receive_message(q, r) {
+                Ok(m) => {
+                    let n = m.messages.len()
+                    let b = match n { 0 => String.from("-"), _ => m.messages[0].body.copy().unwrap_or(String.from("?")) }
+                    print("ok    sqs receive ({n}: {b})")
+                }
+                Err(e) => fail("sqs receive", e)
+            }
+            match sqs.delete_queue(q, sqs.new_delete_queue_request(url)) {
+                Ok(_) => print("ok    sqs delete queue")
+                Err(e) => fail("sqs delete queue", e)
+            }
+        }
+        Err(e) => fail("sqs create queue", e)
+    }
+
+    // ---- SNS: topic, publish, delete
+    let n = sns.new(client.load().unwrap()).unwrap()
+    match sns.create_topic(n, sns.new_create_topic_input(name.copy())) {
+        Ok(o) => {
+            let arn = o.topic_arn.unwrap_or(String.from(""))
+            print("ok    sns create topic")
+            let mut pi = sns.new_publish_input(String.from("hello"))
+            pi.topic_arn = Some(arn.copy())
+            pi.subject = Some(String.from("eider test"))
+            match sns.publish(n, pi) {
+                Ok(r) => {
+                    let mid = r.message_id.unwrap_or(String.from("?"))
+                    print("ok    sns publish ({mid})")
+                }
+                Err(e) => fail("sns publish", e)
+            }
+            match sns.delete_topic(n, sns.new_delete_topic_input(arn)) {
+                Ok(_) => print("ok    sns delete topic")
+                Err(e) => fail("sns delete topic", e)
+            }
+        }
+        Err(e) => fail("sns create topic", e)
+    }
+
+    // ---- Secrets Manager: create, get, delete now
+    let sm = secretsmanager.new(client.load().unwrap()).unwrap()
+    let mut cs = secretsmanager.new_create_secret_request(name.copy())
+    cs.secret_string = Some(String.from("{{\"user\":\"u\",\"pass\":\"p@ss\"}}"))
+    match secretsmanager.create_secret(sm, cs) {
+        Ok(_) => print("ok    secretsmanager create")
+        Err(e) => fail("secretsmanager create", e)
+    }
+    match secretsmanager.get_secret_value(sm, secretsmanager.new_get_secret_value_request(name.copy())) {
+        Ok(o) => {
+            let v = o.secret_string.unwrap_or(String.from("?"))
+            let ok = v == String.from("{{\"user\":\"u\",\"pass\":\"p@ss\"}}")
+            print("ok    secretsmanager get (same value {ok})")
+        }
+        Err(e) => fail("secretsmanager get", e)
+    }
+    let mut ds = secretsmanager.new_delete_secret_request(name.copy())
+    ds.force_delete_without_recovery = Some(true)
+    match secretsmanager.delete_secret(sm, ds) {
+        Ok(_) => print("ok    secretsmanager delete")
+        Err(e) => fail("secretsmanager delete", e)
+    }
+
+    // ---- SSM: put, get, delete a parameter
+    let pm = ssm.new(client.load().unwrap()).unwrap()
+    let mut pname = String.from("/eider-aws-test/")
+    pname.append(id.copy())
+    let mut pp = ssm.new_put_parameter_request(pname.copy(), String.from("v1"))
+    pp.type_ = Some(String.from("String"))
+    match ssm.put_parameter(pm, pp) {
+        Ok(o) => {
+            let v = o.version.unwrap_or(-1)
+            print("ok    ssm put (version {v})")
+        }
+        Err(e) => fail("ssm put", e)
+    }
+    match ssm.get_parameter(pm, ssm.new_get_parameter_request(pname.copy())) {
+        Ok(o) => {
+            let v = match o.parameter { Some(x) => x.value.unwrap_or(String.from("?")), None => String.from("none") }
+            print("ok    ssm get ({v})")
+        }
+        Err(e) => fail("ssm get", e)
+    }
+    match ssm.delete_parameter(pm, ssm.new_delete_parameter_request(pname)) {
+        Ok(_) => print("ok    ssm delete")
+        Err(e) => fail("ssm delete", e)
+    }
+
+    // ---- CloudWatch Logs: group, stream, events, read, delete
+    let lg = logs.new(client.load().unwrap()).unwrap()
+    let mut gname = String.from("/eider-aws-test/")
+    gname.append(id.copy())
+    match logs.create_log_group(lg, logs.new_create_log_group_request(gname.copy())) {
+        Ok(_) => print("ok    logs create group")
+        Err(e) => fail("logs create group", e)
+    }
+    match logs.create_log_stream(lg, logs.new_create_log_stream_request(gname.copy(), String.from("s1"))) {
+        Ok(_) => print("ok    logs create stream")
+        Err(e) => fail("logs create stream", e)
+    }
+    let now_ms = time.now_utc().unix_nanos() / 1000000
+    let mut pe = logs.new_put_log_events_request(gname.copy(), String.from("s1"))
+    pe.log_events = List[logs.new_input_log_event(now_ms, String.from("first line")), logs.new_input_log_event(now_ms + 1, String.from("second line"))]
+    match logs.put_log_events(lg, pe) {
+        Ok(_) => print("ok    logs put events")
+        Err(e) => fail("logs put events", e)
+    }
+    let mut ge = logs.new_get_log_events_request(String.from("s1"))
+    ge.log_group_name = Some(gname.copy())
+    ge.start_from_head = Some(true)
+    let mut got: usize = 0
+    for _i in 0..10 {
+        match logs.get_log_events(lg, ge.copy()) {
+            Ok(o) => { got = o.events.len() }
+            Err(e) => { fail("logs get events", e); break }
+        }
+        if got >= 2 { break }
+        time.sleep_ms(1000)
+    }
+    print("ok    logs get events ({got})")
+    match logs.delete_log_group(lg, logs.new_delete_log_group_request(gname)) {
+        Ok(_) => print("ok    logs delete group")
+        Err(e) => fail("logs delete group", e)
+    }
+
+    // ---- EventBridge: an event on the default bus (no rule matches it, so it goes nowhere)
+    let eb = eventbridge.new(client.load().unwrap()).unwrap()
+    let mut en = eventbridge.new_put_events_request_entry()
+    en.source = Some(String.from("eider.aws.test"))
+    en.detail_type = Some(String.from("EiderTest"))
+    en.detail = Some(String.from("{{\"ok\":true}}"))
+    let mut pr = eventbridge.new_put_events_request()
+    pr.entries = List[en]
+    match eventbridge.put_events(eb, pr) {
+        Ok(o) => {
+            let f = o.failed_entry_count.unwrap_or(-1)
+            print("ok    eventbridge put events (failed {f})")
+        }
+        Err(e) => fail("eventbridge put events", e)
+    }
+}

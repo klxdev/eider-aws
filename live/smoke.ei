@@ -1,0 +1,67 @@
+// Live check, not run by scripts/test.sh: one read-only call to each generated service.
+import aws.client
+import aws.dynamodb
+import aws.eventbridge
+import aws.kms
+import aws.lambda_
+import aws.logs
+import aws.s3
+import aws.secretsmanager
+import aws.sns
+import aws.sqs
+import aws.ssm
+import aws.sts
+
+fn report[T](name: str, r: Result[T, client.Error], n: usize) uses io {
+    match r {
+        Ok(_) => print("ok    {name} ({n})")
+        Err(e) => {
+            let m = client.error_text(e)
+            print("FAIL  {name}: {m}")
+        }
+    }
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let cfg = client.load().unwrap()
+    match sts.get_caller_identity(sts.new(cfg).unwrap(), sts.new_get_caller_identity_request()) {
+        Ok(o) => {
+            let a = o.arn.unwrap_or(String.from("?"))
+            print("ok    sts ({a})")
+        }
+        Err(e) => {
+            let m = client.error_text(e)
+            print("FAIL  sts: {m}")
+        }
+    }
+    let r1 = dynamodb.list_tables(dynamodb.new(client.load().unwrap()).unwrap(), dynamodb.new_list_tables_input())
+    let n1 = match r1 { Ok(o) => o.table_names.len(), Err(_) => 0 }
+    report("dynamodb", r1, n1)
+    let r2 = sqs.list_queues(sqs.new(client.load().unwrap()).unwrap(), sqs.new_list_queues_request())
+    let n2 = match r2 { Ok(o) => o.queue_urls.len(), Err(_) => 0 }
+    report("sqs", r2, n2)
+    let r3 = sns.list_topics(sns.new(client.load().unwrap()).unwrap(), sns.new_list_topics_input())
+    let n3 = match r3 { Ok(o) => o.topics.len(), Err(_) => 0 }
+    report("sns", r3, n3)
+    let r4 = s3.list_buckets(s3.new(client.load().unwrap()).unwrap(), s3.new_list_buckets_request())
+    let n4 = match r4 { Ok(o) => o.buckets.len(), Err(_) => 0 }
+    report("s3", r4, n4)
+    let r5 = kms.list_keys(kms.new(client.load().unwrap()).unwrap(), kms.new_list_keys_request())
+    let n5 = match r5 { Ok(o) => o.keys.len(), Err(_) => 0 }
+    report("kms", r5, n5)
+    let r6 = secretsmanager.list_secrets(secretsmanager.new(client.load().unwrap()).unwrap(), secretsmanager.new_list_secrets_request())
+    let n6 = match r6 { Ok(o) => o.secret_list.len(), Err(_) => 0 }
+    report("secretsmanager", r6, n6)
+    let r7 = ssm.describe_parameters(ssm.new(client.load().unwrap()).unwrap(), ssm.new_describe_parameters_request())
+    let n7 = match r7 { Ok(o) => o.parameters.len(), Err(_) => 0 }
+    report("ssm", r7, n7)
+    let r8 = logs.describe_log_groups(logs.new(client.load().unwrap()).unwrap(), logs.new_describe_log_groups_request())
+    let n8 = match r8 { Ok(o) => o.log_groups.len(), Err(_) => 0 }
+    report("logs", r8, n8)
+    let r9 = eventbridge.list_event_buses(eventbridge.new(client.load().unwrap()).unwrap(), eventbridge.new_list_event_buses_request())
+    let n9 = match r9 { Ok(o) => o.event_buses.len(), Err(_) => 0 }
+    report("eventbridge", r9, n9)
+    let r10 = lambda_.list_functions(lambda_.new(client.load().unwrap()).unwrap(), lambda_.new_list_functions_request())
+    let n10 = match r10 { Ok(o) => o.functions.len(), Err(_) => 0 }
+    report("lambda", r10, n10)
+}
