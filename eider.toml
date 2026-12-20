@@ -8,3 +8,15 @@ description = "AWS SDK for Eider: SigV4 signing, credentials, the AWS protocols 
 [deps.crypto]
 toolchain = true
 uses = ["io"]
+
+# JSON documents: credential_process output, ECS, IMDS and SSO credentials, and the JSON protocols;
+# json is pure, so it is granted nothing
+[deps.json]
+git = "https://github.com/klxdev/eider-json.git"
+version = "0.10.0"
+
+# the HTTPS client every call goes through (http.pool: connection pools, TLS 1.3, HTTP/2)
+[deps.http]
+git = "https://github.com/klxdev/eider-http.git"
+version = "0.10.0"
+uses = ["clock", "fs", "io", "net", "threads"]

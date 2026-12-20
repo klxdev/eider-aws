@@ -1,0 +1,64 @@
+//! aws.identity: AWS credentials, the value every signed request needs. Pure.
+
+import std.time
+
+/// An access key, with a session token for temporary credentials. `expires_at` is None for
+/// long-term keys. `source` names the provider (for messages; never the secret).
+pub type Credentials = {
+    access_key_id: String,
+    secret_access_key: String,
+    session_token: Option[String],
+    expires_at: Option[time.Timestamp],
+    account_id: Option[String],
+    source: String,
+}
+
+/// Long-term credentials (no session token, no expiry).
+pub fn keys(access_key_id: str, secret_access_key: str) -> Credentials {
+    Credentials(String.from(access_key_id), String.from(secret_access_key), None, None, None, String.from("static"))
+}
+
+/// Credentials from values, with an optional session token.
+pub fn credentials(access_key_id: String, secret_access_key: String, session_token: Option[String], source: str) -> Credentials {
+    Credentials(access_key_id, secret_access_key, session_token, None, None, String.from(source))
+}
+
+/// Whether `c` expires within `margin` of `now` (never for credentials without an expiry).
+pub fn expiring(c: Credentials, now: time.Timestamp, margin: time.Duration) -> bool {
+    match c.expires_at {
+        Some(t) => !now.plus(margin).is_before(t)
+        None => false
+    }
+}
+
+/// The credentials as text that is safe to log: the key id and the source, never the secret
+/// or the token.
+pub fn redacted(c: Credentials) -> String {
+    let mut out = String.from("Credentials(")
+    out.append(c.access_key_id.copy())
+    out.push_str(", secret: ***")
+    match c.session_token {
+        Some(_) => out.push_str(", token: ***")
+        None => {}
+    }
+    out.push_str(", from ")
+    out.append(c.source.copy())
+    match c.expires_at {
+        Some(t) => {
+            out.push_str(", expires ")
+            out.append(t.rfc3339())
+        }
+        None => {}
+    }
+    out.push_str(")")
+    out
+}
+
+/// The token as sigv4 wants it (empty for none).
+pub fn token_bytes(c: Credentials) -> List[u8] {
+    match c.session_token {
+        Some(t) => t.bytes()
+        None => List.new()
+    }
+}
+

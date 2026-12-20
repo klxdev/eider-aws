@@ -1,0 +1,115 @@
+//! aws.transport: sign a request with SigV4 and send it over eider-http's pooled client
+//! (`http.pool`: keep-alive pools per host, TLS 1.3 with the system's roots, HTTP/2 when the
+//! server offers it). The generated clients and the credential providers both call `send`.
+
+import core.sys
+import std.bytes
+import std.time
+import http
+import http.client
+import http.pool
+import http.secure
+import aws.identity
+import aws.sigv4
+
+/// How to sign: the credentials, the signing region and service name, S3's rules, and the
+/// payload hash to use instead of hashing the body (`UNSIGNED-PAYLOAD`).
+pub type Signing = { creds: identity.Credentials, region: String, service: String, s3: bool, payload_hash: List[u8] }
+
+/// A request to send: `url` is absolute (`https://host[:port]/path?query`), already encoded.
+pub type Outgoing = { method: String, url: String, headers: List[http.Header], body: List[u8] }
+
+/// What came back, or why nothing did.
+pub type Error = | Transport(msg: String) | BadUrl(msg: String)
+
+pub fn error_text(e: Error) -> String {
+    match e {
+        Transport(m) => m
+        BadUrl(m) => m
+    }
+}
+
+/// An HTTP client with the system's trust roots, that follows no redirects (AWS answers 3xx
+/// itself where it means them) and reads bodies up to `max_body` bytes.
+pub fn http_client(max_body: usize) -> Result[pool.Client, String] uses fs {
+    let c = pool.system()?
+    let mut lim = http.limits()
+    lim.max_body = max_body
+    Ok(c.with_max_redirects(0).with_limits(lim))
+}
+
+/// A client for plain-HTTP endpoints only (IMDS, container credentials, local test servers).
+pub fn plain_client() -> pool.Client { pool.new().with_max_redirects(0) }
+
+pub fn signing(creds: identity.Credentials, region: String, service: String) -> Signing {
+    Signing(creds, region, service, false, List.new())
+}
+
+pub fn outgoing(method: str, url: String) -> Outgoing { Outgoing(String.from(method), url, List.new(), List.new()) }
+
+pub fn header(name: str, value: List[u8]) -> http.Header { http.Header(sys.lit(name), value) }
+
+/// The URL's parts: whether it is https, the Host header's value, and the request target.
+pub fn split_url(url: String) -> Result[(bool, List[u8], List[u8]), Error] {
+    match secure.parse_url(url.bytes()) {
+        Ok(u) => {
+            let dflt = if u.secure { 443 } else { 80 }
+            Ok((u.secure, client.host_header_for(u.host, u.port, dflt), u.target))
+        }
+        Err(e) => {
+            let mut m = String.from("bad endpoint URL `")
+            m.append(url.copy())
+            m.push_str("`: ")
+            m.append(e)
+            Err(BadUrl(m))
+        }
+    }
+}
+
+/// The request with `Host`, and with `X-Amz-Date`, the session token and `Authorization` when
+/// `sign` is given, signed at `now`.
+pub fn signed(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result[Outgoing, Error] {
+    let (_, host, target) = split_url(o.url.copy())?
+    let mut hs: List[http.Header] = List.new()
+    hs.push(header("Host", host))
+    for h in o.headers {
+        if !http.eq_ci_s(h.name, "host") { hs.push(h.copy()) }
+    }
+    match sign {
+        None => {
+            let mut out = o.copy()
+            out.headers = hs
+            Ok(out)
+        }
+        Some(sg) => {
+            let (path, query) = match bytes.find_byte(target, 63, 0) {
+                Some(k) => (bytes.slice(target, 0, k), bytes.slice(target, k + 1, target.len()))
+                None => (target.copy(), List.new())
+            }
+            let mut sh: List[sigv4.Header] = List.new()
+            for h in hs { sh.push(sigv4.Header(h.name.copy(), h.value.copy())) }
+            let req = sigv4.Request(o.method.bytes(), path, query, sh, o.body.copy())
+            let mut p = sigv4.params(sg.creds.access_key_id.bytes(), sg.creds.secret_access_key.bytes(), identity.token_bytes(sg.creds), sg.region.bytes(), sg.service.bytes(), now)
+            if sg.s3 { p = sigv4.for_s3(p) }
+            if sg.payload_hash.len() > 0 { p.payload_hash = sg.payload_hash.copy() }
+            let s = sigv4.sign(req, p)
+            let mut out = o.copy()
+            out.headers = List.new()
+            for h in s.request.headers { out.headers.push(http.Header(h.name.copy(), h.value.copy())) }
+            Ok(out)
+        }
+    }
+}
+
+/// Signs `o` (when `sign` is given) and sends it before `timeout`. Any status is an Ok.
+pub fn send(c: pool.Client, o: Outgoing, sign: Option[Signing], timeout: time.Duration) -> Result[http.Response, Error] uses net, io, clock, threads {
+    let s = signed(o, sign, time.now_utc())?
+    let mut call = pool.call("GET", s.url.bytes()).with_timeout(timeout).with_max_redirects(0)
+    call.method = s.method.bytes()
+    for h in s.headers { call.headers.push(h.copy()) }
+    call.body = s.body.copy()
+    match c.send(call) {
+        Ok(r) => Ok(r)
+        Err(e) => Err(Transport(e))
+    }
+}

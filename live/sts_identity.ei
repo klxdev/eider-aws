@@ -1,0 +1,59 @@
+// Live check, not run by scripts/test.sh: resolves credentials with the default chain
+// (set AWS_PROFILE) and calls STS GetCallerIdentity. Prints the account and ARN, never keys.
+import core.sys
+import std.bytes
+import std.time
+import aws.config
+import aws.credentials
+import aws.transport
+import aws.xml
+
+fn main() uses io, fs, net, clock, threads {
+    let e = config.load()
+    let p = match credentials.default_chain(e) {
+        Ok(x) => x
+        Err(m) => { print("provider: {m}"); return }
+    }
+    let c = match credentials.resolve(p) {
+        Ok(x) => x
+        Err(m) => { print("credentials: {m}"); return }
+    }
+    let src = c.source.copy()
+    print("credentials from {src}")
+    let client = match transport.http_client(1048576) {
+        Ok(x) => x
+        Err(m) => { print("client: {m}"); return }
+    }
+    let mut o = transport.outgoing("POST", credentials.sts_url(e))
+    o.headers.push(transport.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8")))
+    o.body = sys.lit("Action=GetCallerIdentity&Version=2011-06-15")
+    let region = config.region(e).unwrap_or(String.from("us-east-1"))
+    match transport.send(client, o, Some(transport.signing(c, region, String.from("sts"))), time_s()) {
+        Ok(r) => {
+            let st = r.status
+            print("status {st}")
+            match xml.parse(r.body) {
+                Ok(d) => {
+                    let root = xml.root(d)
+                    match xml.path(d, root, "GetCallerIdentityResult/Arn") {
+                        Some(a) => {
+                            let t = String.from_bytes(xml.text(d, a)).unwrap()
+                            print("arn {t}")
+                        }
+                        None => {
+                            let t = String.from_bytes(r.body).unwrap()
+                            print("body {t}")
+                        }
+                    }
+                }
+                Err(_) => print("not XML")
+            }
+        }
+        Err(er) => {
+            let t = transport.error_text(er)
+            print("send: {t}")
+        }
+    }
+}
+
+fn time_s() -> time.Duration { time.seconds(10) }

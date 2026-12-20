@@ -1,0 +1,81 @@
+import core.sys
+import std.bytes
+import std.io
+import aws.config
+
+fn show_files(f: config.Files) uses io {
+    for p in f.profiles { show("profile", p) }
+    for p in f.sso_sessions { show("sso-session", p) }
+    for p in f.services { show("services", p) }
+}
+
+fn show(kind: str, p: config.Section) uses io {
+    print("{kind} [{p.name}]")
+    for x in p.props {
+        print("  {x.key} = [{x.value}]")
+        for y in x.sub { print("    {y.key} = [{y.value}]") }
+    }
+}
+
+fn warnings(w: List[config.Warning]) uses io {
+    for x in w { print("  warning line {x.line}: {x.msg}") }
+}
+
+fn vars(kv: List[(str, str)]) -> Map[String, String] {
+    let mut m: Map[String, String] = Map.new()
+    for (k, v) in kv { m.insert(String.from(k), String.from(v)) }
+    m
+}
+
+fn opt(o: Option[String]) -> String {
+    match o {
+        Some(v) => v
+        None => String.from("(none)")
+    }
+}
+
+fn say(label: str, v: String) uses io { print("{label} [{v}]") }
+
+fn main() uses io {
+    let cfg = "# comment\n; another\n[default]\nregion = us-west-2   # inline\noutput=json\n\n[profile dev]\nregion = eu-west-1\nrole_arn = arn:aws:iam::1:role/R\nsource_profile = base\ns3 =\n  max_concurrent_requests = 20 ; note\n  addressing_style = path\nnote = first\n  second line\n\n[profile  spaced ]\nk = v\n[sso-session corp]\nsso_region = us-east-1\nsso_start_url = https://corp.awsapps.com/start\n[services local]\ndynamodb =\n  endpoint_url = http://localhost:8000\n[nonsense]\nx = y\n[profile bad name]\nx = y\n[profile dev]\nregion = eu-central-1\nKEY_Upper = 1\nurl=https://a.example/x#frag\n"
+    let (f, w) = config.parse_config(sys.lit(cfg))
+    show_files(f)
+    warnings(w)
+    print("--")
+    let creds = "[default]\naws_access_key_id=AKID\naws_secret_access_key = SECRET\n[profile x]\na = b\n[dev]\naws_access_key_id = DEVKEY\naws_secret_access_key = DEVSECRET\n  continued\nregion = ap-south-1\n"
+    let (k, w2) = config.parse_credentials(sys.lit(creds))
+    show_files(k)
+    warnings(w2)
+    print("--")
+    // [profile default] wins over [default]
+    let (f3, w3) = config.parse_config(sys.lit("[default]\nregion = a\n[profile default]\nregion = b\n"))
+    show_files(f3)
+    warnings(w3)
+    print("--")
+    // settings
+    let e = config.env_of(vars(List[("AWS_PROFILE", "dev"), ("HOME", "/home/u")]), sys.lit(cfg), sys.lit(creds))
+    let p = config.profile(e)
+    print("profile {p.name}: {config.keys(p).len()} keys")
+    print("region {opt(config.region(e))}")
+    say("key", opt(config.get(p, "aws_access_key_id")))
+    say("secret", opt(config.get(p, "aws_secret_access_key")))
+    say("s3 style", opt(config.get_sub(p, "s3", "addressing_style")))
+    print("max attempts {config.max_attempts(e)} mode {config.retry_mode(e)}")
+    let e2 = config.env_of(vars(List[("AWS_REGION", "us-east-2"), ("AWS_DEFAULT_REGION", "x"), ("AWS_MAX_ATTEMPTS", "5"), ("AWS_USE_FIPS_ENDPOINT", "true")]), sys.lit(cfg), List.new())
+    print("region {opt(config.region(e2))} attempts {config.max_attempts(e2)} fips {config.use_fips(e2)} dual {config.use_dual_stack(e2)}")
+    print("default region {opt(config.region(config.env_of(vars(List.new()), sys.lit(cfg), List.new())))}")
+    // endpoint URLs
+    let svc = "[profile local]\nservices = local\nendpoint_url = http://profile-wide\n[services local]\ndynamodb =\n  endpoint_url = http://localhost:8000\nsecrets_manager =\n  endpoint_url = http://sm:1\n"
+    let e3 = config.env_of(vars(List[("AWS_PROFILE", "local")]), sys.lit(svc), List.new())
+    say("ddb", opt(config.endpoint_url(e3, "DynamoDB")))
+    say("sm", opt(config.endpoint_url(e3, "Secrets Manager")))
+    say("sqs", opt(config.endpoint_url(e3, "SQS")))
+    let e4 = config.env_of(vars(List[("AWS_PROFILE", "local"), ("AWS_ENDPOINT_URL", "http://global"), ("AWS_ENDPOINT_URL_DYNAMODB", "http://env-ddb")]), sys.lit(svc), List.new())
+    say("ddb", opt(config.endpoint_url(e4, "DynamoDB")))
+    say("sqs", opt(config.endpoint_url(e4, "SQS")))
+    let e5 = config.env_of(vars(List[("AWS_PROFILE", "local"), ("AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "true")]), sys.lit(svc), List.new())
+    say("ignored", opt(config.endpoint_url(e5, "DynamoDB")))
+    say("env id", config.env_service_id("Secrets Manager"))
+    say("profile id", config.profile_service_id("CloudWatch Logs"))
+    say("path", String.from_bytes(config.path_of(e, String.from("~/.aws/x"))).unwrap())
+}

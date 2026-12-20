@@ -1,0 +1,57 @@
+profile [dev]
+  region = [eu-central-1]
+  role_arn = [arn:aws:iam::1:role/R]
+  source_profile = [base]
+  s3 = []
+    max_concurrent_requests = [20]
+    addressing_style = [path]
+  note = [first
+second line]
+  key_upper = [1]
+  url = [https://a.example/x#frag]
+profile [spaced]
+  k = [v]
+profile [default]
+  region = [us-west-2]
+  output = [json]
+sso-session [corp]
+  sso_region = [us-east-1]
+  sso_start_url = [https://corp.awsapps.com/start]
+services [local]
+  dynamodb = []
+    endpoint_url = [http://localhost:8000]
+  warning line 25: a config file section must be [default], [profile name], [sso-session name] or [services name]: ignored
+  warning line 27: a section name can't be empty or contain white space: ignored
+--
+profile [default]
+  aws_access_key_id = [AKID]
+  aws_secret_access_key = [SECRET]
+profile [dev]
+  aws_access_key_id = [DEVKEY]
+  aws_secret_access_key = [DEVSECRET
+continued]
+  region = [ap-south-1]
+  warning line 4: [profile name] is for the config file; the credentials file uses [name]: ignored
+--
+profile [default]
+  region = [b]
+  warning line 0: both [default] and [profile default]: [default] is ignored
+--
+profile dev: 9 keys
+region ap-south-1
+key [DEVKEY]
+secret [DEVSECRET
+continued]
+s3 style [path]
+max attempts 3 mode standard
+region us-east-2 attempts 5 fips true dual false
+default region us-west-2
+ddb [http://localhost:8000]
+sm [http://sm:1]
+sqs [http://profile-wide]
+ddb [http://env-ddb]
+sqs [http://global]
+ignored [(none)]
+env id [SECRETS_MANAGER]
+profile id [cloudwatch_logs]
+path [/home/u/.aws/x]

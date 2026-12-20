@@ -1,0 +1,620 @@
+//! aws.config: the shared AWS configuration, as every AWS SDK reads it (#4).
+//!
+//! - **Files**: `parse_config(text)` and `parse_credentials(text)` read the shared config file
+//!   (`~/.aws/config`: `[default]`, `[profile name]`, `[sso-session name]`, `[services name]`)
+//!   and the shared credentials file (`~/.aws/credentials`: `[name]`), with comments (`#`, `;`),
+//!   continuation lines and sub-properties (`s3 =` followed by indented `key = value` lines).
+//!   Property names are case-insensitive (kept lowercase). A profile that appears twice is
+//!   merged, later values winning; `[profile default]` wins over `[default]` in the config file.
+//! - **The environment**: an `Env` holds the environment variables the SDK reads and the two
+//!   files' contents. `load()` makes one from the process (it reads `AWS_*` variables and the
+//!   files; a missing file is no error); `env_of(vars, config, credentials)` makes one from
+//!   values, for tests and for programs that configure themselves.
+//! - **Settings**: `profile(e)` is the selected profile (`AWS_PROFILE`, else `default`), the
+//!   credentials file's properties over the config file's. `region`, `endpoint_url`,
+//!   `max_attempts`, `retry_mode`, `use_fips`, `use_dual_stack` resolve a setting the standard
+//!   way: environment variable, then profile, then default.
+//!
+//! Pure but for `load`, which `uses io, fs`.
+
+import core.sys
+import std.bytes
+import std.env
+import std.fs
+import std.sort
+
+/// One property: `key = value`, or `key =` followed by indented sub-properties.
+pub type Prop = { key: String, value: String, sub: List[Prop] }
+
+/// A named section: a profile, an sso-session or a services section.
+pub type Section = { name: String, props: List[Prop] }
+
+/// What a config or credentials file holds.
+pub type Files = { profiles: List[Section], sso_sessions: List[Section], services: List[Section] }
+
+/// What a file had wrong: ignored lines (the SDKs warn and go on), with their line numbers.
+pub type Warning = { line: u32, msg: String }
+
+/// The environment variables the SDK reads, and the shared files' contents.
+pub type Env = { vars: Map[String, String], config: Files, credentials: Files, warnings: List[Warning] }
+
+// ------------------------------------------------------------------ parsing
+
+fn s(t: List[u8]) -> String {
+    match String.from_bytes(t) {
+        Ok(x) => x
+        Err(_) => {
+            // not UTF-8 (or a NUL): keep the ASCII bytes
+            let mut out = String.from("")
+            for c in t {
+                if c > 0 && c < 128 { out.push_byte(c) }
+            }
+            out
+        }
+    }
+}
+
+fn lower(t: List[u8]) -> List[u8] {
+    let mut out: List[u8] = List.new()
+    for c in t {
+        if c >= 65 && c <= 90 { out.push(c + 32) } else { out.push(c) }
+    }
+    out
+}
+
+fn is_ws(c: u8) -> bool { c == 32 || c == 9 || c == 13 }
+
+fn trim(t: List[u8]) -> List[u8] {
+    let mut a: usize = 0
+    let mut b = t.len()
+    while a < b && is_ws(t[a]) { a += 1 }
+    while b > a && is_ws(t[b - 1]) { b -= 1 }
+    bytes.slice(t, a, b)
+}
+
+/// `t` up to a `#` or `;` that starts it or follows white space.
+fn strip_comment(t: List[u8]) -> List[u8] {
+    for i in 0..t.len() {
+        let c = t[i]
+        if (c == 35 || c == 59) && (i == 0 || is_ws(t[i - 1])) { return bytes.slice(t, 0, i) }
+    }
+    t.copy()
+}
+
+fn find_section(xs: List[Section], name: String) -> Option[usize] {
+    for i in 0..xs.len() {
+        if xs[i].name == name { return Some(i) }
+    }
+    None
+}
+
+fn set_prop(inout props: List[Prop], p: Prop) {
+    for i in 0..props.len() {
+        if props[i].key == p.key {
+            props[i] = p
+            return
+        }
+    }
+    props.push(p)
+}
+
+type Kind = | Skip | Profile | SsoSession | Services
+
+type Cur = { kind: Kind, idx: usize, prop: Option[usize] }
+
+fn sections_of(f: Files, k: Kind) -> List[Section] {
+    match k {
+        SsoSession => f.sso_sessions.copy()
+        Services => f.services.copy()
+        _ => f.profiles.copy()
+    }
+}
+
+fn put_sections(inout f: Files, k: Kind, xs: List[Section]) {
+    match k {
+        SsoSession => { f.sso_sessions = xs }
+        Services => { f.services = xs }
+        Profile => { f.profiles = xs }
+        Skip => {}
+    }
+}
+
+fn parse(text: List[u8], is_config: bool, inout warnings: List[Warning]) -> Files {
+    let mut f = Files(List.new(), List.new(), List.new())
+    let mut cur = Cur(Skip, 0, None)
+    // `[default]` in the config file, to give way to `[profile default]`
+    let mut plain_default: List[Prop] = List.new()
+    let mut has_profile_default = false
+    let mut n: u32 = 0
+    for raw in bytes.split(text, 10) {
+        n += 1
+        let line = raw.copy()
+        let t = trim(line)
+        if t.len() == 0 || t[0] == 35 || t[0] == 59 { continue }
+        let starts_blank = line.len() > 0 && (line[0] == 32 || line[0] == 9)
+        if t[0] == 91 {
+            // a section header: [name], comments after the closing bracket
+            match bytes.find_byte(t, 93, 0) {
+                None => {
+                    warnings.push(Warning(n, String.from("section header without `]`: ignored, with its properties")))
+                    cur = Cur(Skip, 0, None)
+                }
+                Some(close) => {
+                    let rest = trim(strip_comment(bytes.slice(t, close + 1, t.len())))
+                    let inner = trim(bytes.slice(t, 1, close))
+                    if rest.len() > 0 || inner.len() == 0 {
+                        warnings.push(Warning(n, String.from("malformed section header: ignored, with its properties")))
+                        cur = Cur(Skip, 0, None)
+                        continue
+                    }
+                    let mut kind = Skip
+                    let mut name: List[u8] = List.new()
+                    let mut is_plain_default = false
+                    let words = bytes.split(inner, 32)
+                    if is_config {
+                        if bytes.eq(inner, sys.lit("default")) {
+                            kind = Profile
+                            name = sys.lit("default")
+                            is_plain_default = true
+                        } else if bytes.starts_with(inner, sys.lit("profile ")) || bytes.starts_with(inner, sys.lit("profile\t")) {
+                            kind = Profile
+                            name = trim(bytes.slice(inner, 8, inner.len()))
+                            if bytes.eq(name, sys.lit("default")) { has_profile_default = true }
+                        } else if bytes.starts_with(inner, sys.lit("sso-session ")) {
+                            kind = SsoSession
+                            name = trim(bytes.slice(inner, 12, inner.len()))
+                        } else if bytes.starts_with(inner, sys.lit("services ")) {
+                            kind = Services
+                            name = trim(bytes.slice(inner, 9, inner.len()))
+                        } else {
+                            warnings.push(Warning(n, String.from("a config file section must be [default], [profile name], [sso-session name] or [services name]: ignored")))
+                        }
+                    } else {
+                        if bytes.starts_with(inner, sys.lit("profile ")) {
+                            warnings.push(Warning(n, String.from("[profile name] is for the config file; the credentials file uses [name]: ignored")))
+                        } else {
+                            kind = Profile
+                            name = inner.copy()
+                        }
+                    }
+                    if name.len() == 0 || bytes.find_byte(name, 32, 0).is_some() || bytes.find_byte(name, 9, 0).is_some() {
+                        if kind != Skip { warnings.push(Warning(n, String.from("a section name can't be empty or contain white space: ignored"))) }
+                        kind = Skip
+                    }
+                    let _w = words
+                    if kind == Skip {
+                        cur = Cur(Skip, 0, None)
+                    } else if is_plain_default {
+                        // collected apart; merged at the end unless [profile default] exists
+                        cur = Cur(Skip, 1, None)
+                    } else {
+                        let mut xs = sections_of(f, kind)
+                        let nm = s(name)
+                        let idx = match find_section(xs, nm.copy()) {
+                            Some(i) => i
+                            None => {
+                                xs.push(Section(nm, List.new()))
+                                xs.len() - 1
+                            }
+                        }
+                        put_sections(inout f, kind, xs)
+                        cur = Cur(kind, idx, None)
+                    }
+                }
+            }
+            continue
+        }
+        let in_plain_default = cur.kind == Skip && cur.idx == 1
+        if cur.kind == Skip && !in_plain_default { continue }
+        if starts_blank {
+            // a continuation: of the last property's value, or a sub-property of it
+            let mut props = if in_plain_default { plain_default.copy() } else { sections_of(f, cur.kind)[cur.idx].props.copy() }
+            match cur.prop {
+                None => {
+                    warnings.push(Warning(n, String.from("a continuation line with no property before it: ignored")))
+                }
+                Some(pi) => {
+                    let mut p = props[pi].copy()
+                    if p.value.is_empty() || p.sub.len() > 0 {
+                        let body = trim(strip_comment(t))
+                        match bytes.find_byte(body, 61, 0) {
+                            Some(k) => {
+                                let key = lower(trim(bytes.slice(body, 0, k)))
+                                let val = trim(bytes.slice(body, k + 1, body.len()))
+                                if key.len() == 0 {
+                                    warnings.push(Warning(n, String.from("a sub-property without a name: ignored")))
+                                } else {
+                                    set_prop(inout p.sub, Prop(s(key), s(val), List.new()))
+                                }
+                            }
+                            None => warnings.push(Warning(n, String.from("a sub-property must be `name = value`: ignored")))
+                        }
+                    } else {
+                        p.value.push_byte(10)
+                        p.value.append(s(t))
+                    }
+                    props[pi] = p
+                }
+            }
+            if in_plain_default {
+                plain_default = props
+            } else {
+                let mut xs = sections_of(f, cur.kind)
+                xs[cur.idx].props = props
+                put_sections(inout f, cur.kind, xs)
+            }
+            continue
+        }
+        let body = strip_comment(t)
+        match bytes.find_byte(body, 61, 0) {
+            None => {
+                warnings.push(Warning(n, String.from("a property must be `name = value`: ignored")))
+            }
+            Some(k) => {
+                let key = lower(trim(bytes.slice(body, 0, k)))
+                let val = trim(bytes.slice(body, k + 1, body.len()))
+                if key.len() == 0 {
+                    warnings.push(Warning(n, String.from("a property without a name: ignored")))
+                    continue
+                }
+                let mut props = if in_plain_default { plain_default.copy() } else { sections_of(f, cur.kind)[cur.idx].props.copy() }
+                set_prop(inout props, Prop(s(key.copy()), s(val), List.new()))
+                let mut pi: usize = 0
+                for i in 0..props.len() {
+                    if bytes.eq(props[i].key.bytes(), key) { pi = i }
+                }
+                cur.prop = Some(pi)
+                if in_plain_default {
+                    plain_default = props
+                } else {
+                    let mut xs = sections_of(f, cur.kind)
+                    xs[cur.idx].props = props
+                    put_sections(inout f, cur.kind, xs)
+                }
+            }
+        }
+    }
+    if is_config && !has_profile_default && plain_default.len() > 0 {
+        let mut xs = f.profiles.copy()
+        match find_section(xs, String.from("default")) {
+            Some(i) => {
+                for p in plain_default { set_prop(inout xs[i].props, p) }
+            }
+            None => xs.push(Section(String.from("default"), plain_default.copy()))
+        }
+        f.profiles = xs
+    } else if is_config && has_profile_default && plain_default.len() > 0 {
+        warnings.push(Warning(0, String.from("both [default] and [profile default]: [default] is ignored")))
+    }
+    // an empty [default] header with [profile default] absent still names a profile
+    f
+}
+
+/// Reads a shared config file.
+pub fn parse_config(text: List[u8]) -> (Files, List[Warning]) {
+    let mut w: List[Warning] = List.new()
+    let f = parse(text, true, inout w)
+    (f, w)
+}
+
+/// Reads a shared credentials file.
+pub fn parse_credentials(text: List[u8]) -> (Files, List[Warning]) {
+    let mut w: List[Warning] = List.new()
+    let f = parse(text, false, inout w)
+    (f, w)
+}
+
+// ------------------------------------------------------------------ the environment
+
+/// The environment variables `load` reads (and `AWS_ENDPOINT_URL_<SERVICE>` for every service
+/// of `service_ids()`).
+pub fn vars_read() -> List[str] {
+    List[
+    "AWS_PROFILE", "AWS_DEFAULT_PROFILE", "AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE", "HOME", "USERPROFILE",
+    "AWS_REGION", "AWS_DEFAULT_REGION",
+    "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_ACCOUNT_ID", "AWS_CREDENTIAL_EXPIRATION",
+    "AWS_ROLE_ARN", "AWS_ROLE_SESSION_NAME", "AWS_WEB_IDENTITY_TOKEN_FILE",
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", "AWS_CONTAINER_CREDENTIALS_FULL_URI", "AWS_CONTAINER_AUTHORIZATION_TOKEN", "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE",
+    "AWS_EC2_METADATA_DISABLED", "AWS_EC2_METADATA_SERVICE_ENDPOINT", "AWS_EC2_METADATA_SERVICE_ENDPOINT_MODE", "AWS_EC2_METADATA_V1_DISABLED",
+    "AWS_ENDPOINT_URL", "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS",
+    "AWS_MAX_ATTEMPTS", "AWS_RETRY_MODE", "AWS_USE_FIPS_ENDPOINT", "AWS_USE_DUALSTACK_ENDPOINT",
+    "AWS_STS_REGIONAL_ENDPOINTS", "AWS_SDK_UA_APP_ID", "AWS_LAMBDA_FUNCTION_NAME", "AWS_EXECUTION_ENV",
+    "AWS_LAMBDA_RUNTIME_API", "_HANDLER", "LAMBDA_TASK_ROOT", "_X_AMZN_TRACE_ID",
+    ]
+}
+
+/// The services whose `AWS_ENDPOINT_URL_<ID>` variable `load` reads (their service ids, upper
+/// case with `_` for spaces).
+pub fn service_ids() -> List[str] {
+    List[
+    "STS", "DYNAMODB", "SQS", "SECRETS_MANAGER", "SSM", "KMS", "CLOUDWATCH_LOGS", "LAMBDA", "EVENTBRIDGE", "SNS", "S3",
+    ]
+}
+
+fn files_or_empty(r: Result[List[u8], String]) -> List[u8] {
+    match r {
+        Ok(b) => b
+        Err(_) => List.new()
+    }
+}
+
+/// `~/` at the start of `p` with the home directory.
+fn expand_home(p: String, vars: Map[String, String]) -> List[u8] {
+    let b = p.bytes()
+    if bytes.starts_with(b, sys.lit("~/")) || bytes.eq(b, sys.lit("~")) {
+        let home = match vars.get(String.from("HOME")) {
+            Some(h) => h
+            None => match vars.get(String.from("USERPROFILE")) {
+                Some(h) => h
+                None => String.from("")
+            }
+        }
+        let mut out = home.bytes()
+        bytes.append(inout out, bytes.slice(b, 1, b.len()))
+        return out
+    }
+    b
+}
+
+/// An Env from variables and the two files' texts.
+pub fn env_of(vars: Map[String, String], config_text: List[u8], credentials_text: List[u8]) -> Env {
+    let (c, w1) = parse_config(config_text)
+    let (k, w2) = parse_credentials(credentials_text)
+    let mut w = w1.copy()
+    for x in w2 { w.push(x) }
+    Env(vars, c, k, w)
+}
+
+/// An Env with these variables and no files.
+pub fn vars_only(vars: Map[String, String]) -> Env {
+    env_of(vars, List.new(), List.new())
+}
+
+/// The process's environment: the variables of `vars_read()` and `service_ids()` that are set, and the
+/// shared files (`AWS_CONFIG_FILE`, else `~/.aws/config`; `AWS_SHARED_CREDENTIALS_FILE`, else
+/// `~/.aws/credentials`). A file that can't be read counts as empty.
+pub fn load() -> Env uses io, fs {
+    let mut vars: Map[String, String] = Map.new()
+    for v in vars_read() {
+        match env.get(sys.lit(v)) {
+            Some(x) => vars.insert(String.from(v), s(x))
+            None => {}
+        }
+    }
+    for id in service_ids() {
+        let mut name = String.from("AWS_ENDPOINT_URL_")
+        name.push_str(id)
+        match env.get(name.bytes()) {
+            Some(x) => vars.insert(name, s(x))
+            None => {}
+        }
+    }
+    let cfg_path = expand_home(var_or(vars, "AWS_CONFIG_FILE", "~/.aws/config"), vars)
+    let cred_path = expand_home(var_or(vars, "AWS_SHARED_CREDENTIALS_FILE", "~/.aws/credentials"), vars)
+    env_of(vars, files_or_empty(fs.read(cfg_path)), files_or_empty(fs.read(cred_path)))
+}
+
+/// The path of a file named by a setting, `~` expanded.
+pub fn path_of(e: Env, p: String) -> List[u8] { expand_home(p, e.vars) }
+
+fn var_or(vars: Map[String, String], name: str, dflt: str) -> String {
+    match vars.get(String.from(name)) {
+        Some(v) => {
+            if v.is_empty() { return String.from(dflt) }
+            v
+        }
+        None => String.from(dflt)
+    }
+}
+
+/// An environment variable, when it is set and not empty.
+pub fn var(e: Env, name: str) -> Option[String] {
+    match e.vars.get(String.from(name)) {
+        Some(v) => {
+            if v.is_empty() { return None }
+            Some(v)
+        }
+        None => None
+    }
+}
+
+// ------------------------------------------------------------------ profiles
+
+/// The selected profile's name: `AWS_PROFILE`, else `default`.
+pub fn profile_name(e: Env) -> String {
+    match var(e, "AWS_PROFILE") {
+        Some(p) => p
+        None => String.from("default")
+    }
+}
+
+/// The profile named `name`: the config file's properties with the credentials file's over
+/// them. None when neither file has it.
+pub fn profile_named(e: Env, name: String) -> Option[Section] {
+    let a = find_section(e.config.profiles, name.copy())
+    let b = find_section(e.credentials.profiles, name.copy())
+    if a.is_none() && b.is_none() { return None }
+    let mut props: List[Prop] = List.new()
+    match a {
+        Some(i) => { props = e.config.profiles[i].props.copy() }
+        None => {}
+    }
+    match b {
+        Some(i) => {
+            for p in e.credentials.profiles[i].props { set_prop(inout props, p) }
+        }
+        None => {}
+    }
+    Some(Section(name, props))
+}
+
+/// The selected profile (an empty one when the files don't have it).
+pub fn profile(e: Env) -> Section {
+    let n = profile_name(e)
+    match profile_named(e, n.copy()) {
+        Some(p) => p
+        None => Section(n, List.new())
+    }
+}
+
+/// A property of a section, when it is set and not empty.
+pub fn get(p: Section, key: str) -> Option[String] {
+    let k = String.from(key)
+    for x in p.props {
+        if x.key == k {
+            if x.value.is_empty() { return None }
+            return Some(x.value.copy())
+        }
+    }
+    None
+}
+
+/// A sub-property (`s3 =` then `  key = value`).
+pub fn get_sub(p: Section, key: str, sub: str) -> Option[String] {
+    let k = String.from(key)
+    let sk = String.from(sub)
+    for x in p.props {
+        if x.key == k {
+            for y in x.sub {
+                if y.key == sk && !y.value.is_empty() { return Some(y.value.copy()) }
+            }
+        }
+    }
+    None
+}
+
+/// The sso-session section named `name`.
+pub fn sso_session(e: Env, name: String) -> Option[Section] {
+    match find_section(e.config.sso_sessions, name) {
+        Some(i) => Some(e.config.sso_sessions[i].copy())
+        None => None
+    }
+}
+
+// ------------------------------------------------------------------ settings
+
+fn env_or_profile(e: Env, var_name: str, key: str) -> Option[String] {
+    match var(e, var_name) {
+        Some(v) => Some(v)
+        None => get(profile(e), key)
+    }
+}
+
+/// The region: `AWS_REGION`, `AWS_DEFAULT_REGION`, then the profile's `region`. (On EC2 the
+/// instance's region comes from IMDS: aws.credentials.imds_region.)
+pub fn region(e: Env) -> Option[String] {
+    match var(e, "AWS_REGION") {
+        Some(r) => Some(r)
+        None => env_or_profile(e, "AWS_DEFAULT_REGION", "region")
+    }
+}
+
+fn truthy(v: Option[String]) -> bool {
+    match v {
+        Some(x) => {
+            let b = lower(x.bytes())
+            bytes.eq(b, sys.lit("true")) || bytes.eq(b, sys.lit("1"))
+        }
+        None => false
+    }
+}
+
+/// `AWS_USE_FIPS_ENDPOINT`, then the profile's `use_fips_endpoint`.
+pub fn use_fips(e: Env) -> bool { truthy(env_or_profile(e, "AWS_USE_FIPS_ENDPOINT", "use_fips_endpoint")) }
+
+/// `AWS_USE_DUALSTACK_ENDPOINT`, then the profile's `use_dualstack_endpoint`.
+pub fn use_dual_stack(e: Env) -> bool { truthy(env_or_profile(e, "AWS_USE_DUALSTACK_ENDPOINT", "use_dualstack_endpoint")) }
+
+/// `AWS_MAX_ATTEMPTS`, then the profile's `max_attempts`, else 3 (attempts, the first included;
+/// at least 1).
+pub fn max_attempts(e: Env) -> u32 {
+    match env_or_profile(e, "AWS_MAX_ATTEMPTS", "max_attempts") {
+        Some(v) => match bytes.parse_u64(v.bytes()) {
+            Some(n) => {
+                if n < 1 { return 1 }
+                if n > 100 { return 100 }
+                n as u32
+            }
+            None => 3
+        }
+        None => 3
+    }
+}
+
+/// `AWS_RETRY_MODE`, then the profile's `retry_mode`: `standard` (the default), `adaptive` or
+/// `legacy` (both treated as standard here).
+pub fn retry_mode(e: Env) -> String {
+    match env_or_profile(e, "AWS_RETRY_MODE", "retry_mode") {
+        Some(v) => v
+        None => String.from("standard")
+    }
+}
+
+/// The service id as the environment variable names it: upper case, `_` for spaces and `-`.
+pub fn env_service_id(service_id: str) -> String {
+    let mut out = String.from("")
+    for c in sys.lit(service_id) {
+        if c == 32 || c == 45 {
+            out.push_byte(95)
+        } else if c >= 97 && c <= 122 {
+            out.push_byte(c - 32)
+        } else {
+            out.push_byte(c)
+        }
+    }
+    out
+}
+
+/// The service id as a `[services]` section's key names it: lower case, `_` for spaces and `-`.
+pub fn profile_service_id(service_id: str) -> String {
+    let up = env_service_id(service_id)
+    s(lower(up.bytes()))
+}
+
+/// A configured endpoint URL for the service `service_id` (as the model names it, e.g.
+/// "DynamoDB", "Secrets Manager"), in the standard order: `AWS_ENDPOINT_URL_<SERVICE>`,
+/// `AWS_ENDPOINT_URL`, the `[services]` section the profile names, the profile's
+/// `endpoint_url`. None when there is none or `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS` (or the
+/// profile's `ignore_configured_endpoint_urls`) is true.
+pub fn endpoint_url(e: Env, service_id: str) -> Option[String] {
+    if truthy(env_or_profile(e, "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "ignore_configured_endpoint_urls")) { return None }
+    let mut name = String.from("AWS_ENDPOINT_URL_")
+    name.append(env_service_id(service_id))
+    match e.vars.get(name) {
+        Some(v) => {
+            if !v.is_empty() { return Some(v) }
+        }
+        None => {}
+    }
+    match var(e, "AWS_ENDPOINT_URL") {
+        Some(v) => return Some(v)
+        None => {}
+    }
+    let p = profile(e)
+    match get(p, "services") {
+        Some(sec) => {
+            match find_section(e.config.services, sec) {
+                Some(i) => {
+                    let svc = profile_service_id(service_id)
+                    for x in e.config.services[i].props {
+                        if x.key == svc {
+                            for y in x.sub {
+                                if y.key == String.from("endpoint_url") && !y.value.is_empty() { return Some(y.value.copy()) }
+                            }
+                        }
+                    }
+                }
+                None => {}
+            }
+        }
+        None => {}
+    }
+    get(p, "endpoint_url")
+}
+
+/// The property names of a section, sorted (for tests and diagnostics).
+pub fn keys(p: Section) -> List[String] {
+    let mut ks: List[String] = List.new()
+    for x in p.props { ks.push(x.key.copy()) }
+    sort.sort(ks)
+}
