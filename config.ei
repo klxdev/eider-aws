@@ -551,9 +551,11 @@ pub fn retry_mode(e: Env) -> String {
 }
 
 /// The service id as the environment variable names it: upper case, `_` for spaces and `-`.
-pub fn env_service_id(service_id: str) -> String {
+pub fn env_service_id(service_id: str) -> String { env_id(sys.lit(service_id)) }
+
+fn env_id(service_id: List[u8]) -> String {
     let mut out = String.from("")
-    for c in sys.lit(service_id) {
+    for c in service_id {
         if c == 32 || c == 45 {
             out.push_byte(95)
         } else if c >= 97 && c <= 122 {
@@ -566,8 +568,10 @@ pub fn env_service_id(service_id: str) -> String {
 }
 
 /// The service id as a `[services]` section's key names it: lower case, `_` for spaces and `-`.
-pub fn profile_service_id(service_id: str) -> String {
-    let up = env_service_id(service_id)
+pub fn profile_service_id(service_id: str) -> String { profile_id(sys.lit(service_id)) }
+
+fn profile_id(service_id: List[u8]) -> String {
+    let up = env_id(service_id)
     s(lower(up.bytes()))
 }
 
@@ -576,10 +580,13 @@ pub fn profile_service_id(service_id: str) -> String {
 /// `AWS_ENDPOINT_URL`, the `[services]` section the profile names, the profile's
 /// `endpoint_url`. None when there is none or `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS` (or the
 /// profile's `ignore_configured_endpoint_urls`) is true.
-pub fn endpoint_url(e: Env, service_id: str) -> Option[String] {
+pub fn endpoint_url(e: Env, service_id: str) -> Option[String] { endpoint_url_of(e, sys.lit(service_id)) }
+
+/// `endpoint_url` with the service id as bytes.
+pub fn endpoint_url_of(e: Env, service_id: List[u8]) -> Option[String] {
     if truthy(env_or_profile(e, "AWS_IGNORE_CONFIGURED_ENDPOINT_URLS", "ignore_configured_endpoint_urls")) { return None }
     let mut name = String.from("AWS_ENDPOINT_URL_")
-    name.append(env_service_id(service_id))
+    name.append(env_id(service_id.copy()))
     match e.vars.get(name) {
         Some(v) => {
             if !v.is_empty() { return Some(v) }
@@ -595,7 +602,7 @@ pub fn endpoint_url(e: Env, service_id: str) -> Option[String] {
         Some(sec) => {
             match find_section(e.config.services, sec) {
                 Some(i) => {
-                    let svc = profile_service_id(service_id)
+                    let svc = profile_id(service_id.copy())
                     for x in e.config.services[i].props {
                         if x.key == svc {
                             for y in x.sub {

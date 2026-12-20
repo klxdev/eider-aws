@@ -1,0 +1,25 @@
+// Live check, not run by scripts/test.sh: DynamoDB ListTables (read-only).
+import aws.client
+import aws.dynamodb
+
+fn main() uses io, fs, net, clock, threads {
+    let cfg = match client.load() {
+        Ok(x) => x
+        Err(m) => { print("config: {m}"); return }
+    }
+    let db = match dynamodb.new(cfg) {
+        Ok(x) => x
+        Err(m) => { print("client: {m}"); return }
+    }
+    match dynamodb.list_tables(db, dynamodb.new_list_tables_input()) {
+        Ok(out) => {
+            let n = out.table_names.len()
+            print("tables {n}")
+            for t in out.table_names { print("  {t}") }
+        }
+        Err(e) => {
+            let m = client.error_text(e)
+            print("error {m}")
+        }
+    }
+}

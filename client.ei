@@ -1,0 +1,618 @@
+//! aws.client: what every service call goes through (#5).
+//!
+//! `load()` reads the environment and the shared files once: the region, the credentials
+//! (the default chain), retry settings, endpoint overrides and `AWS_CA_BUNDLE`. The
+//! generated service modules turn an operation's input into a `Request` and call `invoke`,
+//! which:
+//! 1. resolves the endpoint with the service's rule set (region, FIPS, dual-stack, the
+//!    endpoint URL override and the operation's own parameters);
+//! 2. signs with SigV4 for the signing name and region the endpoint names;
+//! 3. sends, and retries what is retryable as the SDKs' `standard` mode does: at most
+//!    `max_attempts` attempts (3), exponential backoff with jitter capped at 20 s, and a
+//!    retry quota (500, 5 per retry, 10 per timeout, 1 back per success) so a failing
+//!    service isn't hammered;
+//! 4. turns a failed answer into `ServiceError(code, message, status, request_id)`, reading the
+//!    error as the service's protocol writes it.
+
+import core.sys
+import std.bytes
+import std.encoding
+import std.fs
+import std.random
+import std.sync
+import std.time
+import http
+import http.pool
+import http.secure
+import json
+import aws.config
+import aws.credentials
+import aws.endpoints
+import aws.identity
+import aws.transport
+import aws.xml
+
+pub const VERSION: str = "0.10.0"
+
+/// How a service puts requests and errors on the wire.
+pub type Protocol = | AwsJson1_0 | AwsJson1_1 | RestJson1 | AwsQuery | RestXml | Ec2Query
+
+/// A service: its SDK id (`DynamoDB`), the signing name (`dynamodb`), protocol, API version,
+/// its endpoint rule set, and for awsJson its target prefix (`DynamoDB_20120810`).
+pub type Service = { id: String, signing_name: String, protocol: Protocol, version: String, rules: endpoints.Rules, target_prefix: String, s3: bool }
+
+/// What went wrong with a call.
+pub type Error =
+    | ServiceError(code: String, message: String, status: i32, request_id: String, body: List[u8])
+    | Transport(msg: String)
+    | Credentials(msg: String)
+    | Endpoint(msg: String)
+    | Decode(msg: String)
+    | Invalid(msg: String)
+
+/// One line about an error.
+pub fn error_text(e: Error) -> String {
+    match e {
+        ServiceError(code, msg, status, rid, _) => {
+            let mut m = code.copy()
+            if !msg.is_empty() {
+                m.push_str(": ")
+                m.append(msg)
+            }
+            m.push_str(" (HTTP ")
+            m.append(int_text(status as i64))
+            if !rid.is_empty() {
+                m.push_str(", request ")
+                m.append(rid)
+            }
+            m.push_str(")")
+            m
+        }
+        Transport(m) => pre("transport: ", m)
+        Credentials(m) => pre("credentials: ", m)
+        Endpoint(m) => pre("endpoint: ", m)
+        Decode(m) => pre("decoding the response: ", m)
+        Invalid(m) => pre("invalid request: ", m)
+    }
+}
+
+/// The service error's code (`ResourceNotFoundException`), if this is a service error.
+pub fn code(e: Error) -> Option[String] {
+    match e {
+        ServiceError(c, _, _, _, _) => Some(c)
+        _ => None
+    }
+}
+
+fn pre(a: str, m: String) -> String {
+    let mut out = String.from(a)
+    out.append(m)
+    out
+}
+
+fn int_text(n: i64) -> String { String.from_bytes(bytes.from_i64(n)).unwrap() }
+
+/// Settings shared by every client made from them.
+pub type Config = {
+    env: config.Env,
+    region: String,
+    creds: credentials.Provider,
+    http: pool.Client,
+    max_attempts: u32,
+    timeout: time.Duration,
+    endpoint_url: Option[String],
+    use_fips: bool,
+    use_dual_stack: bool,
+    quota: sync.Lock[i64],
+    app_id: Option[String],
+}
+
+/// The largest response body read (S3 objects included): 256 MiB.
+pub const MAX_BODY: usize = 268435456
+
+fn http_for(e: config.Env) -> Result[pool.Client, String] uses fs {
+    match config.var(e, "AWS_CA_BUNDLE") {
+        Some(path) => {
+            let pem = match fs.read(config.path_of(e, path.copy())) {
+                Ok(b) => b
+                Err(m) => {
+                    let mut x = String.from("can't read AWS_CA_BUNDLE `")
+                    x.append(path)
+                    x.push_str("`: ")
+                    x.append(m)
+                    return Err(x)
+                }
+            }
+            let tls = secure.client_roots_pem(pem)?
+            let mut lim = http.limits()
+            lim.max_body = MAX_BODY
+            Ok(pool.new().with_tls(tls).with_max_redirects(0).with_limits(lim))
+        }
+        None => transport.http_client(MAX_BODY)
+    }
+}
+
+/// The configuration from the environment and the shared files: the default credentials
+/// chain, the region (`AWS_REGION`, the profile's `region`; Err if neither), and the rest.
+pub fn load() -> Result[Config, String] uses io, fs {
+    from_env(config.load())
+}
+
+/// The configuration from an `Env` (tests build one with `config.env_of`).
+pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
+    let region = match config.region(e) {
+        Some(r) => r
+        None => return Err(String.from("no region: set AWS_REGION or the profile's `region`"))
+    }
+    let h = http_for(e)?
+    let p = credentials.with_client(credentials.DefaultChain, e, http_for(e)?)
+    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id")))
+}
+
+impl Config {
+    /// The same settings in another region.
+    fn with_region(self, r: str) -> Config {
+        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+    }
+
+    /// Every service at this URL (a local emulator, a VPC endpoint).
+    fn with_endpoint(self, url: str) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+    }
+
+    /// These credentials, whatever the environment says.
+    fn with_credentials(self, creds: identity.Credentials) -> Config {
+        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+    }
+
+    /// At most `n` attempts per call (1: no retries).
+    fn with_max_attempts(self, n: u32) -> Config {
+        let m: u32 = if n < 1 { 1 } else { n }
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+    }
+
+    /// The time each attempt may take.
+    fn with_timeout(self, d: time.Duration) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+    }
+}
+
+/// A request as a protocol layer built it: the path and query to append to the endpoint
+/// (already encoded), headers, the body, and the operation's endpoint parameters.
+pub type Request = {
+    op: String,
+    method: String,
+    path: String,
+    query: List[(String, String)],
+    headers: List[http.Header],
+    body: List[u8],
+    ep_names: List[String],
+    ep_vals: List[endpoints.Value],
+    unsigned_payload: bool,
+}
+
+/// A request for `op`: `POST /` with nothing else.
+pub fn request(op: str) -> Request {
+    Request(String.from(op), String.from("POST"), String.from("/"), List.new(), List.new(), List.new(), List.new(), List.new(), false)
+}
+
+impl Request {
+    fn header(inout self, name: str, value: List[u8]) { self.headers.push(http.Header(sys.lit(name), value)) }
+
+    fn param(inout self, name: str, v: endpoints.Value) {
+        self.ep_names.push(String.from(name))
+        self.ep_vals.push(v)
+    }
+}
+
+/// The value of the request header `name` (any case).
+pub fn header_value(r: Request, name: str) -> Option[List[u8]] {
+    for h in r.headers {
+        if http.eq_ci_s(h.name, name) { return Some(h.value.copy()) }
+    }
+    None
+}
+
+/// A random UUID (version 4), for idempotency tokens.
+pub fn token() -> String uses io {
+    let mut b = match random.bytes(16) {
+        Ok(x) => x
+        Err(_) => List[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+    b[6] = (b[6] & 15) | 64
+    b[8] = (b[8] & 63) | 128
+    let h = encoding.hex(b).bytes()
+    let mut out: List[u8] = List.new()
+    for i in 0..h.len() {
+        if i == 8 || i == 12 || i == 16 || i == 20 { out.push(45) }
+        out.push(h[i])
+    }
+    String.from_bytes(out).unwrap()
+}
+
+/// What came back from a successful call.
+pub type Response = { status: i32, headers: List[http.Header], body: List[u8] }
+
+/// The value of the response header `name` (any case).
+pub fn header_of(r: Response, name: str) -> Option[List[u8]] {
+    for h in r.headers {
+        if http.eq_ci_s(h.name, name) { return Some(h.value.copy()) }
+    }
+    None
+}
+
+fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {
+    let mut name = svc.signing_name.copy()
+    let mut reg = region.copy()
+    let mut double = !svc.s3
+    match endpoints.member(props, "authSchemes") {
+        endpoints.Arr(items) => {
+            for a in items {
+                match endpoints.member(a, "name") {
+                    endpoints.Str(n) => {
+                        if n == String.from("sigv4") || n == String.from("sigv4-s3express") {
+                            match endpoints.member(a, "signingName") {
+                                endpoints.Str(x) => { name = x }
+                                _ => {}
+                            }
+                            match endpoints.member(a, "signingRegion") {
+                                endpoints.Str(x) => { reg = x }
+                                _ => {}
+                            }
+                            match endpoints.member(a, "disableDoubleEncoding") {
+                                endpoints.Bool(b) => { double = !b }
+                                _ => {}
+                            }
+                            return (name, reg, double)
+                        }
+                        if n == String.from("sigv4a") {
+                            match endpoints.member(a, "signingName") {
+                                endpoints.Str(x) => { name = x }
+                                _ => {}
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        _ => {}
+    }
+    (name, reg, double)
+}
+
+/// The endpoint for a call (exposed for tests and for presigning).
+pub fn endpoint(c: Config, svc: Service, req: Request) -> Result[endpoints.Endpoint, Error] {
+    let mut names: List[String] = List.new()
+    let mut vals: List[endpoints.Value] = List.new()
+    names.push(String.from("Region"))
+    vals.push(endpoints.Str(c.region.copy()))
+    names.push(String.from("UseFIPS"))
+    vals.push(endpoints.Bool(c.use_fips))
+    names.push(String.from("UseDualStack"))
+    vals.push(endpoints.Bool(c.use_dual_stack))
+    let ep = match c.endpoint_url {
+        Some(u) => Some(u)
+        None => config.endpoint_url_of(c.env, svc.id.bytes())
+    }
+    match ep {
+        Some(u) => {
+            names.push(String.from("Endpoint"))
+            vals.push(endpoints.Str(u))
+        }
+        None => {}
+    }
+    if svc.s3 {
+        match config.var(c.env, "AWS_S3_FORCE_PATH_STYLE") {
+            Some(v) => {
+                names.push(String.from("ForcePathStyle"))
+                vals.push(endpoints.Bool(bytes.eq(v.bytes(), sys.lit("true"))))
+            }
+            None => {}
+        }
+    }
+    for i in 0..req.ep_names.len() {
+        names.push(req.ep_names[i].copy())
+        vals.push(req.ep_vals[i].copy())
+    }
+    match endpoints.resolve(svc.rules, names, vals) {
+        Ok(e) => Ok(e)
+        Err(m) => Err(Endpoint(m))
+    }
+}
+
+fn join_url(base: String, path: String, query: List[(String, String)]) -> String {
+    let mut u = base.bytes()
+    let p = path.bytes()
+    // the endpoint's own path, then the request's (S3 path-style puts the bucket in the endpoint)
+    if u.len() > 0 && u[u.len() - 1] == 47 && p.len() > 0 && p[0] == 47 {
+        u.pop()
+    }
+    bytes.append(inout u, p)
+    let mut first = bytes.find_byte(u, 63, 0).is_none()
+    for (k, v) in query {
+        u.push(if first { 63 } else { 38 })
+        first = false
+        bytes.append(inout u, k.bytes())
+        if !v.is_empty() || true {
+            u.push(61)
+            bytes.append(inout u, v.bytes())
+        }
+    }
+    String.from_bytes(u).unwrap()
+}
+
+/// Codes that mean "slow down" (retried, and they count against the quota like any retry).
+fn throttling(code: String) -> bool {
+    let b = code.bytes()
+    for c in List["Throttling", "ThrottlingException", "ThrottledException", "RequestThrottledException", "TooManyRequestsException", "ProvisionedThroughputExceededException", "TransactionInProgressException", "RequestLimitExceeded", "BandwidthLimitExceeded", "LimitExceededException", "RequestThrottled", "SlowDown", "PriorRequestNotComplete", "EC2ThrottledException"] {
+        if bytes.eq(b, sys.lit(c)) { return true }
+    }
+    false
+}
+
+fn transient(code: String, status: i32) -> bool {
+    if status == 500 || status == 502 || status == 503 || status == 504 { return true }
+    let b = code.bytes()
+    for c in List["RequestTimeout", "RequestTimeoutException", "InternalError", "InternalFailure", "ServiceUnavailable", "IDPCommunicationError"] {
+        if bytes.eq(b, sys.lit(c)) { return true }
+    }
+    false
+}
+
+fn expired(code: String) -> bool {
+    let b = code.bytes()
+    bytes.eq(b, sys.lit("ExpiredToken")) || bytes.eq(b, sys.lit("ExpiredTokenException")) || bytes.eq(b, sys.lit("RequestExpired"))
+}
+
+fn backoff(attempt: u32) uses io, clock {
+    // standard mode: a random fraction of min(20 s, 2^attempt s)
+    let mut cap_ms: u64 = 1000
+    let mut i: u32 = 0
+    while i < attempt && cap_ms < 20000 {
+        cap_ms *= 2
+        i += 1
+    }
+    if cap_ms > 20000 { cap_ms = 20000 }
+    let ms = match random.below(cap_ms + 1) {
+        Ok(n) => n
+        Err(_) => cap_ms / 2
+    }
+    time.sleep_ms(ms as i64)
+}
+
+fn take(q: sync.Lock[i64], cost: i64) -> bool {
+    q.modify(|inout n: i64| -> bool {
+        let ok = n >= cost
+        if ok { n -= cost }
+        ok
+    })
+}
+
+fn give(q: sync.Lock[i64], n: i64) {
+    q.modify(|inout x: i64| -> () {
+        x += n
+        if x > 500 { x = 500 }
+    })
+}
+
+fn invocation_id() -> List[u8] uses io {
+    let b = match random.bytes(16) {
+        Ok(x) => x
+        Err(_) => List.new()
+    }
+    encoding.hex(b).bytes()
+}
+
+fn user_agent(c: Config, svc: Service) -> List[u8] {
+    let mut ua = sys.lit("eider-aws/")
+    bytes.append(inout ua, sys.lit(VERSION))
+    bytes.append(inout ua, sys.lit(" lang/eider api/"))
+    bytes.append(inout ua, svc.id.bytes())
+    match c.app_id {
+        Some(a) => {
+            bytes.append(inout ua, sys.lit(" app/"))
+            bytes.append(inout ua, a.bytes())
+        }
+        None => {}
+    }
+    ua
+}
+
+/// Sends `req` to `svc` with `c`'s settings: endpoint, signing, retries. Ok for a 2xx or
+/// 3xx answer; a 4xx or 5xx is a `ServiceError`.
+pub fn invoke(c: Config, svc: Service, req: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
+    let ep = endpoint(c, svc, req)?
+    let url = join_url(ep.url.copy(), req.path.copy(), req.query.copy())
+    let (signing_name, signing_region, double) = auth_of(ep.properties, svc, c.region.copy())
+    let inv = invocation_id()
+    let mut attempt: u32 = 1
+    let mut refreshed = false
+    while true {
+        let creds = match credentials.resolve(c.creds) {
+            Ok(x) => x
+            Err(m) => return Err(Credentials(m))
+        }
+        let mut o = transport.Outgoing(req.method.copy(), url.copy(), req.headers.copy(), req.body.copy())
+        for h in ep.headers {
+            for v in h.values { o.headers.push(http.Header(h.name.bytes(), v.bytes())) }
+        }
+        o.headers.push(transport.header("User-Agent", user_agent(c, svc)))
+        o.headers.push(transport.header("amz-sdk-invocation-id", inv.copy()))
+        let mut rq = sys.lit("attempt=")
+        bytes.append(inout rq, bytes.from_i64(attempt as i64))
+        bytes.append(inout rq, sys.lit("; max="))
+        bytes.append(inout rq, bytes.from_i64(c.max_attempts as i64))
+        o.headers.push(transport.header("amz-sdk-request", rq))
+        let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
+        sg.s3 = svc.s3 || !double
+        if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
+        let (err, cost) = match transport.send(c.http, o, Some(sg), c.timeout) {
+            Ok(r) => {
+                if r.status < 400 {
+                    give(c.quota, 1)
+                    return Ok(Response(r.status, r.headers.copy(), r.body.copy()))
+                }
+                let e = error_of(svc.protocol, r.status, r.headers, r.body)
+                let code = match e {
+                    ServiceError(cd, _, _, _, _) => cd
+                    _ => String.from("")
+                }
+                if expired(code.copy()) && !refreshed {
+                    // the cached credentials went stale early: fetch new ones once
+                    refreshed = true
+                    c.creds.cache.update(|_o: Option[identity.Credentials]| -> Option[identity.Credentials] None)
+                    continue
+                }
+                if !(throttling(code.copy()) || transient(code, r.status)) { return Err(e) }
+                (e, 5 as i64)
+            }
+            Err(t) => (Transport(transport.error_text(t)), 10 as i64)
+        }
+        if attempt >= c.max_attempts { return Err(err) }
+        if !take(c.quota, cost) { return Err(err) }
+        backoff(attempt)
+        attempt += 1
+    }
+    Err(Invalid(String.from("unreachable")))
+}
+
+fn txt(b: List[u8]) -> String {
+    match String.from_bytes(b) {
+        Ok(s) => s
+        Err(_) => String.from("")
+    }
+}
+
+/// The part of an error type name that is the code: `aws.protocoltests#FooError:http://..`
+/// gives `FooError`.
+pub fn sanitize_code(raw: List[u8]) -> String {
+    let mut t = raw.copy()
+    match bytes.find_byte(t, 58, 0) {
+        Some(k) => { t = bytes.slice(t, 0, k) }
+        None => {}
+    }
+    match last_byte(t, 35) {
+        Some(k) => { t = bytes.slice(t, k + 1, t.len()) }
+        None => {}
+    }
+    txt(bytes.trim(t))
+}
+
+fn last_byte(t: List[u8], b: u8) -> Option[usize] {
+    let mut i = t.len()
+    while i > 0 {
+        i -= 1
+        if t[i] == b { return Some(i) }
+    }
+    None
+}
+
+fn hdr(hs: List[http.Header], name: str) -> Option[List[u8]] {
+    for h in hs {
+        if http.eq_ci_s(h.name, name) { return Some(h.value.copy()) }
+    }
+    None
+}
+
+fn json_str(d: json.Doc, id: u32, k: str) -> Option[List[u8]] {
+    match json.field(d, id, k) {
+        Some(n) => json.as_str(d, n)
+        None => None
+    }
+}
+
+/// The error in a failed answer, as the protocol writes it.
+pub fn error_of(p: Protocol, status: i32, hs: List[http.Header], body: List[u8]) -> Error {
+    let mut code = String.from("")
+    let mut msg = String.from("")
+    let mut rid = match hdr(hs, "x-amzn-requestid") {
+        Some(v) => txt(v)
+        None => match hdr(hs, "x-amz-request-id") {
+            Some(v) => txt(v)
+            None => String.from("")
+        }
+    }
+    match p {
+        AwsJson1_0 | AwsJson1_1 | RestJson1 => {
+            match hdr(hs, "x-amzn-errortype") {
+                Some(v) => { code = sanitize_code(v) }
+                None => {}
+            }
+            match json.parse(body.copy()) {
+                Ok(d) => {
+                    if code.is_empty() {
+                        match json_str(d, d.root, "__type") {
+                            Some(v) => { code = sanitize_code(v) }
+                            None => match json_str(d, d.root, "code") {
+                                Some(v) => { code = sanitize_code(v) }
+                                None => match json_str(d, d.root, "Code") {
+                                    Some(v) => { code = sanitize_code(v) }
+                                    None => {}
+                                }
+                            }
+                        }
+                    }
+                    match json_str(d, d.root, "message") {
+                        Some(v) => { msg = txt(v) }
+                        None => match json_str(d, d.root, "Message") {
+                            Some(v) => { msg = txt(v) }
+                            None => match json_str(d, d.root, "errorMessage") {
+                                Some(v) => { msg = txt(v) }
+                                None => {}
+                            }
+                        }
+                    }
+                }
+                Err(_) => {}
+            }
+        }
+        AwsQuery | RestXml | Ec2Query => {
+            match xml.parse(body.copy()) {
+                Ok(d) => {
+                    let root = xml.root(d)
+                    // <ErrorResponse><Error>..</Error><RequestId/></ErrorResponse>,
+                    // <Response><Errors><Error>.. (EC2), or S3's bare <Error>
+                    let e = match xml.child(d, root, "Error") {
+                        Some(x) => Some(x)
+                        None => match xml.path(d, root, "Errors/Error") {
+                            Some(x) => Some(x)
+                            None => if bytes.eq(xml.local_name(d, root), sys.lit("Error")) { Some(root) } else { None }
+                        }
+                    }
+                    match e {
+                        Some(x) => {
+                            code = txt(xml.child_text(d, x, "Code").unwrap_or(List.new()))
+                            msg = txt(xml.child_text(d, x, "Message").unwrap_or(List.new()))
+                        }
+                        None => {}
+                    }
+                    if rid.is_empty() {
+                        rid = match xml.child_text(d, root, "RequestId") {
+                            Some(v) => txt(v)
+                            None => match xml.child_text(d, root, "RequestID") {
+                                Some(v) => txt(v)
+                                None => String.from("")
+                            }
+                        }
+                    }
+                }
+                Err(_) => {}
+            }
+        }
+    }
+    if code.is_empty() {
+        code = match status {
+            400 => String.from("BadRequest")
+            403 => String.from("Forbidden")
+            404 => String.from("NotFound")
+            409 => String.from("Conflict")
+            _ => {
+                let mut x = String.from("Http")
+                x.append(int_text(status as i64))
+                x
+            }
+        }
+    }
+    ServiceError(code, msg, status, rid, body)
+}

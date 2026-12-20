@@ -1,0 +1,112 @@
+// Live check, not run by scripts/test.sh: creates a DynamoDB table named
+// eider-aws-test-<random>, writes and reads items, and deletes the table.
+import std.bytes
+import std.time
+import aws.client
+import aws.dynamodb
+
+fn s(x: str) -> dynamodb.AttributeValue { dynamodb.AttributeValue_S(String.from(x)) }
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("{what}: {m}")
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let cfg = client.load().unwrap()
+    let db = dynamodb.new(cfg).unwrap()
+    let tok = client.token()
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(tok.bytes().slice(0, 8)).unwrap())
+    let mut ct = dynamodb.new_create_table_input(name.copy())
+    ct.attribute_definitions = List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S")), dynamodb.new_attribute_definition(String.from("sk"), String.from("S"))]
+    ct.key_schema = List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH")), dynamodb.new_key_schema_element(String.from("sk"), String.from("RANGE"))]
+    ct.billing_mode = Some(String.from("PAY_PER_REQUEST"))
+    match dynamodb.create_table(db, ct) {
+        Ok(o) => {
+            let st = match o.table_description { Some(t) => t.table_status.unwrap_or(String.from("?")), None => String.from("?") }
+            print("created ({st})")
+        }
+        Err(e) => { fail("create", e); return }
+    }
+    // wait for ACTIVE
+    let mut active = false
+    for _i in 0..60 {
+        match dynamodb.describe_table(db, dynamodb.new_describe_table_input(name.copy())) {
+            Ok(o) => {
+                let st = match o.table { Some(t) => t.table_status.unwrap_or(String.from("")), None => String.from("") }
+                if st == String.from("ACTIVE") { active = true; break }
+            }
+            Err(e) => { fail("describe", e); break }
+        }
+        time.sleep_ms(2000)
+    }
+    print("active {active}")
+    if active {
+        for i in 0..3 {
+            let mut p = dynamodb.new_put_item_input(name.copy())
+            p.item.insert(String.from("pk"), s("user#1"))
+            let mut sk = String.from("item#")
+            sk.append(String.from_bytes(bytes.from_i64(i as i64)).unwrap())
+            p.item.insert(String.from("sk"), dynamodb.AttributeValue_S(sk))
+            p.item.insert(String.from("n"), dynamodb.AttributeValue_N(String.from_bytes(bytes.from_i64((i * 10) as i64)).unwrap()))
+            let mut m: Map[String, dynamodb.AttributeValue] = Map.deterministic()
+            m.insert(String.from("tags"), dynamodb.AttributeValue_L(List[s("a"), s("b"), dynamodb.AttributeValue_BOOL(true)]))
+            m.insert(String.from("blob"), dynamodb.AttributeValue_B(List[0, 1, 2, 255]))
+            p.item.insert(String.from("meta"), dynamodb.AttributeValue_M(m))
+            match dynamodb.put_item(db, p) {
+                Ok(_) => {}
+                Err(e) => fail("put", e)
+            }
+        }
+        print("put 3")
+        let mut g = dynamodb.new_get_item_input(name.copy())
+        g.key.insert(String.from("pk"), s("user#1"))
+        g.key.insert(String.from("sk"), s("item#2"))
+        g.consistent_read = Some(true)
+        match dynamodb.get_item(db, g) {
+            Ok(o) => {
+                let n = match o.item.get(String.from("n")) { Some(dynamodb.AttributeValue_N(x)) => x, _ => String.from("?") }
+                let meta = match o.item.get(String.from("meta")) {
+                    Some(dynamodb.AttributeValue_M(m)) => {
+                        let tags = match m.get(String.from("tags")) { Some(dynamodb.AttributeValue_L(l)) => l.len(), _ => 0 }
+                        let blob = match m.get(String.from("blob")) { Some(dynamodb.AttributeValue_B(b)) => b.len(), _ => 0 }
+                        let last = match m.get(String.from("blob")) { Some(dynamodb.AttributeValue_B(b)) => b[3] as i64, _ => -1 }
+                        "tags {tags} blob {blob} last {last}"
+                    }
+                    _ => String.from("no meta")
+                }
+                print("get n={n} {meta}")
+            }
+            Err(e) => fail("get", e)
+        }
+        let mut q = dynamodb.new_query_input(name.copy())
+        q.key_condition_expression = Some(String.from("pk = :p AND begins_with(sk, :s)"))
+        q.expression_attribute_values.insert(String.from(":p"), s("user#1"))
+        q.expression_attribute_values.insert(String.from(":s"), s("item#"))
+        q.limit = Some(2)
+        match dynamodb.query_pages(db, q, 10) {
+            Ok(pages) => {
+                let np = pages.len()
+                let mut items: usize = 0
+                for pg in pages { items += pg.items.len() }
+                print("query pages {np} items {items}")
+            }
+            Err(e) => fail("query", e)
+        }
+        // a modeled error
+        let mut bad = dynamodb.new_get_item_input(String.from("eider-aws-test-does-not-exist"))
+        bad.key.insert(String.from("pk"), s("x"))
+        match dynamodb.get_item(db, bad) {
+            Ok(_) => print("expected an error")
+            Err(e) => {
+                let c = client.code(e).unwrap_or(String.from("?"))
+                print("missing table: {c}")
+            }
+        }
+    }
+    match dynamodb.delete_table(db, dynamodb.new_delete_table_input(name.copy())) {
+        Ok(_) => print("deleted")
+        Err(e) => fail("delete", e)
+    }
+}
