@@ -49,6 +49,7 @@ pub type Error =
     | Endpoint(msg: String)
     | Decode(msg: String)
     | Invalid(msg: String)
+    | Waiter(msg: String)
 
 /// One line about an error.
 pub fn error_text(e: Error) -> String {
@@ -73,6 +74,7 @@ pub fn error_text(e: Error) -> String {
         Endpoint(m) => pre("endpoint: ", m)
         Decode(m) => pre("decoding the response: ", m)
         Invalid(m) => pre("invalid request: ", m)
+        Waiter(m) => pre("waiter: ", m)
     }
 }
 
@@ -615,4 +617,30 @@ pub fn error_of(p: Protocol, status: i32, hs: List[http.Header], body: List[u8])
         }
     }
     ServiceError(code, msg, status, rid, body)
+}
+
+/// A waiter's pause before poll `attempt` (1 for the second poll): exponential from
+/// `min_secs`, capped at `max_secs`, with jitter, and never past the deadline. False when
+/// the deadline (`started` plus `max_wait_secs`) has passed.
+pub fn waiter_pause(attempt: u32, min_secs: i64, max_secs: i64, started: time.Timestamp, max_wait_secs: i64) -> bool uses io, clock {
+    let elapsed = time.now_utc().since(started).ns / 1000000000
+    let left = max_wait_secs - elapsed
+    if left <= 0 { return false }
+    let mut cap = min_secs
+    let mut i: u32 = 1
+    while i < attempt && cap < max_secs {
+        cap *= 2
+        i += 1
+    }
+    if cap > max_secs { cap = max_secs }
+    let mut secs = min_secs
+    if cap > min_secs {
+        secs = match random.below((cap - min_secs + 1) as u64) {
+            Ok(n) => min_secs + n as i64
+            Err(_) => cap
+        }
+    }
+    if secs > left { secs = left }
+    time.sleep_ms(secs * 1000)
+    true
 }

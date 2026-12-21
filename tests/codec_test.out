@@ -1,0 +1,35 @@
+epoch: 1515531081.123
+epoch whole: 1515531081
+epoch 10ms: 1.01
+date-time: 2019-12-16T23:48:18Z
+date-time ms: 2019-12-16T23:48:18.005Z
+http-date: Tue, 29 Apr 2014 18:30:38 GMT
+http-date epoch: Thu, 01 Jan 1970 00:00:00 GMT
+http-date 1969: Wed, 01 Jan 1969 00:00:00 GMT
+parse epoch: 1515531081.123000000
+parse date-time: 1576540098.0
+parse date-time frac: 1576536498.250000000
+parse http-date: 1398796238.0
+parse junk: none
+f64 1.5: 1.5
+f64 nan: NaN
+f64 -inf: -Infinity
+parse Infinity: true
+parse_i64: -42
+crc32 hello world: DUoRhQ==
+crc32 empty: AAAAAA==
+label: a%20b%2Fc%2Bd~e_%C3%BC
+label greedy: a%20b/c%2Bd
+query pair: a%20key=x%3D1%26y%2F2
+header list: plain, "with,comma", "q\"uote"
+split header: 3 [with,comma] [q"uote]
+form body: Action=Op&A.member.1=x%20y%2Bz
+code: FooError
+code plain: FooError
+json error: ThrottlingException: slow down (HTTP 400)
+json Message: X: m (HTTP 400)
+rest json header: ValidationException: bad (HTTP 400, request r-9)
+query error: InvalidParameterValue: no (HTTP 400, request q-1)
+s3 error: AccessDenied: Access Denied (HTTP 403, request s-1)
+empty 404: NotFound (HTTP 404)
+empty 503: Http503 (HTTP 503)

@@ -18052,4 +18052,79 @@ pub fn validate_cloud_connector_pages(c: Client, input: ValidateCloudConnectorRe
     Ok(pages)
 }
 
+fn wp0(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp1(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp2(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp3(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp4(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp5(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp6(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+fn wp7(v: GetCommandInvocationResult) -> Option[String] {
+    v.status.copy()
+}
+
+/// Waits for CommandExecuted. Polls `get_command_invocation` (5 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_command_executed(c: Client, input: GetCommandInvocationRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_command_invocation(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp0(o.copy()) == Some(String.from("Pending")) { state = 3 }
+                if state == 0 && wp1(o.copy()) == Some(String.from("InProgress")) { state = 3 }
+                if state == 0 && wp2(o.copy()) == Some(String.from("Delayed")) { state = 3 }
+                if state == 0 && wp3(o.copy()) == Some(String.from("Success")) { state = 1 }
+                if state == 0 && wp4(o.copy()) == Some(String.from("Cancelled")) { state = 2 }
+                if state == 0 && wp5(o.copy()) == Some(String.from("TimedOut")) { state = 2 }
+                if state == 0 && wp6(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp7(o.copy()) == Some(String.from("Cancelling")) { state = 2 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                if state == 0 && code == String.from("InvocationDoesNotExist") { state = 3 }
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("CommandExecuted: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 5, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("CommandExecuted: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"builtIn\":\"AWS::Region\",\"required\":false,\"documentation\":\"The AWS region used to dispatch the request.\",\"type\":\"string\"}},\"UseDualStack\":{{\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false,\"documentation\":\"When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.\",\"type\":\"boolean\"}},\"UseFIPS\":{{\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false,\"documentation\":\"When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.\",\"type\":\"boolean\"}},\"Endpoint\":{{\"builtIn\":\"SDK::Endpoint\",\"required\":false,\"documentation\":\"Override the endpoint used to send this request\",\"type\":\"string\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}},\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://ssm-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS and DualStack are enabled, but this partition does not support one or both\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws-us-gov\"]}}],\"endpoint\":{{\"url\":\"https://ssm.{{Region}}.amazonaws.com\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://ssm-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS is enabled but this partition does not support FIPS\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://ssm.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"DualStack is enabled but this partition does not support DualStack\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://ssm.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Invalid Configuration: Missing Region\",\"type\":\"error\"}}]}}"

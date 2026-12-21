@@ -1,0 +1,135 @@
+// Offline protocol check, run by scripts/protocol-check.py against its stand-in endpoint
+// (AWS_ENDPOINT_URL): one call per protocol, and an error for each, printing what it decoded.
+import std.time
+import aws.client
+import aws.dynamodb
+import aws.lambda_
+import aws.s3
+import aws.sqs
+import aws.sts
+
+fn err(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("{what} error: {m}")
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let cfg = client.load().unwrap().with_max_attempts(1)
+
+    // awsJson1_0: DynamoDB
+    let db = dynamodb.new(cfg).unwrap()
+    let mut p = dynamodb.new_put_item_input(String.from("t"))
+    p.item.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("a\"b")))
+    p.item.insert(String.from("n"), dynamodb.AttributeValue_N(String.from("1.5")))
+    p.item.insert(String.from("b"), dynamodb.AttributeValue_B(List[1, 2, 3]))
+    p.item.insert(String.from("l"), dynamodb.AttributeValue_L(List[dynamodb.AttributeValue_BOOL(true), dynamodb.AttributeValue_NULL(true)]))
+    p.condition_expression = Some(String.from("attribute_not_exists(pk)"))
+    match dynamodb.put_item(db, p) {
+        Ok(_) => print("dynamodb put ok")
+        Err(e) => err("dynamodb put", e)
+    }
+    let mut g = dynamodb.new_get_item_input(String.from("t"))
+    g.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("x")))
+    match dynamodb.get_item(db, g) {
+        Ok(o) => {
+            let n = o.item.len()
+            let m = match o.item.get(String.from("m")) {
+                Some(dynamodb.AttributeValue_M(x)) => match x.get(String.from("inner")) { Some(dynamodb.AttributeValue_SS(ss)) => ss.len(), _ => 99 }
+                _ => 98
+            }
+            let b = match o.item.get(String.from("b")) { Some(dynamodb.AttributeValue_B(x)) => x.len(), _ => 97 }
+            print("dynamodb get: {n} attributes, inner set {m}, blob {b}")
+        }
+        Err(e) => err("dynamodb get", e)
+    }
+    let mut g2 = dynamodb.new_get_item_input(String.from("missing"))
+    g2.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("x")))
+    match dynamodb.get_item(db, g2) {
+        Ok(_) => print("dynamodb missing: no error")
+        Err(e) => err("dynamodb missing", e)
+    }
+
+    // awsJson1_0 with awsQueryCompatible: SQS
+    let q = sqs.new(cfg).unwrap()
+    match sqs.send_message(q, sqs.new_send_message_request(String.from("https://sqs.us-east-1.amazonaws.com/000000000000/q"), String.from("hi"))) {
+        Ok(o) => {
+            let id = o.message_id.unwrap_or(String.from("?"))
+            print("sqs send: {id}")
+        }
+        Err(e) => err("sqs send", e)
+    }
+
+    // awsQuery: STS
+    let s = sts.new(cfg).unwrap()
+    let mut ar = sts.new_assume_role_request(String.from("arn:aws:iam::000000000000:role/r"), String.from("s 1"))
+    ar.duration_seconds = Some(900)
+    ar.transitive_tag_keys = List[String.from("k1"), String.from("k2")]
+    match sts.assume_role(s, ar) {
+        Ok(o) => {
+            match o.credentials {
+                Some(c) => {
+                    let k = c.access_key_id.copy()
+                    let exp = c.expiration.rfc3339()
+                    print("sts assume role: {k} until {exp}")
+                }
+                None => print("sts assume role: no credentials")
+            }
+        }
+        Err(e) => err("sts assume role", e)
+    }
+    match sts.assume_role(s, sts.new_assume_role_request(String.from("arn:aws:iam::000000000000:role/denied"), String.from("s"))) {
+        Ok(_) => print("sts denied: no error")
+        Err(e) => err("sts denied", e)
+    }
+
+    // restXml: S3
+    let b = s3.new(cfg).unwrap()
+    let mut po = s3.new_put_object_request(String.from("bkt"), String.from("a b/c+d.txt"))
+    po.body = Some(String.from("data").bytes())
+    po.metadata.insert(String.from("color"), String.from("blue"))
+    po.content_type = Some(String.from("text/plain"))
+    match s3.put_object(b, po) {
+        Ok(o) => {
+            let et = o.e_tag.unwrap_or(String.from("?"))
+            print("s3 put: etag {et}")
+        }
+        Err(e) => err("s3 put", e)
+    }
+    let mut lo = s3.new_list_objects_v2_request(String.from("bkt"))
+    lo.prefix = Some(String.from("a b/"))
+    match s3.list_objects_v2(b, lo) {
+        Ok(o) => {
+            let n = o.contents.len()
+            let k = o.contents[1].key.copy().unwrap_or(String.from("?"))
+            let sz = o.contents[1].size.unwrap_or(-1)
+            let lm = match o.contents[1].last_modified { Some(t) => t.rfc3339(), None => String.from("?") }
+            let tr = o.is_truncated.unwrap_or(true)
+            print("s3 list: {n} objects, second {k} ({sz} bytes, {lm}), truncated {tr}")
+        }
+        Err(e) => err("s3 list", e)
+    }
+    match s3.get_object(b, s3.new_get_object_request(String.from("bkt"), String.from("missing"))) {
+        Ok(_) => print("s3 missing: no error")
+        Err(e) => err("s3 missing", e)
+    }
+
+    // restJson1: Lambda
+    let l = lambda_.new(cfg).unwrap()
+    let mut inv = lambda_.new_invocation_request(String.from("fn-1"))
+    inv.payload = Some(String.from("{{\"x\":1}}").bytes())
+    inv.log_type = Some(String.from("Tail"))
+    inv.qualifier = Some(String.from("live"))
+    match lambda_.invoke(l, inv) {
+        Ok(o) => {
+            let st = o.status_code.unwrap_or(-1)
+            let pl = String.from_bytes(o.payload.unwrap_or(List.new())).unwrap()
+            let ver = o.executed_version.unwrap_or(String.from("?"))
+            print("lambda invoke: {st} {pl} version {ver}")
+        }
+        Err(e) => err("lambda invoke", e)
+    }
+    match lambda_.invoke(l, lambda_.new_invocation_request(String.from("missing"))) {
+        Ok(_) => print("lambda missing: no error")
+        Err(e) => err("lambda missing", e)
+    }
+}

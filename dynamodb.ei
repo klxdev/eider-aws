@@ -8628,4 +8628,285 @@ pub fn update_time_to_live(c: Client, input: UpdateTimeToLiveInput) -> Result[Up
     Ok(jd_UpdateTimeToLiveOutput(d, d.root))
 }
 
+fn wp0(v: DescribeBulkOperationOutput) -> Option[String] {
+    v.bulk_operation_description.bulk_operation_status.copy()
+}
+
+fn wp1(v: DescribeBulkOperationOutput) -> Option[String] {
+    v.bulk_operation_description.bulk_operation_status.copy()
+}
+
+fn wp2(v: DescribeBulkOperationOutput) -> Option[String] {
+    v.bulk_operation_description.bulk_operation_status.copy()
+}
+
+fn wp3(v: DescribeBulkOperationOutput) -> Option[String] {
+    v.bulk_operation_description.bulk_operation_status.copy()
+}
+
+/// Wait until a bulk operation is completed. Polls `describe_bulk_operation` (20 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_bulk_operation_completed(c: Client, input: DescribeBulkOperationInput, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = describe_bulk_operation(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp0(o.copy()) == Some(String.from("COMPLETED")) { state = 1 }
+                if state == 0 && wp1(o.copy()) == Some(String.from("COMPLETED_WITH_ERRORS")) { state = 1 }
+                if state == 0 && wp2(o.copy()) == Some(String.from("CANCELLED")) { state = 2 }
+                if state == 0 && wp3(o.copy()) == Some(String.from("FAILED")) { state = 2 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("BulkOperationCompleted: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 20, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("BulkOperationCompleted: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp4(v: DescribeContributorInsightsOutput) -> Option[String] {
+    v.contributor_insights_status.copy()
+}
+
+fn wp5(v: DescribeContributorInsightsOutput) -> Option[String] {
+    v.contributor_insights_status.copy()
+}
+
+/// Waits for ContributorInsightsEnabled. Polls `describe_contributor_insights` (20 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_contributor_insights_enabled(c: Client, input: DescribeContributorInsightsInput, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = describe_contributor_insights(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp4(o.copy()) == Some(String.from("ENABLED")) { state = 1 }
+                if state == 0 && wp5(o.copy()) == Some(String.from("FAILED")) { state = 2 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("ContributorInsightsEnabled: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 20, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("ContributorInsightsEnabled: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp6(v: DescribeExportOutput) -> Option[String] {
+    match v.export_description {
+        Some(x0) => {
+            x0.export_status.copy()
+        }
+        None => None
+    }
+}
+
+fn wp7(v: DescribeExportOutput) -> Option[String] {
+    match v.export_description {
+        Some(x0) => {
+            x0.export_status.copy()
+        }
+        None => None
+    }
+}
+
+/// Waits for ExportCompleted. Polls `describe_export` (20 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_export_completed(c: Client, input: DescribeExportInput, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = describe_export(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp6(o.copy()) == Some(String.from("COMPLETED")) { state = 1 }
+                if state == 0 && wp7(o.copy()) == Some(String.from("FAILED")) { state = 2 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("ExportCompleted: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 20, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("ExportCompleted: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp8(v: DescribeImportOutput) -> Option[String] {
+    v.import_table_description.import_status.copy()
+}
+
+fn wp9(v: DescribeImportOutput) -> Option[String] {
+    v.import_table_description.import_status.copy()
+}
+
+fn wp10(v: DescribeImportOutput) -> Option[String] {
+    v.import_table_description.import_status.copy()
+}
+
+/// Waits for ImportCompleted. Polls `describe_import` (20 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_import_completed(c: Client, input: DescribeImportInput, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = describe_import(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp8(o.copy()) == Some(String.from("COMPLETED")) { state = 1 }
+                if state == 0 && wp9(o.copy()) == Some(String.from("FAILED")) { state = 2 }
+                if state == 0 && wp10(o.copy()) == Some(String.from("CANCELLED")) { state = 2 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("ImportCompleted: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 20, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("ImportCompleted: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp11(v: DescribeTableOutput) -> Option[String] {
+    match v.table {
+        Some(x0) => {
+            x0.table_status.copy()
+        }
+        None => None
+    }
+}
+
+/// Waits for TableExists. Polls `describe_table` (20 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_table_exists(c: Client, input: DescribeTableInput, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = describe_table(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp11(o.copy()) == Some(String.from("ACTIVE")) { state = 1 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                if state == 0 && code == String.from("ResourceNotFoundException") { state = 3 }
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("TableExists: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 20, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("TableExists: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+/// Waits for TableNotExists. Polls `describe_table` (20 to 120 s apart) for at most `max_wait_secs`.
+pub fn wait_table_not_exists(c: Client, input: DescribeTableInput, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = describe_table(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                if state == 0 && code == String.from("ResourceNotFoundException") { state = 1 }
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("TableNotExists: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 20, 120, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("TableNotExists: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"builtIn\":\"AWS::Region\",\"required\":false,\"documentation\":\"The AWS region used to dispatch the request.\",\"type\":\"string\"}},\"UseDualStack\":{{\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false,\"documentation\":\"When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.\",\"type\":\"boolean\"}},\"UseFIPS\":{{\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false,\"documentation\":\"When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.\",\"type\":\"boolean\"}},\"Endpoint\":{{\"builtIn\":\"SDK::Endpoint\",\"required\":false,\"documentation\":\"Override the endpoint used to send this request\",\"type\":\"string\"}},\"AccountId\":{{\"builtIn\":\"AWS::Auth::AccountId\",\"required\":false,\"documentation\":\"The AWS AccountId used for the request.\",\"type\":\"string\"}},\"AccountIdEndpointMode\":{{\"builtIn\":\"AWS::Auth::AccountIdEndpointMode\",\"required\":false,\"documentation\":\"The AccountId Endpoint Mode.\",\"type\":\"string\"}},\"ResourceArn\":{{\"required\":false,\"documentation\":\"ResourceArn containing arn of resource\",\"type\":\"string\"}},\"ResourceArnList\":{{\"required\":false,\"documentation\":\"ResourceArnList containing list of resource arns\",\"type\":\"stringArray\"}},\"IsSearchOperation\":{{\"required\":false,\"documentation\":\"Set to true for SearchVectors to route to the Search FQDN\",\"type\":\"boolean\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}},{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}},{{\"fn\":\"parseURL\",\"argv\":[{{\"ref\":\"Endpoint\"}}],\"assign\":\"parsedEndpoint\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"parsedEndpoint\"}},\"authority\"]}},\"dynamodb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\"]}}],\"error\":\"Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"parsedEndpoint\"}},\"authority\"]}},\"search-dynamodb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\"]}}],\"error\":\"Endpoint override is not supported for dual-stack endpoints. Please enable dual-stack functionality by enabling the configuration. For more details, see: https://docs.aws.amazon.com/sdkref/latest/guide/feature-endpoints.html\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"{{Endpoint}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"{{Endpoint}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"local\"]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and local endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and local endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"http://localhost:8000\",\"properties\":{{\"authSchemes\":[{{\"name\":\"sigv4\",\"signingName\":\"dynamodb\",\"signingRegion\":\"us-east-1\"}}]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"required\"]}}],\"error\":\"Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-east-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-west-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-north-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-northwest-1\"]}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS and DualStack are enabled, but this partition does not support one or both\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"required\"]}}],\"error\":\"Invalid Configuration: AccountIdEndpointMode is required and FIPS is enabled, but FIPS account endpoints are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws-us-gov\"]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-east-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-west-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-north-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-northwest-1\"]}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-east-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-west-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-north-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-northwest-1\"]}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS is enabled but this partition does not support FIPS\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-east-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-west-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-north-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-northwest-1\"]}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"required\"]}}],\"error\":\"Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"disabled\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"ResourceArn\"}}]}},{{\"fn\":\"aws.parseArn\",\"argv\":[{{\"ref\":\"ResourceArn\"}}],\"assign\":\"ParsedArn\"}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"service\"]}},\"dynamodb\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},false]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},\"{{Region}}\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"accountId\"]}},false]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.search-ddb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.ddb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"disabled\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"ResourceArnList\"}}]}},{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ResourceArnList\"}},\"[0]\"],\"assign\":\"FirstArn\"}},{{\"fn\":\"aws.parseArn\",\"argv\":[{{\"ref\":\"FirstArn\"}}],\"assign\":\"ParsedArn\"}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"service\"]}},\"dynamodb\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},false]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},\"{{Region}}\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"accountId\"]}},false]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.search-ddb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.ddb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"disabled\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountId\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"ref\":\"AccountId\"}},false]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://{{AccountId}}.search-ddb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://{{AccountId}}.ddb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Credentials-sourced account ID parameter is invalid\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"required\"]}}],\"error\":\"AccountIdEndpointMode is required but no AccountID was provided or able to be loaded\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"DualStack is enabled but this partition does not support DualStack\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-east-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"us-gov-west-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-north-1\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"Region\"}},\"cn-northwest-1\"]}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"required\"]}}],\"error\":\"Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"disabled\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"ResourceArn\"}}]}},{{\"fn\":\"aws.parseArn\",\"argv\":[{{\"ref\":\"ResourceArn\"}}],\"assign\":\"ParsedArn\"}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"service\"]}},\"dynamodb\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},false]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},\"{{Region}}\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"accountId\"]}},false]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.search-ddb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.ddb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"disabled\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"ResourceArnList\"}}]}},{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ResourceArnList\"}},\"[0]\"],\"assign\":\"FirstArn\"}},{{\"fn\":\"aws.parseArn\",\"argv\":[{{\"ref\":\"FirstArn\"}}],\"assign\":\"ParsedArn\"}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"service\"]}},\"dynamodb\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},false]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"region\"]}},\"{{Region}}\"]}},{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"ParsedArn\"}},\"accountId\"]}},false]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.search-ddb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://{{ParsedArn#accountId}}.ddb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"disabled\"]}}]}},{{\"fn\":\"not\",\"argv\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}]}},{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountId\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isValidHostLabel\",\"argv\":[{{\"ref\":\"AccountId\"}},false]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://{{AccountId}}.search-ddb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://{{AccountId}}.ddb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{\"metricValues\":[\"O\"]}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Credentials-sourced account ID parameter is invalid\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}}]}},{{\"fn\":\"stringEquals\",\"argv\":[{{\"ref\":\"AccountIdEndpointMode\"}},\"required\"]}}],\"error\":\"AccountIdEndpointMode is required but no AccountID was provided or able to be loaded\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"IsSearchOperation\"}},true]}}],\"endpoint\":{{\"url\":\"https://search-dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://dynamodb.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Invalid Configuration: Missing Region\",\"type\":\"error\"}}]}}"

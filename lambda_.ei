@@ -9800,4 +9800,413 @@ pub fn update_layer(c: Client, input: UpdateLayerRequest) -> Result[UpdateLayerR
     Ok(out)
 }
 
+fn wp0(v: GetFunctionResponse) -> Option[String] {
+    match v.configuration {
+        Some(x0) => {
+            x0.state.copy()
+        }
+        None => None
+    }
+}
+
+fn wp1(v: GetFunctionResponse) -> Option[String] {
+    match v.configuration {
+        Some(x0) => {
+            x0.state.copy()
+        }
+        None => None
+    }
+}
+
+fn wp2(v: GetFunctionResponse) -> Option[String] {
+    match v.configuration {
+        Some(x0) => {
+            x0.state.copy()
+        }
+        None => None
+    }
+}
+
+/// Waits for the function's State to be Active. Polls `get_function` (1 to 300 s apart) for at most `max_wait_secs`.
+pub fn wait_function_active_v2(c: Client, input: GetFunctionRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_function(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp0(o.copy()) == Some(String.from("Active")) { state = 1 }
+                if state == 0 && wp1(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp2(o.copy()) == Some(String.from("Pending")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("FunctionActiveV2: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 1, 300, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("FunctionActiveV2: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+/// Waits for FunctionExists. Polls `get_function` (1 to 20 s apart) for at most `max_wait_secs`.
+pub fn wait_function_exists(c: Client, input: GetFunctionRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_function(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 { state = 1 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                if state == 0 && code == String.from("ResourceNotFoundException") { state = 3 }
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("FunctionExists: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 1, 20, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("FunctionExists: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp3(v: GetFunctionResponse) -> Option[String] {
+    match v.configuration {
+        Some(x0) => {
+            x0.last_update_status.copy()
+        }
+        None => None
+    }
+}
+
+fn wp4(v: GetFunctionResponse) -> Option[String] {
+    match v.configuration {
+        Some(x0) => {
+            x0.last_update_status.copy()
+        }
+        None => None
+    }
+}
+
+fn wp5(v: GetFunctionResponse) -> Option[String] {
+    match v.configuration {
+        Some(x0) => {
+            x0.last_update_status.copy()
+        }
+        None => None
+    }
+}
+
+/// Waits for the function's LastUpdateStatus to be Successful. Polls `get_function` (1 to 300 s apart) for at most `max_wait_secs`.
+pub fn wait_function_updated_v2(c: Client, input: GetFunctionRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_function(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp3(o.copy()) == Some(String.from("Successful")) { state = 1 }
+                if state == 0 && wp4(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp5(o.copy()) == Some(String.from("InProgress")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("FunctionUpdatedV2: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 1, 300, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("FunctionUpdatedV2: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp6(v: FunctionConfiguration) -> Option[String] {
+    v.state.copy()
+}
+
+fn wp7(v: FunctionConfiguration) -> Option[String] {
+    v.state.copy()
+}
+
+fn wp8(v: FunctionConfiguration) -> Option[String] {
+    v.state.copy()
+}
+
+/// Waits for the function's State to be Active. Polls `get_function_configuration` (5 to 300 s apart) for at most `max_wait_secs`.
+pub fn wait_function_active(c: Client, input: GetFunctionConfigurationRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_function_configuration(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp6(o.copy()) == Some(String.from("Active")) { state = 1 }
+                if state == 0 && wp7(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp8(o.copy()) == Some(String.from("Pending")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("FunctionActive: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 5, 300, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("FunctionActive: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp9(v: FunctionConfiguration) -> Option[String] {
+    v.last_update_status.copy()
+}
+
+fn wp10(v: FunctionConfiguration) -> Option[String] {
+    v.last_update_status.copy()
+}
+
+fn wp11(v: FunctionConfiguration) -> Option[String] {
+    v.last_update_status.copy()
+}
+
+/// Waits for the function's LastUpdateStatus to be Successful. Polls `get_function_configuration` (5 to 300 s apart) for at most `max_wait_secs`.
+pub fn wait_function_updated(c: Client, input: GetFunctionConfigurationRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_function_configuration(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp9(o.copy()) == Some(String.from("Successful")) { state = 1 }
+                if state == 0 && wp10(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp11(o.copy()) == Some(String.from("InProgress")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("FunctionUpdated: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 5, 300, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("FunctionUpdated: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp12(v: FunctionConfiguration) -> Option[String] {
+    v.state.copy()
+}
+
+fn wp13(v: FunctionConfiguration) -> Option[String] {
+    v.state.copy()
+}
+
+fn wp14(v: FunctionConfiguration) -> Option[String] {
+    v.state.copy()
+}
+
+/// Waits for the published version's State to be Active. Polls `get_function_configuration` (5 to 1560 s apart) for at most `max_wait_secs`.
+pub fn wait_published_version_active(c: Client, input: GetFunctionConfigurationRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_function_configuration(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp12(o.copy()) == Some(String.from("Active")) { state = 1 }
+                if state == 0 && wp13(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp14(o.copy()) == Some(String.from("Pending")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("PublishedVersionActive: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 5, 1560, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("PublishedVersionActive: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp15(v: GetLayerResponse) -> Option[String] {
+    v.state.copy()
+}
+
+fn wp16(v: GetLayerResponse) -> Option[String] {
+    v.state.copy()
+}
+
+fn wp17(v: GetLayerResponse) -> Option[String] {
+    v.state.copy()
+}
+
+/// Waits for the layer's State to be Active. Polls `get_layer` (1 to 300 s apart) for at most `max_wait_secs`.
+pub fn wait_layer_active(c: Client, input: GetLayerRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_layer(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp15(o.copy()) == Some(String.from("Active")) { state = 1 }
+                if state == 0 && wp16(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp17(o.copy()) == Some(String.from("Pending")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("LayerActive: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 1, 300, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("LayerActive: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
+fn wp18(v: GetLayerResponse) -> Option[String] {
+    v.last_update_status.copy()
+}
+
+fn wp19(v: GetLayerResponse) -> Option[String] {
+    v.last_update_status.copy()
+}
+
+fn wp20(v: GetLayerResponse) -> Option[String] {
+    v.last_update_status.copy()
+}
+
+/// Waits for the layer's LastUpdateStatus to be Successful. Polls `get_layer` (1 to 300 s apart) for at most `max_wait_secs`.
+pub fn wait_layer_updated(c: Client, input: GetLayerRequest, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let started = time.now_utc()
+    let mut attempt: u32 = 0
+    while true {
+        attempt += 1
+        let r = get_layer(c, input.copy())
+        // 1 success, 2 failure, 3 retry, 0 no acceptor matched
+        let mut state = 0
+        let mut err: Option[client.Error] = None
+        match r {
+            Ok(o) => {
+                if state == 0 && wp18(o.copy()) == Some(String.from("Successful")) { state = 1 }
+                if state == 0 && wp19(o.copy()) == Some(String.from("Failed")) { state = 2 }
+                if state == 0 && wp20(o.copy()) == Some(String.from("InProgress")) { state = 3 }
+                let _o = o
+            }
+            Err(e) => {
+                let code = client.code(e.copy()).unwrap_or(String.from(""))
+                err = Some(e)
+            }
+        }
+        if state == 1 { return Ok(()) }
+        if state == 2 { return Err(client.Waiter(String.from("LayerUpdated: reached a failure state"))) }
+        if state == 0 {
+            match err {
+                Some(e) => return Err(e)
+                None => {}
+            }
+        }
+        if !client.waiter_pause(attempt, 1, 300, started, max_wait_secs) {
+            return Err(client.Waiter(String.from("LayerUpdated: timed out")))
+        }
+    }
+    Err(client.Waiter(String.from("unreachable")))
+}
+
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"builtIn\":\"AWS::Region\",\"required\":false,\"documentation\":\"The AWS region used to dispatch the request.\",\"type\":\"string\"}},\"UseDualStack\":{{\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false,\"documentation\":\"When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.\",\"type\":\"boolean\"}},\"UseFIPS\":{{\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false,\"documentation\":\"When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.\",\"type\":\"boolean\"}},\"Endpoint\":{{\"builtIn\":\"SDK::Endpoint\",\"required\":false,\"documentation\":\"Override the endpoint used to send this request\",\"type\":\"string\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}},\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://lambda-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS and DualStack are enabled, but this partition does not support one or both\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://lambda-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS is enabled but this partition does not support FIPS\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://lambda.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"DualStack is enabled but this partition does not support DualStack\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://lambda.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Invalid Configuration: Missing Region\",\"type\":\"error\"}}]}}"

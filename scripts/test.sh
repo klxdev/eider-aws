@@ -22,6 +22,13 @@ for f in tests/*.ei examples/*/tests/*.ei; do
   got=$(ei run "$f" 2>&1 < /dev/null)
   if [ "$got" = "$(cat "${f%.ei}.out")" ]; then echo "ok   $f"; else echo "FAIL $f"; echo "$got" | diff "${f%.ei}.out" - | head -10; fail=1; fi
 done
+# the offline checks with a stand-in server (Python 3): the protocols, and the Lambda runtime
+if command -v python3 >/dev/null 2>&1; then
+  if got=$(python3 -I scripts/protocol-check.py env here="$here" sh -c '. "$here/scripts/env.sh" >/dev/null; ei run checks/protocols.ei' 2>&1); then echo "ok   checks/protocols.ei"; else echo "FAIL checks/protocols.ei"; echo "$got" | tail -20; fail=1; fi
+  if got=$(python3 -I scripts/lambda-runtime-check.py env here="$here" sh -c '. "$here/scripts/env.sh" >/dev/null; ei run examples/lambda-echo/main.ei' 2>&1); then echo "ok   examples/lambda-echo"; else echo "FAIL examples/lambda-echo"; echo "$got" | tail -20; fail=1; fi
+else
+  echo "skip checks/protocols.ei, examples/lambda-echo: no python3"
+fi
 if [ -n "$TSAN" ]; then
   T=$(mktemp -d)
   trap 'rm -rf "$T"' EXIT

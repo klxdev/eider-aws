@@ -1482,6 +1482,143 @@ class Gen:
         self.w("}")
         self.w()
 
+    def path_fn(self, out, path, fname):
+        """A function out -> Option[String] for a dotted member path, or None if unsupported."""
+        segs = path.split(".")
+        if not all(re.fullmatch(r"[A-Za-z0-9_]+", x) for x in segs):
+            return None
+        lines = ["fn %s(v: %s) -> Option[String] {" % (fname, self.type_name(out))]
+        cur_sid = out
+        expr = "v"
+        depth = 1
+        closes = []
+        for i, seg in enumerate(segs):
+            mems = dict(self.members(cur_sid))
+            if seg not in mems:
+                return None
+            mem = mems[seg]
+            mode = self.field_mode(cur_sid, seg, mem)
+            t = mem["target"]
+            last = i == len(segs) - 1
+            k = self.kind(t)
+            p = "    " * depth
+            if last:
+                if k not in ("string", "enum") or mode not in ("opt", "plain"):
+                    return None
+                if mode == "opt":
+                    lines.append(p + "%s.%s.copy()" % (expr, snake(seg)))
+                else:
+                    lines.append(p + "Some(%s.%s.copy())" % (expr, snake(seg)))
+            else:
+                if k != "structure" or mode not in ("opt", "plain"):
+                    return None
+                if mode == "opt":
+                    var = "x%d" % i
+                    lines.append(p + "match %s.%s {" % (expr, snake(seg)))
+                    lines.append(p + "    Some(%s) => {" % var)
+                    closes.append(depth)
+                    expr = var
+                    depth += 2
+                else:
+                    expr = "%s.%s" % (expr, snake(seg))
+                cur_sid = t
+        while closes:
+            d = closes.pop()
+            p = "    " * d
+            lines.append(p + "    }")
+            lines.append(p + "    None => None")
+            lines.append(p + "}")
+        lines.append("}")
+        return lines
+
+    def emit_waiters(self):
+        n = 0
+        for oid in self.ops:
+            op = self.shapes[oid]
+            ws = op.get("traits", {}).get("smithy.waiters#waitable")
+            if not ws:
+                continue
+            inp = op.get("input", {}).get("target")
+            out = op.get("output", {}).get("target")
+            if inp in (None, "smithy.api#Unit") or out in (None, "smithy.api#Unit"):
+                continue
+            fname = snake(local(oid))
+            for wn, wv in sorted(ws.items()):
+                checks = []  # (state, kind, data)
+                helpers = []
+                ok = True
+                for a in wv["acceptors"]:
+                    (mk, mv), = a["matcher"].items()
+                    if mk == "success":
+                        checks.append((a["state"], "success", mv))
+                    elif mk == "errorType":
+                        checks.append((a["state"], "error", mv))
+                    elif mk == "output" and mv.get("comparator") == "stringEquals":
+                        hn = "wp%d" % n
+                        n += 1
+                        lines = self.path_fn(out, mv["path"], hn)
+                        if lines is None:
+                            ok = False
+                            break
+                        helpers.append(lines)
+                        checks.append((a["state"], "output", (hn, mv["expected"])))
+                    else:
+                        ok = False
+                        break
+                if not ok:
+                    continue
+                for h in helpers:
+                    self.out += h
+                    self.w()
+                mn, mx = wv.get("minDelay", 2), wv.get("maxDelay", 120)
+                d = doc_line(wv.get("documentation")) or ("Waits for %s." % wn)
+                self.w("/// %s Polls `%s` (%d to %d s apart) for at most `max_wait_secs`." % (d, fname, mn, mx))
+                self.w("pub fn wait_%s(c: Client, input: %s, max_wait_secs: i64) -> Result[(), client.Error] uses net, io, clock, threads, fs {" % (snake(wn), self.type_name(inp)))
+                self.w("    let started = time.now_utc()")
+                self.w("    let mut attempt: u32 = 0")
+                self.w("    while true {")
+                self.w("        attempt += 1")
+                self.w("        let r = %s(c, input.copy())" % fname)
+                self.w("        // 1 success, 2 failure, 3 retry, 0 no acceptor matched")
+                self.w("        let mut state = 0")
+                self.w("        let mut err: Option[client.Error] = None")
+                self.w("        match r {")
+                self.w("            Ok(o) => {")
+                code = {"success": 1, "failure": 2, "retry": 3}
+                for st, kind, data in checks:
+                    if kind == "success" and data is True:
+                        self.w("                if state == 0 { state = %d }" % code[st])
+                    elif kind == "output":
+                        hn, exp = data
+                        self.w("                if state == 0 && %s(o.copy()) == Some(String.from(%s)) { state = %d }" % (hn, ei_str(exp), code[st]))
+                self.w("                let _o = o")
+                self.w("            }")
+                self.w("            Err(e) => {")
+                self.w("                let code = client.code(e.copy()).unwrap_or(String.from(\"\"))")
+                for st, kind, data in checks:
+                    if kind == "error":
+                        self.w("                if state == 0 && code == String.from(%s) { state = %d }" % (ei_str(data), code[st]))
+                    elif kind == "success" and data is False:
+                        self.w("                if state == 0 { state = %d }" % code[st])
+                self.w("                err = Some(e)")
+                self.w("            }")
+                self.w("        }")
+                self.w("        if state == 1 { return Ok(()) }")
+                self.w("        if state == 2 { return Err(client.Waiter(String.from(%s))) }" % ei_str("%s: reached a failure state" % wn))
+                self.w("        if state == 0 {")
+                self.w("            match err {")
+                self.w("                Some(e) => return Err(e)")
+                self.w("                None => {}")
+                self.w("            }")
+                self.w("        }")
+                self.w("        if !client.waiter_pause(attempt, %d, %d, started, max_wait_secs) {" % (mn, mx))
+                self.w("            return Err(client.Waiter(String.from(%s)))" % ei_str("%s: timed out" % wn))
+                self.w("        }")
+                self.w("    }")
+                self.w("    Err(client.Waiter(String.from(\"unreachable\")))")
+                self.w("}")
+                self.w()
+
     # ---------------------------------------------------------------- module
 
     def generate(self, model_dir):
@@ -1544,6 +1681,7 @@ class Gen:
             self.emit_xml_ser([s for s in shapes if s in ins])
             self.emit_xml_de([s for s in shapes if s in outs])
         self.emit_ops()
+        self.emit_waiters()
         self.w("const RULES: str = %s" % ei_str(json.dumps(self.rules, separators=(",", ":"))))
         return "\n".join(self.out) + "\n"
 

@@ -1,0 +1,47 @@
+// Live check, not run by scripts/test.sh: waiters for a DynamoDB table and an S3 bucket
+// (named eider-aws-test-<id>, deleted at the end).
+import aws.client
+import aws.dynamodb
+import aws.s3
+
+fn say(what: str, r: Result[(), client.Error]) uses io {
+    match r {
+        Ok(_) => print("ok    {what}")
+        Err(e) => {
+            let m = client.error_text(e)
+            print("FAIL  {what}: {m}")
+        }
+    }
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    let db = dynamodb.new(client.load().unwrap()).unwrap()
+    let mut ct = dynamodb.new_create_table_input(name.copy())
+    ct.attribute_definitions = List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S"))]
+    ct.key_schema = List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH"))]
+    ct.billing_mode = Some(String.from("PAY_PER_REQUEST"))
+    match dynamodb.create_table(db, ct) {
+        Ok(_) => {}
+        Err(e) => { say("create table", Err(e)); return }
+    }
+    say("dynamodb wait_table_exists", dynamodb.wait_table_exists(db, dynamodb.new_describe_table_input(name.copy()), 300))
+    match dynamodb.delete_table(db, dynamodb.new_delete_table_input(name.copy())) {
+        Ok(_) => {}
+        Err(e) => say("delete table", Err(e))
+    }
+    say("dynamodb wait_table_not_exists", dynamodb.wait_table_not_exists(db, dynamodb.new_describe_table_input(name.copy()), 300))
+
+    let s = s3.new(client.load().unwrap()).unwrap()
+    match s3.create_bucket(s, s3.new_create_bucket_request(name.copy())) {
+        Ok(_) => {}
+        Err(e) => { say("create bucket", Err(e)); return }
+    }
+    say("s3 wait_bucket_exists", s3.wait_bucket_exists(s, s3.new_head_bucket_request(name.copy()), 120))
+    match s3.delete_bucket(s, s3.new_delete_bucket_request(name.copy())) {
+        Ok(_) => {}
+        Err(e) => say("delete bucket", Err(e))
+    }
+    say("s3 wait_bucket_not_exists", s3.wait_bucket_not_exists(s, s3.new_head_bucket_request(name.copy()), 120))
+}
