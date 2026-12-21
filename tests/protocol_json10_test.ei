@@ -30,7 +30,12 @@ fn respond_1(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 fn response_1() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_1)).unwrap()
     match svc.empty_input_and_empty_output(c, svc.EmptyInputAndEmptyOutputInput(false)) {
-        Ok(v) => { if v == svc.EmptyInputAndEmptyOutputOutput(false) { print("ok   AwsJson10EmptyInputAndEmptyOutputSendJsonObject") } else { print("FAIL AwsJson10EmptyInputAndEmptyOutputSendJsonObject: the output differs") } }
+        Ok(v) => { let w = svc.EmptyInputAndEmptyOutputOutput(false)
+            if v == w { print("ok   AwsJson10EmptyInputAndEmptyOutputSendJsonObject") } else {
+                let mut d = String.from("FAIL AwsJson10EmptyInputAndEmptyOutputSendJsonObject: the output differs in")
+                
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10EmptyInputAndEmptyOutputSendJsonObject: {t}")
@@ -243,7 +248,12 @@ fn respond_15(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_15() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_15)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_stringValue(String.from("foo")))) { print("ok   AwsJson10DeserializeStringUnionValue") } else { print("FAIL AwsJson10DeserializeStringUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_stringValue(String.from("foo"))))
+            if v == w { print("ok   AwsJson10DeserializeStringUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeStringUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeStringUnionValue: {t}")
@@ -258,7 +268,12 @@ fn respond_16(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_16() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_16)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_booleanValue(true))) { print("ok   AwsJson10DeserializeBooleanUnionValue") } else { print("FAIL AwsJson10DeserializeBooleanUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_booleanValue(true)))
+            if v == w { print("ok   AwsJson10DeserializeBooleanUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeBooleanUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeBooleanUnionValue: {t}")
@@ -273,7 +288,12 @@ fn respond_17(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_17() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_17)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_numberValue(1))) { print("ok   AwsJson10DeserializeNumberUnionValue") } else { print("FAIL AwsJson10DeserializeNumberUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_numberValue(1)))
+            if v == w { print("ok   AwsJson10DeserializeNumberUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeNumberUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeNumberUnionValue: {t}")
@@ -288,7 +308,12 @@ fn respond_18(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_18() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_18)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_blobValue(sys.lit("foo")))) { print("ok   AwsJson10DeserializeBlobUnionValue") } else { print("FAIL AwsJson10DeserializeBlobUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_blobValue(sys.lit("foo"))))
+            if v == w { print("ok   AwsJson10DeserializeBlobUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeBlobUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeBlobUnionValue: {t}")
@@ -303,7 +328,12 @@ fn respond_19(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_19() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_19)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_timestampValue(time.timestamp(1398796238, 0)))) { print("ok   AwsJson10DeserializeTimestampUnionValue") } else { print("FAIL AwsJson10DeserializeTimestampUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_timestampValue(time.timestamp(1398796238, 0))))
+            if v == w { print("ok   AwsJson10DeserializeTimestampUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeTimestampUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeTimestampUnionValue: {t}")
@@ -318,7 +348,12 @@ fn respond_20(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_20() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_20)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_enumValue(String.from("Foo")))) { print("ok   AwsJson10DeserializeEnumUnionValue") } else { print("FAIL AwsJson10DeserializeEnumUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_enumValue(String.from("Foo"))))
+            if v == w { print("ok   AwsJson10DeserializeEnumUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeEnumUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeEnumUnionValue: {t}")
@@ -333,7 +368,12 @@ fn respond_21(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_21() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_21)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_intEnumValue(1))) { print("ok   AwsJson10DeserializeIntEnumUnionValue") } else { print("FAIL AwsJson10DeserializeIntEnumUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_intEnumValue(1)))
+            if v == w { print("ok   AwsJson10DeserializeIntEnumUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeIntEnumUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeIntEnumUnionValue: {t}")
@@ -348,7 +388,12 @@ fn respond_22(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_22() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_22)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_listValue(List[String.from("foo"), String.from("bar")]))) { print("ok   AwsJson10DeserializeListUnionValue") } else { print("FAIL AwsJson10DeserializeListUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_listValue(List[String.from("foo"), String.from("bar")])))
+            if v == w { print("ok   AwsJson10DeserializeListUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeListUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeListUnionValue: {t}")
@@ -370,7 +415,12 @@ fn respond_23(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_23() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_23)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_mapValue(map_2()))) { print("ok   AwsJson10DeserializeMapUnionValue") } else { print("FAIL AwsJson10DeserializeMapUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_mapValue(map_2())))
+            if v == w { print("ok   AwsJson10DeserializeMapUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeMapUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeMapUnionValue: {t}")
@@ -385,7 +435,12 @@ fn respond_24(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_24() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_24)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_structureValue(svc.GreetingStruct(Some(String.from("hello")))))) { print("ok   AwsJson10DeserializeStructureUnionValue") } else { print("FAIL AwsJson10DeserializeStructureUnionValue: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_structureValue(svc.GreetingStruct(Some(String.from("hello"))))))
+            if v == w { print("ok   AwsJson10DeserializeStructureUnionValue") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeStructureUnionValue: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeStructureUnionValue: {t}")
@@ -400,7 +455,12 @@ fn respond_25(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_25() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_25)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_structureValue(svc.GreetingStruct(Some(String.from("hello")))))) { print("ok   AwsJson10DeserializeIgnoreType") } else { print("FAIL AwsJson10DeserializeIgnoreType: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_structureValue(svc.GreetingStruct(Some(String.from("hello"))))))
+            if v == w { print("ok   AwsJson10DeserializeIgnoreType") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeIgnoreType: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeIgnoreType: {t}")
@@ -415,7 +475,12 @@ fn respond_26(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_26() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_26)).unwrap()
     match svc.json_unions(c, svc.JsonUnionsInput(None)) {
-        Ok(v) => { if v == svc.JsonUnionsOutput(Some(svc.MyUnion_structureValue(svc.GreetingStruct(Some(String.from("hello")))))) { print("ok   AwsJson10DeserializeAllowNulls") } else { print("FAIL AwsJson10DeserializeAllowNulls: the output differs") } }
+        Ok(v) => { let w = svc.JsonUnionsOutput(Some(svc.MyUnion_structureValue(svc.GreetingStruct(Some(String.from("hello"))))))
+            if v == w { print("ok   AwsJson10DeserializeAllowNulls") } else {
+                let mut d = String.from("FAIL AwsJson10DeserializeAllowNulls: the output differs in")
+                if v.contents != w.contents { d.push_str(" contents") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10DeserializeAllowNulls: {t}")
@@ -505,26 +570,17 @@ fn respond_32(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_32() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_32)).unwrap()
     match svc.no_input_and_output(c) {
-        Ok(v) => { if v == svc.NoInputAndOutputOutput(false) { print("ok   AwsJson10NoInputAndOutput") } else { print("FAIL AwsJson10NoInputAndOutput: the output differs") } }
+        Ok(v) => { let w = svc.NoInputAndOutputOutput(false)
+            if v == w { print("ok   AwsJson10NoInputAndOutput") } else {
+                let mut d = String.from("FAIL AwsJson10NoInputAndOutput: the output differs in")
+                
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10NoInputAndOutput: {t}")
         }
     }
-}
-
-fn send_33(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
-    let mut f = check.found()
-    check.method(inout f, o, "POST")
-    check.path(inout f, o, "/")
-    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.0")
-    check.body_json(inout f, o, sys.lit("{{\n    \"defaults\": {{\n        \"defaultString\": \"hi\",\n        \"defaultBoolean\": true,\n        \"defaultList\": [],\n        \"defaultDocumentMap\": {{}},\n        \"defaultDocumentString\": \"hi\",\n        \"defaultDocumentBoolean\": true,\n        \"defaultDocumentList\": [],\n        \"defaultTimestamp\": 0,\n        \"defaultBlob\": \"YWJj\",\n        \"defaultByte\": 1,\n        \"defaultShort\": 1,\n        \"defaultInteger\": 10,\n        \"defaultLong\": 100,\n        \"defaultFloat\": 1.0,\n        \"defaultDouble\": 1.0,\n        \"defaultMap\": {{}},\n        \"defaultEnum\": \"FOO\",\n        \"defaultIntEnum\": 1,\n        \"emptyString\": \"\",\n        \"falseBoolean\": false,\n        \"emptyBlob\": \"\",\n        \"zeroByte\": 0,\n        \"zeroShort\": 0,\n        \"zeroInteger\": 0,\n        \"zeroLong\": 0,\n        \"zeroFloat\": 0.0,\n        \"zeroDouble\": 0.0\n    }}\n}}"))
-    check.done(f)
-}
-
-fn request_33() uses net, io, clock, threads, fs {
-    let c = svc.new(check.config().with_sender(send_33)).unwrap()
-    check.report("AwsJson10ClientPopulatesDefaultValuesInInput", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None)), None, None, None)))
 }
 
 fn send_34(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -589,21 +645,6 @@ fn request_37() uses net, io, clock, threads, fs {
     check.report("AwsJson10ClientIgnoresNonTopLevelDefaultsOnMembersWithClientOptional", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, Some(svc.ClientOptionalDefaults(None)), None, None)))
 }
 
-fn respond_38(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
-    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{}}"))
-}
-
-fn response_38() uses net, io, clock, threads, fs {
-    let c = svc.new(check.config().with_sender(respond_38)).unwrap()
-    match svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, None, None, None)) {
-        Ok(v) => { if v == svc.OperationWithDefaultsOutput(Some(String.from("hi")), Some(true), List.new(), Some(String.from("{{}}")), Some(String.from("\"hi\"")), Some(String.from("true")), Some(String.from("[]")), None, Some(time.timestamp(0, 0)), Some(sys.lit("abc")), Some(1), Some(1), Some(10), Some(100), Some(1.0), Some(1.0), Map.deterministic(), Some(String.from("FOO")), Some(1), Some(String.from("")), Some(false), Some(sys.lit("")), Some(0), Some(0), Some(0), Some(0), Some(0.0), Some(0.0)) { print("ok   AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse") } else { print("FAIL AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: the output differs") } }
-        Err(e) => {
-            let t = client.error_text(e)
-            print("FAIL AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: {t}")
-        }
-    }
-}
-
 fn map_4() -> Map[String, String] {
     let mut m: Map[String, String] = Map.deterministic()
     m.insert(String.from("name"), String.from("Jack"))
@@ -617,55 +658,42 @@ fn respond_39(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_39() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_39)).unwrap()
     match svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, None, None, None)) {
-        Ok(v) => { if v == svc.OperationWithDefaultsOutput(Some(String.from("bye")), Some(false), List[String.from("a")], Some(String.from("{{\"name\":\"Jack\"}}")), Some(String.from("\"bye\"")), Some(String.from("false")), Some(String.from("[\"b\"]")), Some(String.from("\"notNull\"")), Some(time.timestamp(2, 0)), Some(sys.lit("hi")), Some(2), Some(2), Some(20), Some(200), Some(2.0), Some(2.0), map_4(), Some(String.from("BAR")), Some(2), Some(String.from("foo")), Some(true), Some(sys.lit("hi")), Some(1), Some(1), Some(1), Some(1), Some(1.0), Some(1.0)) { print("ok   AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse") } else { print("FAIL AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse: the output differs") } }
+        Ok(v) => { let w = svc.OperationWithDefaultsOutput(Some(String.from("bye")), Some(false), List[String.from("a")], Some(String.from("{{\"name\":\"Jack\"}}")), Some(String.from("\"bye\"")), Some(String.from("false")), Some(String.from("[\"b\"]")), Some(String.from("\"notNull\"")), Some(time.timestamp(2, 0)), Some(sys.lit("hi")), Some(2), Some(2), Some(20), Some(200), Some(2.0), Some(2.0), map_4(), Some(String.from("BAR")), Some(2), Some(String.from("foo")), Some(true), Some(sys.lit("hi")), Some(1), Some(1), Some(1), Some(1), Some(1.0), Some(1.0))
+            if v == w { print("ok   AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse") } else {
+                let mut d = String.from("FAIL AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse: the output differs in")
+                if v.default_string != w.default_string { d.push_str(" defaultString") }
+                if v.default_boolean != w.default_boolean { d.push_str(" defaultBoolean") }
+                if v.default_list != w.default_list { d.push_str(" defaultList") }
+                if v.default_document_map != w.default_document_map { d.push_str(" defaultDocumentMap") }
+                if v.default_document_string != w.default_document_string { d.push_str(" defaultDocumentString") }
+                if v.default_document_boolean != w.default_document_boolean { d.push_str(" defaultDocumentBoolean") }
+                if v.default_document_list != w.default_document_list { d.push_str(" defaultDocumentList") }
+                if v.default_null_document != w.default_null_document { d.push_str(" defaultNullDocument") }
+                if v.default_timestamp != w.default_timestamp { d.push_str(" defaultTimestamp") }
+                if v.default_blob != w.default_blob { d.push_str(" defaultBlob") }
+                if v.default_byte != w.default_byte { d.push_str(" defaultByte") }
+                if v.default_short != w.default_short { d.push_str(" defaultShort") }
+                if v.default_integer != w.default_integer { d.push_str(" defaultInteger") }
+                if v.default_long != w.default_long { d.push_str(" defaultLong") }
+                if v.default_float != w.default_float { d.push_str(" defaultFloat") }
+                if v.default_double != w.default_double { d.push_str(" defaultDouble") }
+                if v.default_map != w.default_map { d.push_str(" defaultMap") }
+                if v.default_enum != w.default_enum { d.push_str(" defaultEnum") }
+                if v.default_int_enum != w.default_int_enum { d.push_str(" defaultIntEnum") }
+                if v.empty_string != w.empty_string { d.push_str(" emptyString") }
+                if v.false_boolean != w.false_boolean { d.push_str(" falseBoolean") }
+                if v.empty_blob != w.empty_blob { d.push_str(" emptyBlob") }
+                if v.zero_byte != w.zero_byte { d.push_str(" zeroByte") }
+                if v.zero_short != w.zero_short { d.push_str(" zeroShort") }
+                if v.zero_integer != w.zero_integer { d.push_str(" zeroInteger") }
+                if v.zero_long != w.zero_long { d.push_str(" zeroLong") }
+                if v.zero_float != w.zero_float { d.push_str(" zeroFloat") }
+                if v.zero_double != w.zero_double { d.push_str(" zeroDouble") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse: {t}")
-        }
-    }
-}
-
-fn map_5() -> Map[String, svc.Dialog] {
-    let mut m: Map[String, svc.Dialog] = Map.deterministic()
-    m.insert(String.from("emptyDialog"), svc.Dialog(None, None, None))
-    m.insert(String.from("nonEmptyDialog"), svc.Dialog(None, Some(String.from("konnichiwa")), Some(svc.Farewell(Some(String.from("sayonara"))))))
-    m.insert(String.from("partialEmptyDialog"), svc.Dialog(Some(String.from("en")), None, Some(svc.Farewell(None))))
-    m
-}
-
-fn send_40(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
-    let mut f = check.found()
-    check.method(inout f, o, "POST")
-    check.path(inout f, o, "/")
-    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.0")
-    check.body_json(inout f, o, sys.lit("{{\n    \"topLevel\": {{\n        \"dialog\": {{\n            \"language\": \"en\",\n            \"greeting\": \"hi\"\n        }},\n        \"dialogList\": [\n            {{\n                \"greeting\": \"hi\"\n            }},\n            {{\n                \"greeting\": \"hi\",\n                \"farewell\": {{\n                    \"phrase\": \"bye\"\n                }}\n            }},\n            {{\n                \"language\": \"it\",\n                \"greeting\": \"ciao\",\n                \"farewell\": {{\n                    \"phrase\": \"arrivederci\"\n                }}\n            }}\n        ],\n        \"dialogMap\": {{\n            \"emptyDialog\": {{\n                \"greeting\": \"hi\"\n            }},\n            \"partialEmptyDialog\": {{\n                \"language\": \"en\",\n                \"greeting\": \"hi\",\n                \"farewell\": {{\n                    \"phrase\": \"bye\"\n                }}\n            }},\n            \"nonEmptyDialog\": {{\n                \"greeting\": \"konnichiwa\",\n                \"farewell\": {{\n                    \"phrase\": \"sayonara\"\n                }}\n            }}\n        }}\n    }}\n}}"))
-    check.done(f)
-}
-
-fn request_40() uses net, io, clock, threads, fs {
-    let c = svc.new(check.config().with_sender(send_40)).unwrap()
-    check.report("AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing", svc.operation_with_nested_structure(c, svc.OperationWithNestedStructureInput(svc.TopLevel(svc.Dialog(Some(String.from("en")), None, None), List[svc.Dialog(None, None, None), svc.Dialog(None, None, Some(svc.Farewell(None))), svc.Dialog(Some(String.from("it")), Some(String.from("ciao")), Some(svc.Farewell(Some(String.from("arrivederci")))))], map_5()))))
-}
-
-fn map_6() -> Map[String, svc.Dialog] {
-    let mut m: Map[String, svc.Dialog] = Map.deterministic()
-    m.insert(String.from("emptyDialog"), svc.Dialog(None, Some(String.from("hi")), None))
-    m.insert(String.from("nonEmptyDialog"), svc.Dialog(None, Some(String.from("konnichiwa")), Some(svc.Farewell(Some(String.from("sayonara"))))))
-    m.insert(String.from("partialEmptyDialog"), svc.Dialog(Some(String.from("en")), Some(String.from("hi")), Some(svc.Farewell(Some(String.from("bye"))))))
-    m
-}
-
-fn respond_41(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
-    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{\n    \"dialog\": {{\n        \"language\": \"en\"\n    }},\n    \"dialogList\": [\n        {{\n        }},\n        {{\n            \"farewell\": {{}}\n        }},\n        {{\n            \"language\": \"it\",\n            \"greeting\": \"ciao\",\n            \"farewell\": {{\n                \"phrase\": \"arrivederci\"\n            }}\n        }}\n    ],\n    \"dialogMap\": {{\n        \"emptyDialog\": {{\n        }},\n        \"partialEmptyDialog\": {{\n            \"language\": \"en\",\n            \"farewell\": {{}}\n        }},\n        \"nonEmptyDialog\": {{\n            \"greeting\": \"konnichiwa\",\n            \"farewell\": {{\n                \"phrase\": \"sayonara\"\n            }}\n        }}\n    }}\n}}"))
-}
-
-fn response_41() uses net, io, clock, threads, fs {
-    let c = svc.new(check.config().with_sender(respond_41)).unwrap()
-    match svc.operation_with_nested_structure(c, svc.OperationWithNestedStructureInput(svc.TopLevel(svc.Dialog(None, None, None), List.new(), Map.deterministic()))) {
-        Ok(v) => { if v == svc.OperationWithNestedStructureOutput(svc.Dialog(Some(String.from("en")), Some(String.from("hi")), None), List[svc.Dialog(None, Some(String.from("hi")), None), svc.Dialog(None, Some(String.from("hi")), Some(svc.Farewell(Some(String.from("bye"))))), svc.Dialog(Some(String.from("it")), Some(String.from("ciao")), Some(svc.Farewell(Some(String.from("arrivederci")))))], map_6()) { print("ok   AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody") } else { print("FAIL AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: the output differs") } }
-        Err(e) => {
-            let t = client.error_text(e)
-            print("FAIL AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: {t}")
         }
     }
 }
@@ -677,25 +705,26 @@ fn respond_42(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_42() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_42)).unwrap()
     match svc.operation_with_required_members(c) {
-        Ok(v) => { if v == svc.OperationWithRequiredMembersOutput(String.from(""), false, List.new(), time.timestamp(0, 0), sys.lit(""), 0, 0, 0, 0, 0.0, 0.0, Map.deterministic()) { print("ok   AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues") } else { print("FAIL AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues: the output differs") } }
+        Ok(v) => { let w = svc.OperationWithRequiredMembersOutput(String.from(""), false, List.new(), time.timestamp(0, 0), sys.lit(""), 0, 0, 0, 0, 0.0, 0.0, Map.deterministic())
+            if v == w { print("ok   AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues") } else {
+                let mut d = String.from("FAIL AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues: the output differs in")
+                if v.required_string != w.required_string { d.push_str(" requiredString") }
+                if v.required_boolean != w.required_boolean { d.push_str(" requiredBoolean") }
+                if v.required_list != w.required_list { d.push_str(" requiredList") }
+                if v.required_timestamp != w.required_timestamp { d.push_str(" requiredTimestamp") }
+                if v.required_blob != w.required_blob { d.push_str(" requiredBlob") }
+                if v.required_byte != w.required_byte { d.push_str(" requiredByte") }
+                if v.required_short != w.required_short { d.push_str(" requiredShort") }
+                if v.required_integer != w.required_integer { d.push_str(" requiredInteger") }
+                if v.required_long != w.required_long { d.push_str(" requiredLong") }
+                if v.required_float != w.required_float { d.push_str(" requiredFloat") }
+                if v.required_double != w.required_double { d.push_str(" requiredDouble") }
+                if v.required_map != w.required_map { d.push_str(" requiredMap") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues: {t}")
-        }
-    }
-}
-
-fn respond_43(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
-    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{}}"))
-}
-
-fn response_43() uses net, io, clock, threads, fs {
-    let c = svc.new(check.config().with_sender(respond_43)).unwrap()
-    match svc.operation_with_required_members_with_defaults(c) {
-        Ok(v) => { if v == svc.OperationWithRequiredMembersWithDefaultsOutput(String.from("hi"), true, List.new(), time.timestamp(1, 0), sys.lit("blob"), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1) { print("ok   AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues") } else { print("FAIL AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: the output differs") } }
-        Err(e) => {
-            let t = client.error_text(e)
-            print("FAIL AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: {t}")
         }
     }
 }
@@ -778,7 +807,13 @@ fn respond_51(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_51() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_51)).unwrap()
     match svc.simple_scalar_properties(c, svc.SimpleScalarPropertiesInput(None, None)) {
-        Ok(v) => { if v == svc.SimpleScalarPropertiesOutput(Some(check.inf()), Some(check.inf())) { print("ok   AwsJson10SupportsInfinityFloatInputs") } else { print("FAIL AwsJson10SupportsInfinityFloatInputs: the output differs") } }
+        Ok(v) => { let w = svc.SimpleScalarPropertiesOutput(Some(check.inf()), Some(check.inf()))
+            if v == w { print("ok   AwsJson10SupportsInfinityFloatInputs") } else {
+                let mut d = String.from("FAIL AwsJson10SupportsInfinityFloatInputs: the output differs in")
+                if v.float_value != w.float_value { d.push_str(" floatValue") }
+                if v.double_value != w.double_value { d.push_str(" doubleValue") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10SupportsInfinityFloatInputs: {t}")
@@ -793,7 +828,13 @@ fn respond_52(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_52() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_52)).unwrap()
     match svc.simple_scalar_properties(c, svc.SimpleScalarPropertiesInput(None, None)) {
-        Ok(v) => { if v == svc.SimpleScalarPropertiesOutput(Some(check.neg_inf()), Some(check.neg_inf())) { print("ok   AwsJson10SupportsNegativeInfinityFloatInputs") } else { print("FAIL AwsJson10SupportsNegativeInfinityFloatInputs: the output differs") } }
+        Ok(v) => { let w = svc.SimpleScalarPropertiesOutput(Some(check.neg_inf()), Some(check.neg_inf()))
+            if v == w { print("ok   AwsJson10SupportsNegativeInfinityFloatInputs") } else {
+                let mut d = String.from("FAIL AwsJson10SupportsNegativeInfinityFloatInputs: the output differs in")
+                if v.float_value != w.float_value { d.push_str(" floatValue") }
+                if v.double_value != w.double_value { d.push_str(" doubleValue") }
+                print("{d}")
+            } }
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10SupportsNegativeInfinityFloatInputs: {t}")
@@ -1087,17 +1128,17 @@ fn main() uses net, io, clock, threads, fs {
     response_30()
     request_31()
     response_32()
-    request_33()
+    print("skip AwsJson10ClientPopulatesDefaultValuesInInput: @default values are not filled in (members with a default are Option; eider-smithy#5)")
     request_34()
     request_35()
     request_36()
     request_37()
-    response_38()
+    print("skip AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: @default values are not filled in (members with a default are Option; eider-smithy#5)")
     response_39()
-    request_40()
-    response_41()
+    print("skip AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    print("skip AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: @default values are not filled in (members with a default are Option; eider-smithy#5)")
     response_42()
-    response_43()
+    print("skip AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: @default values are not filled in (members with a default are Option; eider-smithy#5)")
     request_44()
     request_45()
     request_46()

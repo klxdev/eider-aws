@@ -961,7 +961,7 @@ pub fn assume_role(c: Client, input: AssumeRoleRequest) -> Result[AssumeRoleResp
     f.push((String.from("Action"), String.from("AssumeRole")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_AssumeRoleRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -981,7 +981,7 @@ pub fn assume_role_with_saml(c: Client, input: AssumeRoleWithSAMLRequest) -> Res
     f.push((String.from("Action"), String.from("AssumeRoleWithSAML")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_AssumeRoleWithSAMLRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1001,7 +1001,7 @@ pub fn assume_role_with_web_identity(c: Client, input: AssumeRoleWithWebIdentity
     f.push((String.from("Action"), String.from("AssumeRoleWithWebIdentity")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_AssumeRoleWithWebIdentityRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1021,7 +1021,7 @@ pub fn assume_root(c: Client, input: AssumeRootRequest) -> Result[AssumeRootResp
     f.push((String.from("Action"), String.from("AssumeRoot")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_AssumeRootRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1041,7 +1041,7 @@ pub fn decode_authorization_message(c: Client, input: DecodeAuthorizationMessage
     f.push((String.from("Action"), String.from("DecodeAuthorizationMessage")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_DecodeAuthorizationMessageRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1061,7 +1061,7 @@ pub fn get_access_key_info(c: Client, input: GetAccessKeyInfoRequest) -> Result[
     f.push((String.from("Action"), String.from("GetAccessKeyInfo")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetAccessKeyInfoRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1081,7 +1081,7 @@ pub fn get_caller_identity(c: Client, input: GetCallerIdentityRequest) -> Result
     f.push((String.from("Action"), String.from("GetCallerIdentity")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetCallerIdentityRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1101,7 +1101,7 @@ pub fn get_certificate(c: Client, input: GetCertificateRequest) -> Result[GetCer
     f.push((String.from("Action"), String.from("GetCertificate")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetCertificateRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1121,7 +1121,7 @@ pub fn get_delegated_access_token(c: Client, input: GetDelegatedAccessTokenReque
     f.push((String.from("Action"), String.from("GetDelegatedAccessToken")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetDelegatedAccessTokenRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1141,7 +1141,7 @@ pub fn get_federation_token(c: Client, input: GetFederationTokenRequest) -> Resu
     f.push((String.from("Action"), String.from("GetFederationToken")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetFederationTokenRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1161,7 +1161,7 @@ pub fn get_scoped_credentials(c: Client, input: GetScopedCredentialsRequest) -> 
     f.push((String.from("Action"), String.from("GetScopedCredentials")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetScopedCredentialsRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1181,7 +1181,7 @@ pub fn get_session_token(c: Client, input: GetSessionTokenRequest) -> Result[Get
     f.push((String.from("Action"), String.from("GetSessionToken")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetSessionTokenRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1201,7 +1201,7 @@ pub fn get_trust_bundles(c: Client, input: GetTrustBundlesRequest) -> Result[Get
     f.push((String.from("Action"), String.from("GetTrustBundles")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetTrustBundlesRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1221,7 +1221,7 @@ pub fn get_web_identity_token(c: Client, input: GetWebIdentityTokenRequest) -> R
     f.push((String.from("Action"), String.from("GetWebIdentityToken")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_GetWebIdentityTokenRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1241,7 +1241,7 @@ pub fn issue_workload_identity_context(c: Client, input: IssueWorkloadIdentityCo
     f.push((String.from("Action"), String.from("IssueWorkloadIdentityContext")))
     f.push((String.from("Version"), String.from("2011-06-15")))
     qs_IssueWorkloadIdentityContextRequest(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {

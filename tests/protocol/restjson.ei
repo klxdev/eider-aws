@@ -3698,13 +3698,18 @@ pub fn document_type_as_payload(c: Client, input: DocumentTypeAsPayloadInputOutp
     req.path = path
     match input.document_value {
         Some(x) => {
-            req.body = x.copy().bytes()
+            req.body = x.bytes()
+            req.header("Content-Type", sys.lit("application/json"))
         }
         None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_DocumentTypeAsPayloadInputOutput()
-    out.document_value = Some(String.from_bytes(resp.body.copy()).unwrap_or(String.from("")))
+    let pd = match codec.j_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    if resp.body.len() > 0 { out.document_value = Some(codec.j_raw(pd, pd.root)) }
     Ok(out)
 }
 
@@ -3726,6 +3731,9 @@ pub fn endpoint_operation(c: Client) -> Result[(), client.Error] uses net, io, c
     let mut path = String.from("")
     path.push_str("/EndpointOperation")
     req.path = path
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -3741,6 +3749,11 @@ pub fn endpoint_with_host_label_operation(c: Client, input: HostLabelInput) -> R
     js_HostLabelInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    hp.append(input.label.copy())
+    hp.push_str(".")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -3799,6 +3812,7 @@ pub fn http_checksum_required(c: Client, input: HttpChecksumRequiredInputOutput)
     js_HttpChecksumRequiredInputOutput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Content-MD5", codec.md5_b64(req.body).bytes())
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -3816,6 +3830,7 @@ pub fn http_empty_prefix_headers(c: Client, input: HttpEmptyPrefixHeadersInput) 
     path.push_str("/HttpEmptyPrefixHeaders")
     req.path = path
     for (k, x) in input.prefix_headers.entries() {
+        if http.eq_ci_s(k.bytes(), "hello") { continue }
         let mut hn = sys.lit("")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
@@ -3848,7 +3863,7 @@ pub fn http_enum_payload(c: Client, input: EnumPayloadInput) -> Result[EnumPaylo
     match input.payload {
         Some(x) => {
             req.body = x.bytes()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -3872,7 +3887,7 @@ pub fn http_payload_traits(c: Client, input: HttpPayloadTraitsInputOutput) -> Re
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -3900,7 +3915,7 @@ pub fn http_payload_traits_with_media_type(c: Client, input: HttpPayloadTraitsWi
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -3928,7 +3943,10 @@ pub fn http_payload_with_structure(c: Client, input: HttpPayloadWithStructureInp
             req.body = w.out
             req.header("Content-Type", sys.lit("application/json"))
         }
-        None => {}
+        None => {
+            req.body = sys.lit("{{}}")
+            req.header("Content-Type", sys.lit("application/json"))
+        }
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HttpPayloadWithStructureInputOutput()
@@ -4142,7 +4160,7 @@ pub fn http_string_payload(c: Client, input: StringPayloadInput) -> Result[Strin
     match input.payload {
         Some(x) => {
             req.body = x.bytes()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -4160,7 +4178,11 @@ pub fn ignore_query_params_in_response(c: Client) -> Result[IgnoreQueryParamsInR
     path.push_str("/IgnoreQueryParamsInResponse")
     req.path = path
     let resp = runtime.invoke(c.cfg, c.svc, req)?
-    let mut out = zero_IgnoreQueryParamsInResponseOutput()
+    let d = match codec.j_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = jd_IgnoreQueryParamsInResponseOutput(d, d.root)
     Ok(out)
 }
 
@@ -4230,7 +4252,7 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
     if input.header_timestamp_list.len() > 0 {
         let mut items: List[String] = List.new()
         for x in input.header_timestamp_list { items.push(codec.ts_text(x, codec.HTTP_DATE)) }
-        req.header("X-TimestampList", codec.header_list(items))
+        req.header("X-TimestampList", codec.header_list_plain(items))
     }
     match input.header_enum {
         Some(x) => req.header("X-Enum", x.copy().bytes())
@@ -4297,15 +4319,15 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-IntegerList") {
-        Some(h) => { out.header_integer_list = List.new() }
+        Some(h) => { out.header_integer_list = hl_CIntegerList(h) }
         None => {}
     }
     match client.header_of(resp, "X-BooleanList") {
-        Some(h) => { out.header_boolean_list = List.new() }
+        Some(h) => { out.header_boolean_list = hl_CBooleanList(h) }
         None => {}
     }
     match client.header_of(resp, "X-TimestampList") {
-        Some(h) => { out.header_timestamp_list = List.new() }
+        Some(h) => { out.header_timestamp_list = hl_CTimestampList(h) }
         None => {}
     }
     match client.header_of(resp, "X-Enum") {
@@ -4321,7 +4343,7 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-IntegerEnumList") {
-        Some(h) => { out.header_integer_enum_list = List.new() }
+        Some(h) => { out.header_integer_enum_list = hl_CIntegerEnumList(h) }
         None => {}
     }
     Ok(out)
@@ -4593,7 +4615,7 @@ pub fn malformed_content_type_with_generic_string(c: Client, input: MalformedCon
     match input.payload {
         Some(x) => {
             req.body = x.bytes()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -4611,7 +4633,7 @@ pub fn malformed_content_type_with_payload(c: Client, input: MalformedContentTyp
     match input.payload {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("image/jpeg"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("image/jpeg")) }
         }
         None => {}
     }
@@ -4818,7 +4840,7 @@ pub fn malformed_string(c: Client, input: MalformedStringInput) -> Result[(), cl
     path.push_str("/MalformedString")
     req.path = path
     match input.blob {
-        Some(x) => req.header("amz-media-typed-header", x.copy().bytes())
+        Some(x) => req.header("amz-media-typed-header", codec.blob_text(x.bytes()).bytes())
         None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -5002,13 +5024,13 @@ pub fn media_type_header(c: Client, input: MediaTypeHeaderInput) -> Result[Media
     path.push_str("/MediaTypeHeader")
     req.path = path
     match input.json {
-        Some(x) => req.header("X-Json", x.copy().bytes())
+        Some(x) => req.header("X-Json", codec.blob_text(x.bytes()).bytes())
         None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_MediaTypeHeaderOutput()
     match client.header_of(resp, "X-Json") {
-        Some(h) => { out.json = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        Some(h) => { out.json = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
         None => {}
     }
     Ok(out)
@@ -5257,6 +5279,7 @@ pub fn put_with_content_encoding(c: Client, input: PutWithContentEncodingInput) 
     js_PutWithContentEncodingInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.compress = true
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5441,7 +5464,7 @@ pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -5469,7 +5492,7 @@ pub fn streaming_traits_require_length(c: Client, input: StreamingTraitsRequireL
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -5492,7 +5515,7 @@ pub fn streaming_traits_with_media_type(c: Client, input: StreamingTraitsWithMed
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -5584,7 +5607,7 @@ pub fn test_payload_blob(c: Client, input: TestPayloadBlobInputOutput) -> Result
     match input.data {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -5616,7 +5639,10 @@ pub fn test_payload_structure(c: Client, input: TestPayloadStructureInputOutput)
             req.body = w.out
             req.header("Content-Type", sys.lit("application/json"))
         }
-        None => {}
+        None => {
+            req.body = sys.lit("{{}}")
+            req.header("Content-Type", sys.lit("application/json"))
+        }
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_TestPayloadStructureInputOutput()
@@ -5746,6 +5772,38 @@ pub fn unit_input_and_output(c: Client) -> Result[(), client.Error] uses net, io
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
+}
+
+fn hl_CBooleanList(v: List[u8]) -> List[bool] {
+    let mut out: List[bool] = List.new()
+    for s in codec.split_header(v) {
+        out.push(bytes.eq(s.bytes(), sys.lit("true")))
+    }
+    out
+}
+
+fn hl_CIntegerEnumList(v: List[u8]) -> List[i32] {
+    let mut out: List[i32] = List.new()
+    for s in codec.split_header(v) {
+        out.push((codec.parse_i64(s.bytes()) as i32))
+    }
+    out
+}
+
+fn hl_CIntegerList(v: List[u8]) -> List[i32] {
+    let mut out: List[i32] = List.new()
+    for s in codec.split_header(v) {
+        out.push((codec.parse_i64(s.bytes()) as i32))
+    }
+    out
+}
+
+fn hl_CTimestampList(v: List[u8]) -> List[time.Timestamp] {
+    let mut out: List[time.Timestamp] = List.new()
+    for s in codec.split_http_dates(v) {
+        out.push(codec.parse_ts(s.bytes()).unwrap_or(time.unix(0)))
+    }
+    out
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"type\":\"String\",\"builtIn\":\"AWS::Region\"}},\"UseFIPS\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false}},\"UseDualStack\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false}},\"Endpoint\":{{\"type\":\"String\",\"builtIn\":\"SDK::Endpoint\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"error\":\"this service has no endpoint rules: configure an endpoint\",\"type\":\"error\"}}]}}"

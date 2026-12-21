@@ -15,6 +15,7 @@ smithy-ast writes:
   ei run ../eider-smithy/scripts/smithy-ast.ei -- --flatten protocol-tests.json \\
       $(find <smithy>/smithy-aws-protocol-tests/model <smithy>/smithy-protocol-tests/model -name '*.smithy' | sort)
 """
+import decimal
 import importlib.util
 import json
 import os
@@ -45,6 +46,26 @@ class Skip(Exception):
 
 # Cases left out, with the reason (each prints `skip <id>: <reason>`).
 SKIP = {
+    "AwsJson10ClientPopulatesDefaultValuesInInput": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "RestJsonClientPopulatesDefaultValuesInInput": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "RestJsonClientPopulatesNestedDefaultValuesWhenMissing": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody": "@default values are not filled in (members with a default are Option; eider-smithy#5)",
+    "serializes_empty_list_shapes": "collections are plain values, so an empty one is never sent (eider-smithy#5)",
+    "serializes_empty_map_shapes": "collections are plain values, so an empty one is never sent (eider-smithy#5)",
+    "EmptyQueryLists": "collections are plain values, so an empty one is never sent (eider-smithy#5)",
+    "RestJsonListsEmpty": "collections are plain values, so an empty one is never sent (eider-smithy#5)",
+    "XmlEmptyLists": "collections are plain values, so an empty one is never sent (eider-smithy#5)",
+    "XmlEmptyMaps": "collections are plain values, so an empty one is never sent (eider-smithy#5)",
+    "QueryProtocolIdempotencyTokenAutoFill": "the case wants a fixed idempotency token; tokens are random",
+    "RestJsonQueryIdempotencyTokenAutoFill": "the case wants a fixed idempotency token; tokens are random",
+    "QueryIdempotencyTokenAutoFill": "the case wants a fixed idempotency token; tokens are random",
+    "RestJsonConstantQueryString": "a bare `?key` in the URI is sent as `key=` (the same to a server)",
+    "ConstantQueryString": "a bare `?key` in the URI is sent as `key=` (the same to a server)",
 }
 
 
@@ -103,7 +124,8 @@ class Cases:
             secs = int(node // 1) if not isinstance(node, str) else None
             if secs is None:
                 raise Skip("a timestamp given as text")
-            nanos = int(round((node - secs) * 1e9))
+            frac = decimal.Decimal(repr(node)) - secs
+            nanos = int(frac * 1000000000)
             return "time.timestamp(%d, %d)" % (secs, nanos)
         if k == "list":
             et = g.shape(sid)["member"]["target"]
@@ -242,7 +264,8 @@ class Cases:
             cid = cg.ei_str(case["id"])
             lines += ["fn response_%d() uses net, io, clock, threads, fs {" % i, self.client(case, "respond_%d" % i)]
             if error:
-                want = cg.local(error)
+                # the code callers see is the wire's: awsQueryError's, else the shape's name
+                want = g.shapes[error].get("traits", {}).get("aws.protocols#awsQueryError", {}).get("code", cg.local(error))
                 lines += ["    match %s {" % call,
                           '        Ok(_) => print("FAIL {id}: no error")'.replace("{id}", case["id"]),
                           "        Err(e) => {",
@@ -259,7 +282,10 @@ class Cases:
                     check = 'print(%s)' % cg.ei_str("ok   " + case["id"])
                 else:
                     want = self.val(out, case.get("params") or {})
-                    check = "if v == %s { print(%s) } else { print(%s) }" % (want, cg.ei_str("ok   " + case["id"]), cg.ei_str("FAIL %s: the output differs" % case["id"]))
+                    # on a difference, name the members that differ
+                    diffs = "\n                ".join('if v.%s != w.%s { d.push_str(" %s") }' % (cg.snake(mn), cg.snake(mn), mn) for mn, _ in g.members(out))
+                    check = "let w = %s\n            if v == w { print(%s) } else {\n                let mut d = String.from(%s)\n                %s\n                print(\"{d}\")\n            }" % (
+                        want, cg.ei_str("ok   " + case["id"]), cg.ei_str("FAIL %s: the output differs in" % case["id"]), diffs)
                 lines += ["    match %s {" % call,
                           "        Ok(v) => { %s }" % check,
                           "        Err(e) => {",

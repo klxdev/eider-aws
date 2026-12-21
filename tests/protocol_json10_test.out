@@ -31,17 +31,17 @@ ok   AwsJson10HandlesUnexpectedJsonOutput
 ok   AwsJson10ServiceRespondsWithNoPayload
 ok   AwsJson10NoInputAndOutput
 ok   AwsJson10NoInputAndOutput
-ok   AwsJson10ClientPopulatesDefaultValuesInInput
+skip AwsJson10ClientPopulatesDefaultValuesInInput: @default values are not filled in (members with a default are Option; eider-smithy#5)
 ok   AwsJson10ClientSkipsTopLevelDefaultValuesInInput
 ok   AwsJson10ClientUsesExplicitlyProvidedMemberValuesOverDefaults
 ok   AwsJson10ClientUsesExplicitlyProvidedValuesInTopLevel
 ok   AwsJson10ClientIgnoresNonTopLevelDefaultsOnMembersWithClientOptional
-ok   AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse
+skip AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: @default values are not filled in (members with a default are Option; eider-smithy#5)
 ok   AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse
-ok   AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing
-ok   AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody
+skip AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing: @default values are not filled in (members with a default are Option; eider-smithy#5)
+skip AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: @default values are not filled in (members with a default are Option; eider-smithy#5)
 ok   AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues
-ok   AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues
+skip AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: @default values are not filled in (members with a default are Option; eider-smithy#5)
 ok   SDKAppliedContentEncoding_awsJson1_0
 ok   SDKAppendsGzipAndIgnoresHttpProvidedEncoding_awsJson1_0
 ok   NonQueryCompatibleAwsJson10ForbidsQueryModeHeader

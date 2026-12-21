@@ -24,6 +24,7 @@ import std.time
 import http
 import http.pool
 import http.secure
+import compression.gzip
 import json
 import aws.config
 import aws.credentials
@@ -217,6 +218,59 @@ pub fn endpoint(c: Config, svc: Service, req: Request) -> Result[endpoints.Endpo
     }
 }
 
+/// `prefix` put before the URL's host.
+fn with_host_prefix(url: String, prefix: String) -> String {
+    let u = url.bytes()
+    match bytes.find(u, sys.lit("://"), 0) {
+        Some(k) => {
+            let mut out = bytes.slice(u, 0, k + 3)
+            bytes.append(inout out, prefix.bytes())
+            bytes.append(inout out, bytes.slice(u, k + 3, u.len()))
+            String.from_bytes(out).unwrap()
+        }
+        None => url
+    }
+}
+
+/// The request with its body gzipped, when it asks for that (`@requestCompression`), its
+/// body is at least the minimum (AWS_REQUEST_MIN_COMPRESSION_SIZE_BYTES, the profile's
+/// `request_min_compression_size_bytes`; 10240) and compression isn't turned off
+/// (AWS_DISABLE_REQUEST_COMPRESSION, `disable_request_compression`). `gzip` is added to the
+/// end of `Content-Encoding`.
+fn compressed(c: Config, req: Request) -> Request {
+    if !req.compress { return req }
+    let off = match config.setting(c.env, "AWS_DISABLE_REQUEST_COMPRESSION", "disable_request_compression") {
+        Some(v) => v == String.from("true")
+        None => false
+    }
+    if off { return req }
+    let min: usize = match config.setting(c.env, "AWS_REQUEST_MIN_COMPRESSION_SIZE_BYTES", "request_min_compression_size_bytes") {
+        Some(v) => match bytes.parse_u64(v.bytes()) {
+            Some(n) => n as usize
+            None => 10240
+        }
+        None => 10240
+    }
+    if req.body.len() < min { return req }
+    let mut out = req.copy()
+    out.body = gzip.compress(req.body.copy(), 6)
+    let mut hs: List[http.Header] = List.new()
+    let mut found = false
+    for h in req.headers {
+        if http.eq_ci_s(h.name, "content-encoding") {
+            let mut v = h.value.copy()
+            bytes.append(inout v, sys.lit(", gzip"))
+            hs.push(http.Header(h.name.copy(), v))
+            found = true
+        } else {
+            hs.push(h.copy())
+        }
+    }
+    if !found { hs.push(http.Header(sys.lit("Content-Encoding"), sys.lit("gzip"))) }
+    out.headers = hs
+    out
+}
+
 fn join_url(base: String, path: String, query: List[(String, String)]) -> String {
     let mut u = base.bytes()
     let p = path.bytes()
@@ -317,9 +371,11 @@ fn user_agent(c: Config, svc: Service) -> List[u8] {
 
 /// Sends `req` to `svc` with `c`'s settings: endpoint, signing, retries. Ok for a 2xx or
 /// 3xx answer; a 4xx or 5xx is a `ServiceError`.
-pub fn invoke(c: Config, svc: Service, req: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
-    let ep = endpoint(c, svc, req)?
-    let url = join_url(ep.url.copy(), req.path.copy(), req.query.copy())
+pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
+    let ep = endpoint(c, svc, req0)?
+    let req = compressed(c, req0)
+    let base = if req.host_prefix.is_empty() { ep.url.copy() } else { with_host_prefix(ep.url.copy(), req.host_prefix.copy()) }
+    let url = join_url(base, req.path.copy(), req.query.copy())
     let (signing_name, signing_region, double) = auth_of(ep.properties, svc, c.region.copy())
     let inv = invocation_id()
     let mut attempt: u32 = 1

@@ -8274,7 +8274,7 @@ pub fn invoke(c: Client, input: InvocationRequest) -> Result[InvocationResponse,
     match input.payload {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -8311,7 +8311,7 @@ pub fn invoke_async(c: Client, input: InvokeAsyncRequest) -> Result[InvokeAsyncR
     path.push_str("/invoke-async")
     req.path = path
     req.body = input.invoke_args.copy()
-    req.header("Content-Type", sys.lit("application/octet-stream"))
+    if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeAsyncResponse()
     out.status = Some(resp.status)
@@ -9471,7 +9471,10 @@ pub fn send_durable_execution_callback_failure(c: Client, input: SendDurableExec
             req.body = w.out
             req.header("Content-Type", sys.lit("application/json"))
         }
-        None => {}
+        None => {
+            req.body = sys.lit("{{}}")
+            req.header("Content-Type", sys.lit("application/json"))
+        }
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_SendDurableExecutionCallbackFailureResponse()
@@ -9504,7 +9507,7 @@ pub fn send_durable_execution_callback_success(c: Client, input: SendDurableExec
     match input.result {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -9529,7 +9532,10 @@ pub fn stop_durable_execution(c: Client, input: StopDurableExecutionRequest) -> 
             req.body = w.out
             req.header("Content-Type", sys.lit("application/json"))
         }
-        None => {}
+        None => {
+            req.body = sys.lit("{{}}")
+            req.header("Content-Type", sys.lit("application/json"))
+        }
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {

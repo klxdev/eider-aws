@@ -271,8 +271,33 @@ fn same_xml(a: xml.Doc, x: u32, b: xml.Doc, y: u32) -> bool {
     let bc = xml.children(b, y)
     if ac.len() != bc.len() { return false }
     if ac.len() == 0 { return bytes.eq(trim(xml.text(a, x)), trim(xml.text(b, y))) }
+    let mut ordered = true
     for i in 0..ac.len() {
-        if !same_xml(a, ac[i], b, bc[i]) { return false }
+        if !same_xml(a, ac[i], b, bc[i]) { ordered = false }
+    }
+    if ordered { return true }
+    // a map's entries (siblings of one name, each a key and a value) in another order
+    if !map_like(a, ac.copy()) { return false }
+    let mut used: List[bool] = List.new()
+    for _ in bc { used.push(false) }
+    for i in ac {
+        let mut hit = false
+        for j in 0..bc.len() {
+            if !used[j] && same_xml(a, i, b, bc[j]) {
+                used[j] = true
+                hit = true
+                break
+            }
+        }
+        if !hit { return false }
+    }
+    true
+}
+
+fn map_like(d: xml.Doc, kids: List[u32]) -> bool {
+    for k in kids {
+        if !bytes.eq(xml.name_of(d, k), xml.name_of(d, kids[0])) { return false }
+        if xml.children(d, k).len() != 2 { return false }
     }
     true
 }

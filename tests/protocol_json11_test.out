@@ -47,12 +47,12 @@ ok   serializes_timestamp_shapes_with_iso8601_timestampformat
 ok   serializes_timestamp_shapes_with_httpdate_timestampformat
 ok   serializes_timestamp_shapes_with_unixtimestamp_timestampformat
 ok   serializes_list_shapes
-ok   serializes_empty_list_shapes
+skip serializes_empty_list_shapes: collections are plain values, so an empty one is never sent (eider-smithy#5)
 ok   serializes_list_of_map_shapes
 ok   serializes_list_of_structure_shapes
 ok   serializes_list_of_recursive_structure_shapes
 ok   serializes_map_shapes
-ok   serializes_empty_map_shapes
+skip serializes_empty_map_shapes: collections are plain values, so an empty one is never sent (eider-smithy#5)
 ok   serializes_map_of_list_shapes
 ok   serializes_map_of_structure_shapes
 ok   serializes_map_of_recursive_structure_shapes

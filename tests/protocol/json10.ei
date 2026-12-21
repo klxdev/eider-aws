@@ -1003,6 +1003,9 @@ pub fn endpoint_operation(c: Client) -> Result[(), client.Error] uses net, io, c
     req.header("Content-Type", sys.lit("application/x-amz-json-1.0"))
     req.header("X-Amz-Target", sys.lit("JsonRpc10.EndpointOperation"))
     req.body = sys.lit("{{}}")
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1015,6 +1018,11 @@ pub fn endpoint_with_host_label_operation(c: Client, input: EndpointWithHostLabe
     let mut w = json.writer()
     js_EndpointWithHostLabelOperationInput(inout w, input)
     req.body = w.out
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    hp.append(input.label.copy())
+    hp.push_str(".")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1150,6 +1158,7 @@ pub fn put_with_content_encoding(c: Client, input: PutWithContentEncodingInput) 
     let mut w = json.writer()
     js_PutWithContentEncodingInput(inout w, input)
     req.body = w.out
+    req.compress = true
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())

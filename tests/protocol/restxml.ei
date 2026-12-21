@@ -741,8 +741,11 @@ pub fn new_xml_unions_response() -> XmlUnionsResponse { XmlUnionsResponse(None) 
 
 fn zero_XmlUnionsResponse() -> XmlUnionsResponse { XmlUnionsResponse(None) }
 
-fn xs_CStringList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CStringList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -753,8 +756,11 @@ fn xs_CStringList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) 
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CStringSet(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CStringSet(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -765,8 +771,11 @@ fn xs_CStringSet(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CIntegerList(inout xw: xml.Writer, name: str, v: List[i32], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CIntegerList(inout xw: xml.Writer, name: str, v: List[i32], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.int_text(y as i64).bytes())
@@ -777,8 +786,11 @@ fn xs_CIntegerList(inout xw: xml.Writer, name: str, v: List[i32], flat: bool) {
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CIntegerSet(inout xw: xml.Writer, name: str, v: List[i32], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CIntegerSet(inout xw: xml.Writer, name: str, v: List[i32], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.int_text(y as i64).bytes())
@@ -789,8 +801,11 @@ fn xs_CIntegerSet(inout xw: xml.Writer, name: str, v: List[i32], flat: bool) {
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CDoubleList(inout xw: xml.Writer, name: str, v: List[f64], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CDoubleList(inout xw: xml.Writer, name: str, v: List[f64], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.f64_text(y).bytes())
@@ -801,8 +816,11 @@ fn xs_CDoubleList(inout xw: xml.Writer, name: str, v: List[f64], flat: bool) {
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CBooleanList(inout xw: xml.Writer, name: str, v: List[bool], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CBooleanList(inout xw: xml.Writer, name: str, v: List[bool], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.bool_text(y).bytes())
@@ -813,8 +831,11 @@ fn xs_CBooleanList(inout xw: xml.Writer, name: str, v: List[bool], flat: bool) {
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CTimestampList(inout xw: xml.Writer, name: str, v: List[time.Timestamp], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CTimestampList(inout xw: xml.Writer, name: str, v: List[time.Timestamp], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.ts_text(y, codec.DATE_TIME).bytes())
@@ -825,8 +846,11 @@ fn xs_CTimestampList(inout xw: xml.Writer, name: str, v: List[time.Timestamp], f
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CFooEnumList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CFooEnumList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -837,8 +861,11 @@ fn xs_CFooEnumList(inout xw: xml.Writer, name: str, v: List[String], flat: bool)
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CIntegerEnumList(inout xw: xml.Writer, name: str, v: List[i32], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CIntegerEnumList(inout xw: xml.Writer, name: str, v: List[i32], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.int_text(y as i64).bytes())
@@ -849,9 +876,12 @@ fn xs_CIntegerEnumList(inout xw: xml.Writer, name: str, v: List[i32], flat: bool
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CStringMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CStringMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
         xml.leaf(inout xw, sys.lit("value"), y.bytes())
@@ -908,9 +938,12 @@ fn xs_EndpointWithHostLabelOperationRequest(inout xw: xml.Writer, v: EndpointWit
     xml.leaf(inout xw, sys.lit("label"), v.label.bytes())
 }
 
-fn xs_CFooEnumMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CFooEnumMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
         xml.leaf(inout xw, sys.lit("value"), y.bytes())
@@ -921,13 +954,16 @@ fn xs_CFooEnumMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat:
 
 fn xs_FlattenedXmlMapRequest(inout xw: xml.Writer, v: FlattenedXmlMapRequest) {
     if v.my_map.len() > 0 {
-        xs_CFooEnumMap(inout xw, "myMap", v.my_map, true)
+        xs_CFooEnumMap(inout xw, "myMap", v.my_map, true, "", "")
     }
 }
 
-fn xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("K"), k.bytes())
         xml.leaf(inout xw, sys.lit("V"), y.bytes())
@@ -938,7 +974,7 @@ fn xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw: xml.Writer, name: str,
 
 fn xs_FlattenedXmlMapWithXmlNameRequest(inout xw: xml.Writer, v: FlattenedXmlMapWithXmlNameRequest) {
     if v.my_map.len() > 0 {
-        xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw, "KVP", v.my_map, true)
+        xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw, "KVP", v.my_map, true, "", "")
     }
 }
 
@@ -1014,9 +1050,12 @@ fn xs_PayloadWithXmlNamespaceAndPrefix(inout xw: xml.Writer, v: PayloadWithXmlNa
 fn xs_HttpPayloadWithXmlNamespaceAndPrefixInputOutput(inout xw: xml.Writer, v: HttpPayloadWithXmlNamespaceAndPrefixInputOutput) {
 }
 
-fn xs_CFooPrefixHeaders(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CFooPrefixHeaders(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
         xml.leaf(inout xw, sys.lit("value"), y.bytes())
@@ -1046,9 +1085,12 @@ fn xs_StringPayloadInput(inout xw: xml.Writer, v: StringPayloadInput) {
 fn xs_InputAndOutputWithHeadersIO(inout xw: xml.Writer, v: InputAndOutputWithHeadersIO) {
 }
 
-fn xs_CNestedXmlMapWithXmlNameInnerMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CNestedXmlMapWithXmlNameInnerMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("InnerKey"), k.bytes())
         xml.leaf(inout xw, sys.lit("InnerValue"), y.bytes())
@@ -1057,12 +1099,15 @@ fn xs_CNestedXmlMapWithXmlNameInnerMap(inout xw: xml.Writer, name: str, v: Map[S
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CNestedXmlMapWithXmlNameMap(inout xw: xml.Writer, name: str, v: Map[String, Map[String, String]], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CNestedXmlMapWithXmlNameMap(inout xw: xml.Writer, name: str, v: Map[String, Map[String, String]], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("OuterKey"), k.bytes())
-        xs_CNestedXmlMapWithXmlNameInnerMap(inout xw, "value", y, false)
+        xs_CNestedXmlMapWithXmlNameInnerMap(inout xw, "value", y, false, "", "")
         xml.end(inout xw)
     }
     if !flat { xml.end(inout xw) }
@@ -1070,16 +1115,19 @@ fn xs_CNestedXmlMapWithXmlNameMap(inout xw: xml.Writer, name: str, v: Map[String
 
 fn xs_NestedXmlMapWithXmlNameRequest(inout xw: xml.Writer, v: NestedXmlMapWithXmlNameRequest) {
     if v.nested_xml_map_with_xml_name_map.len() > 0 {
-        xs_CNestedXmlMapWithXmlNameMap(inout xw, "nestedXmlMapWithXmlNameMap", v.nested_xml_map_with_xml_name_map, false)
+        xs_CNestedXmlMapWithXmlNameMap(inout xw, "nestedXmlMapWithXmlNameMap", v.nested_xml_map_with_xml_name_map, false, "", "")
     }
 }
 
-fn xs_CNestedMap(inout xw: xml.Writer, name: str, v: Map[String, Map[String, String]], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CNestedMap(inout xw: xml.Writer, name: str, v: Map[String, Map[String, String]], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
-        xs_CFooEnumMap(inout xw, "value", y, false)
+        xs_CFooEnumMap(inout xw, "value", y, false, "", "")
         xml.end(inout xw)
     }
     if !flat { xml.end(inout xw) }
@@ -1087,10 +1135,10 @@ fn xs_CNestedMap(inout xw: xml.Writer, name: str, v: Map[String, Map[String, Str
 
 fn xs_NestedXmlMapsRequest(inout xw: xml.Writer, v: NestedXmlMapsRequest) {
     if v.nested_map.len() > 0 {
-        xs_CNestedMap(inout xw, "nestedMap", v.nested_map, false)
+        xs_CNestedMap(inout xw, "nestedMap", v.nested_map, false, "", "")
     }
     if v.flat_nested_map.len() > 0 {
-        xs_CNestedMap(inout xw, "flatNestedMap", v.flat_nested_map, true)
+        xs_CNestedMap(inout xw, "flatNestedMap", v.flat_nested_map, true, "", "")
     }
 }
 
@@ -1112,12 +1160,15 @@ fn xs_PutWithContentEncodingInput(inout xw: xml.Writer, v: PutWithContentEncodin
 fn xs_QueryIdempotencyTokenAutoFillInput(inout xw: xml.Writer, v: QueryIdempotencyTokenAutoFillInput) {
 }
 
-fn xs_CStringListMap(inout xw: xml.Writer, name: str, v: Map[String, List[String]], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CStringListMap(inout xw: xml.Writer, name: str, v: Map[String, List[String]], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
-        xs_CStringList(inout xw, "value", y, false)
+        xs_CStringList(inout xw, "value", y, false, "", "")
         xml.end(inout xw)
     }
     if !flat { xml.end(inout xw) }
@@ -1297,20 +1348,26 @@ fn xs_XmlEmptyBlobsRequest(inout xw: xml.Writer, v: XmlEmptyBlobsRequest) {
     }
 }
 
-fn xs_CNestedStringList(inout xw: xml.Writer, name: str, v: List[List[String]], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CNestedStringList(inout xw: xml.Writer, name: str, v: List[List[String]], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
-            xs_CStringList(inout xw, name, y, false)
+            xs_CStringList(inout xw, name, y, false, "", "")
         } else {
-            xs_CStringList(inout xw, "member", y, false)
+            xs_CStringList(inout xw, "member", y, false, "", "")
         }
     }
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CRenamedListMembers(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CRenamedListMembers(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -1321,20 +1378,32 @@ fn xs_CRenamedListMembers(inout xw: xml.Writer, name: str, v: List[String], flat
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CListWithMemberNamespace(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CListWithMemberNamespace(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
-            xml.leaf(inout xw, sys.lit(name), y.bytes())
+            xml.start(inout xw, sys.lit(name))
+            xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("https://xml-member.example.com"))
+            xml.text_put(inout xw, y.bytes())
+            xml.end(inout xw)
         } else {
-            xml.leaf(inout xw, sys.lit("member"), y.bytes())
+            xml.start(inout xw, sys.lit("member"))
+            xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("https://xml-member.example.com"))
+            xml.text_put(inout xw, y.bytes())
+            xml.end(inout xw)
         }
     }
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CListWithNamespace(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CListWithNamespace(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -1360,8 +1429,11 @@ fn xs_StructureListMember(inout xw: xml.Writer, v: StructureListMember) {
     }
 }
 
-fn xs_CStructureList(inout xw: xml.Writer, name: str, v: List[StructureListMember], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CStructureList(inout xw: xml.Writer, name: str, v: List[StructureListMember], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -1378,49 +1450,49 @@ fn xs_CStructureList(inout xw: xml.Writer, name: str, v: List[StructureListMembe
 
 fn xs_XmlEmptyListsRequest(inout xw: xml.Writer, v: XmlEmptyListsRequest) {
     if v.string_list.len() > 0 {
-        xs_CStringList(inout xw, "stringList", v.string_list, false)
+        xs_CStringList(inout xw, "stringList", v.string_list, false, "", "")
     }
     if v.string_set.len() > 0 {
-        xs_CStringSet(inout xw, "stringSet", v.string_set, false)
+        xs_CStringSet(inout xw, "stringSet", v.string_set, false, "", "")
     }
     if v.integer_list.len() > 0 {
-        xs_CIntegerList(inout xw, "integerList", v.integer_list, false)
+        xs_CIntegerList(inout xw, "integerList", v.integer_list, false, "", "")
     }
     if v.boolean_list.len() > 0 {
-        xs_CBooleanList(inout xw, "booleanList", v.boolean_list, false)
+        xs_CBooleanList(inout xw, "booleanList", v.boolean_list, false, "", "")
     }
     if v.timestamp_list.len() > 0 {
-        xs_CTimestampList(inout xw, "timestampList", v.timestamp_list, false)
+        xs_CTimestampList(inout xw, "timestampList", v.timestamp_list, false, "", "")
     }
     if v.enum_list.len() > 0 {
-        xs_CFooEnumList(inout xw, "enumList", v.enum_list, false)
+        xs_CFooEnumList(inout xw, "enumList", v.enum_list, false, "", "")
     }
     if v.int_enum_list.len() > 0 {
-        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false)
+        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false, "", "")
     }
     if v.nested_string_list.len() > 0 {
-        xs_CNestedStringList(inout xw, "nestedStringList", v.nested_string_list, false)
+        xs_CNestedStringList(inout xw, "nestedStringList", v.nested_string_list, false, "", "")
     }
     if v.renamed_list_members.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "renamed", v.renamed_list_members, false)
+        xs_CRenamedListMembers(inout xw, "renamed", v.renamed_list_members, false, "", "")
     }
     if v.flattened_list.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "flattenedList", v.flattened_list, true)
+        xs_CRenamedListMembers(inout xw, "flattenedList", v.flattened_list, true, "", "")
     }
     if v.flattened_list2.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "customName", v.flattened_list2, true)
+        xs_CRenamedListMembers(inout xw, "customName", v.flattened_list2, true, "", "")
     }
     if v.flattened_list_with_member_namespace.len() > 0 {
-        xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", v.flattened_list_with_member_namespace, true)
+        xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", v.flattened_list_with_member_namespace, true, "", "")
     }
     if v.flattened_list_with_namespace.len() > 0 {
-        xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", v.flattened_list_with_namespace, true)
+        xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", v.flattened_list_with_namespace, true, "", "")
     }
     if v.structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "myStructureList", v.structure_list, false)
+        xs_CStructureList(inout xw, "myStructureList", v.structure_list, false, "", "")
     }
     if v.flattened_structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "flattenedStructureList", v.flattened_structure_list, true)
+        xs_CStructureList(inout xw, "flattenedStructureList", v.flattened_structure_list, true, "", "")
     }
 }
 
@@ -1433,9 +1505,12 @@ fn xs_GreetingStruct(inout xw: xml.Writer, v: GreetingStruct) {
     }
 }
 
-fn xs_CXmlMapsInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, GreetingStruct], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CXmlMapsInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, GreetingStruct], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
         xml.start(inout xw, sys.lit("value"))
@@ -1448,7 +1523,7 @@ fn xs_CXmlMapsInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, Gre
 
 fn xs_XmlEmptyMapsRequest(inout xw: xml.Writer, v: XmlEmptyMapsRequest) {
     if v.my_map.len() > 0 {
-        xs_CXmlMapsInputOutputMap(inout xw, "myMap", v.my_map, false)
+        xs_CXmlMapsInputOutputMap(inout xw, "myMap", v.my_map, false, "", "")
     }
 }
 
@@ -1461,8 +1536,11 @@ fn xs_XmlEmptyStringsRequest(inout xw: xml.Writer, v: XmlEmptyStringsRequest) {
     }
 }
 
-fn xs_CFooEnumSet(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CFooEnumSet(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -1493,18 +1571,21 @@ fn xs_XmlEnumsRequest(inout xw: xml.Writer, v: XmlEnumsRequest) {
         None => {}
     }
     if v.foo_enum_list.len() > 0 {
-        xs_CFooEnumList(inout xw, "fooEnumList", v.foo_enum_list, false)
+        xs_CFooEnumList(inout xw, "fooEnumList", v.foo_enum_list, false, "", "")
     }
     if v.foo_enum_set.len() > 0 {
-        xs_CFooEnumSet(inout xw, "fooEnumSet", v.foo_enum_set, false)
+        xs_CFooEnumSet(inout xw, "fooEnumSet", v.foo_enum_set, false, "", "")
     }
     if v.foo_enum_map.len() > 0 {
-        xs_CFooEnumMap(inout xw, "fooEnumMap", v.foo_enum_map, false)
+        xs_CFooEnumMap(inout xw, "fooEnumMap", v.foo_enum_map, false, "", "")
     }
 }
 
-fn xs_CIntegerEnumSet(inout xw: xml.Writer, name: str, v: List[i32], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CIntegerEnumSet(inout xw: xml.Writer, name: str, v: List[i32], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), codec.int_text(y as i64).bytes())
@@ -1515,9 +1596,12 @@ fn xs_CIntegerEnumSet(inout xw: xml.Writer, name: str, v: List[i32], flat: bool)
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CIntegerEnumMap(inout xw: xml.Writer, name: str, v: Map[String, i32], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CIntegerEnumMap(inout xw: xml.Writer, name: str, v: Map[String, i32], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
         xml.leaf(inout xw, sys.lit("value"), codec.int_text(y as i64).bytes())
@@ -1546,70 +1630,79 @@ fn xs_XmlIntEnumsRequest(inout xw: xml.Writer, v: XmlIntEnumsRequest) {
         None => {}
     }
     if v.int_enum_list.len() > 0 {
-        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false)
+        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false, "", "")
     }
     if v.int_enum_set.len() > 0 {
-        xs_CIntegerEnumSet(inout xw, "intEnumSet", v.int_enum_set, false)
+        xs_CIntegerEnumSet(inout xw, "intEnumSet", v.int_enum_set, false, "", "")
     }
     if v.int_enum_map.len() > 0 {
-        xs_CIntegerEnumMap(inout xw, "intEnumMap", v.int_enum_map, false)
+        xs_CIntegerEnumMap(inout xw, "intEnumMap", v.int_enum_map, false, "", "")
     }
 }
 
 fn xs_XmlListsRequest(inout xw: xml.Writer, v: XmlListsRequest) {
     if v.string_list.len() > 0 {
-        xs_CStringList(inout xw, "stringList", v.string_list, false)
+        xs_CStringList(inout xw, "stringList", v.string_list, false, "", "")
     }
     if v.string_set.len() > 0 {
-        xs_CStringSet(inout xw, "stringSet", v.string_set, false)
+        xs_CStringSet(inout xw, "stringSet", v.string_set, false, "", "")
     }
     if v.integer_list.len() > 0 {
-        xs_CIntegerList(inout xw, "integerList", v.integer_list, false)
+        xs_CIntegerList(inout xw, "integerList", v.integer_list, false, "", "")
     }
     if v.boolean_list.len() > 0 {
-        xs_CBooleanList(inout xw, "booleanList", v.boolean_list, false)
+        xs_CBooleanList(inout xw, "booleanList", v.boolean_list, false, "", "")
     }
     if v.timestamp_list.len() > 0 {
-        xs_CTimestampList(inout xw, "timestampList", v.timestamp_list, false)
+        xs_CTimestampList(inout xw, "timestampList", v.timestamp_list, false, "", "")
     }
     if v.enum_list.len() > 0 {
-        xs_CFooEnumList(inout xw, "enumList", v.enum_list, false)
+        xs_CFooEnumList(inout xw, "enumList", v.enum_list, false, "", "")
     }
     if v.int_enum_list.len() > 0 {
-        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false)
+        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false, "", "")
     }
     if v.nested_string_list.len() > 0 {
-        xs_CNestedStringList(inout xw, "nestedStringList", v.nested_string_list, false)
+        xs_CNestedStringList(inout xw, "nestedStringList", v.nested_string_list, false, "", "")
     }
     if v.renamed_list_members.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "renamed", v.renamed_list_members, false)
+        xs_CRenamedListMembers(inout xw, "renamed", v.renamed_list_members, false, "", "")
     }
     if v.flattened_list.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "flattenedList", v.flattened_list, true)
+        xs_CRenamedListMembers(inout xw, "flattenedList", v.flattened_list, true, "", "")
     }
     if v.flattened_list2.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "customName", v.flattened_list2, true)
+        xs_CRenamedListMembers(inout xw, "customName", v.flattened_list2, true, "", "")
     }
     if v.flattened_list_with_member_namespace.len() > 0 {
-        xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", v.flattened_list_with_member_namespace, true)
+        xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", v.flattened_list_with_member_namespace, true, "", "")
     }
     if v.flattened_list_with_namespace.len() > 0 {
-        xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", v.flattened_list_with_namespace, true)
+        xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", v.flattened_list_with_namespace, true, "", "")
     }
     if v.structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "myStructureList", v.structure_list, false)
+        xs_CStructureList(inout xw, "myStructureList", v.structure_list, false, "", "")
     }
     if v.flattened_structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "flattenedStructureList", v.flattened_structure_list, true)
+        xs_CStructureList(inout xw, "flattenedStructureList", v.flattened_structure_list, true, "", "")
     }
 }
 
-fn xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
-        xml.leaf(inout xw, sys.lit("K"), k.bytes())
-        xml.leaf(inout xw, sys.lit("V"), y.bytes())
+        xml.start(inout xw, sys.lit("K"))
+        xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("https://the-key.example.com"))
+        xml.text_put(inout xw, k.bytes())
+        xml.end(inout xw)
+        xml.start(inout xw, sys.lit("V"))
+        xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("https://the-value.example.com"))
+        xml.text_put(inout xw, y.bytes())
+        xml.end(inout xw)
         xml.end(inout xw)
     }
     if !flat { xml.end(inout xw) }
@@ -1617,19 +1710,22 @@ fn xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw: xml.Writer, name: str, v: 
 
 fn xs_XmlMapWithXmlNamespaceRequest(inout xw: xml.Writer, v: XmlMapWithXmlNamespaceRequest) {
     if v.my_map.len() > 0 {
-        xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw, "KVP", v.my_map, false)
+        xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw, "KVP", v.my_map, false, "xmlns", "https://the-member.example.com")
     }
 }
 
 fn xs_XmlMapsRequest(inout xw: xml.Writer, v: XmlMapsRequest) {
     if v.my_map.len() > 0 {
-        xs_CXmlMapsInputOutputMap(inout xw, "myMap", v.my_map, false)
+        xs_CXmlMapsInputOutputMap(inout xw, "myMap", v.my_map, false, "", "")
     }
 }
 
-fn xs_CXmlMapsXmlNameInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, GreetingStruct], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CXmlMapsXmlNameInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, GreetingStruct], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("Attribute"), k.bytes())
         xml.start(inout xw, sys.lit("Setting"))
@@ -1642,17 +1738,26 @@ fn xs_CXmlMapsXmlNameInputOutputMap(inout xw: xml.Writer, name: str, v: Map[Stri
 
 fn xs_XmlMapsXmlNameRequest(inout xw: xml.Writer, v: XmlMapsXmlNameRequest) {
     if v.my_map.len() > 0 {
-        xs_CXmlMapsXmlNameInputOutputMap(inout xw, "myMap", v.my_map, false)
+        xs_CXmlMapsXmlNameInputOutputMap(inout xw, "myMap", v.my_map, false, "", "")
     }
 }
 
-fn xs_CXmlNamespacedList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CXmlNamespacedList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
-            xml.leaf(inout xw, sys.lit(name), y.bytes())
+            xml.start(inout xw, sys.lit(name))
+            xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("http://bux.com"))
+            xml.text_put(inout xw, y.bytes())
+            xml.end(inout xw)
         } else {
-            xml.leaf(inout xw, sys.lit("member"), y.bytes())
+            xml.start(inout xw, sys.lit("member"))
+            xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("http://bux.com"))
+            xml.text_put(inout xw, y.bytes())
+            xml.end(inout xw)
         }
     }
     if !flat { xml.end(inout xw) }
@@ -1661,12 +1766,15 @@ fn xs_CXmlNamespacedList(inout xw: xml.Writer, name: str, v: List[String], flat:
 fn xs_XmlNamespaceNested(inout xw: xml.Writer, v: XmlNamespaceNested) {
     match v.foo {
         Some(y) => {
-            xml.leaf(inout xw, sys.lit("foo"), y.bytes())
+            xml.start(inout xw, sys.lit("foo"))
+            xml.attr_put(inout xw, sys.lit("xmlns:baz"), sys.lit("http://baz.com"))
+            xml.text_put(inout xw, y.bytes())
+            xml.end(inout xw)
         }
         None => {}
     }
     if v.values.len() > 0 {
-        xs_CXmlNamespacedList(inout xw, "values", v.values, false)
+        xs_CXmlNamespacedList(inout xw, "values", v.values, false, "xmlns", "http://qux.com")
     }
 }
 
@@ -2184,7 +2292,7 @@ fn xd_StringPayloadInput(d: xml.Doc, id: u32) -> StringPayloadInput {
 
 fn xd_IgnoreQueryParamsInResponseOutput(d: xml.Doc, id: u32) -> IgnoreQueryParamsInResponseOutput {
     IgnoreQueryParamsInResponseOutput(
-        None
+        match codec.x_child(d, id, "baz") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
 
@@ -2389,7 +2497,7 @@ fn xd_CNestedStringList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[List
         }
     }
     for n in items {
-        out.push(xd_CStringList(d, n, "member", false))
+        out.push(xd_CStringList(d, n, "member", true))
     }
     out
 }
@@ -2949,6 +3057,9 @@ pub fn endpoint_operation(c: Client) -> Result[(), client.Error] uses net, io, c
     let mut path = String.from("")
     path.push_str("/EndpointOperation")
     req.path = path
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -2961,6 +3072,10 @@ pub fn endpoint_with_host_label_header_operation(c: Client, input: HostLabelHead
     path.push_str("/EndpointWithHostLabelHeaderOperation")
     req.path = path
     req.header("X-Amz-Account-Id", input.account_id.copy().bytes())
+    let mut hp = String.from("")
+    hp.append(input.account_id.copy())
+    hp.push_str(".")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -2978,6 +3093,11 @@ pub fn endpoint_with_host_label_operation(c: Client, input: EndpointWithHostLabe
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    hp.append(input.label.copy())
+    hp.push_str(".")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -3082,6 +3202,7 @@ pub fn http_empty_prefix_headers(c: Client, input: HttpEmptyPrefixHeadersInput) 
     path.push_str("/HttpEmptyPrefixHeaders")
     req.path = path
     for (k, x) in input.prefix_headers.entries() {
+        if http.eq_ci_s(k.bytes(), "hello") { continue }
         let mut hn = sys.lit("")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
@@ -3114,7 +3235,7 @@ pub fn http_enum_payload(c: Client, input: EnumPayloadInput) -> Result[EnumPaylo
     match input.payload {
         Some(x) => {
             req.body = x.bytes()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -3138,7 +3259,7 @@ pub fn http_payload_traits(c: Client, input: HttpPayloadTraitsInputOutput) -> Re
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -3166,7 +3287,7 @@ pub fn http_payload_traits_with_media_type(c: Client, input: HttpPayloadTraitsWi
     match input.blob {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -3303,6 +3424,7 @@ pub fn http_payload_with_xml_namespace(c: Client, input: HttpPayloadWithXmlNames
         Some(x) => {
             let mut xw = xml.writer()
             xml.start(inout xw, sys.lit("PayloadWithXmlNamespace"))
+            xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("http://foo.com"))
             xs_PayloadWithXmlNamespace(inout xw, x)
             xml.end(inout xw)
             req.body = xml.finish(xw).unwrap_or(List.new())
@@ -3331,6 +3453,7 @@ pub fn http_payload_with_xml_namespace_and_prefix(c: Client, input: HttpPayloadW
         Some(x) => {
             let mut xw = xml.writer()
             xml.start(inout xw, sys.lit("PayloadWithXmlNamespaceAndPrefix"))
+            xml.attr_put(inout xw, sys.lit("xmlns:baz"), sys.lit("http://foo.com"))
             xs_PayloadWithXmlNamespaceAndPrefix(inout xw, x)
             xml.end(inout xw)
             req.body = xml.finish(xw).unwrap_or(List.new())
@@ -3480,7 +3603,7 @@ pub fn http_string_payload(c: Client, input: StringPayloadInput) -> Result[Strin
     match input.payload {
         Some(x) => {
             req.body = x.bytes()
-            req.header("Content-Type", sys.lit("text/plain"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
         }
         None => {}
     }
@@ -3498,7 +3621,11 @@ pub fn ignore_query_params_in_response(c: Client) -> Result[IgnoreQueryParamsInR
     path.push_str("/IgnoreQueryParamsInResponse")
     req.path = path
     let resp = runtime.invoke(c.cfg, c.svc, req)?
-    let mut out = zero_IgnoreQueryParamsInResponseOutput()
+    let d = match codec.x_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = xd_IgnoreQueryParamsInResponseOutput(d, xml.root(d))
     Ok(out)
 }
 
@@ -3568,7 +3695,7 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
     if input.header_timestamp_list.len() > 0 {
         let mut items: List[String] = List.new()
         for x in input.header_timestamp_list { items.push(codec.ts_text(x, codec.HTTP_DATE)) }
-        req.header("X-TimestampList", codec.header_list(items))
+        req.header("X-TimestampList", codec.header_list_plain(items))
     }
     match input.header_enum {
         Some(x) => req.header("X-Enum", x.copy().bytes())
@@ -3626,15 +3753,15 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-IntegerList") {
-        Some(h) => { out.header_integer_list = List.new() }
+        Some(h) => { out.header_integer_list = hl_CIntegerList(h) }
         None => {}
     }
     match client.header_of(resp, "X-BooleanList") {
-        Some(h) => { out.header_boolean_list = List.new() }
+        Some(h) => { out.header_boolean_list = hl_CBooleanList(h) }
         None => {}
     }
     match client.header_of(resp, "X-TimestampList") {
-        Some(h) => { out.header_timestamp_list = List.new() }
+        Some(h) => { out.header_timestamp_list = hl_CTimestampList(h) }
         None => {}
     }
     match client.header_of(resp, "X-Enum") {
@@ -3825,6 +3952,7 @@ pub fn put_with_content_encoding(c: Client, input: PutWithContentEncodingInput) 
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
+    req.compress = true
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -4329,6 +4457,7 @@ pub fn xml_namespaces(c: Client, input: XmlNamespacesRequest) -> Result[XmlNames
     req.path = path
     let mut xw = xml.writer()
     xml.start(inout xw, sys.lit("XmlNamespacesRequest"))
+    xml.attr_put(inout xw, sys.lit("xmlns"), sys.lit("http://foo.com"))
     xs_XmlNamespacesRequest(inout xw, input)
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
@@ -4383,6 +4512,30 @@ pub fn xml_unions(c: Client, input: XmlUnionsRequest) -> Result[XmlUnionsRespons
     }
     let mut out = xd_XmlUnionsResponse(d, xml.root(d))
     Ok(out)
+}
+
+fn hl_CBooleanList(v: List[u8]) -> List[bool] {
+    let mut out: List[bool] = List.new()
+    for s in codec.split_header(v) {
+        out.push(bytes.eq(s.bytes(), sys.lit("true")))
+    }
+    out
+}
+
+fn hl_CIntegerList(v: List[u8]) -> List[i32] {
+    let mut out: List[i32] = List.new()
+    for s in codec.split_header(v) {
+        out.push((codec.parse_i64(s.bytes()) as i32))
+    }
+    out
+}
+
+fn hl_CTimestampList(v: List[u8]) -> List[time.Timestamp] {
+    let mut out: List[time.Timestamp] = List.new()
+    for s in codec.split_http_dates(v) {
+        out.push(codec.parse_ts(s.bytes()).unwrap_or(time.unix(0)))
+    }
+    out
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"type\":\"String\",\"builtIn\":\"AWS::Region\"}},\"UseFIPS\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false}},\"UseDualStack\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false}},\"Endpoint\":{{\"type\":\"String\",\"builtIn\":\"SDK::Endpoint\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"error\":\"this service has no endpoint rules: configure an endpoint\",\"type\":\"error\"}}]}}"

@@ -320,6 +320,7 @@ pub fn vars_read() -> List[str] {
     "AWS_MAX_ATTEMPTS", "AWS_RETRY_MODE", "AWS_USE_FIPS_ENDPOINT", "AWS_USE_DUALSTACK_ENDPOINT",
     "AWS_STS_REGIONAL_ENDPOINTS", "AWS_SDK_UA_APP_ID", "AWS_LAMBDA_FUNCTION_NAME", "AWS_EXECUTION_ENV",
     "AWS_LAMBDA_RUNTIME_API", "_HANDLER", "LAMBDA_TASK_ROOT", "_X_AMZN_TRACE_ID",
+    "AWS_DISABLE_REQUEST_COMPRESSION", "AWS_REQUEST_MIN_COMPRESSION_SIZE_BYTES",
     ]
 }
 
@@ -492,6 +493,9 @@ pub fn sso_session(e: Env, name: String) -> Option[Section] {
 }
 
 // ------------------------------------------------------------------ settings
+
+/// A setting: the environment variable `var_name`, else the profile's `key`.
+pub fn setting(e: Env, var_name: str, key: str) -> Option[String] { env_or_profile(e, var_name, key) }
 
 fn env_or_profile(e: Env, var_name: str, key: str) -> Option[String] {
     match var(e, var_name) {

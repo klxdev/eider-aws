@@ -409,7 +409,7 @@ fn qs_QueryListsInput(inout f: List[(String, String)], prefix: String, v: QueryL
 fn qs_CStringMap(inout f: List[(String, String)], prefix: String, v: Map[String, String], flat: bool) {
     let base = if flat { prefix.copy() } else { codec.key(prefix.copy(), "entry") }
     let mut i: usize = 1
-    for (k, x) in v.entries() {
+    for (k, x) in codec.by_key(v.entries()) {
         let e = codec.index(base.copy(), i)
         f.push((codec.key(e.copy(), "key"), k.copy()))
         f.push((codec.key(e.copy(), "value"), x.copy()))
@@ -420,7 +420,7 @@ fn qs_CStringMap(inout f: List[(String, String)], prefix: String, v: Map[String,
 fn qs_CComplexMap(inout f: List[(String, String)], prefix: String, v: Map[String, GreetingStruct], flat: bool) {
     let base = if flat { prefix.copy() } else { codec.key(prefix.copy(), "entry") }
     let mut i: usize = 1
-    for (k, x) in v.entries() {
+    for (k, x) in codec.by_key(v.entries()) {
         let e = codec.index(base.copy(), i)
         f.push((codec.key(e.copy(), "key"), k.copy()))
         qs_GreetingStruct(inout f, codec.key(e.copy(), "value"), x)
@@ -431,7 +431,7 @@ fn qs_CComplexMap(inout f: List[(String, String)], prefix: String, v: Map[String
 fn qs_CMapWithXmlName(inout f: List[(String, String)], prefix: String, v: Map[String, String], flat: bool) {
     let base = if flat { prefix.copy() } else { codec.key(prefix.copy(), "entry") }
     let mut i: usize = 1
-    for (k, x) in v.entries() {
+    for (k, x) in codec.by_key(v.entries()) {
         let e = codec.index(base.copy(), i)
         f.push((codec.key(e.copy(), "K"), k.copy()))
         f.push((codec.key(e.copy(), "V"), x.copy()))
@@ -442,7 +442,7 @@ fn qs_CMapWithXmlName(inout f: List[(String, String)], prefix: String, v: Map[St
 fn qs_CMapOfLists(inout f: List[(String, String)], prefix: String, v: Map[String, List[String]], flat: bool) {
     let base = if flat { prefix.copy() } else { codec.key(prefix.copy(), "entry") }
     let mut i: usize = 1
-    for (k, x) in v.entries() {
+    for (k, x) in codec.by_key(v.entries()) {
         let e = codec.index(base.copy(), i)
         f.push((codec.key(e.copy(), "key"), k.copy()))
         qs_CStringList(inout f, codec.key(e.copy(), "value"), x, false)
@@ -823,7 +823,7 @@ fn xd_CNestedStringList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[List
         }
     }
     for n in items {
-        out.push(xd_CStringList(d, n, "member", false))
+        out.push(xd_CStringList(d, n, "member", true))
     }
     out
 }
@@ -1067,7 +1067,7 @@ pub fn datetime_offsets(c: Client) -> Result[DatetimeOffsetsOutput, client.Error
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("DatetimeOffsets")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1087,7 +1087,7 @@ pub fn empty_input_and_empty_output(c: Client, input: EmptyInputAndEmptyOutputIn
     f.push((String.from("Action"), String.from("EmptyInputAndEmptyOutput")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_EmptyInputAndEmptyOutputInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1105,8 +1105,11 @@ pub fn endpoint_operation(c: Client) -> Result[(), client.Error] uses net, io, c
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("EndpointOperation")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1118,8 +1121,13 @@ pub fn endpoint_with_host_label_operation(c: Client, input: HostLabelInput) -> R
     f.push((String.from("Action"), String.from("EndpointWithHostLabelOperation")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_HostLabelInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
+    let mut hp = String.from("")
+    hp.push_str("foo.")
+    hp.append(input.label.copy())
+    hp.push_str(".")
+    req.host_prefix = hp
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1131,7 +1139,7 @@ pub fn flattened_xml_map(c: Client) -> Result[FlattenedXmlMapOutput, client.Erro
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("FlattenedXmlMap")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1150,7 +1158,7 @@ pub fn flattened_xml_map_with_xml_name(c: Client) -> Result[FlattenedXmlMapWithX
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("FlattenedXmlMapWithXmlName")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1169,7 +1177,7 @@ pub fn flattened_xml_map_with_xml_namespace(c: Client) -> Result[FlattenedXmlMap
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("FlattenedXmlMapWithXmlNamespace")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1187,7 +1195,7 @@ pub fn fractional_seconds(c: Client) -> Result[FractionalSecondsOutput, client.E
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("FractionalSeconds")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1206,7 +1214,7 @@ pub fn greeting_with_errors(c: Client) -> Result[GreetingWithErrorsOutput, clien
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("GreetingWithErrors")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1224,7 +1232,7 @@ pub fn host_with_path_operation(c: Client) -> Result[(), client.Error] uses net,
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("HostWithPathOperation")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1237,7 +1245,7 @@ pub fn ignores_wrapping_xml_name(c: Client) -> Result[IgnoresWrappingXmlNameOutp
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("IgnoresWrappingXmlName")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1257,7 +1265,7 @@ pub fn nested_structures(c: Client, input: NestedStructuresInput) -> Result[(), 
     f.push((String.from("Action"), String.from("NestedStructures")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_NestedStructuresInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1270,7 +1278,7 @@ pub fn no_input_and_no_output(c: Client) -> Result[(), client.Error] uses net, i
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("NoInputAndNoOutput")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1284,7 +1292,7 @@ pub fn no_input_and_output(c: Client, input: NoInputAndOutputInput) -> Result[No
     f.push((String.from("Action"), String.from("NoInputAndOutput")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_NoInputAndOutputInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1303,8 +1311,9 @@ pub fn put_with_content_encoding(c: Client, input: PutWithContentEncodingInput) 
     f.push((String.from("Action"), String.from("PutWithContentEncoding")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_PutWithContentEncodingInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
+    req.compress = true
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1319,7 +1328,7 @@ pub fn query_idempotency_token_auto_fill(c: Client, input: QueryIdempotencyToken
     f.push((String.from("Action"), String.from("QueryIdempotencyTokenAutoFill")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_QueryIdempotencyTokenAutoFillInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1333,7 +1342,7 @@ pub fn query_lists(c: Client, input: QueryListsInput) -> Result[(), client.Error
     f.push((String.from("Action"), String.from("QueryLists")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_QueryListsInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1347,7 +1356,7 @@ pub fn query_maps(c: Client, input: QueryMapsInput) -> Result[(), client.Error] 
     f.push((String.from("Action"), String.from("QueryMaps")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_QueryMapsInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1361,7 +1370,7 @@ pub fn query_timestamps(c: Client, input: QueryTimestampsInput) -> Result[(), cl
     f.push((String.from("Action"), String.from("QueryTimestamps")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_QueryTimestampsInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1374,7 +1383,7 @@ pub fn recursive_xml_shapes(c: Client) -> Result[RecursiveXmlShapesOutput, clien
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("RecursiveXmlShapes")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1394,7 +1403,7 @@ pub fn simple_input_params(c: Client, input: SimpleInputParamsInput) -> Result[(
     f.push((String.from("Action"), String.from("SimpleInputParams")))
     f.push((String.from("Version"), String.from("2020-01-08")))
     qs_SimpleInputParamsInput(inout f, String.from(""), input)
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -1406,7 +1415,7 @@ pub fn simple_scalar_xml_properties(c: Client) -> Result[SimpleScalarXmlProperti
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("SimpleScalarXmlProperties")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1425,7 +1434,7 @@ pub fn xml_blobs(c: Client) -> Result[XmlBlobsOutput, client.Error] uses net, io
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlBlobs")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1443,7 +1452,7 @@ pub fn xml_empty_blobs(c: Client) -> Result[XmlBlobsOutput, client.Error] uses n
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlEmptyBlobs")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1461,7 +1470,7 @@ pub fn xml_empty_lists(c: Client) -> Result[XmlListsOutput, client.Error] uses n
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlEmptyLists")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1479,7 +1488,7 @@ pub fn xml_empty_maps(c: Client) -> Result[XmlMapsOutput, client.Error] uses net
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlEmptyMaps")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1498,7 +1507,7 @@ pub fn xml_enums(c: Client) -> Result[XmlEnumsOutput, client.Error] uses net, io
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlEnums")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1517,7 +1526,7 @@ pub fn xml_int_enums(c: Client) -> Result[XmlIntEnumsOutput, client.Error] uses 
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlIntEnums")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1536,7 +1545,7 @@ pub fn xml_lists(c: Client) -> Result[XmlListsOutput, client.Error] uses net, io
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlLists")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1555,7 +1564,7 @@ pub fn xml_maps(c: Client) -> Result[XmlMapsOutput, client.Error] uses net, io, 
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlMaps")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1573,7 +1582,7 @@ pub fn xml_maps_xml_name(c: Client) -> Result[XmlMapsXmlNameOutput, client.Error
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlMapsXmlName")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1591,7 +1600,7 @@ pub fn xml_namespaces(c: Client) -> Result[XmlNamespacesOutput, client.Error] us
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlNamespaces")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
@@ -1610,7 +1619,7 @@ pub fn xml_timestamps(c: Client) -> Result[XmlTimestampsOutput, client.Error] us
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("XmlTimestamps")))
     f.push((String.from("Version"), String.from("2020-01-08")))
-    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
+    req.header("Content-Type", sys.lit("application/x-www-form-urlencoded"))
     req.body = codec.form_body(f)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {

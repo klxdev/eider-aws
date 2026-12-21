@@ -2653,8 +2653,11 @@ fn xs_CompletedPart(inout xw: xml.Writer, v: CompletedPart) {
     }
 }
 
-fn xs_CCompletedPartList(inout xw: xml.Writer, name: str, v: List[CompletedPart], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CCompletedPartList(inout xw: xml.Writer, name: str, v: List[CompletedPart], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -2671,16 +2674,19 @@ fn xs_CCompletedPartList(inout xw: xml.Writer, name: str, v: List[CompletedPart]
 
 fn xs_CompletedMultipartUpload(inout xw: xml.Writer, v: CompletedMultipartUpload) {
     if v.parts.len() > 0 {
-        xs_CCompletedPartList(inout xw, "Part", v.parts, true)
+        xs_CCompletedPartList(inout xw, "Part", v.parts, true, "", "")
     }
 }
 
 fn xs_CompleteMultipartUploadRequest(inout xw: xml.Writer, v: CompleteMultipartUploadRequest) {
 }
 
-fn xs_CMetadata(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
-    for (k, y) in v.entries() {
+fn xs_CMetadata(inout xw: xml.Writer, name: str, v: Map[String, String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
+    for (k, y) in codec.by_key(v.entries()) {
         xml.start(inout xw, sys.lit(if flat { name } else { "entry" }))
         xml.leaf(inout xw, sys.lit("key"), k.bytes())
         xml.leaf(inout xw, sys.lit("value"), y.bytes())
@@ -2727,8 +2733,11 @@ fn xs_Tag(inout xw: xml.Writer, v: Tag) {
     xml.leaf(inout xw, sys.lit("Value"), v.value.bytes())
 }
 
-fn xs_CTagSet(inout xw: xml.Writer, name: str, v: List[Tag], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CTagSet(inout xw: xml.Writer, name: str, v: List[Tag], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -2767,7 +2776,7 @@ fn xs_CreateBucketConfiguration(inout xw: xml.Writer, v: CreateBucketConfigurati
         None => {}
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tags", v.tags, false)
+        xs_CTagSet(inout xw, "Tags", v.tags, false, "", "")
     }
 }
 
@@ -2965,8 +2974,11 @@ fn xs_ObjectIdentifier(inout xw: xml.Writer, v: ObjectIdentifier) {
     }
 }
 
-fn xs_CObjectIdentifierList(inout xw: xml.Writer, name: str, v: List[ObjectIdentifier], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CObjectIdentifierList(inout xw: xml.Writer, name: str, v: List[ObjectIdentifier], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -2983,7 +2995,7 @@ fn xs_CObjectIdentifierList(inout xw: xml.Writer, name: str, v: List[ObjectIdent
 
 fn xs_Delete(inout xw: xml.Writer, v: Delete) {
     if v.objects.len() > 0 {
-        xs_CObjectIdentifierList(inout xw, "Object", v.objects, true)
+        xs_CObjectIdentifierList(inout xw, "Object", v.objects, true, "", "")
     }
     match v.quiet {
         Some(y) => {
@@ -3064,6 +3076,7 @@ fn xs_Grant(inout xw: xml.Writer, v: Grant) {
     match v.grantee {
         Some(y) => {
             xml.start(inout xw, sys.lit("Grantee"))
+            xml.attr_put(inout xw, sys.lit("xmlns:xsi"), sys.lit("http://www.w3.org/2001/XMLSchema-instance"))
             xs_Grantee(inout xw, y)
             xml.end(inout xw)
         }
@@ -3077,8 +3090,11 @@ fn xs_Grant(inout xw: xml.Writer, v: Grant) {
     }
 }
 
-fn xs_CGrants(inout xw: xml.Writer, name: str, v: List[Grant], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CGrants(inout xw: xml.Writer, name: str, v: List[Grant], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3104,7 +3120,7 @@ fn xs_AnalyticsAndOperator(inout xw: xml.Writer, v: AnalyticsAndOperator) {
         None => {}
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true)
+        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
     }
 }
 
@@ -3186,8 +3202,11 @@ fn xs_AnalyticsConfiguration(inout xw: xml.Writer, v: AnalyticsConfiguration) {
 fn xs_GetBucketCorsRequest(inout xw: xml.Writer, v: GetBucketCorsRequest) {
 }
 
-fn xs_CAllowedHeaders(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CAllowedHeaders(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3198,8 +3217,11 @@ fn xs_CAllowedHeaders(inout xw: xml.Writer, name: str, v: List[String], flat: bo
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CAllowedMethods(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CAllowedMethods(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3210,8 +3232,11 @@ fn xs_CAllowedMethods(inout xw: xml.Writer, name: str, v: List[String], flat: bo
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CAllowedOrigins(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CAllowedOrigins(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3222,8 +3247,11 @@ fn xs_CAllowedOrigins(inout xw: xml.Writer, name: str, v: List[String], flat: bo
     if !flat { xml.end(inout xw) }
 }
 
-fn xs_CExposeHeaders(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CExposeHeaders(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3242,16 +3270,16 @@ fn xs_CORSRule(inout xw: xml.Writer, v: CORSRule) {
         None => {}
     }
     if v.allowed_headers.len() > 0 {
-        xs_CAllowedHeaders(inout xw, "AllowedHeader", v.allowed_headers, true)
+        xs_CAllowedHeaders(inout xw, "AllowedHeader", v.allowed_headers, true, "", "")
     }
     if v.allowed_methods.len() > 0 {
-        xs_CAllowedMethods(inout xw, "AllowedMethod", v.allowed_methods, true)
+        xs_CAllowedMethods(inout xw, "AllowedMethod", v.allowed_methods, true, "", "")
     }
     if v.allowed_origins.len() > 0 {
-        xs_CAllowedOrigins(inout xw, "AllowedOrigin", v.allowed_origins, true)
+        xs_CAllowedOrigins(inout xw, "AllowedOrigin", v.allowed_origins, true, "", "")
     }
     if v.expose_headers.len() > 0 {
-        xs_CExposeHeaders(inout xw, "ExposeHeader", v.expose_headers, true)
+        xs_CExposeHeaders(inout xw, "ExposeHeader", v.expose_headers, true, "", "")
     }
     match v.max_age_seconds {
         Some(y) => {
@@ -3261,8 +3289,11 @@ fn xs_CORSRule(inout xw: xml.Writer, v: CORSRule) {
     }
 }
 
-fn xs_CCORSRules(inout xw: xml.Writer, name: str, v: List[CORSRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CCORSRules(inout xw: xml.Writer, name: str, v: List[CORSRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3297,8 +3328,11 @@ fn xs_ServerSideEncryptionByDefault(inout xw: xml.Writer, v: ServerSideEncryptio
     }
 }
 
-fn xs_CEncryptionTypeList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CEncryptionTypeList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3311,7 +3345,7 @@ fn xs_CEncryptionTypeList(inout xw: xml.Writer, name: str, v: List[String], flat
 
 fn xs_BlockedEncryptionTypes(inout xw: xml.Writer, v: BlockedEncryptionTypes) {
     if v.encryption_type.len() > 0 {
-        xs_CEncryptionTypeList(inout xw, "EncryptionType", v.encryption_type, true)
+        xs_CEncryptionTypeList(inout xw, "EncryptionType", v.encryption_type, true, "", "")
     }
 }
 
@@ -3340,8 +3374,11 @@ fn xs_ServerSideEncryptionRule(inout xw: xml.Writer, v: ServerSideEncryptionRule
     }
 }
 
-fn xs_CServerSideEncryptionRules(inout xw: xml.Writer, name: str, v: List[ServerSideEncryptionRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CServerSideEncryptionRules(inout xw: xml.Writer, name: str, v: List[ServerSideEncryptionRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3358,7 +3395,7 @@ fn xs_CServerSideEncryptionRules(inout xw: xml.Writer, name: str, v: List[Server
 
 fn xs_ServerSideEncryptionConfiguration(inout xw: xml.Writer, v: ServerSideEncryptionConfiguration) {
     if v.rules.len() > 0 {
-        xs_CServerSideEncryptionRules(inout xw, "Rule", v.rules, true)
+        xs_CServerSideEncryptionRules(inout xw, "Rule", v.rules, true, "", "")
     }
 }
 
@@ -3373,7 +3410,7 @@ fn xs_IntelligentTieringAndOperator(inout xw: xml.Writer, v: IntelligentTieringA
         None => {}
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true)
+        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
     }
 }
 
@@ -3407,8 +3444,11 @@ fn xs_Tiering(inout xw: xml.Writer, v: Tiering) {
     xml.leaf(inout xw, sys.lit("AccessTier"), v.access_tier.bytes())
 }
 
-fn xs_CTieringList(inout xw: xml.Writer, name: str, v: List[Tiering], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CTieringList(inout xw: xml.Writer, name: str, v: List[Tiering], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3435,7 +3475,7 @@ fn xs_IntelligentTieringConfiguration(inout xw: xml.Writer, v: IntelligentTierin
     }
     xml.leaf(inout xw, sys.lit("Status"), v.status.bytes())
     if v.tierings.len() > 0 {
-        xs_CTieringList(inout xw, "Tiering", v.tierings, true)
+        xs_CTieringList(inout xw, "Tiering", v.tierings, true, "", "")
     }
 }
 
@@ -3503,8 +3543,11 @@ fn xs_InventoryFilter(inout xw: xml.Writer, v: InventoryFilter) {
     xml.leaf(inout xw, sys.lit("Prefix"), v.prefix.bytes())
 }
 
-fn xs_CInventoryOptionalFields(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CInventoryOptionalFields(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3535,7 +3578,7 @@ fn xs_InventoryConfiguration(inout xw: xml.Writer, v: InventoryConfiguration) {
     xml.leaf(inout xw, sys.lit("Id"), v.id.bytes())
     xml.leaf(inout xw, sys.lit("IncludedObjectVersions"), v.included_object_versions.bytes())
     if v.optional_fields.len() > 0 {
-        xs_CInventoryOptionalFields(inout xw, "OptionalFields", v.optional_fields, false)
+        xs_CInventoryOptionalFields(inout xw, "OptionalFields", v.optional_fields, false, "", "")
     }
     xml.start(inout xw, sys.lit("Schedule"))
     xs_InventorySchedule(inout xw, v.schedule)
@@ -3574,7 +3617,7 @@ fn xs_LifecycleRuleAndOperator(inout xw: xml.Writer, v: LifecycleRuleAndOperator
         None => {}
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true)
+        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
     }
     match v.object_size_greater_than {
         Some(y) => {
@@ -3648,8 +3691,11 @@ fn xs_Transition(inout xw: xml.Writer, v: Transition) {
     }
 }
 
-fn xs_CTransitionList(inout xw: xml.Writer, name: str, v: List[Transition], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CTransitionList(inout xw: xml.Writer, name: str, v: List[Transition], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3685,8 +3731,11 @@ fn xs_NoncurrentVersionTransition(inout xw: xml.Writer, v: NoncurrentVersionTran
     }
 }
 
-fn xs_CNoncurrentVersionTransitionList(inout xw: xml.Writer, name: str, v: List[NoncurrentVersionTransition], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CNoncurrentVersionTransitionList(inout xw: xml.Writer, name: str, v: List[NoncurrentVersionTransition], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3756,10 +3805,10 @@ fn xs_LifecycleRule(inout xw: xml.Writer, v: LifecycleRule) {
     }
     xml.leaf(inout xw, sys.lit("Status"), v.status.bytes())
     if v.transitions.len() > 0 {
-        xs_CTransitionList(inout xw, "Transition", v.transitions, true)
+        xs_CTransitionList(inout xw, "Transition", v.transitions, true, "", "")
     }
     if v.noncurrent_version_transitions.len() > 0 {
-        xs_CNoncurrentVersionTransitionList(inout xw, "NoncurrentVersionTransition", v.noncurrent_version_transitions, true)
+        xs_CNoncurrentVersionTransitionList(inout xw, "NoncurrentVersionTransition", v.noncurrent_version_transitions, true, "", "")
     }
     match v.noncurrent_version_expiration {
         Some(y) => {
@@ -3779,8 +3828,11 @@ fn xs_LifecycleRule(inout xw: xml.Writer, v: LifecycleRule) {
     }
 }
 
-fn xs_CLifecycleRules(inout xw: xml.Writer, name: str, v: List[LifecycleRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CLifecycleRules(inout xw: xml.Writer, name: str, v: List[LifecycleRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3805,6 +3857,7 @@ fn xs_TargetGrant(inout xw: xml.Writer, v: TargetGrant) {
     match v.grantee {
         Some(y) => {
             xml.start(inout xw, sys.lit("Grantee"))
+            xml.attr_put(inout xw, sys.lit("xmlns:xsi"), sys.lit("http://www.w3.org/2001/XMLSchema-instance"))
             xs_Grantee(inout xw, y)
             xml.end(inout xw)
         }
@@ -3818,8 +3871,11 @@ fn xs_TargetGrant(inout xw: xml.Writer, v: TargetGrant) {
     }
 }
 
-fn xs_CTargetGrants(inout xw: xml.Writer, name: str, v: List[TargetGrant], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CTargetGrants(inout xw: xml.Writer, name: str, v: List[TargetGrant], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3868,7 +3924,7 @@ fn xs_TargetObjectKeyFormat(inout xw: xml.Writer, v: TargetObjectKeyFormat) {
 fn xs_LoggingEnabled(inout xw: xml.Writer, v: LoggingEnabled) {
     xml.leaf(inout xw, sys.lit("TargetBucket"), v.target_bucket.bytes())
     if v.target_grants.len() > 0 {
-        xs_CTargetGrants(inout xw, "TargetGrants", v.target_grants, false)
+        xs_CTargetGrants(inout xw, "TargetGrants", v.target_grants, false, "", "")
     }
     xml.leaf(inout xw, sys.lit("TargetPrefix"), v.target_prefix.bytes())
     match v.target_object_key_format {
@@ -3898,7 +3954,7 @@ fn xs_MetricsAndOperator(inout xw: xml.Writer, v: MetricsAndOperator) {
         None => {}
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true)
+        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
     }
     match v.access_point_arn {
         Some(y) => {
@@ -3945,8 +4001,11 @@ fn xs_MetricsConfiguration(inout xw: xml.Writer, v: MetricsConfiguration) {
 fn xs_GetBucketNotificationConfigurationRequest(inout xw: xml.Writer, v: GetBucketNotificationConfigurationRequest) {
 }
 
-fn xs_CEventList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CEventList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -3972,8 +4031,11 @@ fn xs_FilterRule(inout xw: xml.Writer, v: FilterRule) {
     }
 }
 
-fn xs_CFilterRuleList(inout xw: xml.Writer, name: str, v: List[FilterRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CFilterRuleList(inout xw: xml.Writer, name: str, v: List[FilterRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -3990,7 +4052,7 @@ fn xs_CFilterRuleList(inout xw: xml.Writer, name: str, v: List[FilterRule], flat
 
 fn xs_S3KeyFilter(inout xw: xml.Writer, v: S3KeyFilter) {
     if v.filter_rules.len() > 0 {
-        xs_CFilterRuleList(inout xw, "FilterRule", v.filter_rules, true)
+        xs_CFilterRuleList(inout xw, "FilterRule", v.filter_rules, true, "", "")
     }
 }
 
@@ -4014,7 +4076,7 @@ fn xs_TopicConfiguration(inout xw: xml.Writer, v: TopicConfiguration) {
     }
     xml.leaf(inout xw, sys.lit("Topic"), v.topic_arn.bytes())
     if v.events.len() > 0 {
-        xs_CEventList(inout xw, "Event", v.events, true)
+        xs_CEventList(inout xw, "Event", v.events, true, "", "")
     }
     match v.filter {
         Some(y) => {
@@ -4026,8 +4088,11 @@ fn xs_TopicConfiguration(inout xw: xml.Writer, v: TopicConfiguration) {
     }
 }
 
-fn xs_CTopicConfigurationList(inout xw: xml.Writer, name: str, v: List[TopicConfiguration], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CTopicConfigurationList(inout xw: xml.Writer, name: str, v: List[TopicConfiguration], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -4051,7 +4116,7 @@ fn xs_QueueConfiguration(inout xw: xml.Writer, v: QueueConfiguration) {
     }
     xml.leaf(inout xw, sys.lit("Queue"), v.queue_arn.bytes())
     if v.events.len() > 0 {
-        xs_CEventList(inout xw, "Event", v.events, true)
+        xs_CEventList(inout xw, "Event", v.events, true, "", "")
     }
     match v.filter {
         Some(y) => {
@@ -4063,8 +4128,11 @@ fn xs_QueueConfiguration(inout xw: xml.Writer, v: QueueConfiguration) {
     }
 }
 
-fn xs_CQueueConfigurationList(inout xw: xml.Writer, name: str, v: List[QueueConfiguration], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CQueueConfigurationList(inout xw: xml.Writer, name: str, v: List[QueueConfiguration], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -4088,7 +4156,7 @@ fn xs_LambdaFunctionConfiguration(inout xw: xml.Writer, v: LambdaFunctionConfigu
     }
     xml.leaf(inout xw, sys.lit("CloudFunction"), v.lambda_function_arn.bytes())
     if v.events.len() > 0 {
-        xs_CEventList(inout xw, "Event", v.events, true)
+        xs_CEventList(inout xw, "Event", v.events, true, "", "")
     }
     match v.filter {
         Some(y) => {
@@ -4100,8 +4168,11 @@ fn xs_LambdaFunctionConfiguration(inout xw: xml.Writer, v: LambdaFunctionConfigu
     }
 }
 
-fn xs_CLambdaFunctionConfigurationList(inout xw: xml.Writer, name: str, v: List[LambdaFunctionConfiguration], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CLambdaFunctionConfigurationList(inout xw: xml.Writer, name: str, v: List[LambdaFunctionConfiguration], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -4121,13 +4192,13 @@ fn xs_EventBridgeConfiguration(inout xw: xml.Writer, v: EventBridgeConfiguration
 
 fn xs_NotificationConfiguration(inout xw: xml.Writer, v: NotificationConfiguration) {
     if v.topic_configurations.len() > 0 {
-        xs_CTopicConfigurationList(inout xw, "TopicConfiguration", v.topic_configurations, true)
+        xs_CTopicConfigurationList(inout xw, "TopicConfiguration", v.topic_configurations, true, "", "")
     }
     if v.queue_configurations.len() > 0 {
-        xs_CQueueConfigurationList(inout xw, "QueueConfiguration", v.queue_configurations, true)
+        xs_CQueueConfigurationList(inout xw, "QueueConfiguration", v.queue_configurations, true, "", "")
     }
     if v.lambda_function_configurations.len() > 0 {
-        xs_CLambdaFunctionConfigurationList(inout xw, "CloudFunctionConfiguration", v.lambda_function_configurations, true)
+        xs_CLambdaFunctionConfigurationList(inout xw, "CloudFunctionConfiguration", v.lambda_function_configurations, true, "", "")
     }
     match v.event_bridge_configuration {
         Some(y) => {
@@ -4146,8 +4217,11 @@ fn xs_OwnershipControlsRule(inout xw: xml.Writer, v: OwnershipControlsRule) {
     xml.leaf(inout xw, sys.lit("ObjectOwnership"), v.object_ownership.bytes())
 }
 
-fn xs_COwnershipControlsRules(inout xw: xml.Writer, name: str, v: List[OwnershipControlsRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_COwnershipControlsRules(inout xw: xml.Writer, name: str, v: List[OwnershipControlsRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -4164,7 +4238,7 @@ fn xs_COwnershipControlsRules(inout xw: xml.Writer, name: str, v: List[Ownership
 
 fn xs_OwnershipControls(inout xw: xml.Writer, v: OwnershipControls) {
     if v.rules.len() > 0 {
-        xs_COwnershipControlsRules(inout xw, "Rule", v.rules, true)
+        xs_COwnershipControlsRules(inout xw, "Rule", v.rules, true, "", "")
     }
 }
 
@@ -4177,8 +4251,11 @@ fn xs_GetBucketPolicyStatusRequest(inout xw: xml.Writer, v: GetBucketPolicyStatu
 fn xs_GetBucketReplicationRequest(inout xw: xml.Writer, v: GetBucketReplicationRequest) {
 }
 
-fn xs_CReplicationPrefixList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CReplicationPrefixList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -4191,10 +4268,10 @@ fn xs_CReplicationPrefixList(inout xw: xml.Writer, name: str, v: List[String], f
 
 fn xs_ReplicationRuleOrOperator(inout xw: xml.Writer, v: ReplicationRuleOrOperator) {
     if v.prefixes.len() > 0 {
-        xs_CReplicationPrefixList(inout xw, "Prefix", v.prefixes, true)
+        xs_CReplicationPrefixList(inout xw, "Prefix", v.prefixes, true, "", "")
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true)
+        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
     }
 }
 
@@ -4231,7 +4308,7 @@ fn xs_ReplicationRuleAndOperator(inout xw: xml.Writer, v: ReplicationRuleAndOper
         None => {}
     }
     if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true)
+        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
     }
     match v.not {
         Some(y) => {
@@ -4474,8 +4551,11 @@ fn xs_ReplicationRule(inout xw: xml.Writer, v: ReplicationRule) {
     }
 }
 
-fn xs_CReplicationRules(inout xw: xml.Writer, name: str, v: List[ReplicationRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CReplicationRules(inout xw: xml.Writer, name: str, v: List[ReplicationRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -4493,7 +4573,7 @@ fn xs_CReplicationRules(inout xw: xml.Writer, name: str, v: List[ReplicationRule
 fn xs_ReplicationConfiguration(inout xw: xml.Writer, v: ReplicationConfiguration) {
     xml.leaf(inout xw, sys.lit("Role"), v.role.bytes())
     if v.rules.len() > 0 {
-        xs_CReplicationRules(inout xw, "Rule", v.rules, true)
+        xs_CReplicationRules(inout xw, "Rule", v.rules, true, "", "")
     }
 }
 
@@ -4589,8 +4669,11 @@ fn xs_RoutingRule(inout xw: xml.Writer, v: RoutingRule) {
     xml.end(inout xw)
 }
 
-fn xs_CRoutingRules(inout xw: xml.Writer, name: str, v: List[RoutingRule], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CRoutingRules(inout xw: xml.Writer, name: str, v: List[RoutingRule], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -4614,8 +4697,11 @@ fn xs_GetObjectAclRequest(inout xw: xml.Writer, v: GetObjectAclRequest) {
 fn xs_GetObjectAnnotationRequest(inout xw: xml.Writer, v: GetObjectAnnotationRequest) {
 }
 
-fn xs_CObjectAttributesList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CObjectAttributesList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -4817,8 +4903,11 @@ fn xs_ListMultipartUploadsRequest(inout xw: xml.Writer, v: ListMultipartUploadsR
 fn xs_ListObjectAnnotationsRequest(inout xw: xml.Writer, v: ListObjectAnnotationsRequest) {
 }
 
-fn xs_COptionalObjectAttributesList(inout xw: xml.Writer, name: str, v: List[String], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_COptionalObjectAttributesList(inout xw: xml.Writer, name: str, v: List[String], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.leaf(inout xw, sys.lit(name), y.bytes())
@@ -4858,7 +4947,7 @@ fn xs_PutBucketAccelerateConfigurationRequest(inout xw: xml.Writer, v: PutBucket
 
 fn xs_AccessControlPolicy(inout xw: xml.Writer, v: AccessControlPolicy) {
     if v.grants.len() > 0 {
-        xs_CGrants(inout xw, "AccessControlList", v.grants, false)
+        xs_CGrants(inout xw, "AccessControlList", v.grants, false, "", "")
     }
     match v.owner {
         Some(y) => {
@@ -4878,7 +4967,7 @@ fn xs_PutBucketAnalyticsConfigurationRequest(inout xw: xml.Writer, v: PutBucketA
 
 fn xs_CORSConfiguration(inout xw: xml.Writer, v: CORSConfiguration) {
     if v.cors_rules.len() > 0 {
-        xs_CCORSRules(inout xw, "CORSRule", v.cors_rules, true)
+        xs_CCORSRules(inout xw, "CORSRule", v.cors_rules, true, "", "")
     }
 }
 
@@ -4899,7 +4988,7 @@ fn xs_PutBucketInventoryConfigurationRequest(inout xw: xml.Writer, v: PutBucketI
 
 fn xs_BucketLifecycleConfiguration(inout xw: xml.Writer, v: BucketLifecycleConfiguration) {
     if v.rules.len() > 0 {
-        xs_CLifecycleRules(inout xw, "Rule", v.rules, true)
+        xs_CLifecycleRules(inout xw, "Rule", v.rules, true, "", "")
     }
 }
 
@@ -4944,7 +5033,7 @@ fn xs_PutBucketRequestPaymentRequest(inout xw: xml.Writer, v: PutBucketRequestPa
 
 fn xs_Tagging(inout xw: xml.Writer, v: Tagging) {
     if v.tag_set.len() > 0 {
-        xs_CTagSet(inout xw, "TagSet", v.tag_set, false)
+        xs_CTagSet(inout xw, "TagSet", v.tag_set, false, "", "")
     }
 }
 
@@ -4995,7 +5084,7 @@ fn xs_WebsiteConfiguration(inout xw: xml.Writer, v: WebsiteConfiguration) {
         None => {}
     }
     if v.routing_rules.len() > 0 {
-        xs_CRoutingRules(inout xw, "RoutingRules", v.routing_rules, false)
+        xs_CRoutingRules(inout xw, "RoutingRules", v.routing_rules, false, "", "")
     }
 }
 
@@ -5226,8 +5315,11 @@ fn xs_MetadataEntry(inout xw: xml.Writer, v: MetadataEntry) {
     }
 }
 
-fn xs_CUserMetadata(inout xw: xml.Writer, name: str, v: List[MetadataEntry], flat: bool) {
-    if !flat { xml.start(inout xw, sys.lit(name)) }
+fn xs_CUserMetadata(inout xw: xml.Writer, name: str, v: List[MetadataEntry], flat: bool, nsk: str, nsv: str) {
+    if !flat {
+        xml.start(inout xw, sys.lit(name))
+        if nsk != "" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }
+    }
     for y in v {
         if flat {
             xml.start(inout xw, sys.lit(name))
@@ -5260,7 +5352,7 @@ fn xs_S3Location(inout xw: xml.Writer, v: S3Location) {
         None => {}
     }
     if v.access_control_list.len() > 0 {
-        xs_CGrants(inout xw, "AccessControlList", v.access_control_list, false)
+        xs_CGrants(inout xw, "AccessControlList", v.access_control_list, false, "", "")
     }
     match v.tagging {
         Some(y) => {
@@ -5271,7 +5363,7 @@ fn xs_S3Location(inout xw: xml.Writer, v: S3Location) {
         None => {}
     }
     if v.user_metadata.len() > 0 {
-        xs_CUserMetadata(inout xw, "UserMetadata", v.user_metadata, false)
+        xs_CUserMetadata(inout xw, "UserMetadata", v.user_metadata, false, "", "")
     }
     match v.storage_class {
         Some(y) => {
@@ -11925,7 +12017,7 @@ pub fn put_bucket_policy(c: Client, input: PutBucketPolicyRequest) -> Result[(),
         None => {}
     }
     req.body = input.policy.bytes()
-    req.header("Content-Type", sys.lit("text/plain"))
+    if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
     if client.header_value(req, "x-amz-checksum-crc32").is_none() {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
@@ -12326,7 +12418,7 @@ pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectOutput,
     match input.body {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -12582,7 +12674,7 @@ pub fn put_object_annotation(c: Client, input: PutObjectAnnotationRequest) -> Re
         None => {}
     }
     req.body = input.annotation_payload.copy()
-    req.header("Content-Type", sys.lit("application/octet-stream"))
+    if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     if client.header_value(req, "x-amz-checksum-crc32").is_none() {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
@@ -13263,7 +13355,7 @@ pub fn upload_part(c: Client, input: UploadPartRequest) -> Result[UploadPartOutp
     match input.body {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
@@ -13646,11 +13738,15 @@ pub fn write_get_object_response(c: Client, input: WriteGetObjectResponseRequest
     match input.body {
         Some(x) => {
             req.body = x.copy()
-            req.header("Content-Type", sys.lit("application/octet-stream"))
+            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
         }
         None => {}
     }
     req.unsigned_payload = true
+    let mut hp = String.from("")
+    hp.append(input.request_route.copy())
+    hp.push_str(".")
+    req.host_prefix = hp
     req.param("UseObjectLambdaEndpoint", endpoints.Bool(true))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status

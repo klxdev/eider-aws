@@ -157,6 +157,7 @@ class Gen:
         self.types = {}  # shape id -> Eider type name
         self.used = set()
         self.boxed = set()  # (shape id, member name) held in a List to break a cycle
+        self.header_lists = {}  # reader name -> (list shape, member): emit_header_lists
         self.out = []
 
     # ---------------------------------------------------------------- shapes
@@ -769,7 +770,7 @@ class Gen:
                 self.w("fn qs_%s(inout f: List[(String, String)], prefix: String, v: Map[String, %s], flat: bool) {" % (fn, vt))
                 self.w("    let base = if flat { prefix.copy() } else { codec.key(prefix.copy(), \"entry\") }")
                 self.w("    let mut i: usize = 1")
-                self.w("    for (k, x) in v.entries() {")
+                self.w("    for (k, x) in codec.by_key(v.entries()) {")
                 self.w("        let e = codec.index(base.copy(), i)")
                 self.w("        f.push((codec.key(e.copy(), %s), k.copy()))" % ei_str(kn))
                 self.out += self.qs_value("codec.key(e.copy(), %s)" % ei_str(vn), "x", s["value"]["target"], s["value"], 2)
@@ -831,11 +832,11 @@ class Gen:
             if k == "structure":
                 name = self.type_name(sid)
                 self.w("fn xd_%s(d: xml.Doc, id: u32) -> %s {" % (name, name))
-                args = [self.xd_member(sid, mn, mem) for mn, mem in self.members(sid) if not self.rest_bound(mem)]
+                args = [self.xd_member(sid, mn, mem) for mn, mem in self.members(sid) if not self.rest_bound(mem, True)]
                 full = []
                 i = 0
                 for mn, mem in self.members(sid):
-                    if self.rest_bound(mem):
+                    if self.rest_bound(mem, True):
                         full.append(self.zero_field(sid, mn, mem))
                     else:
                         full.append(args[i])
@@ -886,7 +887,10 @@ class Gen:
                 self.w("    }")
                 self.w("    for n in items {")
                 if self.kind(mem["target"]) in ("list", "map"):
-                    self.w("        out.push(xd_%s(d, n, %s, false))" % (self.coll_fn(mem["target"]), ei_str(mname)))
+                    # the item is itself the inner collection's element: read its items as flat
+                    inner = self.shape(mem["target"])
+                    iname = inner["member"].get("traits", {}).get("smithy.api#xmlName", "member") if inner["type"] == "list" else "entry"
+                    self.w("        out.push(xd_%s(d, n, %s, true))" % (self.coll_fn(mem["target"]), ei_str(iname)))
                 else:
                     self.w("        out.push(%s)" % self.xd_value("n", mem["target"], mem))
                 self.w("    }")
@@ -919,10 +923,28 @@ class Gen:
                 self.w("}")
                 self.w()
 
+    def ns_of(self, traits):
+        """(attribute, uri) for a `@xmlNamespace`, else None."""
+        ns = traits.get("smithy.api#xmlNamespace")
+        if not ns:
+            return None
+        return ("xmlns:" + ns["prefix"] if ns.get("prefix") else "xmlns", ns["uri"])
+
     def xs_value(self, name_expr, expr, sid, mem, ind):
         """Statements that write `expr` as an element named name_expr (a str)."""
         k = self.kind(sid)
         p = "    " * ind
+        ns = self.ns_of((mem or {}).get("traits", {}))
+        if ns and k not in ("list", "map", "structure", "union"):
+            leaf = self.xs_value(name_expr, expr, sid, {"target": sid, "traits": {x: y for x, y in (mem or {}).get("traits", {}).items() if x != "smithy.api#xmlNamespace"}}, ind)
+            # the same text, in an element that carries the namespace
+            text = leaf[0].strip()
+            assert text.startswith("xml.leaf(inout xw, sys.lit(%s), " % name_expr), text
+            val = text[len("xml.leaf(inout xw, sys.lit(%s), " % name_expr):-1]
+            return [p + "xml.start(inout xw, sys.lit(%s))" % name_expr,
+                    p + "xml.attr_put(inout xw, sys.lit(%s), sys.lit(%s))" % (ei_str(ns[0]), ei_str(ns[1])),
+                    p + "xml.text_put(inout xw, %s)" % val,
+                    p + "xml.end(inout xw)"]
         if k in ("string", "enum", "bigInteger", "bigDecimal", "document"):
             return [p + "xml.leaf(inout xw, sys.lit(%s), %s.bytes())" % (name_expr, expr)]
         if k == "boolean":
@@ -939,9 +961,13 @@ class Gen:
             return [p + "xml.leaf(inout xw, sys.lit(%s), codec.ts_text(%s, %s).bytes())" % (name_expr, expr, self.ts_format(mem or {}, sid, "date-time"))]
         if k in ("list", "map"):
             flat = "true" if "smithy.api#xmlFlattened" in (mem or {}).get("traits", {}) else "false"
-            return [p + "xs_%s(inout xw, %s, %s, %s)" % (self.coll_fn(sid), name_expr, expr, flat)]
+            nsk, nsv = ns or ("", "")
+            return [p + "xs_%s(inout xw, %s, %s, %s, %s, %s)" % (self.coll_fn(sid), name_expr, expr, flat, ei_str(nsk), ei_str(nsv))]
         if k in ("structure", "union"):
-            return [p + "xml.start(inout xw, sys.lit(%s))" % name_expr, p + "xs_%s(inout xw, %s)" % (self.type_name(sid), expr), p + "xml.end(inout xw)"]
+            out = [p + "xml.start(inout xw, sys.lit(%s))" % name_expr]
+            if ns:
+                out.append(p + "xml.attr_put(inout xw, sys.lit(%s), sys.lit(%s))" % (ei_str(ns[0]), ei_str(ns[1])))
+            return out + [p + "xs_%s(inout xw, %s)" % (self.type_name(sid), expr), p + "xml.end(inout xw)"]
         raise SystemExit("xs " + k)
 
     def emit_xml_ser(self, shapes):
@@ -1018,8 +1044,11 @@ class Gen:
                 mem = s["member"]
                 et = self.ety(mem["target"])
                 mname = mem.get("traits", {}).get("smithy.api#xmlName", "member")
-                self.w("fn xs_%s(inout xw: xml.Writer, name: str, v: List[%s], flat: bool) {" % (fn, et))
-                self.w("    if !flat { xml.start(inout xw, sys.lit(name)) }")
+                self.w("fn xs_%s(inout xw: xml.Writer, name: str, v: List[%s], flat: bool, nsk: str, nsv: str) {" % (fn, et))
+                self.w("    if !flat {")
+                self.w("        xml.start(inout xw, sys.lit(name))")
+                self.w("        if nsk != \"\" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }")
+                self.w("    }")
                 self.w("    for y in v {")
                 self.w("        if flat {")
                 self.out += self.xs_value("name", "y", mem["target"], mem, 3)
@@ -1035,11 +1064,17 @@ class Gen:
                 vt = self.ety(s["value"]["target"])
                 kn = ei_str(s["key"].get("traits", {}).get("smithy.api#xmlName", "key"))
                 vn = ei_str(s["value"].get("traits", {}).get("smithy.api#xmlName", "value"))
-                self.w("fn xs_%s(inout xw: xml.Writer, name: str, v: Map[String, %s], flat: bool) {" % (fn, vt))
-                self.w("    if !flat { xml.start(inout xw, sys.lit(name)) }")
-                self.w("    for (k, y) in v.entries() {")
+                self.w("fn xs_%s(inout xw: xml.Writer, name: str, v: Map[String, %s], flat: bool, nsk: str, nsv: str) {" % (fn, vt))
+                self.w("    if !flat {")
+                self.w("        xml.start(inout xw, sys.lit(name))")
+                self.w("        if nsk != \"\" { xml.attr_put(inout xw, sys.lit(nsk), sys.lit(nsv)) }")
+                self.w("    }")
+                self.w("    for (k, y) in codec.by_key(v.entries()) {")
                 self.w("        xml.start(inout xw, sys.lit(if flat { name } else { \"entry\" }))")
-                self.w("        xml.leaf(inout xw, sys.lit(%s), k.bytes())" % kn)
+                if self.ns_of(s["key"].get("traits", {})):
+                    self.out += self.xs_value(kn, "k", s["key"]["target"], s["key"], 2)
+                else:
+                    self.w("        xml.leaf(inout xw, sys.lit(%s), k.bytes())" % kn)
                 self.out += self.xs_value(vn, "y", s["value"]["target"], s["value"], 2)
                 self.w("        xml.end(inout xw)")
                 self.w("    }")
@@ -1052,10 +1087,15 @@ class Gen:
     def rest(self):
         return self.proto in ("RestJson1", "RestXml")
 
-    def rest_bound(self, mem):
+    def rest_bound(self, mem, output=False):
+        """Whether a member is bound to the HTTP message rather than the body; in an output,
+        labels and query bindings mean nothing (the member is in the body)."""
         if not self.rest():
             return False
         tr = mem.get("traits", {})
+        if output:
+            return any(t in tr for t in ("smithy.api#httpHeader", "smithy.api#httpPrefixHeaders", "smithy.api#httpPayload",
+                                          "smithy.api#httpResponseCode"))
         return any(t in tr for t in ("smithy.api#httpLabel", "smithy.api#httpQuery", "smithy.api#httpHeader",
                                       "smithy.api#httpPrefixHeaders", "smithy.api#httpPayload",
                                       "smithy.api#httpResponseCode", "smithy.api#httpQueryParams"))
@@ -1086,9 +1126,18 @@ class Gen:
             return "codec.ts_text(%s, %s)" % (expr, self.ts_format(mem, sid, default_ts))
         raise SystemExit("text " + k)
 
+    def header_text(self, expr, sid, mem):
+        """A header's value: text_of, but a string with a media type is base64."""
+        if self.kind(sid) == "string" and "smithy.api#mediaType" in self.shape(sid).get("traits", {}):
+            return "codec.blob_text(%s.bytes())" % expr
+        return self.text_of(expr, sid, mem, "http-date")
+
     def from_text(self, expr, sid, mem):
         """Reads a header value (List[u8]) as the member's type."""
         k = self.kind(sid)
+        if k == "string" and "smithy.api#mediaType" in self.shape(sid).get("traits", {}):
+            # a string with a media type travels in a header as base64
+            return "String.from_bytes(codec.parse_blob(%s)).unwrap_or(String.from(\"\"))" % expr
         if k in ("string", "enum", "bigInteger", "bigDecimal", "document"):
             return "String.from_bytes(%s).unwrap_or(String.from(\"\"))" % expr
         if k == "boolean":
@@ -1107,8 +1156,32 @@ class Gen:
             et = self.shape(sid)["member"]["target"]
             if self.kind(et) in ("string", "enum"):
                 return "codec.split_header(%s)" % expr
-            return "List.new()"
+            name = "hl_" + self.coll_fn(sid)
+            if name not in self.header_lists:
+                self.header_lists[name] = (sid, mem)
+            return "%s(%s)" % (name, expr)
         raise SystemExit("from_text " + k)
+
+    def emit_header_lists(self):
+        """A reader per header list of numbers, booleans or timestamps (from_text)."""
+        done = set()
+        while len(done) < len(self.header_lists):
+            for name, (sid, mem) in sorted(self.header_lists.items()):
+                if name in done:
+                    continue
+                done.add(name)
+                em = self.shape(sid)["member"]
+                et = em["target"]
+                ty = self.ety(et)
+                http_date = self.kind(et) == "timestamp" and self.ts_format(em, et, "http-date") == "codec.HTTP_DATE"
+                self.w("fn %s(v: List[u8]) -> List[%s] {" % (name, ty))
+                self.w("    let mut out: List[%s] = List.new()" % ty)
+                self.w("    for s in %s(v) {" % ("codec.split_http_dates" if http_date else "codec.split_header"))
+                self.w("        out.push(%s)" % self.from_text("s.bytes()", et, em))
+                self.w("    }")
+                self.w("    out")
+                self.w("}")
+                self.w()
 
     def emit_rest_input(self, op, inp):
         http_t = op["traits"]["smithy.api#http"]
@@ -1176,19 +1249,24 @@ class Gen:
                     self.w("    if %s.len() > 0 {" % fld)
                     self.w("        let mut items: List[String] = List.new()")
                     self.w("        for x in %s { items.push(%s) }" % (fld, self.text_of("x", et["target"], et, "http-date")))
-                    self.w("        req.header(%s, codec.header_list(items))" % ei_str(hn))
+                    plain = self.kind(et["target"]) == "timestamp" and self.ts_format(et, et["target"], "http-date") == "codec.HTTP_DATE"
+                    self.w("        req.header(%s, codec.%s(items))" % (ei_str(hn), "header_list_plain" if plain else "header_list"))
                     self.w("    }")
                 elif mode == "opt":
                     self.w("    match %s {" % fld)
-                    self.w("        Some(x) => req.header(%s, %s.bytes())" % (ei_str(hn), self.text_of("x", t, mem, "http-date")))
+                    self.w("        Some(x) => req.header(%s, %s.bytes())" % (ei_str(hn), self.header_text("x", t, mem)))
                     self.w("        None => {}")
                     self.w("    }")
                 else:
-                    self.w("    req.header(%s, %s.bytes())" % (ei_str(hn), self.text_of(fld, t, mem, "http-date")))
+                    self.w("    req.header(%s, %s.bytes())" % (ei_str(hn), self.header_text(fld, t, mem)))
                 continue
             if "smithy.api#httpPrefixHeaders" in tr:
                 pre = tr["smithy.api#httpPrefixHeaders"]
+                named = [m.get("traits", {})["smithy.api#httpHeader"].lower() for m in mems.values() if "smithy.api#httpHeader" in m.get("traits", {})]
                 self.w("    for (k, x) in %s.entries() {" % fld)
+                if named and pre == "":
+                    # a member bound to the header wins over the map's entry
+                    self.w("        if %s { continue }" % " || ".join("http.eq_ci_s(k.bytes(), %s)" % ei_str(n) for n in named))
                 self.w("        let mut hn = sys.lit(%s)" % ei_str(pre))
                 self.w("        bytes.append(inout hn, k.bytes())")
                 self.w("        req.headers.push(http.Header(hn, x.bytes()))")
@@ -1234,10 +1312,14 @@ class Gen:
             if k == "blob":
                 self.w(p + "req.body = %s.copy()" % v)
                 ct = self.shape(t).get("traits", {}).get("smithy.api#mediaType", "application/octet-stream")
-                self.w(p + "req.header(\"Content-Type\", sys.lit(%s))" % ei_str(ct))
+                self.w(p + "if client.header_value(req, \"Content-Type\").is_none() { req.header(\"Content-Type\", sys.lit(%s)) }" % ei_str(ct))
             elif k in ("string", "enum"):
                 self.w(p + "req.body = %s.bytes()" % v)
-                self.w(p + "req.header(\"Content-Type\", sys.lit(\"text/plain\"))")
+                ct = self.shape(t).get("traits", {}).get("smithy.api#mediaType", "text/plain")
+                self.w(p + "if client.header_value(req, \"Content-Type\").is_none() { req.header(\"Content-Type\", sys.lit(%s)) }" % ei_str(ct))
+            elif k == "document":
+                self.w(p + "req.body = %s.bytes()" % v)
+                self.w(p + "req.header(\"Content-Type\", sys.lit(\"application/json\"))")
             elif k in ("structure", "union"):
                 if self.proto == "RestJson1":
                     self.w(p + "let mut w = json.writer()")
@@ -1248,8 +1330,9 @@ class Gen:
                     root = mem.get("traits", {}).get("smithy.api#xmlName") or self.shape(t).get("traits", {}).get("smithy.api#xmlName") or local(t)
                     self.w(p + "let mut xw = xml.writer()")
                     self.w(p + "xml.start(inout xw, sys.lit(%s))" % ei_str(root))
-                    if self.xmlns:
-                        self.w(p + "xml.attr_put(inout xw, sys.lit(\"xmlns\"), sys.lit(%s))" % ei_str(self.xmlns))
+                    ns = self.ns_of(mem.get("traits", {})) or self.ns_of(self.shape(t).get("traits", {})) or (self.xmlns and ("xmlns", self.xmlns))
+                    if ns:
+                        self.w(p + "xml.attr_put(inout xw, sys.lit(%s), sys.lit(%s))" % (ei_str(ns[0]), ei_str(ns[1])))
                     self.w(p + "xs_%s(inout xw, %s)" % (self.type_name(t), v))
                     self.w(p + "xml.end(inout xw)")
                     self.w(p + "req.body = xml.finish(xw).unwrap_or(List.new())")
@@ -1258,7 +1341,14 @@ class Gen:
                 self.w(p + "req.body = %s.bytes()" % self.text_of(v, t, mem, "date-time"))
             if mode == "opt":
                 self.w("        }")
-                self.w("        None => {}")
+                if self.proto == "RestJson1" and k == "structure":
+                    # an unset structure payload is an empty object
+                    self.w("        None => {")
+                    self.w("            req.body = sys.lit(\"{{}}\")")
+                    self.w("            req.header(\"Content-Type\", sys.lit(\"application/json\"))")
+                    self.w("        }")
+                else:
+                    self.w("        None => {}")
                 self.w("    }")
         elif body_members:
             if self.proto == "RestJson1":
@@ -1270,8 +1360,9 @@ class Gen:
                 root = self.shape(inp).get("traits", {}).get("smithy.api#xmlName") or local(inp)
                 self.w("    let mut xw = xml.writer()")
                 self.w("    xml.start(inout xw, sys.lit(%s))" % ei_str(root))
-                if self.xmlns:
-                    self.w("    xml.attr_put(inout xw, sys.lit(\"xmlns\"), sys.lit(%s))" % ei_str(self.xmlns))
+                ns = self.ns_of(self.shape(inp).get("traits", {})) or (self.xmlns and ("xmlns", self.xmlns))
+                if ns:
+                    self.w("    xml.attr_put(inout xw, sys.lit(%s), sys.lit(%s))" % (ei_str(ns[0]), ei_str(ns[1])))
                 self.w("    xs_%s(inout xw, input)" % self.type_name(inp))
                 self.w("    xml.end(inout xw)")
                 self.w("    req.body = xml.finish(xw).unwrap_or(List.new())")
@@ -1281,7 +1372,7 @@ class Gen:
         mems = self.members(out_sid)
         name = self.type_name(out_sid)
         payload = next(((mn, m) for mn, m in mems if "smithy.api#httpPayload" in m.get("traits", {})), None)
-        body = [(mn, m) for mn, m in mems if not self.rest_bound(m)]
+        body = [(mn, m) for mn, m in mems if not self.rest_bound(m, True)]
         if body:
             if self.proto == "RestJson1":
                 self.w("    let d = match codec.j_parse(resp.body.copy()) {")
@@ -1344,10 +1435,16 @@ class Gen:
                         self.w("        Err(m) => return Err(client.Decode(m))")
                         self.w("    }")
                         v = "xd_%s(pd, xml.root(pd))" % self.type_name(t)
+                elif k == "document":
+                    self.w("    let pd = match codec.j_parse(resp.body.copy()) {")
+                    self.w("        Ok(x) => x")
+                    self.w("        Err(m) => return Err(client.Decode(m))")
+                    self.w("    }")
+                    v = "codec.j_raw(pd, pd.root)"
                 else:
                     v = self.from_text("resp.body.copy()", t, mem)
                 if mode == "opt":
-                    if k in ("structure", "union", "blob", "string", "enum"):
+                    if k in ("structure", "union", "blob", "string", "enum", "document"):
                         self.w("    if resp.body.len() > 0 { %s = Some(%s) }" % (fld, v))
                     else:
                         self.w("    %s = Some(%s)" % (fld, v))
@@ -1401,7 +1498,7 @@ class Gen:
                 self.w("    f.push((String.from(\"Version\"), String.from(%s)))" % ei_str(self.version))
                 if inp:
                     self.w("    qs_%s(inout f, String.from(\"\"), input)" % self.type_name(inp))
-                self.w("    req.header(\"Content-Type\", sys.lit(\"application/x-www-form-urlencoded; charset=utf-8\"))")
+                self.w("    req.header(\"Content-Type\", sys.lit(\"application/x-www-form-urlencoded\"))")
                 self.w("    req.body = codec.form_body(f)")
             else:
                 self.emit_rest_input(op, inp)
@@ -1412,6 +1509,27 @@ class Gen:
                     self.w("    if client.header_value(req, \"x-amz-checksum-crc32\").is_none() {")
                     self.w("        req.header(\"x-amz-checksum-crc32\", codec.crc32_b64(req.body).bytes())")
                     self.w("    }")
+            if "smithy.api#httpChecksumRequired" in tr and not tr.get("aws.protocols#httpChecksum"):
+                self.w("    req.header(\"Content-MD5\", codec.md5_b64(req.body).bytes())")
+            if "gzip" in tr.get("smithy.api#requestCompression", {}).get("encodings", []):
+                self.w("    req.compress = true")
+            hp = tr.get("smithy.api#endpoint", {}).get("hostPrefix")
+            if hp:
+                mems = dict(self.members(inp)) if inp else {}
+                self.w("    let mut hp = String.from(\"\")")
+                for part in re.split(r"(\{[^}]+\})", hp):
+                    if not part:
+                        continue
+                    if part.startswith("{"):
+                        mn = part[1:-1]
+                        mode = self.field_mode(inp, mn, mems[mn])
+                        if mode == "opt":
+                            self.w("    hp.append(input.%s.copy().unwrap_or(String.from(\"\")))" % snake(mn))
+                        else:
+                            self.w("    hp.append(input.%s.copy())" % snake(mn))
+                    else:
+                        self.w("    hp.push_str(%s)" % ei_str(part))
+                self.w("    req.host_prefix = hp")
             # endpoint parameters
             for pn, pv in tr.get("smithy.rules#staticContextParams", {}).items():
                 v = pv["value"]
@@ -1727,6 +1845,7 @@ class Gen:
             self.emit_xml_ser([s for s in shapes if s in ins])
             self.emit_xml_de([s for s in shapes if s in outs])
         self.emit_ops()
+        self.emit_header_lists()
         self.emit_waiters()
         self.w("const RULES: str = %s" % ei_str(json.dumps(self.rules, separators=(",", ":"))))
         return "\n".join(self.out) + "\n"
