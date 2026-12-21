@@ -6,6 +6,52 @@ import std.io
 import std.time
 import aws.sigv4
 import aws.xml
+import aws.client
+import aws.dynamodb
+import aws.lambda_runtime
+
+// compiled, not called: they need AWS
+fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.Error] uses net, io, clock, threads, fs {
+    let cfg = match client.load() {
+        Ok(c) => c
+        Err(m) => return Err(client.Invalid(m))
+    }
+    let db = match dynamodb.new(cfg) {
+        Ok(d) => d
+        Err(m) => return Err(client.Invalid(m))
+    }
+    let mut p = dynamodb.new_put_item_input(table.copy())
+    p.item.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
+    p.item.insert(String.from("visits"), dynamodb.AttributeValue_N(String.from("1")))
+    dynamodb.put_item(db, p)?
+
+    let mut g = dynamodb.new_get_item_input(table)
+    g.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
+    let out = dynamodb.get_item(db, g)?
+    Ok(out.item.get(String.from("visits")))
+}
+
+fn configured() -> Result[client.Config, String] uses io, fs {
+    let cfg = client.load()?
+    Ok(cfg.with_region("eu-west-1").with_max_attempts(5).with_timeout(time.seconds(10)))
+}
+
+fn serve() uses io, net, clock, threads {
+    let rt = match lambda_runtime.from_env() {
+        Ok(x) => x
+        Err(m) => { print(m); return }
+    }
+    while true {
+        let inv = match lambda_runtime.next(rt) {
+            Ok(i) => i
+            Err(m) => { print(m); return }
+        }
+        match lambda_runtime.respond(rt, inv, inv.event.copy()) {
+            Ok(_) => {}
+            Err(m) => { print(m); return }
+        }
+    }
+}
 
 fn signed(at: time.Timestamp) -> sigv4.Request {
     let mut req = sigv4.request("GET", "/", "Action=GetCallerIdentity&Version=2011-06-15")

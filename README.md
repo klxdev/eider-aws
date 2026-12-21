@@ -1,20 +1,22 @@
 # eider-aws
 
-An AWS SDK for [Eider](https://github.com/klxdev/eider-lang), so services can be built on AWS.
+An AWS SDK for [Eider](https://github.com/klxdev/eider-lang), for building services on AWS.
 One package, `aws`: depend on it once and import the parts you use. Native Eider throughout;
-SHA-256 and HMAC come from the toolchain's crypto package.
+SHA-256 and HMAC come from the toolchain's crypto package, HTTPS from
+[eider-http](https://github.com/klxdev/eider-http).
 
-Work in progress: the plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/13).
+The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/13).
 
-| Module | What | Status |
-|---|---|---|
-| `aws.xml` | XML reader and writer for the restXml and query protocols (#1) | done |
-| `aws.sigv4` | Signature Version 4 signing, header and presigned forms (#2) | done |
-| `aws.credentials` | the default credentials provider chain (#3) | planned |
-| `aws.config`, `aws.endpoint` | region, shared config, endpoint rules (#4) | planned |
-| `aws.client` | transport, retries, errors (#5) | planned |
-| `aws.protocol` | awsJson, restJson1, awsQuery, restXml (#6) | planned |
-| services | generated from AWS's Smithy models (#7, #9-#11) | planned |
+| Module | What |
+|---|---|
+| `aws.client` | configuration, the call pipeline (endpoints, signing, retries), errors |
+| `aws.credentials` | the default credentials chain and the other providers |
+| `aws.config` | the environment and the shared `config` and `credentials` files |
+| `aws.endpoints`, `aws.partitions` | the endpoint rules engine and AWS's partitions |
+| `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
+| `aws.xml`, `aws.codec` | XML, and the wire formats the protocols share |
+| `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
+| `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_` | service clients generated from AWS's Smithy models |
 
 ## Using it
 
@@ -24,13 +26,143 @@ eider.toml:
 [deps.aws]
 git = "https://github.com/klxdev/eider-aws.git"
 rev = "main"            # until the first release
+uses = ["clock", "fs", "io", "net", "threads"]
 
 [deps.crypto]
 toolchain = true
 uses = ["io"]
 ```
 
-### Signing a request
+### Calling a service
+
+`client.load()` reads the configuration the AWS CLI reads: the environment, then the shared
+files (`~/.aws/config`, `~/.aws/credentials`) for `AWS_PROFILE` or `default`. Each service has
+`new(cfg)`, one function per operation, a `new_<shape>` constructor per input taking its
+required members, and `zero_<Shape>()` for the rest left empty.
+
+```eider
+import aws.client
+import aws.dynamodb
+
+fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.Error] uses net, io, clock, threads, fs {
+    let cfg = match client.load() {
+        Ok(c) => c
+        Err(m) => return Err(client.Invalid(m))
+    }
+    let db = match dynamodb.new(cfg) {
+        Ok(d) => d
+        Err(m) => return Err(client.Invalid(m))
+    }
+    let mut p = dynamodb.new_put_item_input(table.copy())
+    p.item.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
+    p.item.insert(String.from("visits"), dynamodb.AttributeValue_N(String.from("1")))
+    dynamodb.put_item(db, p)?
+
+    let mut g = dynamodb.new_get_item_input(table)
+    g.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
+    let out = dynamodb.get_item(db, g)?
+    Ok(out.item.get(String.from("visits")))
+}
+```
+
+- **Optional members** are `Option`s, lists and maps are empty when absent, unions are enums
+  named `<Union>_<Member>` (with `<Union>_Unknown(name)` for members added after the model).
+- **Errors** are `client.Error`: `ServiceError(code, message, status, request_id, body)` for
+  an error AWS sent, or `Transport`, `Credentials`, `Endpoint`, `Decode`, `Invalid`, `Waiter`.
+  `client.code(e)` gives the error code (`ResourceNotFoundException`, `NoSuchKey`), and
+  `client.error_text(e)` a line for logs.
+- **Pagination**: `<op>_pages(c, input, max_pages)` follows the operation's tokens.
+- **Waiters**: `wait_<name>(c, input, max_wait_secs)`, such as `dynamodb.wait_table_exists`
+  and `s3.wait_bucket_exists`, poll with the model's delays and acceptors.
+- **Idempotency tokens** (`ClientToken` and the like) are filled in when left empty.
+
+### Configuration
+
+```eider
+import std.time
+import aws.client
+
+fn configured() -> Result[client.Config, String] uses io, fs {
+    let cfg = client.load()?
+    Ok(cfg.with_region("eu-west-1").with_max_attempts(5).with_timeout(time.seconds(10)))
+}
+```
+
+| Setting | Environment | Profile |
+|---|---|---|
+| region | `AWS_REGION`, `AWS_DEFAULT_REGION` | `region` |
+| profile | `AWS_PROFILE` | |
+| attempts per call (3) | `AWS_MAX_ATTEMPTS` | `max_attempts` |
+| endpoint, every service | `AWS_ENDPOINT_URL` | `endpoint_url` |
+| endpoint, one service | `AWS_ENDPOINT_URL_<SERVICE>` | `services` section |
+| FIPS, dual-stack | `AWS_USE_FIPS_ENDPOINT`, `AWS_USE_DUALSTACK_ENDPOINT` | `use_fips_endpoint`, `use_dualstack_endpoint` |
+| CA bundle | `AWS_CA_BUNDLE` | |
+| app id in the user agent | | `sdk_ua_app_id` |
+
+`with_endpoint(url)` points every service at one URL (an emulator, a VPC endpoint).
+
+### Credentials
+
+The default chain, in order, as the other AWS SDKs have it:
+
+1. `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`;
+2. the profile: static keys, `role_arn` with `source_profile` or `credential_source`
+   (assume-role chains), `web_identity_token_file`, `sso_session` or the legacy SSO keys (from
+   the token cache `aws sso login` writes), or `credential_process`;
+3. `AWS_WEB_IDENTITY_TOKEN_FILE` with `AWS_ROLE_ARN` (EKS service accounts);
+4. the container endpoint (`AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` or `_FULL_URI`, with its
+   token: ECS tasks, EKS Pod Identity);
+5. the EC2 instance metadata service, IMDSv2 (`AWS_EC2_METADATA_DISABLED` turns it off).
+
+Credentials are cached and refreshed five minutes before they expire. A call that comes back
+`ExpiredToken` refreshes them once and tries again. `credentials.profile(env, name)` and
+`cfg.with_credentials(creds)` choose others.
+
+### Retries
+
+The standard mode: up to `max_attempts` attempts for throttling errors, transient errors,
+HTTP 500, 502, 503 and 504, and connection failures, with exponential backoff and full jitter
+capped at 20 seconds, and a retry quota so an outage doesn't multiply the load.
+
+### S3
+
+Keys are encoded as S3 wants (`dir/a file+ü.txt` works), virtual-hosted addresses are used
+where the bucket name allows, and uploads carry a CRC32 checksum where the operation requires
+one. Bodies are read whole, up to `client.MAX_BODY` (256 MiB); for larger objects use ranged
+gets or multipart uploads. `sigv4.presign` makes presigned URLs.
+
+### Running on Lambda
+
+`aws.lambda_runtime` is the runtime API client, for the `provided.al2023` runtime:
+
+```eider
+import aws.lambda_runtime
+
+fn serve() uses io, net, clock, threads {
+    let rt = match lambda_runtime.from_env() {
+        Ok(x) => x
+        Err(m) => { print(m); return }
+    }
+    while true {
+        let inv = match lambda_runtime.next(rt) {
+            Ok(i) => i
+            Err(m) => { print(m); return }
+        }
+        match lambda_runtime.respond(rt, inv, inv.event.copy()) {
+            Ok(_) => {}
+            Err(m) => { print(m); return }
+        }
+    }
+}
+```
+
+`fail(rt, inv, type, message)` reports a failed invocation, `remaining_ms(inv)` the time left.
+Build a static executable for the function's architecture (`eider build --target
+x86_64-linux-musl` or `aarch64-linux-musl`), name it `bootstrap`, zip it, and create the
+function with runtime `provided.al2023` and handler `bootstrap`. `examples/lambda-echo` is a
+complete function.
+
+### Signing and XML directly
 
 ```eider
 import core.sys
@@ -47,26 +179,53 @@ fn signed(at: time.Timestamp) -> sigv4.Request {
 
 `sigv4.for_s3(p)` applies S3's rules, and `sigv4.presign(req, p)` makes a presigned URL's query.
 
-### Reading XML
-
 ```eider
 let d = xml.parse(body)?
 let account = xml.path(d, xml.root(d), "GetCallerIdentityResult/Account")
 ```
 
-## Testing
+## Testing your service locally
+
+[AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/getting-started.html)
+runs the AWS APIs on your machine. Point the SDK at it through the environment, as with the
+AWS CLI:
+
+```sh
+aws-emulator start --telemetry off
+export AWS_ENDPOINT_URL=https://127.0.0.1:9297 AWS_CA_BUNDLE=<the emulator's CA certificate>
+```
+
+`client.load()` picks both up; nothing in the code changes.
+
+## What isn't there yet
+
+- Event-stream operations (S3 SelectObjectContent, Lambda InvokeWithResponseStream) are left
+  out of the generated clients.
+- Services beyond the eleven above: `scripts/codegen.py` generates one from its Smithy model
+  when it's added to `SERVICES`.
+- S3 transfer helpers (multipart upload of a stream, parallel ranged downloads).
+
+## How it's tested
 
 - `aws.sigv4` passes every case of AWS's SigV4 test suite (aws-c-auth's
-  `tests/aws-signing-test-suite/v4`, header and query forms: `tests/sigv4_suite_test.ei`,
-  generated by `scripts/sigv4-suite.py` at a pinned commit). It also reproduces the signatures
-  in the Amazon S3 API reference's examples (`tests/sigv4_test.ei`).
-- `aws.xml` has well-formedness, escaping and refusal cases (`tests/xml_test.ei`). It refuses
-  DOCTYPEs, so entity expansion and external entities can't happen.
+  `tests/aws-signing-test-suite/v4`, header and query forms: `tests/sigv4_suite_test.ei`) and
+  reproduces the S3 reference's example signatures (`tests/sigv4_test.ei`).
+- `aws.credentials` passes the profile-chain, ECS and IMDS cases the Rust SDK's tests use
+  (`tests/credentials_suite_test.ei`, from smithy-rs at a pinned commit).
+- `aws.endpoints` passes aws-c-sdkutils' rules-engine cases and every service's own endpoint
+  tests from its model, 1339 of them (`tests/endpoints_*_test.ei`).
+- `checks/protocols.ei` calls DynamoDB, SQS, STS, S3 and Lambda (one per wire protocol)
+  against a local stand-in that checks each request and answers it, errors included.
+- `examples/lambda-echo` runs against a stand-in of the Lambda runtime API.
+- `live/` calls real AWS (or the emulator): every service, round trips with S3, DynamoDB, SQS,
+  SNS, Secrets Manager, SSM, CloudWatch Logs and EventBridge, and the waiters. It creates only
+  resources named `eider-aws-test-*` and deletes them. Not part of `scripts/test.sh`.
 
 ## Developing
 
 ```sh
 sh scripts/build.sh     # fetch the dependencies, check every module
-sh scripts/test.sh      # build, then run tests/*.ei against their .out files
+sh scripts/test.sh      # build, then run tests/*.ei against their .out files, and the checks
 EIDER_TOOLCHAIN=../eider-lang sh scripts/test.sh   # the same, against an eider-lang checkout
+python3 scripts/codegen.py <models>   # regenerate the services from aws/api-models-aws
 ```

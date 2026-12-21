@@ -1,8 +1,14 @@
-//! aws: an AWS SDK for Eider (klxdev/eider-aws#13).
+//! aws: an AWS SDK for Eider (klxdev/eider-aws#13). README.md is the guide.
 //!
-//! Modules so far:
-//! - `aws.xml`: the XML the restXml and query protocols use (#1)
-//! - `aws.sigv4`: AWS Signature Version 4 request signing (#2)
+//! - `aws.client`: configuration, the call pipeline, errors
+//! - `aws.credentials`, `aws.config`, `aws.identity`: credentials and the shared files
+//! - `aws.endpoints`, `aws.partitions`: endpoint rules
+//! - `aws.sigv4`: Signature Version 4 signing
+//! - `aws.xml`, `aws.codec`, `aws.transport`: the wire formats
+//! - `aws.lambda_runtime`: the Lambda runtime API
+//! - services, generated from AWS's Smithy models: `aws.sts`, `aws.dynamodb`, `aws.s3`,
+//!   `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`,
+//!   `aws.eventbridge`, `aws.lambda_`
 
 /// The SDK's version, as sent in the user agent.
 pub const VERSION: str = "0.10.0"
