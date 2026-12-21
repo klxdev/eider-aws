@@ -519,6 +519,10 @@ fn truthy(v: Option[String]) -> bool {
     }
 }
 
+/// The CA certificates to trust instead of the system's: `AWS_CA_BUNDLE`, then the profile's
+/// `ca_bundle` (a PEM file; AWS Emulator's config file sets it).
+pub fn ca_bundle(e: Env) -> Option[String] { env_or_profile(e, "AWS_CA_BUNDLE", "ca_bundle") }
+
 /// `AWS_USE_FIPS_ENDPOINT`, then the profile's `use_fips_endpoint`.
 pub fn use_fips(e: Env) -> bool { truthy(env_or_profile(e, "AWS_USE_FIPS_ENDPOINT", "use_fips_endpoint")) }
 

@@ -113,12 +113,12 @@ pub type Config = {
 pub const MAX_BODY: usize = 268435456
 
 fn http_for(e: config.Env) -> Result[pool.Client, String] uses fs {
-    match config.var(e, "AWS_CA_BUNDLE") {
+    match config.ca_bundle(e) {
         Some(path) => {
             let pem = match fs.read(config.path_of(e, path.copy())) {
                 Ok(b) => b
                 Err(m) => {
-                    let mut x = String.from("can't read AWS_CA_BUNDLE `")
+                    let mut x = String.from("can't read the CA bundle (AWS_CA_BUNDLE, ca_bundle) `")
                     x.append(path)
                     x.push_str("`: ")
                     x.append(m)

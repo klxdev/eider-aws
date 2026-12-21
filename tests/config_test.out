@@ -46,6 +46,9 @@ s3 style [path]
 max attempts 3 mode standard
 region us-east-2 attempts 5 fips true dual false
 default region us-west-2
+ca [/home/u/.aws/emulator/9297/ca.pem]
+ca env [/etc/ca.pem]
+ca none [(none)]
 ddb [http://localhost:8000]
 sm [http://sm:1]
 sqs [http://profile-wide]

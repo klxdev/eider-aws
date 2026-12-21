@@ -64,6 +64,11 @@ fn main() uses io {
     let e2 = config.env_of(vars(List[("AWS_REGION", "us-east-2"), ("AWS_DEFAULT_REGION", "x"), ("AWS_MAX_ATTEMPTS", "5"), ("AWS_USE_FIPS_ENDPOINT", "true")]), sys.lit(cfg), List.new())
     print("region {opt(config.region(e2))} attempts {config.max_attempts(e2)} fips {config.use_fips(e2)} dual {config.use_dual_stack(e2)}")
     print("default region {opt(config.region(config.env_of(vars(List.new()), sys.lit(cfg), List.new())))}")
+    // CA bundle: the profile's ca_bundle, AWS_CA_BUNDLE over it
+    let ca = "[default]\nca_bundle = /home/u/.aws/emulator/9297/ca.pem\n"
+    say("ca", opt(config.ca_bundle(config.env_of(vars(List.new()), sys.lit(ca), List.new()))))
+    say("ca env", opt(config.ca_bundle(config.env_of(vars(List[("AWS_CA_BUNDLE", "/etc/ca.pem")]), sys.lit(ca), List.new()))))
+    say("ca none", opt(config.ca_bundle(config.env_of(vars(List.new()), sys.lit(cfg), List.new()))))
     // endpoint URLs
     let svc = "[profile local]\nservices = local\nendpoint_url = http://profile-wide\n[services local]\ndynamodb =\n  endpoint_url = http://localhost:8000\nsecrets_manager =\n  endpoint_url = http://sm:1\n"
     let e3 = config.env_of(vars(List[("AWS_PROFILE", "local")]), sys.lit(svc), List.new())

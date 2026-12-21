@@ -100,7 +100,7 @@ fn configured() -> Result[client.Config, String] uses io, fs {
 | endpoint, every service | `AWS_ENDPOINT_URL` | `endpoint_url` |
 | endpoint, one service | `AWS_ENDPOINT_URL_<SERVICE>` | `services` section |
 | FIPS, dual-stack | `AWS_USE_FIPS_ENDPOINT`, `AWS_USE_DUALSTACK_ENDPOINT` | `use_fips_endpoint`, `use_dualstack_endpoint` |
-| CA bundle | `AWS_CA_BUNDLE` | |
+| CA bundle | `AWS_CA_BUNDLE` | `ca_bundle` |
 | app id in the user agent | | `sdk_ua_app_id` |
 
 `with_endpoint(url)` points every service at one URL (an emulator, a VPC endpoint).
@@ -195,11 +195,13 @@ runs the AWS APIs on your machine. Point the SDK at it through the environment, 
 AWS CLI:
 
 ```sh
-aws-emulator start --telemetry off
-export AWS_ENDPOINT_URL=https://127.0.0.1:9297 AWS_CA_BUNDLE=<the emulator's CA certificate>
+aws-emulator --telemetry off &
+export AWS_CONFIG_FILE=~/.aws/emulator/9297/config
+export AWS_SHARED_CREDENTIALS_FILE=~/.aws/emulator/9297/emulator_credentials
 ```
 
-`client.load()` picks both up; nothing in the code changes.
+The emulator writes a config file with its `endpoint_url` and `ca_bundle`, and the keys it
+accepts. `client.load()` reads them like any other profile; nothing in the code changes.
 
 ## What isn't there yet
 
