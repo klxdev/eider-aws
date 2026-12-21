@@ -167,7 +167,7 @@ pub fn parse_ts(b: List[u8]) -> Option[time.Timestamp] {
         match strings.parse_f64(txt(t)) {
             Ok(f) => {
                 // floor and round by hand: std.math goes through libm, which a static
-                // (`--target`) build of Eider 0.10.5 and older links as NaN
+                // (`--target`) build of Eider 0.10.5 and older links as NaN (klxdev/eider-lang#284)
                 if f != f || f >= 9.0e18 || f <= -9.0e18 { return None }
                 let mut secs = f as i64
                 if (secs as f64) > f { secs -= 1 }
