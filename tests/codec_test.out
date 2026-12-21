@@ -6,6 +6,9 @@ date-time ms: 2019-12-16T23:48:18.005Z
 http-date: Tue, 29 Apr 2014 18:30:38 GMT
 http-date epoch: Thu, 01 Jan 1970 00:00:00 GMT
 http-date 1969: Wed, 01 Jan 1969 00:00:00 GMT
+parse negative: -2.750000000
+parse .9996 rounds up: 11.0
+parse huge: none
 parse epoch: 1515531081.123000000
 parse date-time: 1576540098.0
 parse date-time frac: 1576536498.250000000
