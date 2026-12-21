@@ -33,6 +33,10 @@ toolchain = true
 uses = ["io"]
 ```
 
+It needs Eider 0.10.3 or newer (`eider = ">=0.10.3, <0.11"`): `aws.endpoints` matches the
+partitions' region patterns with `std.regex`, which the toolchain has from 0.10.2 on, and
+0.10.3 is the first that reads a patch floor. With an older toolchain, `eider toolchain install 0.10`.
+
 ### Calling a service
 
 `client.load()` reads the configuration the AWS CLI reads: the environment, then the shared

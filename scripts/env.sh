@@ -65,6 +65,13 @@ theirs=
 [ -f "$toolchain/VERSION" ] && theirs=$(tr -d ' \n' < "$toolchain/VERSION")
 [ -n "$theirs" ] || die "the toolchain at $toolchain has no VERSION (it is older than Eider 0.1.0); eider-$pkg_name $mine needs Eider $series.x"
 [ "${theirs%.*}" = "$series" ] || die "eider-$pkg_name $mine needs an Eider $series.x toolchain, but $toolchain ($chosen) is Eider $theirs; \`eider toolchain install $series\`, or use the eider-$pkg_name release made for Eider ${theirs%.*} (CHANGELOG.md)"
+# The oldest toolchain of the series this version builds with: aws.endpoints uses std.regex,
+# which Eider has from 0.10.2 on, and eider.toml's patch floor (`eider = ">=0.10.3, <0.11"`) is
+# read from 0.10.3 on (0.10.2 and older refuse the line with E0811), so it is also said here, in words.
+need=0.10.3
+if [ "${theirs%.*}" = "${need%.*}" ] && [ "${theirs##*.}" -lt "${need##*.}" ] 2>/dev/null; then
+  die "eider-$pkg_name $mine needs Eider $need or newer (aws.endpoints uses std.regex), but $toolchain ($chosen) is Eider $theirs; \`eider toolchain install $series\`"
+fi
 EIDER_TOOLCHAIN=$toolchain
 EIDER_ROOT=$toolchain
 export EIDER_TOOLCHAIN EIDER_ROOT

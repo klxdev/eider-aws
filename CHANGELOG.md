@@ -5,6 +5,9 @@ with (`eider` in eider.toml), the PATCH its own.
 
 ## Unreleased (0.10.0)
 
+Needs Eider 0.10.3 or newer (`aws.endpoints` uses `std.regex`).
+
+
 - `aws.xml`: an XML 1.0 reader into an element tree (names, attributes, text and CDATA,
   the predefined entities and character references, lines), lookups by local name (`child`,
   `children_named`, `path`), and a `Writer` that escapes text and attributes. DOCTYPEs are

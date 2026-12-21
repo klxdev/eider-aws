@@ -1,7 +1,9 @@
 [package]
 name = "aws"
 version = "0.10.0"
-eider = "0.10"
+# the 0.10 series from 0.10.3 on: aws.endpoints matches the partitions' region patterns with
+# std.regex (new in 0.10.2), and 0.10.3 is the first that reads a patch floor (README, "Using it")
+eider = ">=0.10.3, <0.11"
 description = "AWS SDK for Eider: SigV4 signing, credentials, the AWS protocols and generated service clients"
 
 # SHA-256 and HMAC-SHA-256 for SigV4: the toolchain's own package and its libcrypto backend
