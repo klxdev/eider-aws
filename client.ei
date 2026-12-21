@@ -113,25 +113,7 @@ pub type Config = {
 pub const MAX_BODY: usize = 268435456
 
 fn http_for(e: config.Env) -> Result[pool.Client, String] uses fs {
-    match config.ca_bundle(e) {
-        Some(path) => {
-            let pem = match fs.read(config.path_of(e, path.copy())) {
-                Ok(b) => b
-                Err(m) => {
-                    let mut x = String.from("can't read the CA bundle (AWS_CA_BUNDLE, ca_bundle) `")
-                    x.append(path)
-                    x.push_str("`: ")
-                    x.append(m)
-                    return Err(x)
-                }
-            }
-            let tls = secure.client_roots_pem(pem)?
-            let mut lim = http.limits()
-            lim.max_body = MAX_BODY
-            Ok(pool.new().with_tls(tls).with_max_redirects(0).with_limits(lim))
-        }
-        None => transport.http_client(MAX_BODY)
-    }
+    transport.client_for(e, MAX_BODY)
 }
 
 /// The configuration from the environment and the shared files: the default credentials

@@ -20,7 +20,7 @@ fn main() uses io, fs, net, clock, threads {
     }
     let src = c.source.copy()
     print("credentials from {src}")
-    let client = match transport.http_client(1048576) {
+    let client = match transport.client_for(e.copy(), 1048576) {
         Ok(x) => x
         Err(m) => { print("client: {m}"); return }
     }
