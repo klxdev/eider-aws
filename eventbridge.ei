@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A EventBridge client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("EventBridge"), String.from("events"), client.AwsJson1_1, String.from("2015-10-07"), rules, String.from("AWSEvents"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("EventBridge"), String.from("events"), client.AwsJson1_1, String.from("2015-10-07"), rules, String.from("AWSEvents"), false)))
 }
 
 pub type ActivateEventSourceRequest = { name: String }
@@ -4964,7 +4966,7 @@ pub fn activate_event_source(c: Client, input: ActivateEventSourceRequest) -> Re
     let mut w = json.writer()
     js_ActivateEventSourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -4977,7 +4979,7 @@ pub fn cancel_replay(c: Client, input: CancelReplayRequest) -> Result[CancelRepl
     let mut w = json.writer()
     js_CancelReplayRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -4993,7 +4995,7 @@ pub fn create_api_destination(c: Client, input: CreateApiDestinationRequest) -> 
     let mut w = json.writer()
     js_CreateApiDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5009,7 +5011,7 @@ pub fn create_archive(c: Client, input: CreateArchiveRequest) -> Result[CreateAr
     let mut w = json.writer()
     js_CreateArchiveRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5025,7 +5027,7 @@ pub fn create_connection(c: Client, input: CreateConnectionRequest) -> Result[Cr
     let mut w = json.writer()
     js_CreateConnectionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5041,7 +5043,7 @@ pub fn create_endpoint(c: Client, input: CreateEndpointRequest) -> Result[Create
     let mut w = json.writer()
     js_CreateEndpointRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5057,7 +5059,7 @@ pub fn create_event_bus(c: Client, input: CreateEventBusRequest) -> Result[Creat
     let mut w = json.writer()
     js_CreateEventBusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5073,7 +5075,7 @@ pub fn create_partner_event_source(c: Client, input: CreatePartnerEventSourceReq
     let mut w = json.writer()
     js_CreatePartnerEventSourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5089,7 +5091,7 @@ pub fn deactivate_event_source(c: Client, input: DeactivateEventSourceRequest) -
     let mut w = json.writer()
     js_DeactivateEventSourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5102,7 +5104,7 @@ pub fn deauthorize_connection(c: Client, input: DeauthorizeConnectionRequest) ->
     let mut w = json.writer()
     js_DeauthorizeConnectionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5118,7 +5120,7 @@ pub fn delete_api_destination(c: Client, input: DeleteApiDestinationRequest) -> 
     let mut w = json.writer()
     js_DeleteApiDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5134,7 +5136,7 @@ pub fn delete_archive(c: Client, input: DeleteArchiveRequest) -> Result[DeleteAr
     let mut w = json.writer()
     js_DeleteArchiveRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5150,7 +5152,7 @@ pub fn delete_connection(c: Client, input: DeleteConnectionRequest) -> Result[De
     let mut w = json.writer()
     js_DeleteConnectionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5166,7 +5168,7 @@ pub fn delete_endpoint(c: Client, input: DeleteEndpointRequest) -> Result[Delete
     let mut w = json.writer()
     js_DeleteEndpointRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5182,7 +5184,7 @@ pub fn delete_event_bus(c: Client, input: DeleteEventBusRequest) -> Result[(), c
     let mut w = json.writer()
     js_DeleteEventBusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5195,7 +5197,7 @@ pub fn delete_partner_event_source(c: Client, input: DeletePartnerEventSourceReq
     let mut w = json.writer()
     js_DeletePartnerEventSourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5208,7 +5210,7 @@ pub fn delete_rule(c: Client, input: DeleteRuleRequest) -> Result[(), client.Err
     let mut w = json.writer()
     js_DeleteRuleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5221,7 +5223,7 @@ pub fn describe_api_destination(c: Client, input: DescribeApiDestinationRequest)
     let mut w = json.writer()
     js_DescribeApiDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5237,7 +5239,7 @@ pub fn describe_archive(c: Client, input: DescribeArchiveRequest) -> Result[Desc
     let mut w = json.writer()
     js_DescribeArchiveRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5253,7 +5255,7 @@ pub fn describe_connection(c: Client, input: DescribeConnectionRequest) -> Resul
     let mut w = json.writer()
     js_DescribeConnectionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5269,7 +5271,7 @@ pub fn describe_endpoint(c: Client, input: DescribeEndpointRequest) -> Result[De
     let mut w = json.writer()
     js_DescribeEndpointRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5285,7 +5287,7 @@ pub fn describe_event_bus(c: Client, input: DescribeEventBusRequest) -> Result[D
     let mut w = json.writer()
     js_DescribeEventBusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5301,7 +5303,7 @@ pub fn describe_event_source(c: Client, input: DescribeEventSourceRequest) -> Re
     let mut w = json.writer()
     js_DescribeEventSourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5317,7 +5319,7 @@ pub fn describe_partner_event_source(c: Client, input: DescribePartnerEventSourc
     let mut w = json.writer()
     js_DescribePartnerEventSourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5333,7 +5335,7 @@ pub fn describe_replay(c: Client, input: DescribeReplayRequest) -> Result[Descri
     let mut w = json.writer()
     js_DescribeReplayRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5349,7 +5351,7 @@ pub fn describe_rule(c: Client, input: DescribeRuleRequest) -> Result[DescribeRu
     let mut w = json.writer()
     js_DescribeRuleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5365,7 +5367,7 @@ pub fn disable_rule(c: Client, input: DisableRuleRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_DisableRuleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5378,7 +5380,7 @@ pub fn enable_rule(c: Client, input: EnableRuleRequest) -> Result[(), client.Err
     let mut w = json.writer()
     js_EnableRuleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5391,7 +5393,7 @@ pub fn list_api_destinations(c: Client, input: ListApiDestinationsRequest) -> Re
     let mut w = json.writer()
     js_ListApiDestinationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5407,7 +5409,7 @@ pub fn list_archives(c: Client, input: ListArchivesRequest) -> Result[ListArchiv
     let mut w = json.writer()
     js_ListArchivesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5423,7 +5425,7 @@ pub fn list_connections(c: Client, input: ListConnectionsRequest) -> Result[List
     let mut w = json.writer()
     js_ListConnectionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5439,7 +5441,7 @@ pub fn list_endpoints(c: Client, input: ListEndpointsRequest) -> Result[ListEndp
     let mut w = json.writer()
     js_ListEndpointsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5455,7 +5457,7 @@ pub fn list_event_buses(c: Client, input: ListEventBusesRequest) -> Result[ListE
     let mut w = json.writer()
     js_ListEventBusesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5471,7 +5473,7 @@ pub fn list_event_sources(c: Client, input: ListEventSourcesRequest) -> Result[L
     let mut w = json.writer()
     js_ListEventSourcesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5487,7 +5489,7 @@ pub fn list_partner_event_source_accounts(c: Client, input: ListPartnerEventSour
     let mut w = json.writer()
     js_ListPartnerEventSourceAccountsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5503,7 +5505,7 @@ pub fn list_partner_event_sources(c: Client, input: ListPartnerEventSourcesReque
     let mut w = json.writer()
     js_ListPartnerEventSourcesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5519,7 +5521,7 @@ pub fn list_replays(c: Client, input: ListReplaysRequest) -> Result[ListReplaysR
     let mut w = json.writer()
     js_ListReplaysRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5535,7 +5537,7 @@ pub fn list_rule_names_by_target(c: Client, input: ListRuleNamesByTargetRequest)
     let mut w = json.writer()
     js_ListRuleNamesByTargetRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5551,7 +5553,7 @@ pub fn list_rules(c: Client, input: ListRulesRequest) -> Result[ListRulesRespons
     let mut w = json.writer()
     js_ListRulesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5567,7 +5569,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     let mut w = json.writer()
     js_ListTagsForResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5583,7 +5585,7 @@ pub fn list_targets_by_rule(c: Client, input: ListTargetsByRuleRequest) -> Resul
     let mut w = json.writer()
     js_ListTargetsByRuleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5603,7 +5605,7 @@ pub fn put_events(c: Client, input: PutEventsRequest) -> Result[PutEventsRespons
         Some(x) => req.param("EndpointId", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5619,7 +5621,7 @@ pub fn put_partner_events(c: Client, input: PutPartnerEventsRequest) -> Result[P
     let mut w = json.writer()
     js_PutPartnerEventsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5635,7 +5637,7 @@ pub fn put_permission(c: Client, input: PutPermissionRequest) -> Result[(), clie
     let mut w = json.writer()
     js_PutPermissionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5648,7 +5650,7 @@ pub fn put_rule(c: Client, input: PutRuleRequest) -> Result[PutRuleResponse, cli
     let mut w = json.writer()
     js_PutRuleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5664,7 +5666,7 @@ pub fn put_targets(c: Client, input: PutTargetsRequest) -> Result[PutTargetsResp
     let mut w = json.writer()
     js_PutTargetsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5680,7 +5682,7 @@ pub fn remove_permission(c: Client, input: RemovePermissionRequest) -> Result[()
     let mut w = json.writer()
     js_RemovePermissionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -5693,7 +5695,7 @@ pub fn remove_targets(c: Client, input: RemoveTargetsRequest) -> Result[RemoveTa
     let mut w = json.writer()
     js_RemoveTargetsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5709,7 +5711,7 @@ pub fn start_replay(c: Client, input: StartReplayRequest) -> Result[StartReplayR
     let mut w = json.writer()
     js_StartReplayRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5725,7 +5727,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceR
     let mut w = json.writer()
     js_TagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5741,7 +5743,7 @@ pub fn test_event_pattern(c: Client, input: TestEventPatternRequest) -> Result[T
     let mut w = json.writer()
     js_TestEventPatternRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5757,7 +5759,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
     let mut w = json.writer()
     js_UntagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5773,7 +5775,7 @@ pub fn update_api_destination(c: Client, input: UpdateApiDestinationRequest) -> 
     let mut w = json.writer()
     js_UpdateApiDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5789,7 +5791,7 @@ pub fn update_archive(c: Client, input: UpdateArchiveRequest) -> Result[UpdateAr
     let mut w = json.writer()
     js_UpdateArchiveRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5805,7 +5807,7 @@ pub fn update_connection(c: Client, input: UpdateConnectionRequest) -> Result[Up
     let mut w = json.writer()
     js_UpdateConnectionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5821,7 +5823,7 @@ pub fn update_endpoint(c: Client, input: UpdateEndpointRequest) -> Result[Update
     let mut w = json.writer()
     js_UpdateEndpointRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -5837,7 +5839,7 @@ pub fn update_event_bus(c: Client, input: UpdateEventBusRequest) -> Result[Updat
     let mut w = json.writer()
     js_UpdateEventBusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

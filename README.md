@@ -3,7 +3,9 @@
 An AWS SDK for [Eider](https://github.com/klxdev/eider-lang), for building services on AWS.
 One package, `aws`: depend on it once and import the parts you use. Native Eider throughout;
 SHA-256 and HMAC come from the toolchain's crypto package, HTTPS from
-[eider-http](https://github.com/klxdev/eider-http).
+[eider-http](https://github.com/klxdev/eider-http), and what isn't AWS-specific (the
+protocols' encodings, XML, the endpoint rules engine, the request and error types) from
+[eider-smithy](https://github.com/klxdev/eider-smithy).
 
 The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/13).
 
@@ -12,9 +14,8 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.client` | configuration, the call pipeline (endpoints, signing, retries), errors |
 | `aws.credentials` | the default credentials chain and the other providers |
 | `aws.config` | the environment and the shared `config` and `credentials` files |
-| `aws.endpoints`, `aws.partitions` | the endpoint rules engine and AWS's partitions |
+| `aws.partitions` | AWS's partitions, for the endpoint rules |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
-| `aws.xml`, `aws.codec` | XML, and the wire formats the protocols share |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
 | `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_` | service clients generated from AWS's Smithy models |
 
@@ -33,7 +34,7 @@ toolchain = true
 uses = ["io"]
 ```
 
-It needs Eider 0.10.3 or newer (`eider = ">=0.10.3, <0.11"`): `aws.endpoints` matches the
+It needs Eider 0.10.3 or newer (`eider = ">=0.10.3, <0.11"`): the endpoint rules engine matches the
 partitions' region patterns with `std.regex`, which the toolchain has from 0.10.2 on, and
 0.10.3 is the first that reads a patch floor. With an older toolchain, `eider toolchain install 0.10`.
 
@@ -51,11 +52,11 @@ import aws.dynamodb
 fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.Error] uses net, io, clock, threads, fs {
     let cfg = match client.load() {
         Ok(c) => c
-        Err(m) => return Err(client.Invalid(m))
+        Err(m) => return Err(client.invalid(m))
     }
     let db = match dynamodb.new(cfg) {
         Ok(d) => d
-        Err(m) => return Err(client.Invalid(m))
+        Err(m) => return Err(client.invalid(m))
     }
     let mut p = dynamodb.new_put_item_input(table.copy())
     p.item.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
@@ -71,8 +72,9 @@ fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.
 
 - **Optional members** are `Option`s, lists and maps are empty when absent, unions are enums
   named `<Union>_<Member>` (with `<Union>_Unknown(name)` for members added after the model).
-- **Errors** are `client.Error`: `ServiceError(code, message, status, request_id, body)` for
-  an error AWS sent, or `Transport`, `Credentials`, `Endpoint`, `Decode`, `Invalid`, `Waiter`.
+- **Errors** are `client.Error` (eider-smithy's `smithy.client.Error`):
+  `ServiceError(code, message, status, request_id, body)` for an error AWS sent, or
+  `Transport`, `Auth`, `Endpoint`, `Decode`, `Invalid`, `Waiter`.
   `client.code(e)` gives the error code (`ResourceNotFoundException`, `NoSuchKey`), and
   `client.error_text(e)` a line for logs.
 - **Pagination**: `<op>_pages(c, input, max_pages)` follows the operation's tokens.
@@ -218,8 +220,8 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
   reproduces the S3 reference's example signatures (`tests/sigv4_test.ei`).
 - `aws.credentials` passes the profile-chain, ECS and IMDS cases the Rust SDK's tests use
   (`tests/credentials_suite_test.ei`, from smithy-rs at a pinned commit).
-- `aws.endpoints` passes aws-c-sdkutils' rules-engine cases and every service's own endpoint
-  tests from its model, 1339 of them (`tests/endpoints_*_test.ei`).
+- The endpoint rules pass every service's own endpoint tests from its model, 1339 of them
+  (`tests/endpoints_*_test.ei`); eider-smithy tests the engine itself.
 - `checks/protocols.ei` calls DynamoDB, SQS, STS, S3 and Lambda (one per wire protocol)
   against a local stand-in that checks each request and answers it, errors included.
 - `examples/lambda-echo` runs against a stand-in of the Lambda runtime API.

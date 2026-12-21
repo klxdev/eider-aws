@@ -6,7 +6,7 @@ import std.time
 import aws.config
 import aws.credentials
 import aws.transport
-import aws.xml
+import smithy.xml
 
 fn main() uses io, fs, net, clock, threads {
     let e = config.load()

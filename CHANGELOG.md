@@ -5,7 +5,12 @@ with (`eider` in eider.toml), the PATCH its own.
 
 ## Unreleased (0.10.0)
 
-Needs Eider 0.10.3 or newer (`aws.endpoints` uses `std.regex`).
+Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).
+
+- Built on [eider-smithy](https://github.com/klxdev/eider-smithy): `aws.xml`, `aws.codec` and
+  `aws.endpoints` moved there (`smithy.xml`, `smithy.codec`, `smithy.rules`), and
+  `client.Error`, `client.Request` and `client.Response` are its `smithy.client` types (the
+  `Credentials` error is now `Auth`). `client.invalid(msg)` makes an `Invalid` error.
 
 
 - `aws.xml`: an XML 1.0 reader into an element tree (names, attributes, text and CDATA,

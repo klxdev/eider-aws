@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A S3 client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("S3"), String.from("s3"), client.RestXml, String.from("2006-03-01"), rules, String.from("AmazonS3"), true)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("S3"), String.from("s3"), client.RestXml, String.from("2006-03-01"), rules, String.from("AmazonS3"), true)))
 }
 
 pub type AbortMultipartUploadRequest = { bucket: String, key: String, upload_id: String, request_payer: Option[String], expected_bucket_owner: Option[String], if_match_initiated_time: Option[time.Timestamp] }
@@ -7797,7 +7799,7 @@ pub fn abort_multipart_upload(c: Client, input: AbortMultipartUploadRequest) -> 
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_AbortMultipartUploadOutput()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -7909,7 +7911,7 @@ pub fn complete_multipart_upload(c: Client, input: CompleteMultipartUploadReques
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8133,7 +8135,7 @@ pub fn copy_object(c: Client, input: CopyObjectRequest) -> Result[CopyObjectOutp
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("CopySource", endpoints.Str(input.copy_source.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_CopyObjectOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -8241,7 +8243,7 @@ pub fn create_bucket(c: Client, input: CreateBucketRequest) -> Result[CreateBuck
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("DisableAccessPoints", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_CreateBucketOutput()
     match client.header_of(resp, "Location") {
         Some(h) => { out.location = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -8286,7 +8288,7 @@ pub fn create_bucket_metadata_configuration(c: Client, input: CreateBucketMetada
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8323,7 +8325,7 @@ pub fn create_bucket_metadata_table_configuration(c: Client, input: CreateBucket
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8468,7 +8470,7 @@ pub fn create_multipart_upload(c: Client, input: CreateMultipartUploadRequest) -
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8555,7 +8557,7 @@ pub fn create_session(c: Client, input: CreateSessionRequest) -> Result[CreateSe
     }
     req.param("DisableS3ExpressSessionAuth", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8593,7 +8595,7 @@ pub fn delete_bucket(c: Client, input: DeleteBucketRequest) -> Result[(), client
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8613,7 +8615,7 @@ pub fn delete_bucket_analytics_configuration(c: Client, input: DeleteBucketAnaly
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8632,7 +8634,7 @@ pub fn delete_bucket_cors(c: Client, input: DeleteBucketCorsRequest) -> Result[(
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8651,7 +8653,7 @@ pub fn delete_bucket_encryption(c: Client, input: DeleteBucketEncryptionRequest)
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8671,7 +8673,7 @@ pub fn delete_bucket_intelligent_tiering_configuration(c: Client, input: DeleteB
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8691,7 +8693,7 @@ pub fn delete_bucket_inventory_configuration(c: Client, input: DeleteBucketInven
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8710,7 +8712,7 @@ pub fn delete_bucket_lifecycle(c: Client, input: DeleteBucketLifecycleRequest) -
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8729,7 +8731,7 @@ pub fn delete_bucket_metadata_configuration(c: Client, input: DeleteBucketMetada
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8748,7 +8750,7 @@ pub fn delete_bucket_metadata_table_configuration(c: Client, input: DeleteBucket
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8768,7 +8770,7 @@ pub fn delete_bucket_metrics_configuration(c: Client, input: DeleteBucketMetrics
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8787,7 +8789,7 @@ pub fn delete_bucket_ownership_controls(c: Client, input: DeleteBucketOwnershipC
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8806,7 +8808,7 @@ pub fn delete_bucket_policy(c: Client, input: DeleteBucketPolicyRequest) -> Resu
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8825,7 +8827,7 @@ pub fn delete_bucket_replication(c: Client, input: DeleteBucketReplicationReques
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8844,7 +8846,7 @@ pub fn delete_bucket_tagging(c: Client, input: DeleteBucketTaggingRequest) -> Re
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8863,7 +8865,7 @@ pub fn delete_bucket_website(c: Client, input: DeleteBucketWebsiteRequest) -> Re
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8911,7 +8913,7 @@ pub fn delete_object(c: Client, input: DeleteObjectRequest) -> Result[DeleteObje
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_DeleteObjectOutput()
     match client.header_of(resp, "x-amz-delete-marker") {
         Some(h) => { out.delete_marker = Some(bytes.eq(h, sys.lit("true"))) }
@@ -8955,7 +8957,7 @@ pub fn delete_object_annotation(c: Client, input: DeleteObjectAnnotationRequest)
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_DeleteObjectAnnotationOutput()
     match client.header_of(resp, "x-amz-object-version-id") {
         Some(h) => { out.object_version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -8986,7 +8988,7 @@ pub fn delete_object_tagging(c: Client, input: DeleteObjectTaggingRequest) -> Re
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_DeleteObjectTaggingOutput()
     match client.header_of(resp, "x-amz-version-id") {
         Some(h) => { out.version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -9034,7 +9036,7 @@ pub fn delete_objects(c: Client, input: DeleteObjectsRequest) -> Result[DeleteOb
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9061,7 +9063,7 @@ pub fn delete_public_access_block(c: Client, input: DeletePublicAccessBlockReque
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9079,7 +9081,7 @@ pub fn get_bucket_abac(c: Client, input: GetBucketAbacRequest) -> Result[GetBuck
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketAbacOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9107,7 +9109,7 @@ pub fn get_bucket_accelerate_configuration(c: Client, input: GetBucketAccelerate
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9134,7 +9136,7 @@ pub fn get_bucket_acl(c: Client, input: GetBucketAclRequest) -> Result[GetBucket
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9159,7 +9161,7 @@ pub fn get_bucket_analytics_configuration(c: Client, input: GetBucketAnalyticsCo
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketAnalyticsConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9183,7 +9185,7 @@ pub fn get_bucket_cors(c: Client, input: GetBucketCorsRequest) -> Result[GetBuck
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9206,7 +9208,7 @@ pub fn get_bucket_default_storage_class(c: Client, input: GetBucketDefaultStorag
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketDefaultStorageClassOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9230,7 +9232,7 @@ pub fn get_bucket_encryption(c: Client, input: GetBucketEncryptionRequest) -> Re
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketEncryptionOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9256,7 +9258,7 @@ pub fn get_bucket_intelligent_tiering_configuration(c: Client, input: GetBucketI
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketIntelligentTieringConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9282,7 +9284,7 @@ pub fn get_bucket_inventory_configuration(c: Client, input: GetBucketInventoryCo
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketInventoryConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9306,7 +9308,7 @@ pub fn get_bucket_lifecycle_configuration(c: Client, input: GetBucketLifecycleCo
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9333,7 +9335,7 @@ pub fn get_bucket_location(c: Client, input: GetBucketLocationRequest) -> Result
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9358,7 +9360,7 @@ pub fn get_bucket_logging(c: Client, input: GetBucketLoggingRequest) -> Result[G
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9381,7 +9383,7 @@ pub fn get_bucket_metadata_configuration(c: Client, input: GetBucketMetadataConf
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketMetadataConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9405,7 +9407,7 @@ pub fn get_bucket_metadata_table_configuration(c: Client, input: GetBucketMetada
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketMetadataTableConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9431,7 +9433,7 @@ pub fn get_bucket_metrics_configuration(c: Client, input: GetBucketMetricsConfig
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketMetricsConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9455,7 +9457,7 @@ pub fn get_bucket_notification_configuration(c: Client, input: GetBucketNotifica
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9478,7 +9480,7 @@ pub fn get_bucket_ownership_controls(c: Client, input: GetBucketOwnershipControl
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketOwnershipControlsOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9502,7 +9504,7 @@ pub fn get_bucket_policy(c: Client, input: GetBucketPolicyRequest) -> Result[Get
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketPolicyOutput()
     if resp.body.len() > 0 { out.policy = Some(String.from_bytes(resp.body.copy()).unwrap_or(String.from(""))) }
     Ok(out)
@@ -9522,7 +9524,7 @@ pub fn get_bucket_policy_status(c: Client, input: GetBucketPolicyStatusRequest) 
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketPolicyStatusOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9546,7 +9548,7 @@ pub fn get_bucket_replication(c: Client, input: GetBucketReplicationRequest) -> 
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetBucketReplicationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -9570,7 +9572,7 @@ pub fn get_bucket_request_payment(c: Client, input: GetBucketRequestPaymentReque
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9593,7 +9595,7 @@ pub fn get_bucket_tagging(c: Client, input: GetBucketTaggingRequest) -> Result[G
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9616,7 +9618,7 @@ pub fn get_bucket_versioning(c: Client, input: GetBucketVersioningRequest) -> Re
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9639,7 +9641,7 @@ pub fn get_bucket_website(c: Client, input: GetBucketWebsiteRequest) -> Result[G
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9735,7 +9737,7 @@ pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectOutput,
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectOutput()
     if resp.body.len() > 0 { out.body = Some(resp.body.copy()) }
     match client.header_of(resp, "x-amz-delete-marker") {
@@ -9946,7 +9948,7 @@ pub fn get_object_acl(c: Client, input: GetObjectAclRequest) -> Result[GetObject
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9988,7 +9990,7 @@ pub fn get_object_annotation(c: Client, input: GetObjectAnnotationRequest) -> Re
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectAnnotationOutput()
     if resp.body.len() > 0 { out.annotation_payload = Some(resp.body.copy()) }
     match client.header_of(resp, "x-amz-object-version-id") {
@@ -10113,7 +10115,7 @@ pub fn get_object_attributes(c: Client, input: GetObjectAttributesRequest) -> Re
         req.header("x-amz-object-attributes", codec.header_list(items))
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10160,7 +10162,7 @@ pub fn get_object_legal_hold(c: Client, input: GetObjectLegalHoldRequest) -> Res
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectLegalHoldOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -10183,7 +10185,7 @@ pub fn get_object_lock_configuration(c: Client, input: GetObjectLockConfiguratio
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectLockConfigurationOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -10215,7 +10217,7 @@ pub fn get_object_retention(c: Client, input: GetObjectRetentionRequest) -> Resu
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectRetentionOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -10247,7 +10249,7 @@ pub fn get_object_tagging(c: Client, input: GetObjectTaggingRequest) -> Result[G
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10278,7 +10280,7 @@ pub fn get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[G
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectTorrentOutput()
     if resp.body.len() > 0 { out.body = Some(resp.body.copy()) }
     match client.header_of(resp, "x-amz-request-charged") {
@@ -10317,7 +10319,7 @@ pub fn get_part(c: Client, input: GetPartRequest) -> Result[GetPartOutput, clien
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetPartOutput()
     if resp.body.len() > 0 { out.body = Some(resp.body.copy()) }
     match client.header_of(resp, "accept-ranges") {
@@ -10421,7 +10423,7 @@ pub fn get_public_access_block(c: Client, input: GetPublicAccessBlockRequest) ->
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetPublicAccessBlockOutput()
     let pd = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -10443,7 +10445,7 @@ pub fn head_bucket(c: Client, input: HeadBucketRequest) -> Result[HeadBucketOutp
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HeadBucketOutput()
     match client.header_of(resp, "x-amz-bucket-arn") {
         Some(h) => { out.bucket_arn = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -10554,7 +10556,7 @@ pub fn head_object(c: Client, input: HeadObjectRequest) -> Result[HeadObjectOutp
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HeadObjectOutput()
     match client.header_of(resp, "x-amz-delete-marker") {
         Some(h) => { out.delete_marker = Some(bytes.eq(h, sys.lit("true"))) }
@@ -10764,7 +10766,7 @@ pub fn list_bucket_analytics_configurations(c: Client, input: ListBucketAnalytic
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10792,7 +10794,7 @@ pub fn list_bucket_intelligent_tiering_configurations(c: Client, input: ListBuck
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10820,7 +10822,7 @@ pub fn list_bucket_inventory_configurations(c: Client, input: ListBucketInventor
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10848,7 +10850,7 @@ pub fn list_bucket_metrics_configurations(c: Client, input: ListBucketMetricsCon
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10881,7 +10883,7 @@ pub fn list_buckets(c: Client, input: ListBucketsRequest) -> Result[ListBucketsO
         Some(x) => req.query.push(codec.query_pair(String.from("bucket-region"), x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10930,7 +10932,7 @@ pub fn list_directory_buckets(c: Client, input: ListDirectoryBucketsRequest) -> 
         None => {}
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11007,7 +11009,7 @@ pub fn list_multipart_uploads(c: Client, input: ListMultipartUploadsRequest) -> 
         Some(x) => req.param("Prefix", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11055,7 +11057,7 @@ pub fn list_object_annotations(c: Client, input: ListObjectAnnotationsRequest) -
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11145,7 +11147,7 @@ pub fn list_object_versions(c: Client, input: ListObjectVersionsRequest) -> Resu
         Some(x) => req.param("Prefix", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11203,7 +11205,7 @@ pub fn list_objects(c: Client, input: ListObjectsRequest) -> Result[ListObjectsO
         Some(x) => req.param("Prefix", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11270,7 +11272,7 @@ pub fn list_objects_v2(c: Client, input: ListObjectsV2Request) -> Result[ListObj
         Some(x) => req.param("Prefix", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11346,7 +11348,7 @@ pub fn list_parts(c: Client, input: ListPartsRequest) -> Result[ListPartsOutput,
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -11425,7 +11427,7 @@ pub fn put_bucket_abac(c: Client, input: PutBucketAbacRequest) -> Result[(), cli
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11458,7 +11460,7 @@ pub fn put_bucket_accelerate_configuration(c: Client, input: PutBucketAccelerate
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11524,7 +11526,7 @@ pub fn put_bucket_acl(c: Client, input: PutBucketAclRequest) -> Result[(), clien
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11551,7 +11553,7 @@ pub fn put_bucket_analytics_configuration(c: Client, input: PutBucketAnalyticsCo
     req.header("Content-Type", sys.lit("application/xml"))
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11588,7 +11590,7 @@ pub fn put_bucket_cors(c: Client, input: PutBucketCorsRequest) -> Result[(), cli
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11625,7 +11627,7 @@ pub fn put_bucket_default_storage_class(c: Client, input: PutBucketDefaultStorag
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11662,7 +11664,7 @@ pub fn put_bucket_encryption(c: Client, input: PutBucketEncryptionRequest) -> Re
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11689,7 +11691,7 @@ pub fn put_bucket_intelligent_tiering_configuration(c: Client, input: PutBucketI
     req.header("Content-Type", sys.lit("application/xml"))
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11716,7 +11718,7 @@ pub fn put_bucket_inventory_configuration(c: Client, input: PutBucketInventoryCo
     req.header("Content-Type", sys.lit("application/xml"))
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11758,7 +11760,7 @@ pub fn put_bucket_lifecycle_configuration(c: Client, input: PutBucketLifecycleCo
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutBucketLifecycleConfigurationOutput()
     match client.header_of(resp, "x-amz-transition-default-minimum-object-size") {
         Some(h) => { out.transition_default_minimum_object_size = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -11799,7 +11801,7 @@ pub fn put_bucket_logging(c: Client, input: PutBucketLoggingRequest) -> Result[(
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11826,7 +11828,7 @@ pub fn put_bucket_metrics_configuration(c: Client, input: PutBucketMetricsConfig
     req.header("Content-Type", sys.lit("application/xml"))
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11856,7 +11858,7 @@ pub fn put_bucket_notification_configuration(c: Client, input: PutBucketNotifica
     req.header("Content-Type", sys.lit("application/xml"))
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11893,7 +11895,7 @@ pub fn put_bucket_ownership_controls(c: Client, input: PutBucketOwnershipControl
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11929,7 +11931,7 @@ pub fn put_bucket_policy(c: Client, input: PutBucketPolicyRequest) -> Result[(),
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -11970,7 +11972,7 @@ pub fn put_bucket_replication(c: Client, input: PutBucketReplicationRequest) -> 
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -12007,7 +12009,7 @@ pub fn put_bucket_request_payment(c: Client, input: PutBucketRequestPaymentReque
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -12044,7 +12046,7 @@ pub fn put_bucket_tagging(c: Client, input: PutBucketTaggingRequest) -> Result[(
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -12085,7 +12087,7 @@ pub fn put_bucket_versioning(c: Client, input: PutBucketVersioningRequest) -> Re
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -12122,7 +12124,7 @@ pub fn put_bucket_website(c: Client, input: PutBucketWebsiteRequest) -> Result[(
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -12333,7 +12335,7 @@ pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectOutput,
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectOutput()
     match client.header_of(resp, "x-amz-expiration") {
         Some(h) => { out.expiration = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -12496,7 +12498,7 @@ pub fn put_object_acl(c: Client, input: PutObjectAclRequest) -> Result[PutObject
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectAclOutput()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -12586,7 +12588,7 @@ pub fn put_object_annotation(c: Client, input: PutObjectAnnotationRequest) -> Re
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -12700,7 +12702,7 @@ pub fn put_object_legal_hold(c: Client, input: PutObjectLegalHoldRequest) -> Res
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectLegalHoldOutput()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -12753,7 +12755,7 @@ pub fn put_object_lock_configuration(c: Client, input: PutObjectLockConfiguratio
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectLockConfigurationOutput()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -12811,7 +12813,7 @@ pub fn put_object_retention(c: Client, input: PutObjectRetentionRequest) -> Resu
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectRetentionOutput()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -12860,7 +12862,7 @@ pub fn put_object_tagging(c: Client, input: PutObjectTaggingRequest) -> Result[P
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectTaggingOutput()
     match client.header_of(resp, "x-amz-version-id") {
         Some(h) => { out.version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -12901,7 +12903,7 @@ pub fn put_public_access_block(c: Client, input: PutPublicAccessBlockRequest) ->
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -12956,7 +12958,7 @@ pub fn rename_object(c: Client, input: RenameObjectRequest) -> Result[RenameObje
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_RenameObjectOutput()
     Ok(out)
 }
@@ -13002,7 +13004,7 @@ pub fn restore_object(c: Client, input: RestoreObjectRequest) -> Result[RestoreO
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_RestoreObjectOutput()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -13047,7 +13049,7 @@ pub fn update_bucket_metadata_annotation_table_configuration(c: Client, input: U
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -13084,7 +13086,7 @@ pub fn update_bucket_metadata_inventory_table_configuration(c: Client, input: Up
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -13121,7 +13123,7 @@ pub fn update_bucket_metadata_journal_table_configuration(c: Client, input: Upda
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -13166,7 +13168,7 @@ pub fn update_object_encryption(c: Client, input: UpdateObjectEncryptionRequest)
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_UpdateObjectEncryptionResponse()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -13270,7 +13272,7 @@ pub fn upload_part(c: Client, input: UploadPartRequest) -> Result[UploadPartOutp
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_UploadPartOutput()
     match client.header_of(resp, "x-amz-server-side-encryption") {
         Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -13417,7 +13419,7 @@ pub fn upload_part_copy(c: Client, input: UploadPartCopyRequest) -> Result[Uploa
     }
     req.param("DisableS3ExpressSessionAuth", endpoints.Bool(true))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_UploadPartCopyOutput()
     match client.header_of(resp, "x-amz-copy-source-version-id") {
         Some(h) => { out.copy_source_version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
@@ -13650,7 +13652,7 @@ pub fn write_get_object_response(c: Client, input: WriteGetObjectResponseRequest
     }
     req.unsigned_payload = true
     req.param("UseObjectLambdaEndpoint", endpoints.Bool(true))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }

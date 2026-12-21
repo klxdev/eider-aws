@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A SQS client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("SQS"), String.from("sqs"), client.AwsJson1_0, String.from("2012-11-05"), rules, String.from("AmazonSQS"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("SQS"), String.from("sqs"), client.AwsJson1_0, String.from("2012-11-05"), rules, String.from("AmazonSQS"), false)))
 }
 
 pub type AddPermissionRequest = { queue_url: String, label: String, aws_account_ids: List[String], actions: List[String] }
@@ -1254,7 +1256,7 @@ pub fn add_permission(c: Client, input: AddPermissionRequest) -> Result[(), clie
     let mut w = json.writer()
     js_AddPermissionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1267,7 +1269,7 @@ pub fn cancel_message_move_task(c: Client, input: CancelMessageMoveTaskRequest) 
     let mut w = json.writer()
     js_CancelMessageMoveTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1283,7 +1285,7 @@ pub fn change_message_visibility(c: Client, input: ChangeMessageVisibilityReques
     let mut w = json.writer()
     js_ChangeMessageVisibilityRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1296,7 +1298,7 @@ pub fn change_message_visibility_batch(c: Client, input: ChangeMessageVisibility
     let mut w = json.writer()
     js_ChangeMessageVisibilityBatchRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1312,7 +1314,7 @@ pub fn create_queue(c: Client, input: CreateQueueRequest) -> Result[CreateQueueR
     let mut w = json.writer()
     js_CreateQueueRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1328,7 +1330,7 @@ pub fn delete_message(c: Client, input: DeleteMessageRequest) -> Result[(), clie
     let mut w = json.writer()
     js_DeleteMessageRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1341,7 +1343,7 @@ pub fn delete_message_batch(c: Client, input: DeleteMessageBatchRequest) -> Resu
     let mut w = json.writer()
     js_DeleteMessageBatchRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1357,7 +1359,7 @@ pub fn delete_queue(c: Client, input: DeleteQueueRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_DeleteQueueRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1370,7 +1372,7 @@ pub fn get_queue_attributes(c: Client, input: GetQueueAttributesRequest) -> Resu
     let mut w = json.writer()
     js_GetQueueAttributesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1386,7 +1388,7 @@ pub fn get_queue_url(c: Client, input: GetQueueUrlRequest) -> Result[GetQueueUrl
     let mut w = json.writer()
     js_GetQueueUrlRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1402,7 +1404,7 @@ pub fn list_dead_letter_source_queues(c: Client, input: ListDeadLetterSourceQueu
     let mut w = json.writer()
     js_ListDeadLetterSourceQueuesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1441,7 +1443,7 @@ pub fn list_message_move_tasks(c: Client, input: ListMessageMoveTasksRequest) ->
     let mut w = json.writer()
     js_ListMessageMoveTasksRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1457,7 +1459,7 @@ pub fn list_queue_tags(c: Client, input: ListQueueTagsRequest) -> Result[ListQue
     let mut w = json.writer()
     js_ListQueueTagsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1473,7 +1475,7 @@ pub fn list_queues(c: Client, input: ListQueuesRequest) -> Result[ListQueuesResu
     let mut w = json.writer()
     js_ListQueuesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1512,7 +1514,7 @@ pub fn purge_queue(c: Client, input: PurgeQueueRequest) -> Result[(), client.Err
     let mut w = json.writer()
     js_PurgeQueueRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1525,7 +1527,7 @@ pub fn receive_message(c: Client, input: ReceiveMessageRequest) -> Result[Receiv
     let mut w = json.writer()
     js_ReceiveMessageRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1541,7 +1543,7 @@ pub fn remove_permission(c: Client, input: RemovePermissionRequest) -> Result[()
     let mut w = json.writer()
     js_RemovePermissionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1554,7 +1556,7 @@ pub fn send_message(c: Client, input: SendMessageRequest) -> Result[SendMessageR
     let mut w = json.writer()
     js_SendMessageRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1570,7 +1572,7 @@ pub fn send_message_batch(c: Client, input: SendMessageBatchRequest) -> Result[S
     let mut w = json.writer()
     js_SendMessageBatchRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1586,7 +1588,7 @@ pub fn set_queue_attributes(c: Client, input: SetQueueAttributesRequest) -> Resu
     let mut w = json.writer()
     js_SetQueueAttributesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1599,7 +1601,7 @@ pub fn start_message_move_task(c: Client, input: StartMessageMoveTaskRequest) ->
     let mut w = json.writer()
     js_StartMessageMoveTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1615,7 +1617,7 @@ pub fn tag_queue(c: Client, input: TagQueueRequest) -> Result[(), client.Error] 
     let mut w = json.writer()
     js_TagQueueRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1628,7 +1630,7 @@ pub fn untag_queue(c: Client, input: UntagQueueRequest) -> Result[(), client.Err
     let mut w = json.writer()
     js_UntagQueueRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }

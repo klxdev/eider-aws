@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A KMS client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("KMS"), String.from("kms"), client.AwsJson1_1, String.from("2014-11-01"), rules, String.from("TrentService"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("KMS"), String.from("kms"), client.AwsJson1_1, String.from("2014-11-01"), rules, String.from("TrentService"), false)))
 }
 
 pub type CancelKeyDeletionRequest = { key_id: String }
@@ -2927,7 +2929,7 @@ pub fn cancel_key_deletion(c: Client, input: CancelKeyDeletionRequest) -> Result
     let mut w = json.writer()
     js_CancelKeyDeletionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2943,7 +2945,7 @@ pub fn connect_custom_key_store(c: Client, input: ConnectCustomKeyStoreRequest) 
     let mut w = json.writer()
     js_ConnectCustomKeyStoreRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2959,7 +2961,7 @@ pub fn create_alias(c: Client, input: CreateAliasRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_CreateAliasRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2972,7 +2974,7 @@ pub fn create_custom_key_store(c: Client, input: CreateCustomKeyStoreRequest) ->
     let mut w = json.writer()
     js_CreateCustomKeyStoreRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2988,7 +2990,7 @@ pub fn create_grant(c: Client, input: CreateGrantRequest) -> Result[CreateGrantR
     let mut w = json.writer()
     js_CreateGrantRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3004,7 +3006,7 @@ pub fn create_key(c: Client, input: CreateKeyRequest) -> Result[CreateKeyRespons
     let mut w = json.writer()
     js_CreateKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3020,7 +3022,7 @@ pub fn decapsulate(c: Client, input: DecapsulateRequest) -> Result[DecapsulateRe
     let mut w = json.writer()
     js_DecapsulateRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3036,7 +3038,7 @@ pub fn decrypt(c: Client, input: DecryptRequest) -> Result[DecryptResponse, clie
     let mut w = json.writer()
     js_DecryptRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3052,7 +3054,7 @@ pub fn delete_alias(c: Client, input: DeleteAliasRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_DeleteAliasRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3065,7 +3067,7 @@ pub fn delete_custom_key_store(c: Client, input: DeleteCustomKeyStoreRequest) ->
     let mut w = json.writer()
     js_DeleteCustomKeyStoreRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3081,7 +3083,7 @@ pub fn delete_imported_key_material(c: Client, input: DeleteImportedKeyMaterialR
     let mut w = json.writer()
     js_DeleteImportedKeyMaterialRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3097,7 +3099,7 @@ pub fn derive_shared_secret(c: Client, input: DeriveSharedSecretRequest) -> Resu
     let mut w = json.writer()
     js_DeriveSharedSecretRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3113,7 +3115,7 @@ pub fn describe_custom_key_stores(c: Client, input: DescribeCustomKeyStoresReque
     let mut w = json.writer()
     js_DescribeCustomKeyStoresRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3152,7 +3154,7 @@ pub fn describe_key(c: Client, input: DescribeKeyRequest) -> Result[DescribeKeyR
     let mut w = json.writer()
     js_DescribeKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3168,7 +3170,7 @@ pub fn disable_key(c: Client, input: DisableKeyRequest) -> Result[(), client.Err
     let mut w = json.writer()
     js_DisableKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3181,7 +3183,7 @@ pub fn disable_key_rotation(c: Client, input: DisableKeyRotationRequest) -> Resu
     let mut w = json.writer()
     js_DisableKeyRotationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3194,7 +3196,7 @@ pub fn disconnect_custom_key_store(c: Client, input: DisconnectCustomKeyStoreReq
     let mut w = json.writer()
     js_DisconnectCustomKeyStoreRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3210,7 +3212,7 @@ pub fn enable_key(c: Client, input: EnableKeyRequest) -> Result[(), client.Error
     let mut w = json.writer()
     js_EnableKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3223,7 +3225,7 @@ pub fn enable_key_rotation(c: Client, input: EnableKeyRotationRequest) -> Result
     let mut w = json.writer()
     js_EnableKeyRotationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3236,7 +3238,7 @@ pub fn encapsulate(c: Client, input: EncapsulateRequest) -> Result[EncapsulateRe
     let mut w = json.writer()
     js_EncapsulateRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3252,7 +3254,7 @@ pub fn encrypt(c: Client, input: EncryptRequest) -> Result[EncryptResponse, clie
     let mut w = json.writer()
     js_EncryptRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3268,7 +3270,7 @@ pub fn generate_data_key(c: Client, input: GenerateDataKeyRequest) -> Result[Gen
     let mut w = json.writer()
     js_GenerateDataKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3284,7 +3286,7 @@ pub fn generate_data_key_pair(c: Client, input: GenerateDataKeyPairRequest) -> R
     let mut w = json.writer()
     js_GenerateDataKeyPairRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3300,7 +3302,7 @@ pub fn generate_data_key_pair_without_plaintext(c: Client, input: GenerateDataKe
     let mut w = json.writer()
     js_GenerateDataKeyPairWithoutPlaintextRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3316,7 +3318,7 @@ pub fn generate_data_key_without_plaintext(c: Client, input: GenerateDataKeyWith
     let mut w = json.writer()
     js_GenerateDataKeyWithoutPlaintextRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3332,7 +3334,7 @@ pub fn generate_mac(c: Client, input: GenerateMacRequest) -> Result[GenerateMacR
     let mut w = json.writer()
     js_GenerateMacRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3348,7 +3350,7 @@ pub fn generate_random(c: Client, input: GenerateRandomRequest) -> Result[Genera
     let mut w = json.writer()
     js_GenerateRandomRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3364,7 +3366,7 @@ pub fn get_key_last_usage(c: Client, input: GetKeyLastUsageRequest) -> Result[Ge
     let mut w = json.writer()
     js_GetKeyLastUsageRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3380,7 +3382,7 @@ pub fn get_key_policy(c: Client, input: GetKeyPolicyRequest) -> Result[GetKeyPol
     let mut w = json.writer()
     js_GetKeyPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3396,7 +3398,7 @@ pub fn get_key_rotation_status(c: Client, input: GetKeyRotationStatusRequest) ->
     let mut w = json.writer()
     js_GetKeyRotationStatusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3412,7 +3414,7 @@ pub fn get_parameters_for_import(c: Client, input: GetParametersForImportRequest
     let mut w = json.writer()
     js_GetParametersForImportRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3428,7 +3430,7 @@ pub fn get_public_key(c: Client, input: GetPublicKeyRequest) -> Result[GetPublic
     let mut w = json.writer()
     js_GetPublicKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3444,7 +3446,7 @@ pub fn import_key_material(c: Client, input: ImportKeyMaterialRequest) -> Result
     let mut w = json.writer()
     js_ImportKeyMaterialRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3460,7 +3462,7 @@ pub fn list_aliases(c: Client, input: ListAliasesRequest) -> Result[ListAliasesR
     let mut w = json.writer()
     js_ListAliasesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3499,7 +3501,7 @@ pub fn list_grants(c: Client, input: ListGrantsRequest) -> Result[ListGrantsResp
     let mut w = json.writer()
     js_ListGrantsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3538,7 +3540,7 @@ pub fn list_key_policies(c: Client, input: ListKeyPoliciesRequest) -> Result[Lis
     let mut w = json.writer()
     js_ListKeyPoliciesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3577,7 +3579,7 @@ pub fn list_key_rotations(c: Client, input: ListKeyRotationsRequest) -> Result[L
     let mut w = json.writer()
     js_ListKeyRotationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3616,7 +3618,7 @@ pub fn list_keys(c: Client, input: ListKeysRequest) -> Result[ListKeysResponse, 
     let mut w = json.writer()
     js_ListKeysRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3655,7 +3657,7 @@ pub fn list_resource_tags(c: Client, input: ListResourceTagsRequest) -> Result[L
     let mut w = json.writer()
     js_ListResourceTagsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3694,7 +3696,7 @@ pub fn list_retirable_grants(c: Client, input: ListRetirableGrantsRequest) -> Re
     let mut w = json.writer()
     js_ListRetirableGrantsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3733,7 +3735,7 @@ pub fn put_key_policy(c: Client, input: PutKeyPolicyRequest) -> Result[(), clien
     let mut w = json.writer()
     js_PutKeyPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3746,7 +3748,7 @@ pub fn re_encrypt(c: Client, input: ReEncryptRequest) -> Result[ReEncryptRespons
     let mut w = json.writer()
     js_ReEncryptRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3762,7 +3764,7 @@ pub fn replicate_key(c: Client, input: ReplicateKeyRequest) -> Result[ReplicateK
     let mut w = json.writer()
     js_ReplicateKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3778,7 +3780,7 @@ pub fn retire_grant(c: Client, input: RetireGrantRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_RetireGrantRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3791,7 +3793,7 @@ pub fn revoke_grant(c: Client, input: RevokeGrantRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_RevokeGrantRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3804,7 +3806,7 @@ pub fn rotate_key_on_demand(c: Client, input: RotateKeyOnDemandRequest) -> Resul
     let mut w = json.writer()
     js_RotateKeyOnDemandRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3820,7 +3822,7 @@ pub fn schedule_key_deletion(c: Client, input: ScheduleKeyDeletionRequest) -> Re
     let mut w = json.writer()
     js_ScheduleKeyDeletionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3836,7 +3838,7 @@ pub fn sign(c: Client, input: SignRequest) -> Result[SignResponse, client.Error]
     let mut w = json.writer()
     js_SignRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3852,7 +3854,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_TagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3865,7 +3867,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[(), clie
     let mut w = json.writer()
     js_UntagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3878,7 +3880,7 @@ pub fn update_alias(c: Client, input: UpdateAliasRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_UpdateAliasRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3891,7 +3893,7 @@ pub fn update_custom_key_store(c: Client, input: UpdateCustomKeyStoreRequest) ->
     let mut w = json.writer()
     js_UpdateCustomKeyStoreRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3907,7 +3909,7 @@ pub fn update_key_description(c: Client, input: UpdateKeyDescriptionRequest) -> 
     let mut w = json.writer()
     js_UpdateKeyDescriptionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3920,7 +3922,7 @@ pub fn update_primary_region(c: Client, input: UpdatePrimaryRegionRequest) -> Re
     let mut w = json.writer()
     js_UpdatePrimaryRegionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -3933,7 +3935,7 @@ pub fn verify(c: Client, input: VerifyRequest) -> Result[VerifyResponse, client.
     let mut w = json.writer()
     js_VerifyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -3949,7 +3951,7 @@ pub fn verify_mac(c: Client, input: VerifyMacRequest) -> Result[VerifyMacRespons
     let mut w = json.writer()
     js_VerifyMacRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

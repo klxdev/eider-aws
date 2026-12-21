@@ -2,9 +2,9 @@
 //!
 //! - `aws.client`: configuration, the call pipeline, errors
 //! - `aws.credentials`, `aws.config`, `aws.identity`: credentials and the shared files
-//! - `aws.endpoints`, `aws.partitions`: endpoint rules
+//! - `aws.partitions`: AWS's partitions, for the endpoint rules (eider-smithy's `smithy.rules`)
 //! - `aws.sigv4`: Signature Version 4 signing
-//! - `aws.xml`, `aws.codec`, `aws.transport`: the wire formats
+//! - `aws.transport`: sending signed requests (the encodings are eider-smithy's)
 //! - `aws.lambda_runtime`: the Lambda runtime API
 //! - services, generated from AWS's Smithy models: `aws.sts`, `aws.dynamodb`, `aws.s3`,
 //!   `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`,

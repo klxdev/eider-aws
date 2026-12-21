@@ -17,6 +17,13 @@ uses = ["io"]
 git = "https://github.com/klxdev/eider-json.git"
 version = "0.10.0"
 
+# the Smithy runtime: the protocols' encodings, XML, the endpoint rules engine, and the
+# request, response and error types the generated modules use
+[deps.smithy]
+git = "https://github.com/klxdev/eider-smithy.git"
+rev = "main"
+uses = ["clock", "io"]
+
 # the HTTPS client every call goes through (http.pool: connection pools, TLS 1.3, HTTP/2)
 [deps.http]
 git = "https://github.com/klxdev/eider-http.git"

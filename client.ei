@@ -27,72 +27,37 @@ import http.secure
 import json
 import aws.config
 import aws.credentials
-import aws.endpoints
+import smithy.client as sc
+import smithy.rules as endpoints
 import aws.identity
 import aws.transport
-import aws.xml
 
 pub const VERSION: str = "0.10.0"
 
-/// How a service puts requests and errors on the wire.
-pub type Protocol = | AwsJson1_0 | AwsJson1_1 | RestJson1 | AwsQuery | RestXml | Ec2Query
+/// The protocol-neutral types the generated modules use, from eider-smithy's
+/// `smithy.client`: a call's `Error`, the `Request` a protocol layer builds, the `Response`.
+pub type Error = sc.Error
+pub type Request = sc.Request
+pub type Response = sc.Response
+pub type Protocol = sc.Protocol
+
+/// One line about an error.
+pub fn error_text(e: Error) -> String { sc.error_text(e) }
+
+/// The service error's code (`ResourceNotFoundException`), if this is a service error.
+pub fn code(e: Error) -> Option[String] { sc.code(e) }
+
+/// A random UUID (version 4), for idempotency tokens.
+pub fn token() -> String uses io { sc.token() }
+
+/// An `Invalid` error, for code that turns its own failures into a call's error (the
+/// variants themselves are `smithy.client`'s: match them as `sc.ServiceError(..)` after
+/// `import smithy.client as sc`).
+pub fn invalid(msg: String) -> Error { sc.Invalid(msg) }
 
 /// A service: its SDK id (`DynamoDB`), the signing name (`dynamodb`), protocol, API version,
 /// its endpoint rule set, and for awsJson its target prefix (`DynamoDB_20120810`).
 pub type Service = { id: String, signing_name: String, protocol: Protocol, version: String, rules: endpoints.Rules, target_prefix: String, s3: bool }
-
-/// What went wrong with a call.
-pub type Error =
-    | ServiceError(code: String, message: String, status: i32, request_id: String, body: List[u8])
-    | Transport(msg: String)
-    | Credentials(msg: String)
-    | Endpoint(msg: String)
-    | Decode(msg: String)
-    | Invalid(msg: String)
-    | Waiter(msg: String)
-
-/// One line about an error.
-pub fn error_text(e: Error) -> String {
-    match e {
-        ServiceError(code, msg, status, rid, _) => {
-            let mut m = code.copy()
-            if !msg.is_empty() {
-                m.push_str(": ")
-                m.append(msg)
-            }
-            m.push_str(" (HTTP ")
-            m.append(int_text(status as i64))
-            if !rid.is_empty() {
-                m.push_str(", request ")
-                m.append(rid)
-            }
-            m.push_str(")")
-            m
-        }
-        Transport(m) => pre("transport: ", m)
-        Credentials(m) => pre("credentials: ", m)
-        Endpoint(m) => pre("endpoint: ", m)
-        Decode(m) => pre("decoding the response: ", m)
-        Invalid(m) => pre("invalid request: ", m)
-        Waiter(m) => pre("waiter: ", m)
-    }
-}
-
-/// The service error's code (`ResourceNotFoundException`), if this is a service error.
-pub fn code(e: Error) -> Option[String] {
-    match e {
-        ServiceError(c, _, _, _, _) => Some(c)
-        _ => None
-    }
-}
-
-fn pre(a: str, m: String) -> String {
-    let mut out = String.from(a)
-    out.append(m)
-    out
-}
-
-fn int_text(n: i64) -> String { String.from_bytes(bytes.from_i64(n)).unwrap() }
 
 /// Settings shared by every client made from them.
 pub type Config = {
@@ -159,70 +124,6 @@ impl Config {
     fn with_timeout(self, d: time.Duration) -> Config {
         Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
     }
-}
-
-/// A request as a protocol layer built it: the path and query to append to the endpoint
-/// (already encoded), headers, the body, and the operation's endpoint parameters.
-pub type Request = {
-    op: String,
-    method: String,
-    path: String,
-    query: List[(String, String)],
-    headers: List[http.Header],
-    body: List[u8],
-    ep_names: List[String],
-    ep_vals: List[endpoints.Value],
-    unsigned_payload: bool,
-}
-
-/// A request for `op`: `POST /` with nothing else.
-pub fn request(op: str) -> Request {
-    Request(String.from(op), String.from("POST"), String.from("/"), List.new(), List.new(), List.new(), List.new(), List.new(), false)
-}
-
-impl Request {
-    fn header(inout self, name: str, value: List[u8]) { self.headers.push(http.Header(sys.lit(name), value)) }
-
-    fn param(inout self, name: str, v: endpoints.Value) {
-        self.ep_names.push(String.from(name))
-        self.ep_vals.push(v)
-    }
-}
-
-/// The value of the request header `name` (any case).
-pub fn header_value(r: Request, name: str) -> Option[List[u8]] {
-    for h in r.headers {
-        if http.eq_ci_s(h.name, name) { return Some(h.value.copy()) }
-    }
-    None
-}
-
-/// A random UUID (version 4), for idempotency tokens.
-pub fn token() -> String uses io {
-    let mut b = match random.bytes(16) {
-        Ok(x) => x
-        Err(_) => List[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    }
-    b[6] = (b[6] & 15) | 64
-    b[8] = (b[8] & 63) | 128
-    let h = encoding.hex(b).bytes()
-    let mut out: List[u8] = List.new()
-    for i in 0..h.len() {
-        if i == 8 || i == 12 || i == 16 || i == 20 { out.push(45) }
-        out.push(h[i])
-    }
-    String.from_bytes(out).unwrap()
-}
-
-/// What came back from a successful call.
-pub type Response = { status: i32, headers: List[http.Header], body: List[u8] }
-
-/// The value of the response header `name` (any case).
-pub fn header_of(r: Response, name: str) -> Option[List[u8]] {
-    for h in r.headers {
-        if http.eq_ci_s(h.name, name) { return Some(h.value.copy()) }
-    }
-    None
 }
 
 fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {
@@ -301,7 +202,7 @@ pub fn endpoint(c: Config, svc: Service, req: Request) -> Result[endpoints.Endpo
     }
     match endpoints.resolve(svc.rules, names, vals) {
         Ok(e) => Ok(e)
-        Err(m) => Err(Endpoint(m))
+        Err(m) => Err(sc.Endpoint(m))
     }
 }
 
@@ -415,7 +316,7 @@ pub fn invoke(c: Config, svc: Service, req: Request) -> Result[Response, Error] 
     while true {
         let creds = match credentials.resolve(c.creds) {
             Ok(x) => x
-            Err(m) => return Err(Credentials(m))
+            Err(m) => return Err(sc.Auth(m))
         }
         let mut o = transport.Outgoing(req.method.copy(), url.copy(), req.headers.copy(), req.body.copy())
         for h in ep.headers {
@@ -435,11 +336,11 @@ pub fn invoke(c: Config, svc: Service, req: Request) -> Result[Response, Error] 
             Ok(r) => {
                 if r.status < 400 {
                     give(c.quota, 1)
-                    return Ok(Response(r.status, r.headers.copy(), r.body.copy()))
+                    return Ok(sc.Response(r.status, r.headers.copy(), r.body.copy()))
                 }
-                let e = error_of(svc.protocol, r.status, r.headers, r.body)
+                let e = sc.error_of(svc.protocol, r.status, r.headers, r.body)
                 let code = match e {
-                    ServiceError(cd, _, _, _, _) => cd
+                    sc.ServiceError(cd, _, _, _, _) => cd
                     _ => String.from("")
                 }
                 if expired(code.copy()) && !refreshed {
@@ -451,14 +352,14 @@ pub fn invoke(c: Config, svc: Service, req: Request) -> Result[Response, Error] 
                 if !(throttling(code.copy()) || transient(code, r.status)) { return Err(e) }
                 (e, 5 as i64)
             }
-            Err(t) => (Transport(transport.error_text(t)), 10 as i64)
+            Err(t) => (sc.Transport(transport.error_text(t)), 10 as i64)
         }
         if attempt >= c.max_attempts { return Err(err) }
         if !take(c.quota, cost) { return Err(err) }
         backoff(attempt)
         attempt += 1
     }
-    Err(Invalid(String.from("unreachable")))
+    Err(sc.Invalid(String.from("unreachable")))
 }
 
 fn txt(b: List[u8]) -> String {
@@ -466,163 +367,4 @@ fn txt(b: List[u8]) -> String {
         Ok(s) => s
         Err(_) => String.from("")
     }
-}
-
-/// The part of an error type name that is the code: `aws.protocoltests#FooError:http://..`
-/// gives `FooError`.
-pub fn sanitize_code(raw: List[u8]) -> String {
-    let mut t = raw.copy()
-    match bytes.find_byte(t, 58, 0) {
-        Some(k) => { t = bytes.slice(t, 0, k) }
-        None => {}
-    }
-    match last_byte(t, 35) {
-        Some(k) => { t = bytes.slice(t, k + 1, t.len()) }
-        None => {}
-    }
-    txt(bytes.trim(t))
-}
-
-fn last_byte(t: List[u8], b: u8) -> Option[usize] {
-    let mut i = t.len()
-    while i > 0 {
-        i -= 1
-        if t[i] == b { return Some(i) }
-    }
-    None
-}
-
-fn hdr(hs: List[http.Header], name: str) -> Option[List[u8]] {
-    for h in hs {
-        if http.eq_ci_s(h.name, name) { return Some(h.value.copy()) }
-    }
-    None
-}
-
-fn json_str(d: json.Doc, id: u32, k: str) -> Option[List[u8]] {
-    match json.field(d, id, k) {
-        Some(n) => json.as_str(d, n)
-        None => None
-    }
-}
-
-/// The error in a failed answer, as the protocol writes it.
-pub fn error_of(p: Protocol, status: i32, hs: List[http.Header], body: List[u8]) -> Error {
-    let mut code = String.from("")
-    let mut msg = String.from("")
-    let mut rid = match hdr(hs, "x-amzn-requestid") {
-        Some(v) => txt(v)
-        None => match hdr(hs, "x-amz-request-id") {
-            Some(v) => txt(v)
-            None => String.from("")
-        }
-    }
-    match p {
-        AwsJson1_0 | AwsJson1_1 | RestJson1 => {
-            match hdr(hs, "x-amzn-errortype") {
-                Some(v) => { code = sanitize_code(v) }
-                None => {}
-            }
-            match json.parse(body.copy()) {
-                Ok(d) => {
-                    if code.is_empty() {
-                        match json_str(d, d.root, "__type") {
-                            Some(v) => { code = sanitize_code(v) }
-                            None => match json_str(d, d.root, "code") {
-                                Some(v) => { code = sanitize_code(v) }
-                                None => match json_str(d, d.root, "Code") {
-                                    Some(v) => { code = sanitize_code(v) }
-                                    None => {}
-                                }
-                            }
-                        }
-                    }
-                    match json_str(d, d.root, "message") {
-                        Some(v) => { msg = txt(v) }
-                        None => match json_str(d, d.root, "Message") {
-                            Some(v) => { msg = txt(v) }
-                            None => match json_str(d, d.root, "errorMessage") {
-                                Some(v) => { msg = txt(v) }
-                                None => {}
-                            }
-                        }
-                    }
-                }
-                Err(_) => {}
-            }
-        }
-        AwsQuery | RestXml | Ec2Query => {
-            match xml.parse(body.copy()) {
-                Ok(d) => {
-                    let root = xml.root(d)
-                    // <ErrorResponse><Error>..</Error><RequestId/></ErrorResponse>,
-                    // <Response><Errors><Error>.. (EC2), or S3's bare <Error>
-                    let e = match xml.child(d, root, "Error") {
-                        Some(x) => Some(x)
-                        None => match xml.path(d, root, "Errors/Error") {
-                            Some(x) => Some(x)
-                            None => if bytes.eq(xml.local_name(d, root), sys.lit("Error")) { Some(root) } else { None }
-                        }
-                    }
-                    match e {
-                        Some(x) => {
-                            code = txt(xml.child_text(d, x, "Code").unwrap_or(List.new()))
-                            msg = txt(xml.child_text(d, x, "Message").unwrap_or(List.new()))
-                        }
-                        None => {}
-                    }
-                    if rid.is_empty() {
-                        rid = match xml.child_text(d, root, "RequestId") {
-                            Some(v) => txt(v)
-                            None => match xml.child_text(d, root, "RequestID") {
-                                Some(v) => txt(v)
-                                None => String.from("")
-                            }
-                        }
-                    }
-                }
-                Err(_) => {}
-            }
-        }
-    }
-    if code.is_empty() {
-        code = match status {
-            400 => String.from("BadRequest")
-            403 => String.from("Forbidden")
-            404 => String.from("NotFound")
-            409 => String.from("Conflict")
-            _ => {
-                let mut x = String.from("Http")
-                x.append(int_text(status as i64))
-                x
-            }
-        }
-    }
-    ServiceError(code, msg, status, rid, body)
-}
-
-/// A waiter's pause before poll `attempt` (1 for the second poll): exponential from
-/// `min_secs`, capped at `max_secs`, with jitter, and never past the deadline. False when
-/// the deadline (`started` plus `max_wait_secs`) has passed.
-pub fn waiter_pause(attempt: u32, min_secs: i64, max_secs: i64, started: time.Timestamp, max_wait_secs: i64) -> bool uses io, clock {
-    let elapsed = time.now_utc().since(started).ns / 1000000000
-    let left = max_wait_secs - elapsed
-    if left <= 0 { return false }
-    let mut cap = min_secs
-    let mut i: u32 = 1
-    while i < attempt && cap < max_secs {
-        cap *= 2
-        i += 1
-    }
-    if cap > max_secs { cap = max_secs }
-    let mut secs = min_secs
-    if cap > min_secs {
-        secs = match random.below((cap - min_secs + 1) as u64) {
-            Ok(n) => min_secs + n as i64
-            Err(_) => cap
-        }
-    }
-    if secs > left { secs = left }
-    time.sleep_ms(secs * 1000)
-    true
 }

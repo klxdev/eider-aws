@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A SNS client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("SNS"), String.from("sns"), client.AwsQuery, String.from("2010-03-31"), rules, String.from("AmazonSimpleNotificationService"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("SNS"), String.from("sns"), client.AwsQuery, String.from("2010-03-31"), rules, String.from("AmazonSimpleNotificationService"), false)))
 }
 
 pub type AddPermissionInput = { topic_arn: String, label: String, aws_account_id: List[String], action_name: List[String] }
@@ -1659,7 +1661,7 @@ pub fn add_permission(c: Client, input: AddPermissionInput) -> Result[(), client
     qs_AddPermissionInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1673,7 +1675,7 @@ pub fn check_if_phone_number_is_opted_out(c: Client, input: CheckIfPhoneNumberIs
     qs_CheckIfPhoneNumberIsOptedOutInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1693,7 +1695,7 @@ pub fn confirm_subscription(c: Client, input: ConfirmSubscriptionInput) -> Resul
     qs_ConfirmSubscriptionInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1713,7 +1715,7 @@ pub fn create_platform_application(c: Client, input: CreatePlatformApplicationIn
     qs_CreatePlatformApplicationInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1733,7 +1735,7 @@ pub fn create_platform_endpoint(c: Client, input: CreatePlatformEndpointInput) -
     qs_CreatePlatformEndpointInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1753,7 +1755,7 @@ pub fn create_sms_sandbox_phone_number(c: Client, input: CreateSMSSandboxPhoneNu
     qs_CreateSMSSandboxPhoneNumberInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1773,7 +1775,7 @@ pub fn create_topic(c: Client, input: CreateTopicInput) -> Result[CreateTopicRes
     qs_CreateTopicInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1793,7 +1795,7 @@ pub fn delete_endpoint(c: Client, input: DeleteEndpointInput) -> Result[(), clie
     qs_DeleteEndpointInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1807,7 +1809,7 @@ pub fn delete_platform_application(c: Client, input: DeletePlatformApplicationIn
     qs_DeletePlatformApplicationInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1821,7 +1823,7 @@ pub fn delete_sms_sandbox_phone_number(c: Client, input: DeleteSMSSandboxPhoneNu
     qs_DeleteSMSSandboxPhoneNumberInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1841,7 +1843,7 @@ pub fn delete_topic(c: Client, input: DeleteTopicInput) -> Result[(), client.Err
     qs_DeleteTopicInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1855,7 +1857,7 @@ pub fn get_data_protection_policy(c: Client, input: GetDataProtectionPolicyInput
     qs_GetDataProtectionPolicyInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1875,7 +1877,7 @@ pub fn get_endpoint_attributes(c: Client, input: GetEndpointAttributesInput) -> 
     qs_GetEndpointAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1895,7 +1897,7 @@ pub fn get_platform_application_attributes(c: Client, input: GetPlatformApplicat
     qs_GetPlatformApplicationAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1915,7 +1917,7 @@ pub fn get_sms_attributes(c: Client, input: GetSMSAttributesInput) -> Result[Get
     qs_GetSMSAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1935,7 +1937,7 @@ pub fn get_sms_sandbox_account_status(c: Client, input: GetSMSSandboxAccountStat
     qs_GetSMSSandboxAccountStatusInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1955,7 +1957,7 @@ pub fn get_subscription_attributes(c: Client, input: GetSubscriptionAttributesIn
     qs_GetSubscriptionAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1975,7 +1977,7 @@ pub fn get_topic_attributes(c: Client, input: GetTopicAttributesInput) -> Result
     qs_GetTopicAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1995,7 +1997,7 @@ pub fn list_endpoints_by_platform_application(c: Client, input: ListEndpointsByP
     qs_ListEndpointsByPlatformApplicationInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2038,7 +2040,7 @@ pub fn list_origination_numbers(c: Client, input: ListOriginationNumbersRequest)
     qs_ListOriginationNumbersRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2081,7 +2083,7 @@ pub fn list_phone_numbers_opted_out(c: Client, input: ListPhoneNumbersOptedOutIn
     qs_ListPhoneNumbersOptedOutInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2124,7 +2126,7 @@ pub fn list_platform_applications(c: Client, input: ListPlatformApplicationsInpu
     qs_ListPlatformApplicationsInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2167,7 +2169,7 @@ pub fn list_sms_sandbox_phone_numbers(c: Client, input: ListSMSSandboxPhoneNumbe
     qs_ListSMSSandboxPhoneNumbersInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2210,7 +2212,7 @@ pub fn list_subscriptions(c: Client, input: ListSubscriptionsInput) -> Result[Li
     qs_ListSubscriptionsInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2253,7 +2255,7 @@ pub fn list_subscriptions_by_topic(c: Client, input: ListSubscriptionsByTopicInp
     qs_ListSubscriptionsByTopicInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2296,7 +2298,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     qs_ListTagsForResourceRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2316,7 +2318,7 @@ pub fn list_topics(c: Client, input: ListTopicsInput) -> Result[ListTopicsRespon
     qs_ListTopicsInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2359,7 +2361,7 @@ pub fn opt_in_phone_number(c: Client, input: OptInPhoneNumberInput) -> Result[Op
     qs_OptInPhoneNumberInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2379,7 +2381,7 @@ pub fn publish(c: Client, input: PublishInput) -> Result[PublishResponse, client
     qs_PublishInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2399,7 +2401,7 @@ pub fn publish_batch(c: Client, input: PublishBatchInput) -> Result[PublishBatch
     qs_PublishBatchInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2419,7 +2421,7 @@ pub fn put_data_protection_policy(c: Client, input: PutDataProtectionPolicyInput
     qs_PutDataProtectionPolicyInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2433,7 +2435,7 @@ pub fn remove_permission(c: Client, input: RemovePermissionInput) -> Result[(), 
     qs_RemovePermissionInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2447,7 +2449,7 @@ pub fn set_endpoint_attributes(c: Client, input: SetEndpointAttributesInput) -> 
     qs_SetEndpointAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2461,7 +2463,7 @@ pub fn set_platform_application_attributes(c: Client, input: SetPlatformApplicat
     qs_SetPlatformApplicationAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2475,7 +2477,7 @@ pub fn set_sms_attributes(c: Client, input: SetSMSAttributesInput) -> Result[Set
     qs_SetSMSAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2495,7 +2497,7 @@ pub fn set_subscription_attributes(c: Client, input: SetSubscriptionAttributesIn
     qs_SetSubscriptionAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2509,7 +2511,7 @@ pub fn set_topic_attributes(c: Client, input: SetTopicAttributesInput) -> Result
     qs_SetTopicAttributesInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2523,7 +2525,7 @@ pub fn subscribe(c: Client, input: SubscribeInput) -> Result[SubscribeResponse, 
     qs_SubscribeInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2543,7 +2545,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceR
     qs_TagResourceRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2563,7 +2565,7 @@ pub fn unsubscribe(c: Client, input: UnsubscribeInput) -> Result[(), client.Erro
     qs_UnsubscribeInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -2577,7 +2579,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
     qs_UntagResourceRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2597,7 +2599,7 @@ pub fn verify_sms_sandbox_phone_number(c: Client, input: VerifySMSSandboxPhoneNu
     qs_VerifySMSSandboxPhoneNumberInput(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

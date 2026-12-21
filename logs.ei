@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A CloudWatch Logs client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("CloudWatch Logs"), String.from("logs"), client.AwsJson1_1, String.from("2014-03-28"), rules, String.from("Logs_20140328"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("CloudWatch Logs"), String.from("logs"), client.AwsJson1_1, String.from("2014-03-28"), rules, String.from("Logs_20140328"), false)))
 }
 
 pub type AssociateKmsKeyRequest = { log_group_name: Option[String], kms_key_id: String, resource_identifier: Option[String] }
@@ -8605,7 +8607,7 @@ pub fn associate_kms_key(c: Client, input: AssociateKmsKeyRequest) -> Result[(),
     let mut w = json.writer()
     js_AssociateKmsKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8618,7 +8620,7 @@ pub fn associate_source_to_s3_table_integration(c: Client, input: AssociateSourc
     let mut w = json.writer()
     js_AssociateSourceToS3TableIntegrationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8634,7 +8636,7 @@ pub fn cancel_export_task(c: Client, input: CancelExportTaskRequest) -> Result[(
     let mut w = json.writer()
     js_CancelExportTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8647,7 +8649,7 @@ pub fn cancel_import_task(c: Client, input: CancelImportTaskRequest) -> Result[C
     let mut w = json.writer()
     js_CancelImportTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8663,7 +8665,7 @@ pub fn create_delivery(c: Client, input: CreateDeliveryRequest) -> Result[Create
     let mut w = json.writer()
     js_CreateDeliveryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8679,7 +8681,7 @@ pub fn create_export_task(c: Client, input: CreateExportTaskRequest) -> Result[C
     let mut w = json.writer()
     js_CreateExportTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8695,7 +8697,7 @@ pub fn create_import_task(c: Client, input: CreateImportTaskRequest) -> Result[C
     let mut w = json.writer()
     js_CreateImportTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8711,7 +8713,7 @@ pub fn create_log_anomaly_detector(c: Client, input: CreateLogAnomalyDetectorReq
     let mut w = json.writer()
     js_CreateLogAnomalyDetectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8727,7 +8729,7 @@ pub fn create_log_group(c: Client, input: CreateLogGroupRequest) -> Result[(), c
     let mut w = json.writer()
     js_CreateLogGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8740,7 +8742,7 @@ pub fn create_log_stream(c: Client, input: CreateLogStreamRequest) -> Result[(),
     let mut w = json.writer()
     js_CreateLogStreamRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8753,7 +8755,7 @@ pub fn create_lookup_table(c: Client, input: CreateLookupTableRequest) -> Result
     let mut w = json.writer()
     js_CreateLookupTableRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8769,7 +8771,7 @@ pub fn create_scheduled_query(c: Client, input: CreateScheduledQueryRequest) -> 
     let mut w = json.writer()
     js_CreateScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8785,7 +8787,7 @@ pub fn delete_account_policy(c: Client, input: DeleteAccountPolicyRequest) -> Re
     let mut w = json.writer()
     js_DeleteAccountPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8801,7 +8803,7 @@ pub fn delete_data_protection_policy(c: Client, input: DeleteDataProtectionPolic
     let mut w = json.writer()
     js_DeleteDataProtectionPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8814,7 +8816,7 @@ pub fn delete_delivery(c: Client, input: DeleteDeliveryRequest) -> Result[(), cl
     let mut w = json.writer()
     js_DeleteDeliveryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8827,7 +8829,7 @@ pub fn delete_delivery_destination(c: Client, input: DeleteDeliveryDestinationRe
     let mut w = json.writer()
     js_DeleteDeliveryDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8840,7 +8842,7 @@ pub fn delete_delivery_destination_policy(c: Client, input: DeleteDeliveryDestin
     let mut w = json.writer()
     js_DeleteDeliveryDestinationPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8853,7 +8855,7 @@ pub fn delete_delivery_source(c: Client, input: DeleteDeliverySourceRequest) -> 
     let mut w = json.writer()
     js_DeleteDeliverySourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8866,7 +8868,7 @@ pub fn delete_destination(c: Client, input: DeleteDestinationRequest) -> Result[
     let mut w = json.writer()
     js_DeleteDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8879,7 +8881,7 @@ pub fn delete_index_policy(c: Client, input: DeleteIndexPolicyRequest) -> Result
     let mut w = json.writer()
     js_DeleteIndexPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8895,7 +8897,7 @@ pub fn delete_integration(c: Client, input: DeleteIntegrationRequest) -> Result[
     let mut w = json.writer()
     js_DeleteIntegrationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8911,7 +8913,7 @@ pub fn delete_log_anomaly_detector(c: Client, input: DeleteLogAnomalyDetectorReq
     let mut w = json.writer()
     js_DeleteLogAnomalyDetectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8924,7 +8926,7 @@ pub fn delete_log_group(c: Client, input: DeleteLogGroupRequest) -> Result[(), c
     let mut w = json.writer()
     js_DeleteLogGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8937,7 +8939,7 @@ pub fn delete_log_stream(c: Client, input: DeleteLogStreamRequest) -> Result[(),
     let mut w = json.writer()
     js_DeleteLogStreamRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8950,7 +8952,7 @@ pub fn delete_lookup_table(c: Client, input: DeleteLookupTableRequest) -> Result
     let mut w = json.writer()
     js_DeleteLookupTableRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8963,7 +8965,7 @@ pub fn delete_metric_filter(c: Client, input: DeleteMetricFilterRequest) -> Resu
     let mut w = json.writer()
     js_DeleteMetricFilterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8976,7 +8978,7 @@ pub fn delete_query_definition(c: Client, input: DeleteQueryDefinitionRequest) -
     let mut w = json.writer()
     js_DeleteQueryDefinitionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8992,7 +8994,7 @@ pub fn delete_resource_policy(c: Client, input: DeleteResourcePolicyRequest) -> 
     let mut w = json.writer()
     js_DeleteResourcePolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9005,7 +9007,7 @@ pub fn delete_retention_policy(c: Client, input: DeleteRetentionPolicyRequest) -
     let mut w = json.writer()
     js_DeleteRetentionPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9018,7 +9020,7 @@ pub fn delete_scheduled_query(c: Client, input: DeleteScheduledQueryRequest) -> 
     let mut w = json.writer()
     js_DeleteScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9034,7 +9036,7 @@ pub fn delete_subscription_filter(c: Client, input: DeleteSubscriptionFilterRequ
     let mut w = json.writer()
     js_DeleteSubscriptionFilterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9047,7 +9049,7 @@ pub fn delete_syslog_configuration(c: Client, input: DeleteSyslogConfigurationRe
     let mut w = json.writer()
     js_DeleteSyslogConfigurationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9060,7 +9062,7 @@ pub fn delete_transformer(c: Client, input: DeleteTransformerRequest) -> Result[
     let mut w = json.writer()
     js_DeleteTransformerRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9073,7 +9075,7 @@ pub fn describe_account_policies(c: Client, input: DescribeAccountPoliciesReques
     let mut w = json.writer()
     js_DescribeAccountPoliciesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9089,7 +9091,7 @@ pub fn describe_configuration_templates(c: Client, input: DescribeConfigurationT
     let mut w = json.writer()
     js_DescribeConfigurationTemplatesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9128,7 +9130,7 @@ pub fn describe_deliveries(c: Client, input: DescribeDeliveriesRequest) -> Resul
     let mut w = json.writer()
     js_DescribeDeliveriesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9167,7 +9169,7 @@ pub fn describe_delivery_destinations(c: Client, input: DescribeDeliveryDestinat
     let mut w = json.writer()
     js_DescribeDeliveryDestinationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9206,7 +9208,7 @@ pub fn describe_delivery_sources(c: Client, input: DescribeDeliverySourcesReques
     let mut w = json.writer()
     js_DescribeDeliverySourcesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9245,7 +9247,7 @@ pub fn describe_destinations(c: Client, input: DescribeDestinationsRequest) -> R
     let mut w = json.writer()
     js_DescribeDestinationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9284,7 +9286,7 @@ pub fn describe_export_tasks(c: Client, input: DescribeExportTasksRequest) -> Re
     let mut w = json.writer()
     js_DescribeExportTasksRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9300,7 +9302,7 @@ pub fn describe_field_indexes(c: Client, input: DescribeFieldIndexesRequest) -> 
     let mut w = json.writer()
     js_DescribeFieldIndexesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9316,7 +9318,7 @@ pub fn describe_import_task_batches(c: Client, input: DescribeImportTaskBatchesR
     let mut w = json.writer()
     js_DescribeImportTaskBatchesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9332,7 +9334,7 @@ pub fn describe_import_tasks(c: Client, input: DescribeImportTasksRequest) -> Re
     let mut w = json.writer()
     js_DescribeImportTasksRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9348,7 +9350,7 @@ pub fn describe_index_policies(c: Client, input: DescribeIndexPoliciesRequest) -
     let mut w = json.writer()
     js_DescribeIndexPoliciesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9364,7 +9366,7 @@ pub fn describe_log_groups(c: Client, input: DescribeLogGroupsRequest) -> Result
     let mut w = json.writer()
     js_DescribeLogGroupsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9403,7 +9405,7 @@ pub fn describe_log_streams(c: Client, input: DescribeLogStreamsRequest) -> Resu
     let mut w = json.writer()
     js_DescribeLogStreamsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9442,7 +9444,7 @@ pub fn describe_lookup_tables(c: Client, input: DescribeLookupTablesRequest) -> 
     let mut w = json.writer()
     js_DescribeLookupTablesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9458,7 +9460,7 @@ pub fn describe_metric_filters(c: Client, input: DescribeMetricFiltersRequest) -
     let mut w = json.writer()
     js_DescribeMetricFiltersRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9497,7 +9499,7 @@ pub fn describe_queries(c: Client, input: DescribeQueriesRequest) -> Result[Desc
     let mut w = json.writer()
     js_DescribeQueriesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9513,7 +9515,7 @@ pub fn describe_query_definitions(c: Client, input: DescribeQueryDefinitionsRequ
     let mut w = json.writer()
     js_DescribeQueryDefinitionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9529,7 +9531,7 @@ pub fn describe_resource_policies(c: Client, input: DescribeResourcePoliciesRequ
     let mut w = json.writer()
     js_DescribeResourcePoliciesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9545,7 +9547,7 @@ pub fn describe_subscription_filters(c: Client, input: DescribeSubscriptionFilte
     let mut w = json.writer()
     js_DescribeSubscriptionFiltersRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9584,7 +9586,7 @@ pub fn disassociate_kms_key(c: Client, input: DisassociateKmsKeyRequest) -> Resu
     let mut w = json.writer()
     js_DisassociateKmsKeyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -9597,7 +9599,7 @@ pub fn disassociate_source_from_s3_table_integration(c: Client, input: Disassoci
     let mut w = json.writer()
     js_DisassociateSourceFromS3TableIntegrationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9613,7 +9615,7 @@ pub fn filter_log_events(c: Client, input: FilterLogEventsRequest) -> Result[Fil
     let mut w = json.writer()
     js_FilterLogEventsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9652,7 +9654,7 @@ pub fn get_data_protection_policy(c: Client, input: GetDataProtectionPolicyReque
     let mut w = json.writer()
     js_GetDataProtectionPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9668,7 +9670,7 @@ pub fn get_delivery(c: Client, input: GetDeliveryRequest) -> Result[GetDeliveryR
     let mut w = json.writer()
     js_GetDeliveryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9684,7 +9686,7 @@ pub fn get_delivery_destination(c: Client, input: GetDeliveryDestinationRequest)
     let mut w = json.writer()
     js_GetDeliveryDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9700,7 +9702,7 @@ pub fn get_delivery_destination_policy(c: Client, input: GetDeliveryDestinationP
     let mut w = json.writer()
     js_GetDeliveryDestinationPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9716,7 +9718,7 @@ pub fn get_delivery_source(c: Client, input: GetDeliverySourceRequest) -> Result
     let mut w = json.writer()
     js_GetDeliverySourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9732,7 +9734,7 @@ pub fn get_integration(c: Client, input: GetIntegrationRequest) -> Result[GetInt
     let mut w = json.writer()
     js_GetIntegrationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9748,7 +9750,7 @@ pub fn get_log_anomaly_detector(c: Client, input: GetLogAnomalyDetectorRequest) 
     let mut w = json.writer()
     js_GetLogAnomalyDetectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9764,7 +9766,7 @@ pub fn get_log_events(c: Client, input: GetLogEventsRequest) -> Result[GetLogEve
     let mut w = json.writer()
     js_GetLogEventsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9803,7 +9805,7 @@ pub fn get_log_fields(c: Client, input: GetLogFieldsRequest) -> Result[GetLogFie
     let mut w = json.writer()
     js_GetLogFieldsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9819,7 +9821,7 @@ pub fn get_log_group_fields(c: Client, input: GetLogGroupFieldsRequest) -> Resul
     let mut w = json.writer()
     js_GetLogGroupFieldsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9835,7 +9837,7 @@ pub fn get_log_record(c: Client, input: GetLogRecordRequest) -> Result[GetLogRec
     let mut w = json.writer()
     js_GetLogRecordRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9851,7 +9853,7 @@ pub fn get_lookup_table(c: Client, input: GetLookupTableRequest) -> Result[GetLo
     let mut w = json.writer()
     js_GetLookupTableRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9867,7 +9869,7 @@ pub fn get_query_results(c: Client, input: GetQueryResultsRequest) -> Result[Get
     let mut w = json.writer()
     js_GetQueryResultsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9883,7 +9885,7 @@ pub fn get_scheduled_query(c: Client, input: GetScheduledQueryRequest) -> Result
     let mut w = json.writer()
     js_GetScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9899,7 +9901,7 @@ pub fn get_scheduled_query_history(c: Client, input: GetScheduledQueryHistoryReq
     let mut w = json.writer()
     js_GetScheduledQueryHistoryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9938,7 +9940,7 @@ pub fn get_storage_tier_policy(c: Client, input: GetStorageTierPolicyRequest) ->
     let mut w = json.writer()
     js_GetStorageTierPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9954,7 +9956,7 @@ pub fn get_transformer(c: Client, input: GetTransformerRequest) -> Result[GetTra
     let mut w = json.writer()
     js_GetTransformerRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -9970,7 +9972,7 @@ pub fn list_aggregate_log_group_summaries(c: Client, input: ListAggregateLogGrou
     let mut w = json.writer()
     js_ListAggregateLogGroupSummariesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10009,7 +10011,7 @@ pub fn list_anomalies(c: Client, input: ListAnomaliesRequest) -> Result[ListAnom
     let mut w = json.writer()
     js_ListAnomaliesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10048,7 +10050,7 @@ pub fn list_integrations(c: Client, input: ListIntegrationsRequest) -> Result[Li
     let mut w = json.writer()
     js_ListIntegrationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10064,7 +10066,7 @@ pub fn list_log_anomaly_detectors(c: Client, input: ListLogAnomalyDetectorsReque
     let mut w = json.writer()
     js_ListLogAnomalyDetectorsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10103,7 +10105,7 @@ pub fn list_log_groups(c: Client, input: ListLogGroupsRequest) -> Result[ListLog
     let mut w = json.writer()
     js_ListLogGroupsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10119,7 +10121,7 @@ pub fn list_log_groups_for_query(c: Client, input: ListLogGroupsForQueryRequest)
     let mut w = json.writer()
     js_ListLogGroupsForQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10158,7 +10160,7 @@ pub fn list_scheduled_queries(c: Client, input: ListScheduledQueriesRequest) -> 
     let mut w = json.writer()
     js_ListScheduledQueriesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10197,7 +10199,7 @@ pub fn list_sources_for_s3_table_integration(c: Client, input: ListSourcesForS3T
     let mut w = json.writer()
     js_ListSourcesForS3TableIntegrationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10236,7 +10238,7 @@ pub fn list_syslog_configurations(c: Client, input: ListSyslogConfigurationsRequ
     let mut w = json.writer()
     js_ListSyslogConfigurationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10252,7 +10254,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     let mut w = json.writer()
     js_ListTagsForResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10268,7 +10270,7 @@ pub fn list_tags_log_group(c: Client, input: ListTagsLogGroupRequest) -> Result[
     let mut w = json.writer()
     js_ListTagsLogGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10284,7 +10286,7 @@ pub fn put_account_policy(c: Client, input: PutAccountPolicyRequest) -> Result[P
     let mut w = json.writer()
     js_PutAccountPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10300,7 +10302,7 @@ pub fn put_bearer_token_authentication(c: Client, input: PutBearerTokenAuthentic
     let mut w = json.writer()
     js_PutBearerTokenAuthenticationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10313,7 +10315,7 @@ pub fn put_data_protection_policy(c: Client, input: PutDataProtectionPolicyReque
     let mut w = json.writer()
     js_PutDataProtectionPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10329,7 +10331,7 @@ pub fn put_delivery_destination(c: Client, input: PutDeliveryDestinationRequest)
     let mut w = json.writer()
     js_PutDeliveryDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10345,7 +10347,7 @@ pub fn put_delivery_destination_policy(c: Client, input: PutDeliveryDestinationP
     let mut w = json.writer()
     js_PutDeliveryDestinationPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10361,7 +10363,7 @@ pub fn put_delivery_source(c: Client, input: PutDeliverySourceRequest) -> Result
     let mut w = json.writer()
     js_PutDeliverySourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10377,7 +10379,7 @@ pub fn put_destination(c: Client, input: PutDestinationRequest) -> Result[PutDes
     let mut w = json.writer()
     js_PutDestinationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10393,7 +10395,7 @@ pub fn put_destination_policy(c: Client, input: PutDestinationPolicyRequest) -> 
     let mut w = json.writer()
     js_PutDestinationPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10406,7 +10408,7 @@ pub fn put_index_policy(c: Client, input: PutIndexPolicyRequest) -> Result[PutIn
     let mut w = json.writer()
     js_PutIndexPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10422,7 +10424,7 @@ pub fn put_integration(c: Client, input: PutIntegrationRequest) -> Result[PutInt
     let mut w = json.writer()
     js_PutIntegrationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10438,7 +10440,7 @@ pub fn put_log_events(c: Client, input: PutLogEventsRequest) -> Result[PutLogEve
     let mut w = json.writer()
     js_PutLogEventsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10454,7 +10456,7 @@ pub fn put_log_group_deletion_protection(c: Client, input: PutLogGroupDeletionPr
     let mut w = json.writer()
     js_PutLogGroupDeletionProtectionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10467,7 +10469,7 @@ pub fn put_metric_filter(c: Client, input: PutMetricFilterRequest) -> Result[(),
     let mut w = json.writer()
     js_PutMetricFilterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10482,7 +10484,7 @@ pub fn put_query_definition(c: Client, input: PutQueryDefinitionRequest) -> Resu
     let mut w = json.writer()
     js_PutQueryDefinitionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10498,7 +10500,7 @@ pub fn put_resource_policy(c: Client, input: PutResourcePolicyRequest) -> Result
     let mut w = json.writer()
     js_PutResourcePolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10514,7 +10516,7 @@ pub fn put_retention_policy(c: Client, input: PutRetentionPolicyRequest) -> Resu
     let mut w = json.writer()
     js_PutRetentionPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10527,7 +10529,7 @@ pub fn put_storage_tier_policy(c: Client, input: PutStorageTierPolicyRequest) ->
     let mut w = json.writer()
     js_PutStorageTierPolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10543,7 +10545,7 @@ pub fn put_subscription_filter(c: Client, input: PutSubscriptionFilterRequest) -
     let mut w = json.writer()
     js_PutSubscriptionFilterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10556,7 +10558,7 @@ pub fn put_syslog_configuration(c: Client, input: PutSyslogConfigurationRequest)
     let mut w = json.writer()
     js_PutSyslogConfigurationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10569,7 +10571,7 @@ pub fn put_transformer(c: Client, input: PutTransformerRequest) -> Result[(), cl
     let mut w = json.writer()
     js_PutTransformerRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10582,7 +10584,7 @@ pub fn start_query(c: Client, input: StartQueryRequest) -> Result[StartQueryResp
     let mut w = json.writer()
     js_StartQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10598,7 +10600,7 @@ pub fn stop_query(c: Client, input: StopQueryRequest) -> Result[StopQueryRespons
     let mut w = json.writer()
     js_StopQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10614,7 +10616,7 @@ pub fn tag_log_group(c: Client, input: TagLogGroupRequest) -> Result[(), client.
     let mut w = json.writer()
     js_TagLogGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10627,7 +10629,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_TagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10640,7 +10642,7 @@ pub fn test_metric_filter(c: Client, input: TestMetricFilterRequest) -> Result[T
     let mut w = json.writer()
     js_TestMetricFilterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10656,7 +10658,7 @@ pub fn test_transformer(c: Client, input: TestTransformerRequest) -> Result[Test
     let mut w = json.writer()
     js_TestTransformerRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10672,7 +10674,7 @@ pub fn untag_log_group(c: Client, input: UntagLogGroupRequest) -> Result[(), cli
     let mut w = json.writer()
     js_UntagLogGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10685,7 +10687,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[(), clie
     let mut w = json.writer()
     js_UntagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10698,7 +10700,7 @@ pub fn update_anomaly(c: Client, input: UpdateAnomalyRequest) -> Result[(), clie
     let mut w = json.writer()
     js_UpdateAnomalyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10711,7 +10713,7 @@ pub fn update_delivery_configuration(c: Client, input: UpdateDeliveryConfigurati
     let mut w = json.writer()
     js_UpdateDeliveryConfigurationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10727,7 +10729,7 @@ pub fn update_log_anomaly_detector(c: Client, input: UpdateLogAnomalyDetectorReq
     let mut w = json.writer()
     js_UpdateLogAnomalyDetectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -10740,7 +10742,7 @@ pub fn update_lookup_table(c: Client, input: UpdateLookupTableRequest) -> Result
     let mut w = json.writer()
     js_UpdateLookupTableRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -10756,7 +10758,7 @@ pub fn update_scheduled_query(c: Client, input: UpdateScheduledQueryRequest) -> 
     let mut w = json.writer()
     js_UpdateScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

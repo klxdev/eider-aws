@@ -5,7 +5,7 @@ import std.bytes
 import std.io
 import std.time
 import aws.sigv4
-import aws.xml
+import smithy.xml
 import aws.client
 import aws.dynamodb
 import aws.lambda_runtime
@@ -14,11 +14,11 @@ import aws.lambda_runtime
 fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.Error] uses net, io, clock, threads, fs {
     let cfg = match client.load() {
         Ok(c) => c
-        Err(m) => return Err(client.Invalid(m))
+        Err(m) => return Err(client.invalid(m))
     }
     let db = match dynamodb.new(cfg) {
         Ok(d) => d
-        Err(m) => return Err(client.Invalid(m))
+        Err(m) => return Err(client.invalid(m))
     }
     let mut p = dynamodb.new_put_item_input(table.copy())
     p.item.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))

@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A SSM client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("SSM"), String.from("ssm"), client.AwsJson1_1, String.from("2014-11-06"), rules, String.from("AmazonSSM"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("SSM"), String.from("ssm"), client.AwsJson1_1, String.from("2014-11-06"), rules, String.from("AmazonSSM"), false)))
 }
 
 /// Metadata that you assign to your Amazon Web Services resources.
@@ -14390,7 +14392,7 @@ pub fn add_tags_to_resource(c: Client, input: AddTagsToResourceRequest) -> Resul
     let mut w = json.writer()
     js_AddTagsToResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14406,7 +14408,7 @@ pub fn associate_ops_item_related_item(c: Client, input: AssociateOpsItemRelated
     let mut w = json.writer()
     js_AssociateOpsItemRelatedItemRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14422,7 +14424,7 @@ pub fn cancel_command(c: Client, input: CancelCommandRequest) -> Result[CancelCo
     let mut w = json.writer()
     js_CancelCommandRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14438,7 +14440,7 @@ pub fn cancel_maintenance_window_execution(c: Client, input: CancelMaintenanceWi
     let mut w = json.writer()
     js_CancelMaintenanceWindowExecutionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14454,7 +14456,7 @@ pub fn create_activation(c: Client, input: CreateActivationRequest) -> Result[Cr
     let mut w = json.writer()
     js_CreateActivationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14470,7 +14472,7 @@ pub fn create_association(c: Client, input: CreateAssociationRequest) -> Result[
     let mut w = json.writer()
     js_CreateAssociationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14486,7 +14488,7 @@ pub fn create_association_batch(c: Client, input: CreateAssociationBatchRequest)
     let mut w = json.writer()
     js_CreateAssociationBatchRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14502,7 +14504,7 @@ pub fn create_cloud_connector(c: Client, input: CreateCloudConnectorRequest) -> 
     let mut w = json.writer()
     js_CreateCloudConnectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14518,7 +14520,7 @@ pub fn create_document(c: Client, input: CreateDocumentRequest) -> Result[Create
     let mut w = json.writer()
     js_CreateDocumentRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14536,7 +14538,7 @@ pub fn create_maintenance_window(c: Client, input: CreateMaintenanceWindowReques
     let mut w = json.writer()
     js_CreateMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14552,7 +14554,7 @@ pub fn create_ops_item(c: Client, input: CreateOpsItemRequest) -> Result[CreateO
     let mut w = json.writer()
     js_CreateOpsItemRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14568,7 +14570,7 @@ pub fn create_ops_metadata(c: Client, input: CreateOpsMetadataRequest) -> Result
     let mut w = json.writer()
     js_CreateOpsMetadataRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14586,7 +14588,7 @@ pub fn create_patch_baseline(c: Client, input: CreatePatchBaselineRequest) -> Re
     let mut w = json.writer()
     js_CreatePatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14602,7 +14604,7 @@ pub fn create_resource_data_sync(c: Client, input: CreateResourceDataSyncRequest
     let mut w = json.writer()
     js_CreateResourceDataSyncRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14618,7 +14620,7 @@ pub fn delete_activation(c: Client, input: DeleteActivationRequest) -> Result[De
     let mut w = json.writer()
     js_DeleteActivationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14634,7 +14636,7 @@ pub fn delete_association(c: Client, input: DeleteAssociationRequest) -> Result[
     let mut w = json.writer()
     js_DeleteAssociationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14650,7 +14652,7 @@ pub fn delete_cloud_connector(c: Client, input: DeleteCloudConnectorRequest) -> 
     let mut w = json.writer()
     js_DeleteCloudConnectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14666,7 +14668,7 @@ pub fn delete_document(c: Client, input: DeleteDocumentRequest) -> Result[Delete
     let mut w = json.writer()
     js_DeleteDocumentRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14684,7 +14686,7 @@ pub fn delete_inventory(c: Client, input: DeleteInventoryRequest) -> Result[Dele
     let mut w = json.writer()
     js_DeleteInventoryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14700,7 +14702,7 @@ pub fn delete_maintenance_window(c: Client, input: DeleteMaintenanceWindowReques
     let mut w = json.writer()
     js_DeleteMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14716,7 +14718,7 @@ pub fn delete_ops_item(c: Client, input: DeleteOpsItemRequest) -> Result[DeleteO
     let mut w = json.writer()
     js_DeleteOpsItemRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14732,7 +14734,7 @@ pub fn delete_ops_metadata(c: Client, input: DeleteOpsMetadataRequest) -> Result
     let mut w = json.writer()
     js_DeleteOpsMetadataRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14748,7 +14750,7 @@ pub fn delete_parameter(c: Client, input: DeleteParameterRequest) -> Result[Dele
     let mut w = json.writer()
     js_DeleteParameterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14764,7 +14766,7 @@ pub fn delete_parameters(c: Client, input: DeleteParametersRequest) -> Result[De
     let mut w = json.writer()
     js_DeleteParametersRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14780,7 +14782,7 @@ pub fn delete_patch_baseline(c: Client, input: DeletePatchBaselineRequest) -> Re
     let mut w = json.writer()
     js_DeletePatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14796,7 +14798,7 @@ pub fn delete_resource_data_sync(c: Client, input: DeleteResourceDataSyncRequest
     let mut w = json.writer()
     js_DeleteResourceDataSyncRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14812,7 +14814,7 @@ pub fn delete_resource_policy(c: Client, input: DeleteResourcePolicyRequest) -> 
     let mut w = json.writer()
     js_DeleteResourcePolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14828,7 +14830,7 @@ pub fn deregister_default_host_management_configuration(c: Client, input: Deregi
     let mut w = json.writer()
     js_DeregisterDefaultHostManagementConfigurationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14844,7 +14846,7 @@ pub fn deregister_managed_instance(c: Client, input: DeregisterManagedInstanceRe
     let mut w = json.writer()
     js_DeregisterManagedInstanceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14860,7 +14862,7 @@ pub fn deregister_patch_baseline_for_patch_group(c: Client, input: DeregisterPat
     let mut w = json.writer()
     js_DeregisterPatchBaselineForPatchGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14876,7 +14878,7 @@ pub fn deregister_target_from_maintenance_window(c: Client, input: DeregisterTar
     let mut w = json.writer()
     js_DeregisterTargetFromMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14892,7 +14894,7 @@ pub fn deregister_task_from_maintenance_window(c: Client, input: DeregisterTaskF
     let mut w = json.writer()
     js_DeregisterTaskFromMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14908,7 +14910,7 @@ pub fn describe_activations(c: Client, input: DescribeActivationsRequest) -> Res
     let mut w = json.writer()
     js_DescribeActivationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14947,7 +14949,7 @@ pub fn describe_association(c: Client, input: DescribeAssociationRequest) -> Res
     let mut w = json.writer()
     js_DescribeAssociationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -14963,7 +14965,7 @@ pub fn describe_association_execution_targets(c: Client, input: DescribeAssociat
     let mut w = json.writer()
     js_DescribeAssociationExecutionTargetsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15002,7 +15004,7 @@ pub fn describe_association_executions(c: Client, input: DescribeAssociationExec
     let mut w = json.writer()
     js_DescribeAssociationExecutionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15041,7 +15043,7 @@ pub fn describe_automation_executions(c: Client, input: DescribeAutomationExecut
     let mut w = json.writer()
     js_DescribeAutomationExecutionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15080,7 +15082,7 @@ pub fn describe_automation_step_executions(c: Client, input: DescribeAutomationS
     let mut w = json.writer()
     js_DescribeAutomationStepExecutionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15119,7 +15121,7 @@ pub fn describe_available_patches(c: Client, input: DescribeAvailablePatchesRequ
     let mut w = json.writer()
     js_DescribeAvailablePatchesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15158,7 +15160,7 @@ pub fn describe_document(c: Client, input: DescribeDocumentRequest) -> Result[De
     let mut w = json.writer()
     js_DescribeDocumentRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15174,7 +15176,7 @@ pub fn describe_document_permission(c: Client, input: DescribeDocumentPermission
     let mut w = json.writer()
     js_DescribeDocumentPermissionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15190,7 +15192,7 @@ pub fn describe_effective_instance_associations(c: Client, input: DescribeEffect
     let mut w = json.writer()
     js_DescribeEffectiveInstanceAssociationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15229,7 +15231,7 @@ pub fn describe_effective_patches_for_patch_baseline(c: Client, input: DescribeE
     let mut w = json.writer()
     js_DescribeEffectivePatchesForPatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15268,7 +15270,7 @@ pub fn describe_instance_associations_status(c: Client, input: DescribeInstanceA
     let mut w = json.writer()
     js_DescribeInstanceAssociationsStatusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15307,7 +15309,7 @@ pub fn describe_instance_information(c: Client, input: DescribeInstanceInformati
     let mut w = json.writer()
     js_DescribeInstanceInformationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15346,7 +15348,7 @@ pub fn describe_instance_patch_states(c: Client, input: DescribeInstancePatchSta
     let mut w = json.writer()
     js_DescribeInstancePatchStatesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15385,7 +15387,7 @@ pub fn describe_instance_patch_states_for_patch_group(c: Client, input: Describe
     let mut w = json.writer()
     js_DescribeInstancePatchStatesForPatchGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15424,7 +15426,7 @@ pub fn describe_instance_patches(c: Client, input: DescribeInstancePatchesReques
     let mut w = json.writer()
     js_DescribeInstancePatchesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15463,7 +15465,7 @@ pub fn describe_instance_properties(c: Client, input: DescribeInstanceProperties
     let mut w = json.writer()
     js_DescribeInstancePropertiesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15502,7 +15504,7 @@ pub fn describe_inventory_deletions(c: Client, input: DescribeInventoryDeletions
     let mut w = json.writer()
     js_DescribeInventoryDeletionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15541,7 +15543,7 @@ pub fn describe_maintenance_window_execution_task_invocations(c: Client, input: 
     let mut w = json.writer()
     js_DescribeMaintenanceWindowExecutionTaskInvocationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15580,7 +15582,7 @@ pub fn describe_maintenance_window_execution_tasks(c: Client, input: DescribeMai
     let mut w = json.writer()
     js_DescribeMaintenanceWindowExecutionTasksRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15619,7 +15621,7 @@ pub fn describe_maintenance_window_executions(c: Client, input: DescribeMaintena
     let mut w = json.writer()
     js_DescribeMaintenanceWindowExecutionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15658,7 +15660,7 @@ pub fn describe_maintenance_window_schedule(c: Client, input: DescribeMaintenanc
     let mut w = json.writer()
     js_DescribeMaintenanceWindowScheduleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15697,7 +15699,7 @@ pub fn describe_maintenance_window_targets(c: Client, input: DescribeMaintenance
     let mut w = json.writer()
     js_DescribeMaintenanceWindowTargetsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15736,7 +15738,7 @@ pub fn describe_maintenance_window_tasks(c: Client, input: DescribeMaintenanceWi
     let mut w = json.writer()
     js_DescribeMaintenanceWindowTasksRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15775,7 +15777,7 @@ pub fn describe_maintenance_windows(c: Client, input: DescribeMaintenanceWindows
     let mut w = json.writer()
     js_DescribeMaintenanceWindowsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15814,7 +15816,7 @@ pub fn describe_maintenance_windows_for_target(c: Client, input: DescribeMainten
     let mut w = json.writer()
     js_DescribeMaintenanceWindowsForTargetRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15853,7 +15855,7 @@ pub fn describe_ops_items(c: Client, input: DescribeOpsItemsRequest) -> Result[D
     let mut w = json.writer()
     js_DescribeOpsItemsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15892,7 +15894,7 @@ pub fn describe_parameters(c: Client, input: DescribeParametersRequest) -> Resul
     let mut w = json.writer()
     js_DescribeParametersRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15931,7 +15933,7 @@ pub fn describe_patch_baselines(c: Client, input: DescribePatchBaselinesRequest)
     let mut w = json.writer()
     js_DescribePatchBaselinesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15970,7 +15972,7 @@ pub fn describe_patch_group_state(c: Client, input: DescribePatchGroupStateReque
     let mut w = json.writer()
     js_DescribePatchGroupStateRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -15986,7 +15988,7 @@ pub fn describe_patch_groups(c: Client, input: DescribePatchGroupsRequest) -> Re
     let mut w = json.writer()
     js_DescribePatchGroupsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16025,7 +16027,7 @@ pub fn describe_patch_properties(c: Client, input: DescribePatchPropertiesReques
     let mut w = json.writer()
     js_DescribePatchPropertiesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16064,7 +16066,7 @@ pub fn describe_sessions(c: Client, input: DescribeSessionsRequest) -> Result[De
     let mut w = json.writer()
     js_DescribeSessionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16103,7 +16105,7 @@ pub fn disassociate_ops_item_related_item(c: Client, input: DisassociateOpsItemR
     let mut w = json.writer()
     js_DisassociateOpsItemRelatedItemRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16119,7 +16121,7 @@ pub fn get_access_token(c: Client, input: GetAccessTokenRequest) -> Result[GetAc
     let mut w = json.writer()
     js_GetAccessTokenRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16135,7 +16137,7 @@ pub fn get_automation_execution(c: Client, input: GetAutomationExecutionRequest)
     let mut w = json.writer()
     js_GetAutomationExecutionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16151,7 +16153,7 @@ pub fn get_calendar_state(c: Client, input: GetCalendarStateRequest) -> Result[G
     let mut w = json.writer()
     js_GetCalendarStateRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16167,7 +16169,7 @@ pub fn get_cloud_connector(c: Client, input: GetCloudConnectorRequest) -> Result
     let mut w = json.writer()
     js_GetCloudConnectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16183,7 +16185,7 @@ pub fn get_command_invocation(c: Client, input: GetCommandInvocationRequest) -> 
     let mut w = json.writer()
     js_GetCommandInvocationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16199,7 +16201,7 @@ pub fn get_connection_status(c: Client, input: GetConnectionStatusRequest) -> Re
     let mut w = json.writer()
     js_GetConnectionStatusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16215,7 +16217,7 @@ pub fn get_default_patch_baseline(c: Client, input: GetDefaultPatchBaselineReque
     let mut w = json.writer()
     js_GetDefaultPatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16231,7 +16233,7 @@ pub fn get_deployable_patch_snapshot_for_instance(c: Client, input: GetDeployabl
     let mut w = json.writer()
     js_GetDeployablePatchSnapshotForInstanceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16247,7 +16249,7 @@ pub fn get_document(c: Client, input: GetDocumentRequest) -> Result[GetDocumentR
     let mut w = json.writer()
     js_GetDocumentRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16263,7 +16265,7 @@ pub fn get_execution_preview(c: Client, input: GetExecutionPreviewRequest) -> Re
     let mut w = json.writer()
     js_GetExecutionPreviewRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16279,7 +16281,7 @@ pub fn get_inventory(c: Client, input: GetInventoryRequest) -> Result[GetInvento
     let mut w = json.writer()
     js_GetInventoryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16318,7 +16320,7 @@ pub fn get_inventory_schema(c: Client, input: GetInventorySchemaRequest) -> Resu
     let mut w = json.writer()
     js_GetInventorySchemaRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16357,7 +16359,7 @@ pub fn get_maintenance_window(c: Client, input: GetMaintenanceWindowRequest) -> 
     let mut w = json.writer()
     js_GetMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16373,7 +16375,7 @@ pub fn get_maintenance_window_execution(c: Client, input: GetMaintenanceWindowEx
     let mut w = json.writer()
     js_GetMaintenanceWindowExecutionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16389,7 +16391,7 @@ pub fn get_maintenance_window_execution_task(c: Client, input: GetMaintenanceWin
     let mut w = json.writer()
     js_GetMaintenanceWindowExecutionTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16405,7 +16407,7 @@ pub fn get_maintenance_window_execution_task_invocation(c: Client, input: GetMai
     let mut w = json.writer()
     js_GetMaintenanceWindowExecutionTaskInvocationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16421,7 +16423,7 @@ pub fn get_maintenance_window_task(c: Client, input: GetMaintenanceWindowTaskReq
     let mut w = json.writer()
     js_GetMaintenanceWindowTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16437,7 +16439,7 @@ pub fn get_ops_item(c: Client, input: GetOpsItemRequest) -> Result[GetOpsItemRes
     let mut w = json.writer()
     js_GetOpsItemRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16453,7 +16455,7 @@ pub fn get_ops_metadata(c: Client, input: GetOpsMetadataRequest) -> Result[GetOp
     let mut w = json.writer()
     js_GetOpsMetadataRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16469,7 +16471,7 @@ pub fn get_ops_summary(c: Client, input: GetOpsSummaryRequest) -> Result[GetOpsS
     let mut w = json.writer()
     js_GetOpsSummaryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16508,7 +16510,7 @@ pub fn get_parameter(c: Client, input: GetParameterRequest) -> Result[GetParamet
     let mut w = json.writer()
     js_GetParameterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16524,7 +16526,7 @@ pub fn get_parameter_history(c: Client, input: GetParameterHistoryRequest) -> Re
     let mut w = json.writer()
     js_GetParameterHistoryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16563,7 +16565,7 @@ pub fn get_parameters(c: Client, input: GetParametersRequest) -> Result[GetParam
     let mut w = json.writer()
     js_GetParametersRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16579,7 +16581,7 @@ pub fn get_parameters_by_path(c: Client, input: GetParametersByPathRequest) -> R
     let mut w = json.writer()
     js_GetParametersByPathRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16618,7 +16620,7 @@ pub fn get_patch_baseline(c: Client, input: GetPatchBaselineRequest) -> Result[G
     let mut w = json.writer()
     js_GetPatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16634,7 +16636,7 @@ pub fn get_patch_baseline_for_patch_group(c: Client, input: GetPatchBaselineForP
     let mut w = json.writer()
     js_GetPatchBaselineForPatchGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16650,7 +16652,7 @@ pub fn get_resource_policies(c: Client, input: GetResourcePoliciesRequest) -> Re
     let mut w = json.writer()
     js_GetResourcePoliciesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16689,7 +16691,7 @@ pub fn get_service_setting(c: Client, input: GetServiceSettingRequest) -> Result
     let mut w = json.writer()
     js_GetServiceSettingRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16705,7 +16707,7 @@ pub fn label_parameter_version(c: Client, input: LabelParameterVersionRequest) -
     let mut w = json.writer()
     js_LabelParameterVersionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16721,7 +16723,7 @@ pub fn list_association_versions(c: Client, input: ListAssociationVersionsReques
     let mut w = json.writer()
     js_ListAssociationVersionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16760,7 +16762,7 @@ pub fn list_associations(c: Client, input: ListAssociationsRequest) -> Result[Li
     let mut w = json.writer()
     js_ListAssociationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16799,7 +16801,7 @@ pub fn list_cloud_connectors(c: Client, input: ListCloudConnectorsRequest) -> Re
     let mut w = json.writer()
     js_ListCloudConnectorsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16838,7 +16840,7 @@ pub fn list_command_invocations(c: Client, input: ListCommandInvocationsRequest)
     let mut w = json.writer()
     js_ListCommandInvocationsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16877,7 +16879,7 @@ pub fn list_commands(c: Client, input: ListCommandsRequest) -> Result[ListComman
     let mut w = json.writer()
     js_ListCommandsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16916,7 +16918,7 @@ pub fn list_compliance_items(c: Client, input: ListComplianceItemsRequest) -> Re
     let mut w = json.writer()
     js_ListComplianceItemsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16955,7 +16957,7 @@ pub fn list_compliance_summaries(c: Client, input: ListComplianceSummariesReques
     let mut w = json.writer()
     js_ListComplianceSummariesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -16994,7 +16996,7 @@ pub fn list_document_metadata_history(c: Client, input: ListDocumentMetadataHist
     let mut w = json.writer()
     js_ListDocumentMetadataHistoryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17010,7 +17012,7 @@ pub fn list_document_versions(c: Client, input: ListDocumentVersionsRequest) -> 
     let mut w = json.writer()
     js_ListDocumentVersionsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17049,7 +17051,7 @@ pub fn list_documents(c: Client, input: ListDocumentsRequest) -> Result[ListDocu
     let mut w = json.writer()
     js_ListDocumentsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17088,7 +17090,7 @@ pub fn list_inventory_entries(c: Client, input: ListInventoryEntriesRequest) -> 
     let mut w = json.writer()
     js_ListInventoryEntriesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17104,7 +17106,7 @@ pub fn list_nodes(c: Client, input: ListNodesRequest) -> Result[ListNodesResult,
     let mut w = json.writer()
     js_ListNodesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17143,7 +17145,7 @@ pub fn list_nodes_summary(c: Client, input: ListNodesSummaryRequest) -> Result[L
     let mut w = json.writer()
     js_ListNodesSummaryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17182,7 +17184,7 @@ pub fn list_ops_item_events(c: Client, input: ListOpsItemEventsRequest) -> Resul
     let mut w = json.writer()
     js_ListOpsItemEventsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17221,7 +17223,7 @@ pub fn list_ops_item_related_items(c: Client, input: ListOpsItemRelatedItemsRequ
     let mut w = json.writer()
     js_ListOpsItemRelatedItemsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17260,7 +17262,7 @@ pub fn list_ops_metadata(c: Client, input: ListOpsMetadataRequest) -> Result[Lis
     let mut w = json.writer()
     js_ListOpsMetadataRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17299,7 +17301,7 @@ pub fn list_resource_compliance_summaries(c: Client, input: ListResourceComplian
     let mut w = json.writer()
     js_ListResourceComplianceSummariesRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17338,7 +17340,7 @@ pub fn list_resource_data_sync(c: Client, input: ListResourceDataSyncRequest) ->
     let mut w = json.writer()
     js_ListResourceDataSyncRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17377,7 +17379,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     let mut w = json.writer()
     js_ListTagsForResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17393,7 +17395,7 @@ pub fn modify_document_permission(c: Client, input: ModifyDocumentPermissionRequ
     let mut w = json.writer()
     js_ModifyDocumentPermissionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17409,7 +17411,7 @@ pub fn put_compliance_items(c: Client, input: PutComplianceItemsRequest) -> Resu
     let mut w = json.writer()
     js_PutComplianceItemsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17425,7 +17427,7 @@ pub fn put_inventory(c: Client, input: PutInventoryRequest) -> Result[PutInvento
     let mut w = json.writer()
     js_PutInventoryRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17441,7 +17443,7 @@ pub fn put_parameter(c: Client, input: PutParameterRequest) -> Result[PutParamet
     let mut w = json.writer()
     js_PutParameterRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17457,7 +17459,7 @@ pub fn put_resource_policy(c: Client, input: PutResourcePolicyRequest) -> Result
     let mut w = json.writer()
     js_PutResourcePolicyRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17473,7 +17475,7 @@ pub fn register_default_host_management_configuration(c: Client, input: Register
     let mut w = json.writer()
     js_RegisterDefaultHostManagementConfigurationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17489,7 +17491,7 @@ pub fn register_default_patch_baseline(c: Client, input: RegisterDefaultPatchBas
     let mut w = json.writer()
     js_RegisterDefaultPatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17505,7 +17507,7 @@ pub fn register_patch_baseline_for_patch_group(c: Client, input: RegisterPatchBa
     let mut w = json.writer()
     js_RegisterPatchBaselineForPatchGroupRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17523,7 +17525,7 @@ pub fn register_target_with_maintenance_window(c: Client, input: RegisterTargetW
     let mut w = json.writer()
     js_RegisterTargetWithMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17541,7 +17543,7 @@ pub fn register_task_with_maintenance_window(c: Client, input: RegisterTaskWithM
     let mut w = json.writer()
     js_RegisterTaskWithMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17557,7 +17559,7 @@ pub fn remove_tags_from_resource(c: Client, input: RemoveTagsFromResourceRequest
     let mut w = json.writer()
     js_RemoveTagsFromResourceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17573,7 +17575,7 @@ pub fn reset_service_setting(c: Client, input: ResetServiceSettingRequest) -> Re
     let mut w = json.writer()
     js_ResetServiceSettingRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17589,7 +17591,7 @@ pub fn resume_session(c: Client, input: ResumeSessionRequest) -> Result[ResumeSe
     let mut w = json.writer()
     js_ResumeSessionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17605,7 +17607,7 @@ pub fn send_automation_signal(c: Client, input: SendAutomationSignalRequest) -> 
     let mut w = json.writer()
     js_SendAutomationSignalRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17621,7 +17623,7 @@ pub fn send_command(c: Client, input: SendCommandRequest) -> Result[SendCommandR
     let mut w = json.writer()
     js_SendCommandRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17637,7 +17639,7 @@ pub fn start_access_request(c: Client, input: StartAccessRequestRequest) -> Resu
     let mut w = json.writer()
     js_StartAccessRequestRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17653,7 +17655,7 @@ pub fn start_associations_once(c: Client, input: StartAssociationsOnceRequest) -
     let mut w = json.writer()
     js_StartAssociationsOnceRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17669,7 +17671,7 @@ pub fn start_automation_execution(c: Client, input: StartAutomationExecutionRequ
     let mut w = json.writer()
     js_StartAutomationExecutionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17685,7 +17687,7 @@ pub fn start_change_request_execution(c: Client, input: StartChangeRequestExecut
     let mut w = json.writer()
     js_StartChangeRequestExecutionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17701,7 +17703,7 @@ pub fn start_execution_preview(c: Client, input: StartExecutionPreviewRequest) -
     let mut w = json.writer()
     js_StartExecutionPreviewRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17717,7 +17719,7 @@ pub fn start_session(c: Client, input: StartSessionRequest) -> Result[StartSessi
     let mut w = json.writer()
     js_StartSessionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17733,7 +17735,7 @@ pub fn stop_automation_execution(c: Client, input: StopAutomationExecutionReques
     let mut w = json.writer()
     js_StopAutomationExecutionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17749,7 +17751,7 @@ pub fn terminate_session(c: Client, input: TerminateSessionRequest) -> Result[Te
     let mut w = json.writer()
     js_TerminateSessionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17765,7 +17767,7 @@ pub fn unlabel_parameter_version(c: Client, input: UnlabelParameterVersionReques
     let mut w = json.writer()
     js_UnlabelParameterVersionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17781,7 +17783,7 @@ pub fn update_association(c: Client, input: UpdateAssociationRequest) -> Result[
     let mut w = json.writer()
     js_UpdateAssociationRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17797,7 +17799,7 @@ pub fn update_association_status(c: Client, input: UpdateAssociationStatusReques
     let mut w = json.writer()
     js_UpdateAssociationStatusRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17813,7 +17815,7 @@ pub fn update_cloud_connector(c: Client, input: UpdateCloudConnectorRequest) -> 
     let mut w = json.writer()
     js_UpdateCloudConnectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17829,7 +17831,7 @@ pub fn update_document(c: Client, input: UpdateDocumentRequest) -> Result[Update
     let mut w = json.writer()
     js_UpdateDocumentRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17845,7 +17847,7 @@ pub fn update_document_default_version(c: Client, input: UpdateDocumentDefaultVe
     let mut w = json.writer()
     js_UpdateDocumentDefaultVersionRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17861,7 +17863,7 @@ pub fn update_document_metadata(c: Client, input: UpdateDocumentMetadataRequest)
     let mut w = json.writer()
     js_UpdateDocumentMetadataRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17877,7 +17879,7 @@ pub fn update_maintenance_window(c: Client, input: UpdateMaintenanceWindowReques
     let mut w = json.writer()
     js_UpdateMaintenanceWindowRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17893,7 +17895,7 @@ pub fn update_maintenance_window_target(c: Client, input: UpdateMaintenanceWindo
     let mut w = json.writer()
     js_UpdateMaintenanceWindowTargetRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17909,7 +17911,7 @@ pub fn update_maintenance_window_task(c: Client, input: UpdateMaintenanceWindowT
     let mut w = json.writer()
     js_UpdateMaintenanceWindowTaskRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17925,7 +17927,7 @@ pub fn update_managed_instance_role(c: Client, input: UpdateManagedInstanceRoleR
     let mut w = json.writer()
     js_UpdateManagedInstanceRoleRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17941,7 +17943,7 @@ pub fn update_ops_item(c: Client, input: UpdateOpsItemRequest) -> Result[UpdateO
     let mut w = json.writer()
     js_UpdateOpsItemRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17957,7 +17959,7 @@ pub fn update_ops_metadata(c: Client, input: UpdateOpsMetadataRequest) -> Result
     let mut w = json.writer()
     js_UpdateOpsMetadataRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17973,7 +17975,7 @@ pub fn update_patch_baseline(c: Client, input: UpdatePatchBaselineRequest) -> Re
     let mut w = json.writer()
     js_UpdatePatchBaselineRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -17989,7 +17991,7 @@ pub fn update_resource_data_sync(c: Client, input: UpdateResourceDataSyncRequest
     let mut w = json.writer()
     js_UpdateResourceDataSyncRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -18005,7 +18007,7 @@ pub fn update_service_setting(c: Client, input: UpdateServiceSettingRequest) -> 
     let mut w = json.writer()
     js_UpdateServiceSettingRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -18021,7 +18023,7 @@ pub fn validate_cloud_connector(c: Client, input: ValidateCloudConnectorRequest)
     let mut w = json.writer()
     js_ValidateCloudConnectorRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

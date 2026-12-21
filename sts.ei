@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A STS client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("STS"), String.from("sts"), client.AwsQuery, String.from("2011-06-15"), rules, String.from("AWSSecurityTokenServiceV20110615"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("STS"), String.from("sts"), client.AwsQuery, String.from("2011-06-15"), rules, String.from("AWSSecurityTokenServiceV20110615"), false)))
 }
 
 /// A reference to the IAM managed policy that is passed as a session policy for a role session or a federated user session.
@@ -961,7 +963,7 @@ pub fn assume_role(c: Client, input: AssumeRoleRequest) -> Result[AssumeRoleResp
     qs_AssumeRoleRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -981,7 +983,7 @@ pub fn assume_role_with_saml(c: Client, input: AssumeRoleWithSAMLRequest) -> Res
     qs_AssumeRoleWithSAMLRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1001,7 +1003,7 @@ pub fn assume_role_with_web_identity(c: Client, input: AssumeRoleWithWebIdentity
     qs_AssumeRoleWithWebIdentityRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1021,7 +1023,7 @@ pub fn assume_root(c: Client, input: AssumeRootRequest) -> Result[AssumeRootResp
     qs_AssumeRootRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1041,7 +1043,7 @@ pub fn decode_authorization_message(c: Client, input: DecodeAuthorizationMessage
     qs_DecodeAuthorizationMessageRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1061,7 +1063,7 @@ pub fn get_access_key_info(c: Client, input: GetAccessKeyInfoRequest) -> Result[
     qs_GetAccessKeyInfoRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1081,7 +1083,7 @@ pub fn get_caller_identity(c: Client, input: GetCallerIdentityRequest) -> Result
     qs_GetCallerIdentityRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1101,7 +1103,7 @@ pub fn get_certificate(c: Client, input: GetCertificateRequest) -> Result[GetCer
     qs_GetCertificateRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1121,7 +1123,7 @@ pub fn get_delegated_access_token(c: Client, input: GetDelegatedAccessTokenReque
     qs_GetDelegatedAccessTokenRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1141,7 +1143,7 @@ pub fn get_federation_token(c: Client, input: GetFederationTokenRequest) -> Resu
     qs_GetFederationTokenRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1161,7 +1163,7 @@ pub fn get_scoped_credentials(c: Client, input: GetScopedCredentialsRequest) -> 
     qs_GetScopedCredentialsRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1181,7 +1183,7 @@ pub fn get_session_token(c: Client, input: GetSessionTokenRequest) -> Result[Get
     qs_GetSessionTokenRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1201,7 +1203,7 @@ pub fn get_trust_bundles(c: Client, input: GetTrustBundlesRequest) -> Result[Get
     qs_GetTrustBundlesRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1221,7 +1223,7 @@ pub fn get_web_identity_token(c: Client, input: GetWebIdentityTokenRequest) -> R
     qs_GetWebIdentityTokenRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1241,7 +1243,7 @@ pub fn issue_workload_identity_context(c: Client, input: IssueWorkloadIdentityCo
     qs_IssueWorkloadIdentityContextRequest(inout f, String.from(""), input)
     req.header("Content-Type", sys.lit("application/x-www-form-urlencoded; charset=utf-8"))
     req.body = codec.form_body(f)
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

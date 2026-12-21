@@ -11,7 +11,7 @@ Each module has, for its service:
   enums are String, timestamps time.Timestamp, blobs List[u8], documents JSON text;
 - `Client` and `new(cfg)`, and a function per operation that serializes the input as the
   service's protocol says (awsJson1_0, awsJson1_1, awsQuery, restJson1, restXml), calls
-  `client.invoke` and reads the output;
+  `runtime.invoke` (aws.client) and reads the output;
 - `<op>_pages` for paginated operations: every page, following the output token.
 Event-stream operations are left out.
 """
@@ -1400,7 +1400,7 @@ class Gen:
                         self.w("    }")
                     else:
                         self.w("    req.param(%s, %s)" % (ei_str(cp["name"]), wrap % fld))
-            self.w("    let resp = client.invoke(c.cfg, c.svc, req)?")
+            self.w("    let resp = runtime.invoke(c.cfg, c.svc, req)?")
             if not out:
                 self.w("    let _unused = resp.status")
                 self.w("    Ok(())")
@@ -1655,18 +1655,20 @@ class Gen:
         self.w("import std.time")
         self.w("import http")
         self.w("import json")
-        self.w("import aws.client")
-        self.w("import aws.codec")
-        self.w("import aws.endpoints")
-        self.w("import aws.xml")
+        self.w("import smithy.client")
+        self.w("import smithy.codec")
+        self.w("import smithy.rules as endpoints")
+        self.w("import smithy.xml")
+        self.w("import aws.client as runtime")
+        self.w("import aws.partitions")
         self.w()
         self.w("/// A %s client: the shared configuration and the service's endpoint rules." % self.sdk_id)
-        self.w("pub type Client = { cfg: client.Config, svc: client.Service }")
+        self.w("pub type Client = { cfg: runtime.Config, svc: runtime.Service }")
         self.w()
         self.w("/// A client with the settings in `cfg`.")
-        self.w("pub fn new(cfg: client.Config) -> Result[Client, String] {")
-        self.w("    let rules = endpoints.ruleset(sys.lit(RULES))?")
-        self.w("    Ok(Client(cfg, client.Service(String.from(%s), String.from(%s), client.%s, String.from(%s), rules, String.from(%s), %s)))" % (
+        self.w("pub fn new(cfg: runtime.Config) -> Result[Client, String] {")
+        self.w("    let rules = partitions.ruleset(sys.lit(RULES))?")
+        self.w("    Ok(Client(cfg, runtime.Service(String.from(%s), String.from(%s), client.%s, String.from(%s), rules, String.from(%s), %s)))" % (
             ei_str(self.sdk_id), ei_str(self.signing), self.proto, ei_str(self.version), ei_str(local(self.svc_id)), "true" if self.s3 else "false"))
         self.w("}")
         self.w()

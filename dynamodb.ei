@@ -7,18 +7,20 @@ import std.bytes
 import std.time
 import http
 import json
-import aws.client
-import aws.codec
-import aws.endpoints
-import aws.xml
+import smithy.client
+import smithy.codec
+import smithy.rules as endpoints
+import smithy.xml
+import aws.client as runtime
+import aws.partitions
 
 /// A DynamoDB client: the shared configuration and the service's endpoint rules.
-pub type Client = { cfg: client.Config, svc: client.Service }
+pub type Client = { cfg: runtime.Config, svc: runtime.Service }
 
 /// A client with the settings in `cfg`.
-pub fn new(cfg: client.Config) -> Result[Client, String] {
-    let rules = endpoints.ruleset(sys.lit(RULES))?
-    Ok(Client(cfg, client.Service(String.from("DynamoDB"), String.from("dynamodb"), client.AwsJson1_0, String.from("2012-08-10"), rules, String.from("DynamoDB_20120810"), false)))
+pub fn new(cfg: runtime.Config) -> Result[Client, String] {
+    let rules = partitions.ruleset(sys.lit(RULES))?
+    Ok(Client(cfg, runtime.Service(String.from("DynamoDB"), String.from("dynamodb"), client.AwsJson1_0, String.from("2012-08-10"), rules, String.from("DynamoDB_20120810"), false)))
 }
 
 /// Represents the data for an attribute.
@@ -7435,7 +7437,7 @@ pub fn batch_execute_statement(c: Client, input: BatchExecuteStatementInput) -> 
     let mut w = json.writer()
     js_BatchExecuteStatementInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7451,7 +7453,7 @@ pub fn batch_get_item(c: Client, input: BatchGetItemInput) -> Result[BatchGetIte
     let mut w = json.writer()
     js_BatchGetItemInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7467,7 +7469,7 @@ pub fn batch_write_item(c: Client, input: BatchWriteItemInput) -> Result[BatchWr
     let mut w = json.writer()
     js_BatchWriteItemInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7484,7 +7486,7 @@ pub fn cancel_bulk_operation(c: Client, input: CancelBulkOperationInput) -> Resu
     js_CancelBulkOperationInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.bulk_operation_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7501,7 +7503,7 @@ pub fn create_backup(c: Client, input: CreateBackupInput) -> Result[CreateBackup
     js_CreateBackupInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7518,7 +7520,7 @@ pub fn create_global_table(c: Client, input: CreateGlobalTableInput) -> Result[C
     js_CreateGlobalTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.global_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7535,7 +7537,7 @@ pub fn create_table(c: Client, input: CreateTableInput) -> Result[CreateTableOut
     js_CreateTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7552,7 +7554,7 @@ pub fn delete_backup(c: Client, input: DeleteBackupInput) -> Result[DeleteBackup
     js_DeleteBackupInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.backup_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7569,7 +7571,7 @@ pub fn delete_item(c: Client, input: DeleteItemInput) -> Result[DeleteItemOutput
     js_DeleteItemInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7586,7 +7588,7 @@ pub fn delete_resource_policy(c: Client, input: DeleteResourcePolicyInput) -> Re
     js_DeleteResourcePolicyInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7603,7 +7605,7 @@ pub fn delete_table(c: Client, input: DeleteTableInput) -> Result[DeleteTableOut
     js_DeleteTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7620,7 +7622,7 @@ pub fn describe_backup(c: Client, input: DescribeBackupInput) -> Result[Describe
     js_DescribeBackupInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.backup_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7637,7 +7639,7 @@ pub fn describe_bulk_operation(c: Client, input: DescribeBulkOperationInput) -> 
     js_DescribeBulkOperationInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.bulk_operation_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7654,7 +7656,7 @@ pub fn describe_continuous_backups(c: Client, input: DescribeContinuousBackupsIn
     js_DescribeContinuousBackupsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7671,7 +7673,7 @@ pub fn describe_contributor_insights(c: Client, input: DescribeContributorInsigh
     js_DescribeContributorInsightsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7687,7 +7689,7 @@ pub fn describe_endpoints(c: Client, input: DescribeEndpointsRequest) -> Result[
     let mut w = json.writer()
     js_DescribeEndpointsRequest(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7704,7 +7706,7 @@ pub fn describe_export(c: Client, input: DescribeExportInput) -> Result[Describe
     js_DescribeExportInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.export_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7721,7 +7723,7 @@ pub fn describe_global_table(c: Client, input: DescribeGlobalTableInput) -> Resu
     js_DescribeGlobalTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.global_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7738,7 +7740,7 @@ pub fn describe_global_table_settings(c: Client, input: DescribeGlobalTableSetti
     js_DescribeGlobalTableSettingsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.global_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7755,7 +7757,7 @@ pub fn describe_import(c: Client, input: DescribeImportInput) -> Result[Describe
     js_DescribeImportInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.import_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7772,7 +7774,7 @@ pub fn describe_kinesis_streaming_destination(c: Client, input: DescribeKinesisS
     js_DescribeKinesisStreamingDestinationInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7788,7 +7790,7 @@ pub fn describe_limits(c: Client, input: DescribeLimitsInput) -> Result[Describe
     let mut w = json.writer()
     js_DescribeLimitsInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7805,7 +7807,7 @@ pub fn describe_table(c: Client, input: DescribeTableInput) -> Result[DescribeTa
     js_DescribeTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7822,7 +7824,7 @@ pub fn describe_table_replica_auto_scaling(c: Client, input: DescribeTableReplic
     js_DescribeTableReplicaAutoScalingInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7839,7 +7841,7 @@ pub fn describe_time_to_live(c: Client, input: DescribeTimeToLiveInput) -> Resul
     js_DescribeTimeToLiveInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7856,7 +7858,7 @@ pub fn disable_kinesis_streaming_destination(c: Client, input: KinesisStreamingD
     js_KinesisStreamingDestinationInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7873,7 +7875,7 @@ pub fn enable_kinesis_streaming_destination(c: Client, input: KinesisStreamingDe
     js_KinesisStreamingDestinationInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7889,7 +7891,7 @@ pub fn execute_statement(c: Client, input: ExecuteStatementInput) -> Result[Exec
     let mut w = json.writer()
     js_ExecuteStatementInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7907,7 +7909,7 @@ pub fn execute_transaction(c: Client, input: ExecuteTransactionInput) -> Result[
     let mut w = json.writer()
     js_ExecuteTransactionInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7926,7 +7928,7 @@ pub fn export_table_to_point_in_time(c: Client, input: ExportTableToPointInTimeI
     js_ExportTableToPointInTimeInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7943,7 +7945,7 @@ pub fn get_item(c: Client, input: GetItemInput) -> Result[GetItemOutput, client.
     js_GetItemInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7960,7 +7962,7 @@ pub fn get_resource_policy(c: Client, input: GetResourcePolicyInput) -> Result[G
     js_GetResourcePolicyInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7978,7 +7980,7 @@ pub fn import_table(c: Client, input: ImportTableInput) -> Result[ImportTableOut
     let mut w = json.writer()
     js_ImportTableInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -7998,7 +8000,7 @@ pub fn list_backups(c: Client, input: ListBackupsInput) -> Result[ListBackupsOut
         Some(x) => req.param("ResourceArn", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8014,7 +8016,7 @@ pub fn list_bulk_operations(c: Client, input: ListBulkOperationsInput) -> Result
     let mut w = json.writer()
     js_ListBulkOperationsInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8057,7 +8059,7 @@ pub fn list_contributor_insights(c: Client, input: ListContributorInsightsInput)
         Some(x) => req.param("ResourceArn", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8100,7 +8102,7 @@ pub fn list_exports(c: Client, input: ListExportsInput) -> Result[ListExportsOut
         Some(x) => req.param("ResourceArn", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8139,7 +8141,7 @@ pub fn list_global_tables(c: Client, input: ListGlobalTablesInput) -> Result[Lis
     let mut w = json.writer()
     js_ListGlobalTablesInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8159,7 +8161,7 @@ pub fn list_imports(c: Client, input: ListImportsInput) -> Result[ListImportsOut
         Some(x) => req.param("ResourceArn", endpoints.Str(x.copy()))
         None => {}
     }
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8198,7 +8200,7 @@ pub fn list_tables(c: Client, input: ListTablesInput) -> Result[ListTablesOutput
     let mut w = json.writer()
     js_ListTablesInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8238,7 +8240,7 @@ pub fn list_tags_of_resource(c: Client, input: ListTagsOfResourceInput) -> Resul
     js_ListTagsOfResourceInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8255,7 +8257,7 @@ pub fn put_item(c: Client, input: PutItemInput) -> Result[PutItemOutput, client.
     js_PutItemInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8272,7 +8274,7 @@ pub fn put_resource_policy(c: Client, input: PutResourcePolicyInput) -> Result[P
     js_PutResourcePolicyInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8289,7 +8291,7 @@ pub fn query(c: Client, input: QueryInput) -> Result[QueryOutput, client.Error] 
     js_QueryInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8320,7 +8322,7 @@ pub fn restore_table_from_backup(c: Client, input: RestoreTableFromBackupInput) 
     js_RestoreTableFromBackupInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.target_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8337,7 +8339,7 @@ pub fn restore_table_to_point_in_time(c: Client, input: RestoreTableToPointInTim
     js_RestoreTableToPointInTimeInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.target_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8354,7 +8356,7 @@ pub fn scan(c: Client, input: ScanInput) -> Result[ScanOutput, client.Error] use
     js_ScanInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8386,7 +8388,7 @@ pub fn search_vectors(c: Client, input: SearchVectorsInput) -> Result[SearchVect
     req.body = w.out
     req.param("IsSearchOperation", endpoints.Bool(true))
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8405,7 +8407,7 @@ pub fn start_bulk_put_items(c: Client, input: StartBulkPutItemsInput) -> Result[
     js_StartBulkPutItemsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8422,7 +8424,7 @@ pub fn tag_resource(c: Client, input: TagResourceInput) -> Result[(), client.Err
     js_TagResourceInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8435,7 +8437,7 @@ pub fn transact_get_items(c: Client, input: TransactGetItemsInput) -> Result[Tra
     let mut w = json.writer()
     js_TransactGetItemsInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8453,7 +8455,7 @@ pub fn transact_write_items(c: Client, input: TransactWriteItemsInput) -> Result
     let mut w = json.writer()
     js_TransactWriteItemsInput(inout w, input)
     req.body = w.out
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8470,7 +8472,7 @@ pub fn untag_resource(c: Client, input: UntagResourceInput) -> Result[(), client
     js_UntagResourceInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -8484,7 +8486,7 @@ pub fn update_continuous_backups(c: Client, input: UpdateContinuousBackupsInput)
     js_UpdateContinuousBackupsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8501,7 +8503,7 @@ pub fn update_contributor_insights(c: Client, input: UpdateContributorInsightsIn
     js_UpdateContributorInsightsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8518,7 +8520,7 @@ pub fn update_global_table(c: Client, input: UpdateGlobalTableInput) -> Result[U
     js_UpdateGlobalTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.global_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8535,7 +8537,7 @@ pub fn update_global_table_settings(c: Client, input: UpdateGlobalTableSettingsI
     js_UpdateGlobalTableSettingsInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.global_table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8552,7 +8554,7 @@ pub fn update_item(c: Client, input: UpdateItemInput) -> Result[UpdateItemOutput
     js_UpdateItemInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8569,7 +8571,7 @@ pub fn update_kinesis_streaming_destination(c: Client, input: UpdateKinesisStrea
     js_UpdateKinesisStreamingDestinationInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8586,7 +8588,7 @@ pub fn update_table(c: Client, input: UpdateTableInput) -> Result[UpdateTableOut
     js_UpdateTableInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8603,7 +8605,7 @@ pub fn update_table_replica_auto_scaling(c: Client, input: UpdateTableReplicaAut
     js_UpdateTableReplicaAutoScalingInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -8620,7 +8622,7 @@ pub fn update_time_to_live(c: Client, input: UpdateTimeToLiveInput) -> Result[Up
     js_UpdateTimeToLiveInput(inout w, input)
     req.body = w.out
     req.param("ResourceArn", endpoints.Str(input.table_name.copy()))
-    let resp = client.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
