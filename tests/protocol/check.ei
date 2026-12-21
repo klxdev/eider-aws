@@ -1,0 +1,319 @@
+//! aws.tests.protocol.check: what the generated protocol tests (scripts/protocol-suite.py) share:
+//! a configuration that needs no environment, and the comparisons of a request with a Smithy
+//! `httpRequestTests` case (method, path, query, headers, body by media type).
+//!
+//! A request check runs in the client's sender (`Config.with_sender`), which can't return what
+//! it found any other way: it ends the call with `Invalid("checked")` when the request matches,
+//! or `Invalid("mismatch: ...")`, which `report` prints.
+
+import core.sys
+import std.bytes
+import std.sort
+import std.time
+import http
+import json
+import smithy.client as sc
+import smithy.model
+import smithy.xml
+import aws.client as runtime
+import aws.config
+import aws.transport
+
+/// A configuration for the test services: fixed keys, us-east-1, the endpoint
+/// https://example.com, one attempt.
+pub fn config() -> runtime.Config uses fs {
+    let mut vars: Map[String, String] = Map.deterministic()
+    vars.insert(String.from("AWS_REGION"), String.from("us-east-1"))
+    vars.insert(String.from("AWS_ACCESS_KEY_ID"), String.from("AKIDEXAMPLE"))
+    vars.insert(String.from("AWS_SECRET_ACCESS_KEY"), String.from("wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"))
+    let c = runtime.from_env(config.vars_only(vars)).unwrap()
+    c.with_endpoint("https://example.com").with_max_attempts(1)
+}
+
+/// What a request check found: nothing when it matches.
+pub type Found = { problems: List[String] }
+
+pub fn found() -> Found { Found(List.new()) }
+
+fn problem(inout f: Found, what: str, want: List[u8], got: List[u8]) {
+    let mut m = String.from(what)
+    m.push_str(": want `")
+    m.append(String.from_bytes(want).unwrap_or(String.from("?")))
+    m.push_str("`, got `")
+    m.append(String.from_bytes(got).unwrap_or(String.from("?")))
+    m.push_str("`")
+    f.problems.push(m)
+}
+
+/// Ends the sender: `Invalid("checked")`, or `Invalid("mismatch: ...")`.
+pub fn done(f: Found) -> Result[runtime.Response, runtime.Error] {
+    if f.problems.len() == 0 { return Err(sc.Invalid(String.from("checked"))) }
+    let mut m = String.from("mismatch: ")
+    for i in 0..f.problems.len() {
+        if i > 0 { m.push_str("; ") }
+        m.append(f.problems[i].copy())
+    }
+    Err(sc.Invalid(m))
+}
+
+/// Prints `ok   <id>` when the sender found the request matched, else `FAIL <id>: ...`.
+pub fn report[T](id: str, r: Result[T, runtime.Error]) uses io {
+    match r {
+        Err(sc.Invalid(m)) => {
+            if m == String.from("checked") { print("ok   {id}") } else { print("FAIL {id}: {m}") }
+        }
+        Err(e) => {
+            let t = sc.error_text(e)
+            print("FAIL {id}: the call failed before sending: {t}")
+        }
+        Ok(_) => print("FAIL {id}: the request was not checked")
+    }
+}
+
+// ------------------------------------------------------------------ the parts of a URL
+
+fn target(o: transport.Outgoing) -> List[u8] {
+    // https://host/path?query
+    let u = o.url.bytes()
+    let start = match bytes.find(u, sys.lit("://"), 0) {
+        Some(k) => k + 3
+        None => 0
+    }
+    match bytes.find_byte(u, 47, start) {
+        Some(k) => bytes.slice(u, k, u.len())
+        None => sys.lit("/")
+    }
+}
+
+/// The URL's host.
+pub fn host_of(o: transport.Outgoing) -> List[u8] {
+    let u = o.url.bytes()
+    let start = match bytes.find(u, sys.lit("://"), 0) {
+        Some(k) => k + 3
+        None => 0
+    }
+    let end = match bytes.find_byte(u, 47, start) {
+        Some(k) => k
+        None => u.len()
+    }
+    bytes.slice(u, start, end)
+}
+
+fn path_of(o: transport.Outgoing) -> List[u8] {
+    let t = target(o)
+    match bytes.find_byte(t, 63, 0) {
+        Some(k) => bytes.slice(t, 0, k)
+        None => t
+    }
+}
+
+fn query_of(o: transport.Outgoing) -> List[List[u8]] {
+    let t = target(o)
+    match bytes.find_byte(t, 63, 0) {
+        Some(k) => {
+            let q = bytes.slice(t, k + 1, t.len())
+            if q.len() == 0 { return List.new() }
+            bytes.split(q, 38)
+        }
+        None => List.new()
+    }
+}
+
+fn key_of(kv: List[u8]) -> List[u8] {
+    match bytes.find_byte(kv, 61, 0) {
+        Some(k) => bytes.slice(kv, 0, k)
+        None => kv.copy()
+    }
+}
+
+// ------------------------------------------------------------------ checks
+
+pub fn method(inout f: Found, o: transport.Outgoing, want: str) {
+    if o.method != String.from(want) { problem(inout f, "method", sys.lit(want), o.method.bytes()) }
+}
+
+pub fn path(inout f: Found, o: transport.Outgoing, want: str) {
+    let got = path_of(o)
+    if !bytes.eq(got.copy(), sys.lit(want)) { problem(inout f, "path", sys.lit(want), got) }
+}
+
+pub fn host(inout f: Found, o: transport.Outgoing, want: str) {
+    let got = host_of(o)
+    if !bytes.eq(got.copy(), sys.lit(want)) { problem(inout f, "host", sys.lit(want), got) }
+}
+
+/// The query has `kv` (`name=value`, as encoded; or a bare `name`).
+pub fn query(inout f: Found, o: transport.Outgoing, kv: str) {
+    for x in query_of(o.copy()) {
+        if bytes.eq(x, sys.lit(kv)) { return }
+    }
+    problem(inout f, "query parameter", sys.lit(kv), bytes.join(query_of(o), sys.lit("&")))
+}
+
+pub fn query_absent(inout f: Found, o: transport.Outgoing, name: str) {
+    for x in query_of(o.copy()) {
+        if bytes.eq(key_of(x), sys.lit(name)) { problem(inout f, "forbidden query parameter", sys.lit(name), bytes.join(query_of(o), sys.lit("&"))) }
+    }
+}
+
+pub fn query_present(inout f: Found, o: transport.Outgoing, name: str) {
+    for x in query_of(o.copy()) {
+        if bytes.eq(key_of(x), sys.lit(name)) { return }
+    }
+    problem(inout f, "required query parameter", sys.lit(name), bytes.join(query_of(o), sys.lit("&")))
+}
+
+fn header_values(o: transport.Outgoing, name: str) -> List[List[u8]] {
+    let mut out: List[List[u8]] = List.new()
+    for h in o.headers {
+        if http.eq_ci_s(h.name, name) { out.push(h.value.copy()) }
+    }
+    out
+}
+
+pub fn header(inout f: Found, o: transport.Outgoing, name: str, want: str) {
+    let vs = header_values(o, name)
+    let got = bytes.join(vs, sys.lit(", "))
+    if !bytes.eq(got.copy(), sys.lit(want)) {
+        let mut w = String.from(name)
+        w.push_str(": ")
+        w.push_str(want)
+        let mut g = String.from(name)
+        g.push_str(": ")
+        g.append(String.from_bytes(got).unwrap_or(String.from("?")))
+        problem(inout f, "header", w.bytes(), g.bytes())
+    }
+}
+
+pub fn header_absent(inout f: Found, o: transport.Outgoing, name: str) {
+    if header_values(o, name).len() > 0 { problem(inout f, "forbidden header", sys.lit(name), sys.lit("present")) }
+}
+
+pub fn header_present(inout f: Found, o: transport.Outgoing, name: str) {
+    if header_values(o, name).len() == 0 { problem(inout f, "required header", sys.lit(name), sys.lit("absent")) }
+}
+
+/// The body, byte for byte (no media type, or one compared as bytes).
+pub fn body(inout f: Found, o: transport.Outgoing, want: List[u8]) {
+    if !bytes.eq(o.body.copy(), want.copy()) { problem(inout f, "body", want, o.body.copy()) }
+}
+
+/// The body as JSON: the same value (object key order aside). An empty body matches `{}`
+/// only when the case's body is empty too.
+pub fn body_json(inout f: Found, o: transport.Outgoing, want: List[u8]) {
+    if want.len() == 0 || o.body.len() == 0 {
+        body(inout f, o, want)
+        return
+    }
+    let a = match json.parse(want.copy()) {
+        Ok(d) => d
+        Err(_) => { problem(inout f, "body (the case's JSON doesn't parse)", want, o.body.copy()); return }
+    }
+    let b = match json.parse(o.body.copy()) {
+        Ok(d) => d
+        Err(_) => { problem(inout f, "body (not JSON)", want, o.body.copy()); return }
+    }
+    let mut d = a.copy()
+    let other = model.copy_node(b, b.root, inout d)
+    if !model.same(d, a.root, other) { problem(inout f, "body (JSON)", want, o.body.copy()) }
+}
+
+/// The body as XML: the same elements, attributes (in any order) and text (whitespace
+/// between elements aside).
+pub fn body_xml(inout f: Found, o: transport.Outgoing, want: List[u8]) {
+    if want.len() == 0 || o.body.len() == 0 {
+        body(inout f, o, want)
+        return
+    }
+    let a = match xml.parse(want.copy()) {
+        Ok(d) => d
+        Err(_) => { problem(inout f, "body (the case's XML doesn't parse)", want, o.body.copy()); return }
+    }
+    let b = match xml.parse(o.body.copy()) {
+        Ok(d) => d
+        Err(_) => { problem(inout f, "body (not XML)", want, o.body.copy()); return }
+    }
+    if !same_xml(a, xml.root(a), b, xml.root(b)) { problem(inout f, "body (XML)", want, o.body.copy()) }
+}
+
+fn trim(s: List[u8]) -> List[u8] {
+    let mut i: usize = 0
+    let mut j = s.len()
+    while i < j && (s[i] == 32 || s[i] == 9 || s[i] == 10 || s[i] == 13) { i += 1 }
+    while j > i && (s[j - 1] == 32 || s[j - 1] == 9 || s[j - 1] == 10 || s[j - 1] == 13) { j -= 1 }
+    bytes.slice(s, i, j)
+}
+
+fn cmp_bytes(a: List[u8], b: List[u8]) -> Ordering {
+    String.from_bytes(a).unwrap_or(String.from("")).compare(String.from_bytes(b).unwrap_or(String.from("")))
+}
+
+fn attr_text(d: xml.Doc, id: u32) -> List[List[u8]] {
+    let mut out: List[List[u8]] = List.new()
+    for a in xml.attrs(d, id) {
+        let mut x = a.name.copy()
+        x.push(61)
+        bytes.append(inout x, a.value.copy())
+        out.push(x)
+    }
+    sort.sort_by(out, cmp_bytes)
+}
+
+fn same_xml(a: xml.Doc, x: u32, b: xml.Doc, y: u32) -> bool {
+    if !bytes.eq(xml.name_of(a, x), xml.name_of(b, y)) { return false }
+    let aa = attr_text(a, x)
+    let ba = attr_text(b, y)
+    if aa.len() != ba.len() { return false }
+    for i in 0..aa.len() {
+        if !bytes.eq(aa[i].copy(), ba[i].copy()) { return false }
+    }
+    let ac = xml.children(a, x)
+    let bc = xml.children(b, y)
+    if ac.len() != bc.len() { return false }
+    if ac.len() == 0 { return bytes.eq(trim(xml.text(a, x)), trim(xml.text(b, y))) }
+    for i in 0..ac.len() {
+        if !same_xml(a, ac[i], b, bc[i]) { return false }
+    }
+    true
+}
+
+/// The body as a form (`application/x-www-form-urlencoded`): the same parameters, in any order.
+pub fn body_form(inout f: Found, o: transport.Outgoing, want: List[u8]) {
+    let mut a: List[List[u8]] = List.new()
+    for x in bytes.split(trim(want.copy()), 38) {
+        if x.len() > 0 { a.push(x) }
+    }
+    let mut b: List[List[u8]] = List.new()
+    for x in bytes.split(trim(o.body.copy()), 38) {
+        if x.len() > 0 { b.push(x) }
+    }
+    a = sort.sort_by(a, cmp_bytes)
+    b = sort.sort_by(b, cmp_bytes)
+    let mut same = a.len() == b.len()
+    if same {
+        for i in 0..a.len() {
+            if !bytes.eq(a[i].copy(), b[i].copy()) { same = false }
+        }
+    }
+    if !same { problem(inout f, "body (form)", want, o.body.copy()) }
+}
+
+// ------------------------------------------------------------------ responses
+
+/// A canned response.
+pub fn response(status: i32, headers: List[http.Header], body: List[u8]) -> Result[runtime.Response, runtime.Error] {
+    Ok(sc.Response(status, headers, body))
+}
+
+pub fn h(name: str, value: str) -> http.Header { http.Header(sys.lit(name), sys.lit(value)) }
+
+/// Infinity and its negative (Smithy's "Infinity" and "-Infinity").
+pub fn inf() -> f64 {
+    let z = 0.0
+    1.0 / z
+}
+
+pub fn neg_inf() -> f64 {
+    let z = 0.0
+    -1.0 / z
+}

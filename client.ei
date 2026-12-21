@@ -72,7 +72,12 @@ pub type Config = {
     use_dual_stack: bool,
     quota: sync.Lock[i64],
     app_id: Option[String],
+    send_with: Option[Sender],
 }
+
+/// What sends a request in place of the network (`with_sender`): it gets the request as it
+/// would go out, unsigned, with `Host`, and returns the response.
+pub type Sender = fn(transport.Outgoing) -> Result[Response, Error]
 
 /// The largest response body read (S3 objects included): 256 MiB.
 pub const MAX_BODY: usize = 268435456
@@ -95,34 +100,40 @@ pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
     }
     let h = http_for(e)?
     let p = credentials.with_client(credentials.DefaultChain, e, http_for(e)?)
-    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id")))
+    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None))
 }
 
 impl Config {
     /// The same settings in another region.
     fn with_region(self, r: str) -> Config {
-        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
     }
 
     /// Every service at this URL (a local emulator, a VPC endpoint).
     fn with_endpoint(self, url: str) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
     }
 
     /// These credentials, whatever the environment says.
     fn with_credentials(self, creds: identity.Credentials) -> Config {
-        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
     }
 
     /// At most `n` attempts per call (1: no retries).
     fn with_max_attempts(self, n: u32) -> Config {
         let m: u32 = if n < 1 { 1 } else { n }
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
+    }
+
+    /// Requests go to `f` instead of the network, unsigned and without retries (tests: Smithy's
+    /// protocol tests, a service's own fakes).
+    fn with_sender(self, f: Sender) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f))
     }
 
     /// The time each attempt may take.
     fn with_timeout(self, d: time.Duration) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy())
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
     }
 }
 
@@ -329,6 +340,21 @@ pub fn invoke(c: Config, svc: Service, req: Request) -> Result[Response, Error] 
         bytes.append(inout rq, sys.lit("; max="))
         bytes.append(inout rq, bytes.from_i64(c.max_attempts as i64))
         o.headers.push(transport.header("amz-sdk-request", rq))
+        match c.send_with {
+            Some(f) => {
+                if o.body.len() > 0 || o.method == String.from("POST") || o.method == String.from("PUT") {
+                    o.headers.push(transport.header("Content-Length", bytes.from_i64(o.body.len() as i64)))
+                }
+                let out = match transport.signed(o, None, time.now_utc()) {
+                    Ok(x) => x
+                    Err(t) => return Err(sc.Transport(transport.error_text(t)))
+                }
+                let r = f(out)?
+                if r.status < 400 { return Ok(r) }
+                return Err(sc.error_of(svc.protocol, r.status, r.headers, r.body))
+            }
+            None => {}
+        }
         let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
         sg.s3 = svc.s3 || !double
         if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }

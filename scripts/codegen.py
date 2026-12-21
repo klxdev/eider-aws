@@ -49,7 +49,7 @@ PRELUDE = {
     "BigDecimal": "bigDecimal", "Timestamp": "timestamp", "Document": "document",
     "PrimitiveBoolean": "boolean", "PrimitiveByte": "byte", "PrimitiveShort": "short",
     "PrimitiveInteger": "integer", "PrimitiveLong": "long", "PrimitiveFloat": "float",
-    "PrimitiveDouble": "double", "Unit": "unit",
+    "PrimitiveDouble": "double", "Unit": "structure",
 }
 SCALARS = {"blob", "boolean", "string", "byte", "short", "integer", "long", "float", "double", "bigInteger",
            "bigDecimal", "timestamp", "document", "enum", "intEnum"}
@@ -103,12 +103,35 @@ def doc_line(text):
     return t.replace("{", "(").replace("}", ")")
 
 
+# A service without endpoint rules (Smithy's protocol test services): its endpoint is the
+# configured one (`with_endpoint`, AWS_ENDPOINT_URL...).
+ENDPOINT_ONLY_RULES = {
+    "version": "1.0",
+    "parameters": {
+        "Region": {"type": "String", "builtIn": "AWS::Region"},
+        "UseFIPS": {"type": "Boolean", "builtIn": "AWS::UseFIPS", "required": True, "default": False},
+        "UseDualStack": {"type": "Boolean", "builtIn": "AWS::UseDualStack", "required": True, "default": False},
+        "Endpoint": {"type": "String", "builtIn": "SDK::Endpoint"},
+    },
+    "rules": [
+        {"conditions": [{"fn": "isSet", "argv": [{"ref": "Endpoint"}]}], "endpoint": {"url": {"ref": "Endpoint"}}, "type": "endpoint"},
+        {"conditions": [], "error": "this service has no endpoint rules: configure an endpoint", "type": "error"},
+    ],
+}
+
+
 class Gen:
-    def __init__(self, model, module):
+    def __init__(self, model, module, svc_id=None, header=None):
+        """`svc_id`: the service to generate, when the model has more than one; `header`: the
+        module's `//!` lines, in place of the AWS model ones."""
         self.m = model
         self.shapes = model["shapes"]
         self.module = module
-        self.svc_id, self.svc = next((k, s) for k, s in self.shapes.items() if s["type"] == "service")
+        self.header = header
+        if svc_id:
+            self.svc_id, self.svc = svc_id, self.shapes[svc_id]
+        else:
+            self.svc_id, self.svc = next((k, s) for k, s in self.shapes.items() if s["type"] == "service")
         t = self.svc.get("traits", {})
         if "aws.protocols#awsJson1_0" in t:
             self.proto = "AwsJson1_0"
@@ -122,12 +145,13 @@ class Gen:
             self.proto = "RestXml"
         else:
             raise SystemExit("unknown protocol for " + self.svc_id)
-        self.sdk_id = t["aws.api#service"]["sdkId"]
-        self.signing = t.get("aws.auth#sigv4", {}).get("name", t["aws.api#service"].get("endpointPrefix", ""))
+        api = t.get("aws.api#service", {"sdkId": local(self.svc_id)})
+        self.sdk_id = api["sdkId"]
+        self.signing = t.get("aws.auth#sigv4", {}).get("name", api.get("endpointPrefix", ""))
         self.version = self.svc.get("version", "")
         self.xmlns = t.get("smithy.api#xmlNamespace", {}).get("uri")
         self.s3 = self.sdk_id == "S3"
-        self.rules = t["smithy.rules#endpointRuleSet"]
+        self.rules = t.get("smithy.rules#endpointRuleSet", ENDPOINT_ONLY_RULES)
         self.svc_paginated = t.get("smithy.api#paginated", {})
         self.ops = self.collect_ops()
         self.types = {}  # shape id -> Eider type name
@@ -1174,7 +1198,23 @@ class Gen:
                 payload = (mn, mem)
                 continue
             if "smithy.api#httpQueryParams" in tr:
-                self.w("    for (k, x) in %s.entries() { req.query.push(codec.query_pair(k.copy(), x.copy())) }" % fld)
+                # an @httpQuery member's name wins over the map's
+                named = [m.get("traits", {})["smithy.api#httpQuery"] for m in mems.values() if "smithy.api#httpQuery" in m.get("traits", {})]
+                vt = self.shape(t)["value"]["target"]
+                if named:
+                    self.w("    for (k, x) in %s.entries() {" % fld)
+                    self.w("        if %s { continue }" % " || ".join("k == String.from(%s)" % ei_str(n) for n in named))
+                    if self.kind(vt) == "list":
+                        self.w("        for y in x { req.query.push(codec.query_pair(k.copy(), y.copy())) }")
+                    else:
+                        self.w("        req.query.push(codec.query_pair(k.copy(), x.copy()))")
+                    self.w("    }")
+                elif self.kind(vt) == "list":
+                    self.w("    for (k, x) in %s.entries() {" % fld)
+                    self.w("        for y in x { req.query.push(codec.query_pair(k.copy(), y.copy())) }")
+                    self.w("    }")
+                else:
+                    self.w("    for (k, x) in %s.entries() { req.query.push(codec.query_pair(k.copy(), x.copy())) }" % fld)
                 continue
             body_members.append((mn, mem))
         if payload:
@@ -1646,9 +1686,13 @@ class Gen:
             mark(op.get("input", {}).get("target"), ins)
             mark(op.get("output", {}).get("target"), outs)
         title = self.svc.get("traits", {}).get("smithy.api#title", self.sdk_id)
-        self.w("//! aws.%s: %s (generated from the Smithy model; %d operations)." % (self.module, title, len(self.ops)))
-        self.w("//!")
-        self.w("//! Generated by scripts/codegen.py from api-models-aws %s (models/%s): do not edit." % (MODELS_PIN[:12], model_dir))
+        if self.header:
+            for line in self.header:
+                self.w(line)
+        else:
+            self.w("//! aws.%s: %s (generated from the Smithy model; %d operations)." % (self.module, title, len(self.ops)))
+            self.w("//!")
+            self.w("//! Generated by scripts/codegen.py from api-models-aws %s (models/%s): do not edit." % (MODELS_PIN[:12], model_dir))
         self.w()
         self.w("import core.sys")
         self.w("import std.bytes")
@@ -1701,4 +1745,5 @@ def main():
         print("%s: %d operations, %d lines" % (SERVICES[d], len(g.ops), text.count("\n")))
 
 
-main()
+if __name__ == "__main__":
+    main()
