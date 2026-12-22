@@ -209,8 +209,8 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
 
 - Event-stream operations (S3 SelectObjectContent, Lambda InvokeWithResponseStream) are left
   out of the generated clients.
-- Services beyond the eleven above: `scripts/codegen.py` generates one from its Smithy model
-  when it's added to `SERVICES`.
+- Services beyond the eleven above: eider-smithy's `smithy-gen` generates one from its Smithy
+  model when it's added to the services in `tools/smithy-gen/aws.ei`.
 - S3 transfer helpers (multipart upload of a stream, parallel ranged downloads).
 
 ## How it's tested
@@ -235,5 +235,5 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
 sh scripts/build.sh     # fetch the dependencies, check every module
 sh scripts/test.sh      # build, then run tests/*.ei against their .out files, and the checks
 EIDER_TOOLCHAIN=../eider-lang sh scripts/test.sh   # the same, against an eider-lang checkout
-python3 scripts/codegen.py <models>   # regenerate the services from aws/api-models-aws
+sh scripts/generate.sh  # regenerate the services and protocol tests (eider-smithy's smithy-gen)
 ```

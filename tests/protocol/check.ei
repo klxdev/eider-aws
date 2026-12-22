@@ -1,4 +1,4 @@
-//! aws.tests.protocol.check: what the generated protocol tests (scripts/protocol-suite.py) share:
+//! aws.tests.protocol.check: what the generated protocol tests (scripts/generate.sh) share:
 //! a configuration that needs no environment, and the comparisons of a request with a Smithy
 //! `httpRequestTests` case (method, path, query, headers, body by media type).
 //!
