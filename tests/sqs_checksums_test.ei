@@ -1,0 +1,169 @@
+// SQS's MD5 checksums (`aws.message_md5`, `aws.sqs`). The expected values were computed by an
+// independent implementation (Python's hashlib over the documented encoding).
+
+import core.sys
+import std.encoding
+import smithy.client as client
+import aws.client as runtime
+import aws.message_md5
+import aws.sqs
+import aws.tests.protocol.check
+import aws.transport
+
+const BODY: str = "héllo <&\"> 日本 🎉"
+const BODY_MD5: str = "534bf0ecbca712fcd15b9657a7e3e064"
+const MIX_MD5: str = "929f60c7620f5cba456e62a337c1658d"
+const TRACE_MD5: str = "62a56dd927315f2b2e12832b84617ea5"
+const WRONG: str = "00000000000000000000000000000000"
+
+fn s(x: str) -> String { String.from(x) }
+
+fn vector(n: usize, want: str) uses io {
+    let mut b: List[u8] = List.new()
+    for i in 0..n { b.push(((i * 7) % 256) as u8) }
+    let ok = encoding.hex(message_md5.md5(b)) == s(want)
+    print("{n} bytes: {ok}")
+}
+
+fn text(kind: str, v: str) -> sqs.MessageAttributeValue {
+    let mut a = sqs.new_message_attribute_value(s(kind))
+    a.string_value = Some(s(v))
+    a
+}
+
+/// String with unicode, a custom Number, Binary with every awkward byte, a custom String; out
+/// of order, since the checksum goes by name.
+fn mix() -> Map[String, sqs.MessageAttributeValue] {
+    let mut m: Map[String, sqs.MessageAttributeValue] = Map.new()
+    m.insert(s("zeta"), text("String", "日本 ü"))
+    m.insert(s("Num"), text("Number.price", "12.50"))
+    let mut b = sqs.new_message_attribute_value(s("Binary"))
+    b.binary_value = Some(List[0, 255, 128, 10])
+    m.insert(s("bin"), b)
+    m.insert(s("custom.a"), text("String.json", "{{\"a\":1}}"))
+    m
+}
+
+fn trace() -> Map[String, sqs.MessageSystemAttributeValue] {
+    let mut m: Map[String, sqs.MessageSystemAttributeValue] = Map.new()
+    let mut t = sqs.new_message_system_attribute_value(s("String"))
+    t.string_value = Some(s("Root=1-5759e988-bd862e3fe1be46a994272793"))
+    m.insert(s("AWSTraceHeader"), t)
+    m
+}
+
+fn answering(json: String) -> sqs.Client uses fs {
+    let f = |_o: transport.Outgoing| -> Result[runtime.Response, runtime.Error] {
+        check.response(200, List.new(), json.bytes())
+    }
+    sqs.new(check.config().with_sender(f)).unwrap()
+}
+
+fn unchecked(c: sqs.Client) -> sqs.Client uses fs {
+    sqs.new(c.cfg.with_message_checksums(false).with_region("us-east-1")).unwrap()
+}
+
+fn say[T](label: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => print("{label}: ok")
+        Err(client.Decode(m)) => print("{label}: Decode: {m}")
+        Err(e) => {
+            let m = client.error_text(e)
+            print("{label}: {m}")
+        }
+    }
+}
+
+fn sent(body: str, attrs: str, system: str) -> String {
+    "{{\"MessageId\":\"m1\",\"MD5OfMessageBody\":\"{body}\",\"MD5OfMessageAttributes\":\"{attrs}\",\"MD5OfMessageSystemAttributes\":\"{system}\"}}"
+}
+
+fn send(label: str, c: sqs.Client) uses net, io, clock, threads, fs {
+    let mut r = sqs.new_send_message_request(s("https://sqs/q"), s(BODY))
+    r.message_attributes = Some(mix())
+    r.message_system_attributes = Some(trace())
+    say(label, sqs.send_message(c, r))
+}
+
+fn entry(id: str) -> sqs.SendMessageBatchRequestEntry {
+    let mut e = sqs.new_send_message_batch_request_entry(s(id), s(BODY))
+    e.message_attributes = Some(mix())
+    e
+}
+
+fn result_entry(id: str, body: str, attrs: str) -> String {
+    "{{\"Id\":\"{id}\",\"MessageId\":\"m-{id}\",\"MD5OfMessageBody\":\"{body}\",\"MD5OfMessageAttributes\":\"{attrs}\"}}"
+}
+
+fn batch(label: str, ok: String) uses net, io, clock, threads, fs {
+    let failed = "{{\"Id\":\"b\",\"SenderFault\":true,\"Code\":\"InvalidParameterValue\"}}"
+    let c = answering("{{\"Successful\":[{ok}],\"Failed\":[{failed}]}}")
+    let mut q = sqs.new_send_message_batch_request(s("https://sqs/q"))
+    q.entries = List[entry("a"), entry("b"), entry("c")]
+    let r = sqs.send_message_batch(c, q)
+    match r {
+        Ok(o) => {
+            let n = o.successful.len()
+            let m = o.failed.len()
+            print("{label}: {n} sent, {m} failed")
+        }
+        Err(e) => {
+            let m = client.error_text(e)
+            print("{label}: {m}")
+        }
+    }
+}
+
+fn message(id: str, body: str, attrs: str) -> String {
+    let all = "\"zeta\":{{\"DataType\":\"String\",\"StringValue\":\"日本 ü\"}},\"Num\":{{\"DataType\":\"Number.price\",\"StringValue\":\"12.50\"}},\"bin\":{{\"DataType\":\"Binary\",\"BinaryValue\":\"AP+ACg==\"}},\"custom.a\":{{\"DataType\":\"String.json\",\"StringValue\":\"{{\\\"a\\\":1}}\"}}"
+    "{{\"MessageId\":\"{id}\",\"Body\":\"héllo <&\\\"> 日本 \\ud83c\\udf89\",\"MD5OfBody\":\"{body}\",\"MD5OfMessageAttributes\":\"{attrs}\",\"MessageAttributes\":{{{all}}}}}"
+}
+
+fn receive(label: str, c: sqs.Client) uses net, io, clock, threads, fs {
+    say(label, sqs.receive_message(c, sqs.new_receive_message_request(s("https://sqs/q"))))
+}
+
+fn main() uses net, io, clock, threads, fs {
+    print("-- MD5")
+    let abc = encoding.hex(message_md5.md5(sys.lit("abc")))
+    print("abc {abc}")
+    vector(0, "d41d8cd98f00b204e9800998ecf8427e")
+    vector(1, "93b885adfe0da089cdf634904fd59f71")
+    vector(55, "8d24280288a696559fd8d5aa1b6d8c6e")
+    vector(56, "ef2c72b7254c92459e498eddd4ace573")
+    vector(57, "5e319059f1ba9373988437b589fb9f21")
+    vector(63, "c4c8c6d513f4e1604eb18508a1769364")
+    vector(64, "a2fcb39a253b9b785b1f97518fa37683")
+    vector(65, "e49fe82d0bb12967a196c85de313e446")
+    vector(119, "1640deea49ebb258ec6ede18d4b2d2d7")
+    vector(120, "05f879f7b542a7ebf0605adff67d4423")
+    vector(128, "fe942895e9aae953f3e246e5fd00739d")
+    vector(1000, "de809ff794e91b68f9e91a2b7030bcb0")
+    print("-- SendMessage")
+    send("all match", answering(sent(BODY_MD5, MIX_MD5, TRACE_MD5)))
+    send("body", answering(sent(WRONG, MIX_MD5, TRACE_MD5)))
+    send("attributes", answering(sent(BODY_MD5, WRONG, TRACE_MD5)))
+    send("system attributes", answering(sent(BODY_MD5, MIX_MD5, WRONG)))
+    send("everything", answering(sent(WRONG, WRONG, WRONG)))
+    send("no checksums", answering(s("{{\"MessageId\":\"m1\"}}")))
+    send("turned off", unchecked(answering(sent(WRONG, WRONG, WRONG))))
+    print("-- SendMessageBatch, one of three refused by SQS")
+    let good = result_entry("a", BODY_MD5, MIX_MD5)
+    let good_c = result_entry("c", BODY_MD5, MIX_MD5)
+    let bad_c = result_entry("c", BODY_MD5, WRONG)
+    let bad_body = result_entry("c", WRONG, MIX_MD5)
+    let bad_both = result_entry("a", WRONG, WRONG)
+    batch("the rest match", "{good_c},{good}")
+    batch("one doesn't", "{bad_c},{good}")
+    batch("neither does", "{bad_body},{bad_both}")
+    print("-- ReceiveMessage")
+    let m1 = message("m1", BODY_MD5, MIX_MD5)
+    let m2_body = message("m2", WRONG, MIX_MD5)
+    let m2_attrs = message("m2", BODY_MD5, WRONG)
+    let m2_both = message("m2", WRONG, WRONG)
+    receive("match", answering("{{\"Messages\":[{m1}]}}"))
+    receive("second body", answering("{{\"Messages\":[{m1},{m2_body}]}}"))
+    receive("second attributes", answering("{{\"Messages\":[{m1},{m2_attrs}]}}"))
+    receive("turned off", unchecked(answering("{{\"Messages\":[{m2_both}]}}")))
+    receive("no messages", answering(s("{{}}")))
+}

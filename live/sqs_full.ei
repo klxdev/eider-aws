@@ -158,6 +158,29 @@ fn standard(q: sqs.Client, url: String) uses net, io, clock, threads, fs {
         }
         Err(e) => fail("send with attributes", e)
     }
+
+    // the SDK compares SQS's checksums itself: here, that SQS sends each of them
+    let mut t = sqs.new_message_system_attribute_value(s("String"))
+    t.string_value = Some(s("Root=1-5759e988-bd862e3fe1be46a994272793"))
+    let mut sa: Map[String, sqs.MessageSystemAttributeValue] = Map.deterministic()
+    sa.insert(s("AWSTraceHeader"), t)
+    r.message_system_attributes = Some(sa)
+    match sqs.send_message(q, r) {
+        Ok(o) => check("checksums of body, attributes and system attributes agree", o.md5_of_message_body.is_some() && o.md5_of_message_attributes.is_some() && o.md5_of_message_system_attributes.is_some())
+        Err(e) => fail("send with a trace header", e)
+    }
+    // asking for some of the attributes: the checksum covers those
+    let mut some = sqs.new_receive_message_request(url.copy())
+    some.wait_time_seconds = Some(10)
+    some.message_attribute_names = Some(List[s("str"), s("bin")])
+    match sqs.receive_message(q, some) {
+        Ok(o) => {
+            let got = o.messages.copy().unwrap_or(List.new())
+            check("two of four attributes received, their checksum agrees", got.len() == 1 && got[0].md5_of_message_attributes.is_some() && attr_of(got[0], "bin").is_some() && attr_of(got[0], "num").is_none())
+            for m in got { delete(q, url, m.receipt_handle.copy().unwrap_or(s(""))) }
+        }
+        Err(e) => fail("receive some attributes", e)
+    }
 }
 
 fn batches(q: sqs.Client, url: String) uses net, io, clock, threads, fs {

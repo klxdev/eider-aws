@@ -19,6 +19,7 @@ import std.bytes
 import std.encoding
 import std.fs
 import std.random
+import std.stream
 import std.sync
 import std.time
 import http
@@ -74,11 +75,16 @@ pub type Config = {
     quota: sync.Lock[i64],
     app_id: Option[String],
     send_with: Option[Sender],
+    open_with: Option[Opener],
+    message_checksums: bool,
 }
 
 /// What sends a request in place of the network (`with_sender`): it gets the request as it
 /// would go out, unsigned, with `Host`, and returns the response.
 pub type Sender = fn(transport.Outgoing) -> Result[Response, Error]
+
+/// What opens a streamed response in place of the network (`with_opener`).
+pub type Opener = fn(transport.Outgoing) -> Result[pool.Opened, Error]
 
 /// The largest response body read (S3 objects included): 256 MiB.
 pub const MAX_BODY: usize = 268435456
@@ -101,45 +107,60 @@ pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
     }
     let h = http_for(e)?
     let p = credentials.with_client(credentials.DefaultChain, e, http_for(e)?)
-    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None))
+    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None, true))
 }
 
 impl Config {
     /// The same settings in another region.
     fn with_region(self, r: str) -> Config {
-        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
+        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// Every service at this URL (a local emulator, a VPC endpoint).
     fn with_endpoint(self, url: str) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// These credentials, whatever the environment says.
     fn with_credentials(self, creds: identity.Credentials) -> Config {
-        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
+        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// At most `n` attempts per call (1: no retries).
     fn with_max_attempts(self, n: u32) -> Config {
         let m: u32 = if n < 1 { 1 } else { n }
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// Requests go to `f` instead of the network, unsigned and without retries (tests: Smithy's
     /// protocol tests, a service's own fakes).
     fn with_sender(self, f: Sender) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f))
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with, self.message_checksums)
+    }
+
+    /// As `with_sender`, for the calls whose response is read as it arrives (event streams:
+    /// `open`): `f` returns the head and a body it hands out piece by piece. Without it, such a
+    /// call takes the whole response from `with_sender`'s function.
+    fn with_opener(self, f: Opener) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f), self.message_checksums)
+    }
+
+    /// Whether SQS calls compare the MD5 checksums SQS returns with the messages (they do
+    /// unless this is `false`). A mismatch is a `Decode` error, and the call isn't repeated: a
+    /// message sent is in the queue by then, and one received is there again once its
+    /// visibility timeout is over.
+    fn with_message_checksums(self, on: bool) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, on)
     }
 
     /// The time each attempt may take.
     fn with_timeout(self, d: time.Duration) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 }
 
 fn in_region(c: Config, region: String) -> Config {
-    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with)
+    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with, c.message_checksums)
 }
 
 fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {
@@ -397,26 +418,10 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
             Ok(x) => x
             Err(m) => return Err(sc.Auth(m))
         }
-        let mut o = transport.Outgoing(req.method.copy(), url.copy(), req.headers.copy(), req.body.copy())
-        for h in ep.headers {
-            for v in h.values { o.headers.push(http.Header(h.name.bytes(), v.bytes())) }
-        }
-        o.headers.push(transport.header("User-Agent", user_agent(c, svc)))
-        o.headers.push(transport.header("amz-sdk-invocation-id", inv.copy()))
-        let mut rq = sys.lit("attempt=")
-        bytes.append(inout rq, bytes.from_i64(attempt as i64))
-        bytes.append(inout rq, sys.lit("; max="))
-        bytes.append(inout rq, bytes.from_i64(c.max_attempts as i64))
-        o.headers.push(transport.header("amz-sdk-request", rq))
+        let o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
         match c.send_with {
             Some(f) => {
-                if o.body.len() > 0 || o.method == String.from("POST") || o.method == String.from("PUT") {
-                    o.headers.push(transport.header("Content-Length", bytes.from_i64(o.body.len() as i64)))
-                }
-                let out = match transport.signed(o, None, time.now_utc()) {
-                    Ok(x) => x
-                    Err(t) => return Err(sc.Transport(transport.error_text(t)))
-                }
+                let out = unsigned(o)?
                 let r = f(out)?
                 if r.status < 300 && !error_in_success(svc, req.op.copy(), r.body) { return Ok(r) }
                 match bucket_region(c, svc, r.status, r.headers) {
@@ -470,6 +475,134 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
         attempt += 1
     }
     Err(sc.Invalid(String.from("unreachable")))
+}
+
+/// The most read of a refused streaming request's error document.
+const MAX_ERROR_BODY: usize = 1048576
+
+/// `invoke` for a response that is read as it arrives (an event stream): returns once the
+/// head is there, with the body unread. Refusals and connection failures are retried as
+/// `invoke` retries them; nothing is retried once the body has begun. The caller reads the
+/// body to its end or closes it; `stop.cancel()` ends its reads from another task.
+pub fn open(c: Config, svc: Service, req: Request, stop: pool.Cancel) -> Result[pool.Opened, Error] uses net, io, clock, threads, fs {
+    let ep = endpoint(c, svc, req)?
+    let base = if req.host_prefix.is_empty() { ep.url.copy() } else { with_host_prefix(ep.url.copy(), req.host_prefix.copy()) }
+    let url = join_url(base, req.path.copy(), req.query.copy())
+    let (signing_name, signing_region, double) = auth_of(ep.properties, svc, c.region.copy())
+    let inv = invocation_id()
+    let mut attempt: u32 = 1
+    let mut refreshed = false
+    while true {
+        let creds = match credentials.resolve(c.creds) {
+            Ok(x) => x
+            Err(m) => return Err(sc.Auth(m))
+        }
+        let o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
+        match c.open_with {
+            Some(f) => { return checked(svc, f(unsigned(o)?)?) }
+            None => {}
+        }
+        match c.send_with {
+            Some(f) => {
+                let r = f(unsigned(o)?)?
+                let mut head = http.response(r.status)
+                head.headers = r.headers.copy()
+                return checked(svc, pool.Opened(head, whole(r.body.copy())))
+            }
+            None => {}
+        }
+        let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
+        sg.s3 = svc.s3 || !double
+        let (err, cost) = match transport.open(c.http, o, Some(sg), c.timeout, stop) {
+            Ok(r) => {
+                match checked(svc, r) {
+                    Ok(x) => {
+                        give(c.quota, 1)
+                        return Ok(x)
+                    }
+                    Err(e) => {
+                        let (code, status) = match e {
+                            sc.ServiceError(cd, _, st, _, _) => (cd, st)
+                            _ => (String.from(""), 0 as i32)
+                        }
+                        if expired(code.copy()) && !refreshed {
+                            refreshed = true
+                            c.creds.cache.update(|_o: Option[identity.Credentials]| -> Option[identity.Credentials] None)
+                            continue
+                        }
+                        if !(throttling(code.copy()) || transient(code, status)) { return Err(e) }
+                        (e, 5 as i64)
+                    }
+                }
+            }
+            Err(t) => (sc.Transport(transport.error_text(t)), 10 as i64)
+        }
+        if attempt >= c.max_attempts { return Err(err) }
+        if !take(c.quota, cost) { return Err(err) }
+        backoff(attempt)
+        attempt += 1
+    }
+    Err(sc.Invalid(String.from("unreachable")))
+}
+
+/// A 2xx response as it is; for any other, its error document read and turned into the error.
+fn checked(svc: Service, r: pool.Opened) -> Result[pool.Opened, Error] uses io, clock, threads {
+    if r.head.status < 300 { return Ok(r) }
+    let mut body: List[u8] = List.new()
+    let pull = r.body.data.pull
+    while body.len() < MAX_ERROR_BODY {
+        match pull(16384, time.never()) {
+            Ok(b) => {
+                if b.len() == 0 { break }
+                bytes.append(inout body, b)
+            }
+            Err(_) => { break }
+        }
+    }
+    r.body.close()
+    Err(sc.error_of(svc.protocol, r.head.status, r.head.headers, body))
+}
+
+/// A body that is all there, for `with_sender`'s responses.
+fn whole(all: List[u8]) -> pool.Incoming {
+    let left = sync.lock(all)
+    let pull = |max: usize, _dl: time.Deadline| -> Result[List[u8], stream.Error] {
+        Ok(left.modify(|inout b: List[u8]| -> List[u8] {
+            let n = if b.len() < max { b.len() } else { max }
+            let out = bytes.slice(b, 0, n)
+            b = bytes.slice(b, n, b.len())
+            out
+        }))
+    }
+    pool.Incoming(http.Body(pull), || -> () {})
+}
+
+/// The request of one attempt, before signing.
+fn outgoing_of(c: Config, svc: Service, req: Request, url: String, ep: endpoints.Endpoint, inv: List[u8], attempt: u32) -> transport.Outgoing {
+    let mut o = transport.Outgoing(req.method.copy(), url, req.headers.copy(), req.body.copy())
+    for h in ep.headers {
+        for v in h.values { o.headers.push(http.Header(h.name.bytes(), v.bytes())) }
+    }
+    o.headers.push(transport.header("User-Agent", user_agent(c, svc)))
+    o.headers.push(transport.header("amz-sdk-invocation-id", inv))
+    let mut rq = sys.lit("attempt=")
+    bytes.append(inout rq, bytes.from_i64(attempt as i64))
+    bytes.append(inout rq, sys.lit("; max="))
+    bytes.append(inout rq, bytes.from_i64(c.max_attempts as i64))
+    o.headers.push(transport.header("amz-sdk-request", rq))
+    o
+}
+
+/// The request as `with_sender`'s and `with_opener`'s functions get it.
+fn unsigned(out: transport.Outgoing) -> Result[transport.Outgoing, Error] uses clock {
+    let mut o = out.copy()
+    if o.body.len() > 0 || o.method == String.from("POST") || o.method == String.from("PUT") {
+        o.headers.push(transport.header("Content-Length", bytes.from_i64(o.body.len() as i64)))
+    }
+    match transport.signed(o, None, time.now_utc()) {
+        Ok(x) => Ok(x)
+        Err(t) => Err(sc.Transport(transport.error_text(t)))
+    }
 }
 
 /// S3 answers some copies and `CompleteMultipartUpload` with `200` and an `<Error>` document

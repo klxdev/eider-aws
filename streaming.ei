@@ -1,0 +1,157 @@
+//! aws.streaming: an event stream (`application/vnd.amazon.eventstream`) read as it arrives.
+//! The generated `...Stream` types (CloudWatch Logs' `StartLiveTail`, `GetLogObject`) sit on
+//! `Events`: one message at a time, nothing kept but the message being read, so a stream may
+//! go on for as long as the service likes. A `Cancel` stops one from another task.
+
+import core.sys
+import std.bytes
+import std.stream
+import std.time
+import http.pool
+import smithy.client as sc
+import smithy.codec
+import smithy.eventstream
+
+/// The largest message accepted: AWS's limits (16 MiB of payload, 128 KiB of headers).
+pub const MAX_MESSAGE: usize = 16908288
+
+/// Stops a stream from any task: `cancel()`, after which the reading task gets None within
+/// 100 ms and the connection (or h2 stream) is given up.
+pub type Cancel = pool.Cancel
+
+pub fn canceller() -> Cancel { pool.canceller() }
+
+/// One response's events. `next` and `next_by` return them in order and None at the end; an
+/// `exception` or `error` message and a body that stops inside a message are errors. After
+/// the end or an error (other than a timeout) the connection is given up and every further
+/// call returns None.
+pub type Events = { body: pool.Incoming, proto: sc.Protocol, buf: List[u8], over: bool, stop: Cancel }
+
+/// The events of an opened response's `body`. `stop` is the one it was opened with.
+pub fn events(body: pool.Incoming, proto: sc.Protocol, stop: Cancel) -> Events { Events(body, proto, List.new(), false, stop) }
+
+fn failed(why: str) -> sc.Error {
+    let mut m = String.from("event stream: ")
+    m.push_str(why)
+    sc.Decode(m)
+}
+
+const TIMED_OUT: str = "event stream: timed out waiting for the next event"
+
+/// Whether `e` is a `next_by` (or `next`) that ran out of time: the stream is still open and
+/// may be read again.
+pub fn timed_out(e: sc.Error) -> bool {
+    match e {
+        sc.Transport(m) => m == String.from(TIMED_OUT)
+        _ => false
+    }
+}
+
+fn be32(b: List[u8], at: usize) -> u64 {
+    ((b[at] as u64) << 24) | ((b[at + 1] as u64) << 16) | ((b[at + 2] as u64) << 8) | (b[at + 3] as u64)
+}
+
+/// The length of the message `buf` starts with, once its prelude is there and checks out.
+fn length_of(buf: List[u8]) -> Result[Option[usize], sc.Error] {
+    if buf.len() < 12 { return Ok(None) }
+    if codec.crc32(bytes.slice(buf, 0, 8)) != be32(buf, 8) as u32 { return Err(failed("the prelude's checksum does not match")) }
+    let total = be32(buf, 0) as usize
+    if total < 16 || total > MAX_MESSAGE { return Err(failed("a message's length is wrong")) }
+    Ok(Some(total))
+}
+
+impl Events {
+    /// The handle that stops this stream from another task.
+    fn canceller(self) -> Cancel { self.stop }
+
+    /// The next message, waiting as long as each read of the call's timeout allows.
+    fn next(inout self) -> Result[Option[eventstream.Message], sc.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// The next message, or a timeout (`timed_out`) at `dl`, after which the stream can be
+    /// read again: what had arrived of a message is kept.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[eventstream.Message], sc.Error] uses io, clock, threads {
+        while !self.over {
+            if self.stop.cancelled() {
+                self.close()
+                break
+            }
+            let total = match length_of(self.buf) {
+                Ok(x) => x
+                Err(e) => {
+                    self.close()
+                    return Err(e)
+                }
+            }
+            match total {
+                Some(n) => {
+                    if self.buf.len() >= n {
+                        let one = bytes.slice(self.buf, 0, n)
+                        self.buf = bytes.slice(self.buf, n, self.buf.len())
+                        match message(one, self.proto) {
+                            Ok(None) => continue
+                            Ok(Some(m)) => return Ok(Some(m))
+                            Err(e) => {
+                                self.close()
+                                return Err(e)
+                            }
+                        }
+                    }
+                }
+                None => {}
+            }
+            let pull = self.body.data.pull
+            match pull(16384, dl) {
+                Ok(b) => {
+                    if b.len() == 0 {
+                        let cut = self.buf.len() > 0
+                        self.close()
+                        if cut { return Err(failed("the stream ended inside a message")) }
+                    } else {
+                        bytes.append(inout self.buf, b)
+                    }
+                }
+                Err(e) => {
+                    if self.stop.cancelled() {
+                        self.close()
+                        break
+                    }
+                    if e.kind == stream.TimedOut { return Err(sc.Transport(String.from(TIMED_OUT))) }
+                    self.close()
+                    let mut m = String.from("event stream: ")
+                    m.append(e.message.copy())
+                    return Err(sc.Transport(m))
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    /// Stops reading and gives up the connection (the service ends the session). Safe to call
+    /// twice; call it from the task that reads.
+    fn close(inout self) uses io, clock, threads {
+        self.over = true
+        self.buf = List.new()
+        self.body.close()
+    }
+}
+
+/// A whole message: None for the protocol's `initial-response`, an error for an `error` or
+/// `exception` message.
+fn message(src: List[u8], proto: sc.Protocol) -> Result[Option[eventstream.Message], sc.Error] {
+    let msgs = match eventstream.decode(src) {
+        Ok(x) => x
+        Err(m) => return Err(sc.Decode(m))
+    }
+    let m = msgs[0].copy()
+    let mt = eventstream.header_text(m, ":message-type")
+    if mt == String.from("error") {
+        return Err(sc.ServiceError(eventstream.header_text(m, ":error-code"), eventstream.header_text(m, ":error-message"), 200, String.from(""), m.payload.copy()))
+    }
+    if mt == String.from("exception") {
+        return Err(sc.stream_error(proto, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
+    }
+    if eventstream.header_text(m, ":event-type") == String.from("initial-response") { return Ok(None) }
+    Ok(Some(m))
+}

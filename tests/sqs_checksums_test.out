@@ -1,0 +1,32 @@
+-- MD5
+abc 900150983cd24fb0d6963f7d28e17f72
+0 bytes: true
+1 bytes: true
+55 bytes: true
+56 bytes: true
+57 bytes: true
+63 bytes: true
+64 bytes: true
+65 bytes: true
+119 bytes: true
+120 bytes: true
+128 bytes: true
+1000 bytes: true
+-- SendMessage
+all match: ok
+body: Decode: MD5 mismatch in the body of message m1: SQS says 00000000000000000000000000000000, computed 534bf0ecbca712fcd15b9657a7e3e064
+attributes: Decode: MD5 mismatch in the attributes of message m1: SQS says 00000000000000000000000000000000, computed 929f60c7620f5cba456e62a337c1658d
+system attributes: Decode: MD5 mismatch in the system attributes of message m1: SQS says 00000000000000000000000000000000, computed 62a56dd927315f2b2e12832b84617ea5
+everything: Decode: MD5 mismatch in the body of message m1: SQS says 00000000000000000000000000000000, computed 534bf0ecbca712fcd15b9657a7e3e064; the attributes of message m1: SQS says 00000000000000000000000000000000, computed 929f60c7620f5cba456e62a337c1658d; the system attributes of message m1: SQS says 00000000000000000000000000000000, computed 62a56dd927315f2b2e12832b84617ea5
+no checksums: ok
+turned off: ok
+-- SendMessageBatch, one of three refused by SQS
+the rest match: 2 sent, 1 failed
+one doesn't: decoding the response: MD5 mismatch in the attributes of message c: SQS says 00000000000000000000000000000000, computed 929f60c7620f5cba456e62a337c1658d
+neither does: decoding the response: MD5 mismatch in the body of message c: SQS says 00000000000000000000000000000000, computed 534bf0ecbca712fcd15b9657a7e3e064; the body of message a: SQS says 00000000000000000000000000000000, computed 534bf0ecbca712fcd15b9657a7e3e064; the attributes of message a: SQS says 00000000000000000000000000000000, computed 929f60c7620f5cba456e62a337c1658d
+-- ReceiveMessage
+match: ok
+second body: Decode: MD5 mismatch in the body of message m2: SQS says 00000000000000000000000000000000, computed 534bf0ecbca712fcd15b9657a7e3e064
+second attributes: Decode: MD5 mismatch in the attributes of message m2: SQS says 00000000000000000000000000000000, computed 929f60c7620f5cba456e62a337c1658d
+turned off: ok
+no messages: ok

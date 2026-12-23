@@ -1,0 +1,98 @@
+-- in pieces
+POST https://stream-example.com/
+target Logs_20140328.StartLiveTail
+  read: 5 bytes
+  read: 252 bytes
+session s1
+event one at 7
+  read: nothing in time
+waited
+  read: 134 bytes
+event two at 7
+  read: end
+  closed
+ended
+  closed
+after close: none
+-- exception
+  read: 420 bytes
+event one at 7
+  closed
+error: SessionTimeoutException: session over (HTTP 200)
+  closed
+after close: none
+-- error message
+  read: 89 bytes
+  closed
+error: InternalError: broke (HTTP 200)
+  closed
+after close: none
+-- truncated
+  read: 154 bytes
+event one at 7
+  read: 151 bytes
+  read: end
+  closed
+error: decoding the response: event stream: the stream ended inside a message
+  closed
+after close: none
+-- damaged
+  read: 154 bytes
+  closed
+error: decoding the response: event stream: a message's checksum does not match
+  closed
+after close: none
+-- too long
+  read: 12 bytes
+  closed
+error: decoding the response: event stream: a message's length is wrong
+  closed
+after close: none
+-- refused
+  read: 64 bytes
+  read: end
+  closed
+open: ResourceNotFoundException: no such group (HTTP 400, request r1)
+-- retried
+attempt=1; max=2
+  read: 2 bytes
+  read: end
+  closed
+open: Http503 (HTTP 503, request r1)
+-- with_sender
+session s1
+event one at 7
+-- cancelled
+POST https://stream-example.com/
+target Logs_20140328.StartLiveTail
+  read: 5 bytes
+  read: 252 bytes
+session s1
+  closed
+after cancel: none
+-- close early
+  read: 420 bytes
+event one at 7
+  closed
+  closed
+after close: none
+-- get_log_object
+POST https://stream-example.com/
+target Logs_20140328.GetLogObject {"logObjectPointer":"ptr"}
+  read: 9 bytes
+  read: 65 bytes
+data one
+  read: 74 bytes
+data two
+  read: 60 bytes
+unknown later
+  read: end
+  closed
+ended
+  closed
+-- get_log_object, exception
+  read: 182 bytes
+data one
+  closed
+error: InternalStreamingException: lost it (HTTP 200)
+  closed

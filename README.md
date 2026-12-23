@@ -238,13 +238,53 @@ export AWS_SHARED_CREDENTIALS_FILE=~/.aws/emulator/9297/emulator_credentials
 The emulator writes a config file with its `endpoint_url` and `ca_bundle`, and the keys it
 accepts. `client.load()` reads them like any other profile; nothing in the code changes.
 
+## SQS message checksums
+
+SQS returns an MD5 with every message. `send_message`, `send_message_batch` and
+`receive_message` compute their own and compare: the body, the attributes and, when sending,
+the system attributes (`AWSTraceHeader`). A difference is an error (`Decode`, "MD5 mismatch
+in ...") that names each message, or each batch entry by its id. This is on unless
+`Config.with_message_checksums(false)`, as in AWS's Java and Go SDKs (the Go SDK compares
+bodies only; botocore compares nothing). An answer without a checksum isn't an error.
+
+The call is not repeated on a mismatch, since SQS has already accepted the message or handed
+it out: sending again would put a second one in the queue, a batch's other entries are in the
+queue too, and received messages come back once their visibility timeout is over. MD5 finds
+accidental damage only; it is no protection against tampering.
+
+## Event streams read as they arrive
+
+`logs.start_live_tail` (and `logs.get_log_object`) return a stream of events rather than a
+finished response.
+
+```
+let mut input = logs.new_start_live_tail_request()
+input.log_group_identifiers = List[arn]        // ARNs, without the trailing `:*`
+let mut tail = logs.start_live_tail(c, input)?
+while true {
+    match tail.next()? {
+        Some(logs.StartLiveTailResponseStream_sessionUpdate(u)) => { /* u.session_results */ }
+        Some(_) => {}
+        None => break                          // ended, or cancelled
+    }
+}
+tail.close()
+```
+
+`next` waits up to the client's timeout for each read (CloudWatch sends an update every
+second, with or without events); `next_by(deadline)` gives up sooner with an error that
+`streaming.timed_out` recognises and leaves the stream open. To stop: `close` in the reading
+task, or `tail.canceller().cancel()` from any other. An exception message, a damaged message
+or a connection that drops inside one is an error. One message at a time is held (at most
+16 MiB). A live tail is billed by the minute while it is open. In tests,
+`Config.with_opener` gives the response in pieces in place of the network.
+
 ## What isn't there yet
 
-- Streamed bodies, in either direction: a request and a response are each held whole in memory
-  (eider-http's pooled client has no streamed bodies). So S3 SelectObjectContent and Lambda
+- Streamed bodies: a request and a response are each held whole in memory (event streams of
+  CloudWatch Logs excepted, above). So S3 SelectObjectContent and Lambda
   InvokeWithResponseStream return their events as a `List` once the response has ended.
-  CloudWatch Logs StartLiveTail, which runs until the caller stops it, and operations with an
-  input event stream are left out.
+  Operations with an input event stream are left out.
 - Parallel parts in `aws.s3_transfer`.
 - SigV4a (multi-region access points) and S3 Express directory buckets' session signing.
 
