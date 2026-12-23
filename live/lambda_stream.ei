@@ -1,0 +1,41 @@
+// Live check, not run by scripts/test.sh (scripts/live-lambda-stream.sh runs it): Lambda response
+// streaming, against a function (LAMBDA_FUNCTION) that writes `one`, `two` and `three` a second apart.
+// Each has to be here well before the last.
+import std.env
+import std.time
+import aws.client
+import aws.lambda_
+
+fn check(name: String) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let c = lambda_.new(client.load().unwrap()).unwrap()
+    let mut st = lambda_.open_invoke_with_response_stream(c, lambda_.new_invoke_with_response_stream_request(name))?
+    print("ok    opened, status {st.head.status_code}")
+    let mut first: i64 = 0
+    let mut n = 0
+    let mut text = String.from("")
+    while true {
+        match st.next()? {
+            Some(lambda_.InvokeWithResponseStreamResponseEvent_PayloadChunk(p)) => {
+                if n == 0 { first = time.mono_ms() }
+                n += 1
+                text.append(String.from_bytes(p.payload.unwrap_or(List.new())).unwrap())
+            }
+            Some(lambda_.InvokeWithResponseStreamResponseEvent_InvokeComplete(d)) => {
+                let e = d.error_code.unwrap_or(String.from("none"))
+                print("ok    complete, error {e}")
+            }
+            Some(_) => print("FAIL  an unknown event")
+            None => break
+        }
+    }
+    let ms = time.mono_ms() - first
+    if text == String.from("one two three ") && n >= 3 && ms >= 1500 { print("ok    {n} chunks, {ms} ms from the first to the end") } else { print("FAIL  {n} chunks in {ms} ms: {text}") }
+    Ok(())
+}
+
+fn main() uses net, io, clock, threads, fs {
+    match check(String.from_bytes(env.get("LAMBDA_FUNCTION".bytes()).unwrap()).unwrap()) {
+        Ok(_) => {}
+        Err(e) => print("FAIL  {client.error_text(e)}")
+    }
+}

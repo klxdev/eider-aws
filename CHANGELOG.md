@@ -19,10 +19,17 @@ with (`eider` in eider.toml), the PATCH its own.
   `open_invoke_with_response_stream`, Bedrock's `open_converse_stream` and others one at a time as
   they arrive, and blobs (S3 `open_get_object`) as an `aws.streaming.Body`, a `stream.Reader`
   with no size limit. `head` holds the response's other members (eider-lang#286, #14).
+- `<operation>_from`: request bodies read while they are sent (`aws.streaming`'s `from_file`,
+  `from_bytes`, `once`, `source`), never held whole: S3 `put_object_from`, `upload_part_from`,
+  `put_object_annotation_from` and `write_get_object_response_from`, and the five operations of
+  other services whose payload need not be signed. S3 bodies are signed in chunks (`aws-chunked`,
+  `sigv4.Chunks`) with their CRC-32 after them (eider-lang#286).
+- S3: a request with a checksum of the caller's (`checksum_sha256` and the others) no longer gets a
+  CRC-32 besides, which S3 refuses.
 - SQS: `send_message`, `send_message_batch` and `receive_message` check the MD5 checksums SQS
   returns (body, attributes, system attributes); a mismatch is an error.
   `Config.with_message_checksums(false)` turns it off.
-- Needs eider-http 0.10.1 (`pool.Client.open_cancellable`).
+- Needs the eider-http release after 0.10.1 (`pool.Call.with_source`).
 
 ## 0.10.0
 

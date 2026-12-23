@@ -548,8 +548,7 @@ pub fn list_snapshot_blocks_pages(c: Client, input: ListSnapshotBlocksRequest, m
     Ok(pages)
 }
 
-/// Writes a block of data to a snapshot.
-pub fn put_snapshot_block(c: Client, input: PutSnapshotBlockRequest) -> Result[PutSnapshotBlockResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_put_snapshot_block(input: PutSnapshotBlockRequest) -> client.Request uses io {
     let mut req = client.request("PutSnapshotBlock")
     req.method = String.from("PUT")
     let mut path = String.from("")
@@ -568,6 +567,29 @@ pub fn put_snapshot_block(c: Client, input: PutSnapshotBlockRequest) -> Result[P
     req.body = input.block_data.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     req.unsigned_payload = true
+    req
+}
+
+/// `put_snapshot_block` with `body` in place of the input's `block_data`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn put_snapshot_block_from(c: Client, input: PutSnapshotBlockRequest, body: streaming.Source) -> Result[PutSnapshotBlockResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_snapshot_block(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_PutSnapshotBlockResponse()
+    match client.header_of(resp, "x-amz-Checksum") {
+        Some(h) => { out.checksum = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-Checksum-Algorithm") {
+        Some(h) => { out.checksum_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
+/// Writes a block of data to a snapshot.
+pub fn put_snapshot_block(c: Client, input: PutSnapshotBlockRequest) -> Result[PutSnapshotBlockResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_snapshot_block(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutSnapshotBlockResponse()
     match client.header_of(resp, "x-amz-Checksum") {

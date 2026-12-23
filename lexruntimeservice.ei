@@ -810,6 +810,84 @@ pub fn open_post_content(c: Client, input: PostContentRequest) -> Result[PostCon
     Ok(PostContentStream(out, streaming.body(opened.body, stop)))
 }
 
+/// `post_content` with `body` in place of the input's `input_stream`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn post_content_from(c: Client, input: PostContentRequest, body: streaming.Source) -> Result[PostContentResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_post_content(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_PostContentResponse()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-intent-name") {
+        Some(h) => { out.intent_name = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-nlu-intent-confidence") {
+        Some(h) => { out.nlu_intent_confidence = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-alternative-intents") {
+        Some(h) => { out.alternative_intents = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-slots") {
+        Some(h) => { out.slots = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-attributes") {
+        Some(h) => { out.session_attributes = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-sentiment") {
+        Some(h) => { out.sentiment_response = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-message") {
+        Some(h) => { out.message = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-encoded-message") {
+        Some(h) => { out.encoded_message = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-message-format") {
+        Some(h) => { out.message_format = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-dialog-state") {
+        Some(h) => { out.dialog_state = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-slot-to-elicit") {
+        Some(h) => { out.slot_to_elicit = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-input-transcript") {
+        Some(h) => { out.input_transcript = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-encoded-input-transcript") {
+        Some(h) => { out.encoded_input_transcript = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.audio_stream = resp.body.copy()
+    match client.header_of(resp, "x-amz-lex-bot-version") {
+        Some(h) => { out.bot_version = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-id") {
+        Some(h) => { out.session_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-active-contexts") {
+        Some(h) => { out.active_contexts = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
 /// Sends user input (text or speech) to Amazon Lex.
 pub fn post_content(c: Client, input: PostContentRequest) -> Result[PostContentResponse, client.Error] uses net, io, clock, threads, fs {
     let req = rq_post_content(input)

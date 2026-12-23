@@ -1258,6 +1258,52 @@ pub fn open_recognize_utterance(c: Client, input: RecognizeUtteranceRequest) -> 
     Ok(RecognizeUtteranceStream(out, streaming.body(opened.body, stop)))
 }
 
+/// `recognize_utterance` with `body` in place of the input's `input_stream`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn recognize_utterance_from(c: Client, input: RecognizeUtteranceRequest, body: streaming.Source) -> Result[RecognizeUtteranceResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_recognize_utterance(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_RecognizeUtteranceResponse()
+    match client.header_of(resp, "x-amz-lex-input-mode") {
+        Some(h) => { out.input_mode = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-messages") {
+        Some(h) => { out.messages = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-interpretations") {
+        Some(h) => { out.interpretations = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-state") {
+        Some(h) => { out.session_state = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-request-attributes") {
+        Some(h) => { out.request_attributes = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-id") {
+        Some(h) => { out.session_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-input-transcript") {
+        Some(h) => { out.input_transcript = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.audio_stream = resp.body.copy()
+    match client.header_of(resp, "x-amz-lex-recognized-bot-member") {
+        Some(h) => { out.recognized_bot_member = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
 /// Sends user input to Amazon Lex V2.
 pub fn recognize_utterance(c: Client, input: RecognizeUtteranceRequest) -> Result[RecognizeUtteranceResponse, client.Error] uses net, io, clock, threads, fs {
     let req = rq_recognize_utterance(input)

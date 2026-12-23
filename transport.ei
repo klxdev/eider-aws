@@ -4,11 +4,15 @@
 
 import core.sys
 import std.bytes
+import std.encoding
+import std.stream
+import std.sync
 import std.time
 import http
 import http.client
 import http.pool
 import http.secure
+import compression.checksum
 import std.fs
 import aws.config
 import aws.identity
@@ -95,6 +99,12 @@ pub fn split_url(url: String) -> Result[(bool, List[u8], List[u8]), Error] {
 /// The request with `Host`, and with `X-Amz-Date`, the session token and `Authorization` when
 /// `sign` is given, signed at `now`.
 pub fn signed(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result[Outgoing, Error] {
+    let (out, _) = signed_with(o, sign, now)?
+    Ok(out)
+}
+
+/// `signed`, and what signs the body's chunks after it.
+fn signed_with(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result[(Outgoing, Option[sigv4.Chunks]), Error] {
     let (_, host, target) = split_url(o.url.copy())?
     let mut hs: List[http.Header] = List.new()
     hs.push(header("Host", host))
@@ -105,7 +115,7 @@ pub fn signed(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result
         None => {
             let mut out = o.copy()
             out.headers = hs
-            Ok(out)
+            Ok((out, None))
         }
         Some(sg) => {
             let (path, query) = match bytes.find_byte(target, 63, 0) {
@@ -122,7 +132,7 @@ pub fn signed(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result
             let mut out = o.copy()
             out.headers = List.new()
             for h in s.request.headers { out.headers.push(http.Header(h.name.copy(), h.value.copy())) }
-            Ok(out)
+            Ok((out, Some(sigv4.chunks(p, s.signature))))
         }
     }
 }
@@ -144,6 +154,100 @@ pub fn open(c: pool.Client, o: Outgoing, sign: Option[Signing], timeout: time.Du
         Ok(r) => Ok(r)
         Err(e) => Err(Transport(e))
     }
+}
+
+/// The size of the chunks a body is signed in.
+const CHUNK: usize = 65536
+
+const CRC32: str = "x-amz-checksum-crc32"
+
+/// `send` with the body read from `src` while it goes out; `timeout` is the time for each piece of it,
+/// and for the response. For S3 (`sign.s3`, unless its payload hash is `UNSIGNED-PAYLOAD`) the
+/// body is signed in chunks (`aws-chunked`), followed by its CRC-32 when `checksum` is set.
+pub fn send_from(c: pool.Client, o: Outgoing, src: pool.Source, checksum: bool, sign: Signing, timeout: time.Duration) -> Result[http.Response, Error] uses net, io, clock, threads {
+    let size = match src.size {
+        Some(n) => n
+        None => return Err(Transport(String.from("the size of the request body must be known")))
+    }
+    let chunked = sign.s3 && sign.payload_hash.len() == 0
+    let mut q = o.copy()
+    let mut sg = sign.copy()
+    if chunked {
+        q.headers = List.new()
+        let mut coding = sys.lit("aws-chunked")
+        for h in o.headers {
+            if http.eq_ci_s(h.name, "content-encoding") {
+                bytes.append(inout coding, sys.lit(","))
+                bytes.append(inout coding, h.value)
+            } else {
+                q.headers.push(h.copy())
+            }
+        }
+        q.headers.push(header("Content-Encoding", coding))
+        q.headers.push(header("x-amz-decoded-content-length", bytes.from_u64(size)))
+        if checksum { q.headers.push(header("x-amz-trailer", sys.lit(CRC32))) }
+        sg.payload_hash = sys.lit(if checksum { sigv4.STREAMING_PAYLOAD_TRAILER } else { sigv4.STREAMING_PAYLOAD })
+    }
+    let (s, chunks) = signed_with(q, Some(sg), time.now_utc())?
+    let mut call = pool.call("PUT", s.url.bytes()).with_timeout(timeout).with_max_redirects(0)
+    call.method = s.method.bytes()
+    for h in s.headers { call.headers.push(h.copy()) }
+    call.source = Some(if chunked {
+        // CRC-32 in base64 is 8 characters
+        let wire = sigv4.chunks_length(size, CHUNK as u64, if checksum { Some((CRC32, 8)) } else { None })
+        let ch = chunks.unwrap()
+        pool.Source(Some(wire), || -> Result[http.Body, String] {
+            let f = src.open
+            Ok(in_chunks(f()?, ch.copy(), checksum))
+        })
+    } else {
+        src
+    })
+    match c.send(call) {
+        Ok(r) => Ok(r)
+        Err(e) => Err(Transport(e))
+    }
+}
+
+type Encoding = { chunks: sigv4.Chunks, crc: checksum.Crc32, ready: List[u8], at: usize, over: bool }
+
+/// `body` as signed chunks of `CHUNK` bytes and their end.
+fn in_chunks(body: http.Body, chunks: sigv4.Chunks, trailer: bool) -> http.Body {
+    let st = sync.lock(Encoding(chunks, checksum.crc32_new(), List.new(), 0, false))
+    let pull = body.pull
+    http.Body(|max: usize, dl: time.Deadline| -> Result[List[u8], stream.Error] {
+        st.modify(|inout e: Encoding| -> Result[List[u8], stream.Error] {
+            if e.at == e.ready.len() && !e.over {
+                let mut data: List[u8] = List.new()
+                while data.len() < CHUNK {
+                    let b = pull(CHUNK - data.len(), dl)?
+                    if b.len() == 0 {
+                        e.over = true
+                        break
+                    }
+                    bytes.append(inout data, b)
+                }
+                e.at = 0
+                e.ready = List.new()
+                if data.len() > 0 {
+                    if trailer { e.crc.update(data) }
+                    e.ready = e.chunks.chunk(data)
+                }
+                if e.over {
+                    let t = if trailer { Some(sigv4.Header(sys.lit(CRC32), crc_text(e.crc.value()))) } else { None }
+                    bytes.append(inout e.ready, e.chunks.finish(t))
+                }
+            }
+            let to = if e.ready.len() - e.at < max { e.ready.len() } else { e.at + max }
+            let out = bytes.slice(e.ready, e.at, to)
+            e.at = to
+            Ok(out)
+        })
+    })
+}
+
+fn crc_text(c: u32) -> List[u8] {
+    encoding.base64(List[((c >> 24) & 255) as u8, ((c >> 16) & 255) as u8, ((c >> 8) & 255) as u8, (c & 255) as u8]).bytes()
 }
 
 fn prepared(o: Outgoing, sign: Option[Signing], timeout: time.Duration) -> Result[pool.Call, Error] uses clock {

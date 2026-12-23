@@ -405,6 +405,64 @@ fn user_agent(c: Config, svc: Service) -> List[u8] {
 /// Sends `req` to `svc` with `c`'s settings: endpoint, signing, retries. Ok for a 2xx or
 /// 3xx answer; a 4xx or 5xx is a `ServiceError`.
 pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
+    calling(c, svc, req0, None, false)
+}
+
+/// `invoke` with a body read from `src` while it is sent (the generated `<operation>_from`), in place of
+/// the request's own. Its size must be known. The timeout then holds for each piece of the body and for the response.
+/// A retry starts `src` again; one that can be read only once isn't sent again, and the call ends
+/// with the first attempt's error. `checksum`: S3 gets the body's CRC-32 after it.
+pub fn invoke_from(c: Config, svc: Service, req0: Request, src: pool.Source, checksum: bool) -> Result[Response, Error] uses net, io, clock, threads, fs {
+    if src.size.is_none() { return Err(sc.Invalid(String.from("the size of the request body must be known"))) }
+    let mut req = req0.copy()
+    req.body = List.new()
+    req.compress = false
+    if sc.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    calling(c, svc, req, Some(src), checksum && !has_checksum(req))
+}
+
+/// Whether the caller gave the body's checksum (`x-amz-checksum-sha256` and the like): S3 takes one.
+pub fn has_checksum(req: Request) -> bool {
+    for h in req.headers {
+        let n = http.lower(h.name)
+        if !bytes.starts_with(n, sys.lit("x-amz-checksum-")) { continue }
+        if !(http.eq_s(n, "x-amz-checksum-type") || http.eq_s(n, "x-amz-checksum-algorithm") || http.eq_s(n, "x-amz-checksum-mode")) { return true }
+    }
+    false
+}
+
+/// `src` started once now, which says whether it can be; that body goes to the first `open`.
+fn started(src: pool.Source) -> Result[pool.Source, String] uses io {
+    let f = src.open
+    let first = sync.lock(List[f()?])
+    Ok(pool.Source(src.size, || -> Result[http.Body, String] {
+        match first.modify(|inout l: List[http.Body]| -> Option[http.Body] { l.pop() }) {
+            Some(b) => Ok(b)
+            None => f()
+        }
+    }))
+}
+
+/// A body read whole, for `with_sender`'s function.
+fn all_of(src: pool.Source) -> Result[List[u8], String] uses io {
+    let f = src.open
+    let b = f()?
+    let pull = b.pull
+    let mut out: List[u8] = List.new()
+    while true {
+        match pull(65536, time.never()) {
+            Ok(x) => {
+                if x.len() == 0 { return Ok(out) }
+                bytes.append(inout out, x)
+            }
+            Err(e) => return Err(e.message.copy())
+        }
+    }
+    Ok(out)
+}
+
+fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], checksum: bool) -> Result[Response, Error] uses net, io, clock, threads, fs {
+    let mut failed: Option[Error] = None
     let ep = endpoint(c, svc, req0)?
     let req = compressed(c, req0)
     let base = if req.host_prefix.is_empty() { ep.url.copy() } else { with_host_prefix(ep.url.copy(), req.host_prefix.copy()) }
@@ -418,15 +476,31 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
             Ok(x) => x
             Err(m) => return Err(sc.Auth(m))
         }
-        let o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
+        let src = match body {
+            None => None
+            Some(s) => match started(s) {
+                Ok(x) => Some(x)
+                Err(m) => return Err(failed.unwrap_or(sc.Invalid(m)))
+            }
+        }
+        let mut o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
         match c.send_with {
             Some(f) => {
+                match src {
+                    Some(s) => {
+                        o.body = match all_of(s) {
+                            Ok(b) => b
+                            Err(m) => return Err(sc.Transport(m))
+                        }
+                    }
+                    None => {}
+                }
                 let out = unsigned(o)?
                 let r = f(out)?
                 if r.status < 300 && !error_in_success(svc, req.op.copy(), r.body) { return Ok(r) }
                 match bucket_region(c, svc, r.status, r.headers) {
                     Some(region) => {
-                        return invoke(in_region(c, region), svc, req0)
+                        return calling(in_region(c, region), svc, req0, body, checksum)
                     }
                     None => {}
                 }
@@ -438,13 +512,17 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
         let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
         sg.s3 = svc.s3 || !double
         if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
-        let (err, cost) = match transport.send(c.http, o, Some(sg), c.timeout) {
+        let sent = match src {
+            Some(s) => transport.send_from(c.http, o, s, checksum, sg, c.timeout)
+            None => transport.send(c.http, o, Some(sg), c.timeout)
+        }
+        let (err, cost) = match sent {
             Ok(r) => {
                 let failed_late = r.status < 300 && error_in_success(svc, req.op.copy(), r.body)
                 match bucket_region(c, svc, r.status, r.headers) {
                     Some(region) => {
                         // once: the second call's region is the one the header names
-                        return invoke(in_region(c, region), svc, req0)
+                        return calling(in_region(c, region), svc, req0, body, checksum)
                     }
                     None => {}
                 }
@@ -461,6 +539,7 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
                     // the cached credentials went stale early: fetch new ones once
                     refreshed = true
                     c.creds.cache.update(|_o: Option[identity.Credentials]| -> Option[identity.Credentials] None)
+                    failed = Some(e)
                     continue
                 }
                 let status = if failed_late { 500 } else { r.status }
@@ -471,6 +550,7 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
         }
         if attempt >= c.max_attempts { return Err(err) }
         if !take(c.quota, cost) { return Err(err) }
+        failed = Some(err)
         backoff(attempt)
         attempt += 1
     }

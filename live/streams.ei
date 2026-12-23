@@ -1,0 +1,145 @@
+// Live check, not run by scripts/test.sh: bodies streamed to and from S3 (`put_object_from`,
+// `upload_part_from`, `open_get_object`), in a bucket named eider-aws-test-<id> that is deleted; and
+// a client that used HTTP/2 going out of scope without `close` (eider-http#23).
+import core.sys
+import std.bytes
+import std.fs
+import std.time
+import aws.accessanalyzer
+import aws.client
+import aws.s3
+import aws.streaming
+
+const SIZE: usize = 20000000
+
+fn fail(what: str, e: client.Error) uses io { print("FAIL  {what}: {client.error_text(e)}") }
+
+/// Reads the object a piece at a time against the file at `path`: how many bytes were right.
+fn compare(c: s3.Client, bucket: String, key: str, path: List[u8]) -> Result[usize, client.Error] uses net, io, clock, threads, fs {
+    let mut o = s3.open_get_object(c, s3.new_get_object_request(bucket, String.from(key)))?
+    let mut at: usize = 0
+    while true {
+        let b = match o.body.read(65536) {
+            Ok(x) => x
+            Err(e) => return Err(client.invalid(e.message.copy()))
+        }
+        if b.len() == 0 { return Ok(at) }
+        let want = fs.read_range(path, at as i64, b.len() as i64).unwrap()
+        if want != b { return Err(client.invalid("other bytes at {at}")) }
+        at += b.len()
+    }
+    Ok(at)
+}
+
+fn first_piece(c: s3.Client, bucket: String) -> Result[usize, client.Error] uses net, io, clock, threads, fs {
+    let mut o = s3.open_get_object(c, s3.new_get_object_request(bucket, String.from("a file")))?
+    let n = o.body.read(1000).unwrap().len()
+    o.body.close()
+    Ok(n)
+}
+
+fn h2_dropped() uses net, io, clock, threads, fs {
+    let a = accessanalyzer.new(client.load().unwrap()).unwrap()
+    match accessanalyzer.list_analyzers(a, accessanalyzer.new_list_analyzers_request()) {
+        Ok(_) => print("ok    access analyzer (HTTP/2)")
+        Err(e) => fail("access analyzer", e)
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let t0 = time.mono_ms()
+    h2_dropped()
+    let quick = time.mono_ms() - t0 < 15000
+    if quick { print("ok    its client went out of scope") } else { print("FAIL  its client took its time to go out of scope") }
+
+    let c = s3.new(client.load().unwrap()).unwrap()
+    let mut bucket = String.from("eider-aws-test-")
+    bucket.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    match s3.create_bucket(c, s3.new_create_bucket_request(bucket.copy())) {
+        Ok(_) => print("ok    create bucket {bucket}")
+        Err(e) => {
+            fail("create bucket", e)
+            return
+        }
+    }
+    let path = "/tmp/{bucket}".bytes()
+    let mut data: List[u8] = List.new()
+    for i in 0..SIZE { data.push(((i * 7) % 251) as u8) }
+    let _w = fs.write(path, data).unwrap()
+    match s3.put_object_from(c, s3.new_put_object_request(bucket.copy(), String.from("a file")), streaming.from_file(path).unwrap()) {
+        Ok(o) => { let sum = o.checksum_crc32.unwrap_or(String.from("none"))
+            print("ok    put_object_from a file (S3's CRC-32: {sum})") }
+        Err(e) => fail("put_object_from", e)
+    }
+    match compare(c, bucket.copy(), "a file", path) {
+        Ok(n) => if n == SIZE { print("ok    open_get_object, the same {n} bytes") } else { print("FAIL  open_get_object: {n} bytes") }
+        Err(e) => fail("open_get_object", e)
+    }
+    // empty, and less than a chunk
+    for (key, n) in [("empty", 0 as usize), ("small", 10 as usize)] {
+        match s3.put_object_from(c, s3.new_put_object_request(bucket.copy(), String.from(key)), streaming.from_bytes(bytes.slice(data, 0, n))) {
+            Ok(_) => match compare(c, bucket.copy(), key, path) {
+                Ok(m) => if m == n { print("ok    {key}") } else { print("FAIL  {key}: {m} bytes") }
+                Err(e) => fail(key, e)
+            }
+            Err(e) => fail(key, e)
+        }
+    }
+    // a multipart upload of one streamed part
+    let mut start = s3.new_create_multipart_upload_request(bucket.copy(), String.from("parts"))
+    // (the parts' CRC-32s can be given at the end only when the upload was started with that algorithm)
+    start.checksum_algorithm = Some(String.from("CRC32"))
+    match s3.create_multipart_upload(c, start) {
+        Ok(u) => {
+            let id = u.upload_id.unwrap()
+            match s3.upload_part_from(c, s3.new_upload_part_request(bucket.copy(), String.from("parts"), 1, id.copy()), streaming.from_file(path).unwrap()) {
+                Ok(p) => {
+                    let mut part = s3.new_completed_part()
+                    part.e_tag = p.e_tag
+                    part.part_number = Some(1)
+                    part.checksum_crc32 = p.checksum_crc32
+                    let mut done = s3.new_completed_multipart_upload()
+                    done.parts = Some(List[part])
+                    let mut req = s3.new_complete_multipart_upload_request(bucket.copy(), String.from("parts"), id)
+                    req.multipart_upload = Some(done)
+                    match s3.complete_multipart_upload(c, req) {
+                        Ok(_) => match compare(c, bucket.copy(), "parts", path) {
+                            Ok(n) => if n == SIZE { print("ok    upload_part_from") } else { print("FAIL  upload_part_from: {n} bytes") }
+                            Err(e) => fail("upload_part_from, reading it", e)
+                        }
+                        Err(e) => fail("complete multipart upload", e)
+                    }
+                }
+                Err(e) => fail("upload_part_from", e)
+            }
+        }
+        Err(e) => fail("create multipart upload", e)
+    }
+    // given up after one piece: the client goes on
+    match first_piece(c, bucket.copy()) {
+        Ok(n) => print("ok    closed after {n} bytes")
+        Err(e) => fail("open_get_object", e)
+    }
+    match s3.open_get_object(c, s3.new_get_object_request(bucket.copy(), String.from("missing"))) {
+        Ok(_) => print("FAIL  a missing key opened")
+        Err(e) => { let code = client.code(e).unwrap_or(String.from("?"))
+            print("ok    a missing key: {code}") }
+    }
+    // the bucket is not in us-west-2: S3 says where it is, and the body is sent again
+    let west = s3.new(client.load().unwrap().with_region("us-west-2")).unwrap()
+    match s3.put_object_from(west, s3.new_put_object_request(bucket.copy(), String.from("small")), streaming.from_bytes("from the west".bytes())) {
+        Ok(_) => print("ok    put_object_from with another region's client")
+        Err(e) => fail("put_object_from with another region's client", e)
+    }
+    let _r = fs.remove_all(path)
+    for key in ["a file", "empty", "small", "parts"] {
+        match s3.delete_object(c, s3.new_delete_object_request(bucket.copy(), String.from(key))) {
+            Ok(_) => {}
+            Err(e) => fail("delete object", e)
+        }
+    }
+    match s3.delete_bucket(c, s3.new_delete_bucket_request(bucket.copy())) {
+        Ok(_) => print("ok    delete bucket")
+        Err(e) => fail("delete bucket", e)
+    }
+}

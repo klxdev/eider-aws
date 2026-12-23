@@ -10699,8 +10699,7 @@ pub fn update_workflow_version(c: Client, input: UpdateWorkflowVersionRequest) -
     Ok(())
 }
 
-/// Uploads a specific part of a read set into a sequence store.
-pub fn upload_read_set_part(c: Client, input: UploadReadSetPartRequest) -> Result[UploadReadSetPartResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_upload_read_set_part(input: UploadReadSetPartRequest) -> client.Request uses io {
     let mut req = client.request("UploadReadSetPart")
     req.method = String.from("PUT")
     let mut path = String.from("")
@@ -10718,6 +10717,25 @@ pub fn upload_read_set_part(c: Client, input: UploadReadSetPartRequest) -> Resul
     let mut hp = String.from("")
     hp.push_str("storage-")
     req.host_prefix = hp
+    req
+}
+
+/// `upload_read_set_part` with `body` in place of the input's `payload`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn upload_read_set_part_from(c: Client, input: UploadReadSetPartRequest, body: streaming.Source) -> Result[UploadReadSetPartResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_read_set_part(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let d = match codec.j_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = jd_UploadReadSetPartResponse(d, d.root)
+    Ok(out)
+}
+
+/// Uploads a specific part of a read set into a sequence store.
+pub fn upload_read_set_part(c: Client, input: UploadReadSetPartRequest) -> Result[UploadReadSetPartResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_read_set_part(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x

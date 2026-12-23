@@ -1,0 +1,74 @@
+// aws.sigv4's chunk signing: the worked examples of the Amazon S3 API reference ("Transferring
+// Payload in Multiple Chunks", without and with a trailing checksum): 66560 bytes of `a` in
+// chunks of 64 KiB, 1 KiB and none. And `chunks_length` against what the chunks come to.
+
+import core.sys
+import std.bytes
+import std.io
+import std.time
+import aws.sigv4
+
+fn h(name: str, value: str) -> sigv4.Header { sigv4.Header(sys.lit(name), sys.lit(value)) }
+
+fn params(hash: str) -> sigv4.Params {
+    let mut p = sigv4.for_s3(sigv4.params(sys.lit("AKIAIOSFODNN7EXAMPLE"), sys.lit("wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"), List.new(), sys.lit("us-east-1"), sys.lit("s3"), time.parse_timestamp(sys.lit("2013-05-24T00:00:00Z")).unwrap()))
+    p.payload_hash = sys.lit(hash)
+    p
+}
+
+fn letters(n: usize) -> List[u8] {
+    let mut a: List[u8] = List.new()
+    for i in 0..n { a.push(97) }
+    a
+}
+
+/// The signatures in an encoded piece: what follows each `signature=` or `signature:`.
+fn show(piece: List[u8]) uses io {
+    for l in bytes.split(piece, 13) {
+        match bytes.find(l, sys.lit("signature"), 0) {
+            Some(k) => io.outln(bytes.slice(l, k + 10, l.len()))
+            None => {}
+        }
+    }
+}
+
+fn example(hash: str, extra: List[sigv4.Header], trailer: Option[sigv4.Header]) uses io {
+    let mut req = sigv4.request("PUT", "/examplebucket/chunkObject.txt", "")
+    req.headers = List[h("Host", "s3.amazonaws.com"), h("x-amz-storage-class", "REDUCED_REDUNDANCY"), h("Content-Encoding", "aws-chunked"), h("x-amz-decoded-content-length", "66560")]
+    for x in extra { req.headers.push(x) }
+    let p = params(hash)
+    let s = sigv4.sign(req, p)
+    io.outln(s.signature)
+    let mut c = sigv4.chunks(p, s.signature)
+    let mut body = c.chunk(letters(65536))
+    bytes.append(inout body, c.chunk(letters(1024)))
+    let end = c.finish(trailer)
+    show(body)
+    show(end)
+    bytes.append(inout body, end)
+    let want = sigv4.chunks_length(66560, 65536, match trailer {
+        Some(t) => Some(("x-amz-checksum-crc32c", t.value.len() as u64))
+        None => None
+    })
+    let same = want == body.len() as u64
+    print("{body.len()} bytes, as computed: {same}")
+}
+
+fn main() uses io {
+    example(sigv4.STREAMING_PAYLOAD, List[h("Content-Length", "66824")], None)
+    example(sigv4.STREAMING_PAYLOAD_TRAILER, List[h("x-amz-trailer", "x-amz-checksum-crc32c")], Some(h("x-amz-checksum-crc32c", "sOO8/Q==")))
+    for (size, step) in [(0 as u64, 65536 as u64), (1, 65536), (65535, 65536), (65536, 65536), (65537, 65536), (200000, 8192)] {
+        let p = params(sigv4.STREAMING_PAYLOAD)
+        let mut c = sigv4.chunks(p, sys.lit("00"))
+        let mut n: u64 = 0
+        let mut left = size
+        while left > 0 {
+            let k = if left < step { left } else { step }
+            n += c.chunk(letters(k as usize)).len() as u64
+            left -= k
+        }
+        n += c.finish(None).len() as u64
+        let same = n == sigv4.chunks_length(size, step, None)
+        print("{size} in {step}: {n} {same}")
+    }
+}

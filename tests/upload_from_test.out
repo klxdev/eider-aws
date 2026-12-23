@@ -1,0 +1,55 @@
+a file, with its CRC-32 after it
+  PUT /bucket/a/file?x-id=PutObject
+  content-encoding: aws-chunked
+  content-type: text/plain
+  x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER
+  x-amz-trailer: x-amz-checksum-crc32
+  4 chunks, signatures right, 200565 bytes sent
+  body right: true
+ok "e1"
+the caller's own checksum, and a content encoding of its own
+  PUT /bucket/own?x-id=PutObject
+  content-encoding: aws-chunked,gzip
+  content-type: application/octet-stream
+  x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD
+  x-amz-checksum-sha256: abc=
+  4 chunks, signatures right, 200444 bytes sent
+  body right: true
+ok "e1"
+tried again
+  PUT /bucket/flaky?x-id=PutObject
+  content-encoding: aws-chunked
+  content-type: application/octet-stream
+  x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER
+  x-amz-trailer: x-amz-checksum-crc32
+  4 chunks, signatures right, 200565 bytes sent
+  body right: true
+  PUT /bucket/flaky?x-id=PutObject
+  content-encoding: aws-chunked
+  content-type: application/octet-stream
+  x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER
+  x-amz-trailer: x-amz-checksum-crc32
+  4 chunks, signatures right, 200565 bytes sent
+  body right: true
+ok "e1"
+read only once
+  PUT /bucket/flaky?x-id=PutObject
+  content-encoding: aws-chunked
+  content-type: application/octet-stream
+  x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER
+  x-amz-trailer: x-amz-checksum-crc32
+  4 chunks, signatures right, 200565 bytes sent
+  body right: true
+error: SlowDown: wait (HTTP 503)
+no size
+error: invalid request: the size of the request body must be known
+put_object with the caller's checksum: no other
+  x-amz-checksum-sha256: abc=
+ok -
+  x-amz-checksum-crc32: AAAAAA==
+ok -
+an operation whose payload is not signed
+  PUT /clip
+  content-type: application/octet-stream
+  body right: true
+ok

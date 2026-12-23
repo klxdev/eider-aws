@@ -5,11 +5,15 @@
 //!   long as the service likes.
 //! - `Body`, the bytes of a streamed blob (S3's `open_get_object`): a `std.stream.Reader`.
 //! A `Cancel` stops either from another task.
+//!
+//! And requests sent as they are read: a `Source` (`from_file`, `from_bytes`, `once`) is the body of
+//! the generated `<operation>_from` functions, S3's `put_object_from` and `upload_part_from` among them.
 
 import core.sys
 import std.bytes
 import std.stream
 import std.time
+import http
 import http.pool
 import smithy.client as sc
 import smithy.codec
@@ -17,6 +21,27 @@ import smithy.eventstream
 
 /// The largest message accepted: AWS's limits (16 MiB of payload, 128 KiB of headers).
 pub const MAX_MESSAGE: usize = 16908288
+
+/// A request body read while it is sent, never held whole: `size`, which AWS needs to know, and `open`,
+/// which starts it from its beginning, once for each attempt.
+pub type Source = pool.Source
+
+/// The file at `path`, of the size it has now.
+pub fn from_file(path: List[u8]) -> Result[Source, sc.Error] uses fs, io {
+    match pool.file_source(path) {
+        Ok(s) => Ok(s)
+        Err(m) => Err(sc.Invalid(m))
+    }
+}
+
+/// `size` bytes from the readers `open` makes, each from the beginning.
+pub fn source(size: u64, open: fn() -> Result[http.Body, String]) -> Source { pool.Source(Some(size), open) }
+
+pub fn from_bytes(b: List[u8]) -> Source { pool.bytes_source(b) }
+
+/// `size` bytes from `r`, which can be read only once (a pipe, another response's body): a call
+/// that fails isn't tried again.
+pub fn once(r: http.Body, size: u64) -> Source { pool.once_source(r, Some(size)) }
 
 /// Stops a stream from any task: `cancel()`, after which the reading task gets None within
 /// 100 ms and the connection (or h2 stream) is given up.

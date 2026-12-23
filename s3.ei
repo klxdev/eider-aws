@@ -8664,7 +8664,7 @@ pub fn create_bucket_metadata_configuration(c: Client, input: CreateBucketMetada
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -8701,7 +8701,7 @@ pub fn create_bucket_metadata_table_configuration(c: Client, input: CreateBucket
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -9418,7 +9418,7 @@ pub fn delete_objects(c: Client, input: DeleteObjectsRequest) -> Result[DeleteOb
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -12252,7 +12252,7 @@ pub fn put_bucket_abac(c: Client, input: PutBucketAbacRequest) -> Result[(), cli
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -12284,7 +12284,7 @@ pub fn put_bucket_accelerate_configuration(c: Client, input: PutBucketAccelerate
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12350,7 +12350,7 @@ pub fn put_bucket_acl(c: Client, input: PutBucketAclRequest) -> Result[(), clien
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12414,7 +12414,7 @@ pub fn put_bucket_cors(c: Client, input: PutBucketCorsRequest) -> Result[(), cli
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12451,7 +12451,7 @@ pub fn put_bucket_default_storage_class(c: Client, input: PutBucketDefaultStorag
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12488,7 +12488,7 @@ pub fn put_bucket_encryption(c: Client, input: PutBucketEncryptionRequest) -> Re
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12584,7 +12584,7 @@ pub fn put_bucket_lifecycle_configuration(c: Client, input: PutBucketLifecycleCo
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12625,7 +12625,7 @@ pub fn put_bucket_logging(c: Client, input: PutBucketLoggingRequest) -> Result[(
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12719,7 +12719,7 @@ pub fn put_bucket_ownership_controls(c: Client, input: PutBucketOwnershipControl
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12755,7 +12755,7 @@ pub fn put_bucket_policy(c: Client, input: PutBucketPolicyRequest) -> Result[(),
     }
     req.body = input.policy.bytes()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12796,7 +12796,7 @@ pub fn put_bucket_replication(c: Client, input: PutBucketReplicationRequest) -> 
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12833,7 +12833,7 @@ pub fn put_bucket_request_payment(c: Client, input: PutBucketRequestPaymentReque
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12870,7 +12870,7 @@ pub fn put_bucket_tagging(c: Client, input: PutBucketTaggingRequest) -> Result[(
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12911,7 +12911,7 @@ pub fn put_bucket_versioning(c: Client, input: PutBucketVersioningRequest) -> Re
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12948,7 +12948,7 @@ pub fn put_bucket_website(c: Client, input: PutBucketWebsiteRequest) -> Result[(
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -12958,8 +12958,7 @@ pub fn put_bucket_website(c: Client, input: PutBucketWebsiteRequest) -> Result[(
     Ok(())
 }
 
-/// End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs).
-pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_put_object(input: PutObjectRequest) -> client.Request uses io {
     let mut req = client.request("PutObject")
     req.method = String.from("PUT")
     let mut path = String.from("")
@@ -13164,11 +13163,114 @@ pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectOutput,
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
-        req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
-    }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
+    req
+}
+
+/// `put_object` with `body` in place of the input's `body`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn put_object_from(c: Client, input: PutObjectRequest, body: streaming.Source) -> Result[PutObjectOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_object(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, true)?
+    let mut out = zero_PutObjectOutput()
+    match client.header_of(resp, "x-amz-expiration") {
+        Some(h) => { out.expiration = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32") {
+        Some(h) => { out.checksum_crc32 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32c") {
+        Some(h) => { out.checksum_crc32_c = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc64nvme") {
+        Some(h) => { out.checksum_crc64_nvme = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha1") {
+        Some(h) => { out.checksum_sha1 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha256") {
+        Some(h) => { out.checksum_sha256 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha512") {
+        Some(h) => { out.checksum_sha512 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-md5") {
+        Some(h) => { out.checksum_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash64") {
+        Some(h) => { out.checksum_xxhash64 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash3") {
+        Some(h) => { out.checksum_xxhash3 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash128") {
+        Some(h) => { out.checksum_xxhash128 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-type") {
+        Some(h) => { out.checksum_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption") {
+        Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-version-id") {
+        Some(h) => { out.version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-customer-algorithm") {
+        Some(h) => { out.sse_customer_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-customer-key-MD5") {
+        Some(h) => { out.sse_customer_key_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-aws-kms-key-id") {
+        Some(h) => { out.ssekms_key_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-context") {
+        Some(h) => { out.ssekms_encryption_context = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-bucket-key-enabled") {
+        Some(h) => { out.bucket_key_enabled = Some(bytes.eq(h, sys.lit("true"))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-size") {
+        Some(h) => { out.size = Some(codec.parse_i64(h)) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
+/// End of support notice: As of October 1, 2025, Amazon S3 has discontinued support for Email Grantee Access Control Lists (ACLs).
+pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = rq_put_object(input)
+    if !runtime.has_checksum(req) {
+        req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
+    }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutObjectOutput()
     match client.header_of(resp, "x-amz-expiration") {
@@ -13327,7 +13429,7 @@ pub fn put_object_acl(c: Client, input: PutObjectAclRequest) -> Result[PutObject
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -13341,8 +13443,7 @@ pub fn put_object_acl(c: Client, input: PutObjectAclRequest) -> Result[PutObject
     Ok(out)
 }
 
-/// Attaches an annotation to an Amazon S3 object.
-pub fn put_object_annotation(c: Client, input: PutObjectAnnotationRequest) -> Result[PutObjectAnnotationOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_put_object_annotation(input: PutObjectAnnotationRequest) -> client.Request uses io {
     let mut req = client.request("PutObjectAnnotation")
     req.method = String.from("PUT")
     let mut path = String.from("")
@@ -13417,11 +13518,90 @@ pub fn put_object_annotation(c: Client, input: PutObjectAnnotationRequest) -> Re
     }
     req.body = input.annotation_payload.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
-        req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
-    }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
+    req
+}
+
+/// `put_object_annotation` with `body` in place of the input's `annotation_payload`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn put_object_annotation_from(c: Client, input: PutObjectAnnotationRequest, body: streaming.Source) -> Result[PutObjectAnnotationOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_object_annotation(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, true)?
+    let d = match codec.x_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = xd_PutObjectAnnotationOutput(d, xml.root(d))
+    match client.header_of(resp, "x-amz-object-version-id") {
+        Some(h) => { out.object_version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32") {
+        Some(h) => { out.checksum_crc32 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32c") {
+        Some(h) => { out.checksum_crc32_c = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc64nvme") {
+        Some(h) => { out.checksum_crc64_nvme = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha1") {
+        Some(h) => { out.checksum_sha1 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha256") {
+        Some(h) => { out.checksum_sha256 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha512") {
+        Some(h) => { out.checksum_sha512 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-md5") {
+        Some(h) => { out.checksum_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash64") {
+        Some(h) => { out.checksum_xxhash64 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash3") {
+        Some(h) => { out.checksum_xxhash3 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash128") {
+        Some(h) => { out.checksum_xxhash128 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-type") {
+        Some(h) => { out.checksum_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption") {
+        Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
+/// Attaches an annotation to an Amazon S3 object.
+pub fn put_object_annotation(c: Client, input: PutObjectAnnotationRequest) -> Result[PutObjectAnnotationOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = rq_put_object_annotation(input)
+    if !runtime.has_checksum(req) {
+        req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
+    }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.x_parse(resp.body.copy()) {
         Ok(x) => x
@@ -13532,7 +13712,7 @@ pub fn put_object_legal_hold(c: Client, input: PutObjectLegalHoldRequest) -> Res
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -13585,7 +13765,7 @@ pub fn put_object_lock_configuration(c: Client, input: PutObjectLockConfiguratio
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -13643,7 +13823,7 @@ pub fn put_object_retention(c: Client, input: PutObjectRetentionRequest) -> Resu
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -13692,7 +13872,7 @@ pub fn put_object_tagging(c: Client, input: PutObjectTaggingRequest) -> Result[P
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -13732,7 +13912,7 @@ pub fn put_public_access_block(c: Client, input: PutPublicAccessBlockRequest) ->
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -13834,7 +14014,7 @@ pub fn restore_object(c: Client, input: RestoreObjectRequest) -> Result[RestoreO
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -13960,7 +14140,7 @@ pub fn update_bucket_metadata_annotation_table_configuration(c: Client, input: U
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -13997,7 +14177,7 @@ pub fn update_bucket_metadata_inventory_table_configuration(c: Client, input: Up
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -14034,7 +14214,7 @@ pub fn update_bucket_metadata_journal_table_configuration(c: Client, input: Upda
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("UseS3ExpressControlEndpoint", endpoints.Bool(true))
@@ -14080,7 +14260,7 @@ pub fn update_object_encryption(c: Client, input: UpdateObjectEncryptionRequest)
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -14093,8 +14273,7 @@ pub fn update_object_encryption(c: Client, input: UpdateObjectEncryptionRequest)
     Ok(out)
 }
 
-/// Uploads a part in a multipart upload.
-pub fn upload_part(c: Client, input: UploadPartRequest) -> Result[UploadPartOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_upload_part(input: UploadPartRequest) -> client.Request uses io {
     let mut req = client.request("UploadPart")
     req.method = String.from("PUT")
     let mut path = String.from("")
@@ -14183,11 +14362,98 @@ pub fn upload_part(c: Client, input: UploadPartRequest) -> Result[UploadPartOutp
         }
         None => {}
     }
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
-        req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
-    }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
+    req
+}
+
+/// `upload_part` with `body` in place of the input's `body`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn upload_part_from(c: Client, input: UploadPartRequest, body: streaming.Source) -> Result[UploadPartOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_part(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, true)?
+    let mut out = zero_UploadPartOutput()
+    match client.header_of(resp, "x-amz-server-side-encryption") {
+        Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32") {
+        Some(h) => { out.checksum_crc32 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32c") {
+        Some(h) => { out.checksum_crc32_c = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc64nvme") {
+        Some(h) => { out.checksum_crc64_nvme = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha1") {
+        Some(h) => { out.checksum_sha1 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha256") {
+        Some(h) => { out.checksum_sha256 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha512") {
+        Some(h) => { out.checksum_sha512 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-md5") {
+        Some(h) => { out.checksum_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash64") {
+        Some(h) => { out.checksum_xxhash64 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash3") {
+        Some(h) => { out.checksum_xxhash3 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash128") {
+        Some(h) => { out.checksum_xxhash128 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-customer-algorithm") {
+        Some(h) => { out.sse_customer_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-customer-key-MD5") {
+        Some(h) => { out.sse_customer_key_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-aws-kms-key-id") {
+        Some(h) => { out.ssekms_key_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-bucket-key-enabled") {
+        Some(h) => { out.bucket_key_enabled = Some(bytes.eq(h, sys.lit("true"))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-version-id") {
+        Some(h) => { out.version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
+/// Uploads a part in a multipart upload.
+pub fn upload_part(c: Client, input: UploadPartRequest) -> Result[UploadPartOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = rq_upload_part(input)
+    if !runtime.has_checksum(req) {
+        req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
+    }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_UploadPartOutput()
     match client.header_of(resp, "x-amz-server-side-encryption") {
@@ -14377,8 +14643,7 @@ pub fn upload_part_copy(c: Client, input: UploadPartCopyRequest) -> Result[Uploa
     Ok(out)
 }
 
-/// This operation is not supported for directory buckets.
-pub fn write_get_object_response(c: Client, input: WriteGetObjectResponseRequest) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+fn rq_write_get_object_response(input: WriteGetObjectResponseRequest) -> client.Request uses io {
     let mut req = client.request("WriteGetObjectResponse")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -14577,6 +14842,21 @@ pub fn write_get_object_response(c: Client, input: WriteGetObjectResponseRequest
     hp.push_str(".")
     req.host_prefix = hp
     req.param("UseObjectLambdaEndpoint", endpoints.Bool(true))
+    req
+}
+
+/// `write_get_object_response` with `body` in place of the input's `body`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn write_get_object_response_from(c: Client, input: WriteGetObjectResponseRequest, body: streaming.Source) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let req = rq_write_get_object_response(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let _unused = resp.status
+    Ok(())
+}
+
+/// This operation is not supported for directory buckets.
+pub fn write_get_object_response(c: Client, input: WriteGetObjectResponseRequest) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let req = rq_write_get_object_response(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())

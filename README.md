@@ -155,8 +155,10 @@ one.
 `200`; the SDK returns those as the errors they are. A call sent to the wrong region for its
 bucket is sent again to the region S3 names (`x-amz-bucket-region`).
 
-Bodies are read whole, up to `client.MAX_BODY` (256 MiB). `aws.s3_transfer` handles larger
-objects in parts (one part at a time; the file forms hold one part in memory):
+`put_object` and `get_object` hold the object whole, up to `client.MAX_BODY` (256 MiB) for a
+download. `put_object_from` and `open_get_object` stream it instead ("Streaming", below), and
+`aws.s3_transfer` moves large objects in parts (one part at a time; the file forms hold one part
+in memory):
 
 ```eider
 import core.sys
@@ -252,10 +254,36 @@ it out: sending again would put a second one in the queue, a batch's other entri
 queue too, and received messages come back once their visibility timeout is over. MD5 finds
 accidental damage only; it is no protection against tampering.
 
-## Event streams read as they arrive
+## Streaming
 
-`logs.start_live_tail` (and `logs.get_log_object`) return a stream of events rather than a
-finished response.
+Bodies can be read and sent a piece at a time, so their size doesn't matter:
+
+```
+let body = streaming.from_file(sys.lit("db.dump"))?        // or from_bytes, once, source
+s3.put_object_from(c, s3.new_put_object_request(bucket, key), body)?
+
+let mut got = s3.open_get_object(c, s3.new_get_object_request(bucket, key))?
+// got.head: the output's other members
+while true {
+    let piece = got.body.read(65536)?                      // a std.stream.Reader
+    if piece.len() == 0 { break }
+}
+```
+
+- `<operation>_from` exists for S3's uploads and the operations of other services whose payload need not be
+  signed. The size has to be known. A retry reads the body again from its start; one that can be
+  read only once (`streaming.once`) isn't tried again. S3 gets the body signed in chunks, with its
+  CRC-32 after them.
+- `open_<operation>` exists for every operation of the REST protocols whose response is a streamed blob or an
+  event stream (S3 Select, Lambda response streaming, Bedrock's `converse_stream`): it returns
+  when the response's head is there. Read to the end, or `close`.
+- The client's timeout then holds for each piece, not for the call as a whole.
+
+### Event streams
+
+The `...Stream` of an event stream gives its events with `next`, one at a time as they arrive.
+CloudWatch Logs' `logs.start_live_tail` and `logs.get_log_object`, and Kinesis's
+`subscribe_to_shard`, have only this form:
 
 ```
 let mut input = logs.new_start_live_tail_request()
@@ -281,10 +309,10 @@ or a connection that drops inside one is an error. One message at a time is held
 
 ## What isn't there yet
 
-- Streamed bodies: a request and a response are each held whole in memory (event streams of
-  CloudWatch Logs excepted, above). So S3 SelectObjectContent and Lambda
-  InvokeWithResponseStream return their events as a `List` once the response has ended.
-  Operations with an input event stream are left out.
+- Operations with an input event stream (Transcribe streaming, Bedrock's bidirectional
+  stream) and event streams over rpcv2Cbor are left out.
+- `<operation>_from` for the services that want the whole body's hash in the signature
+  (CloudSearch documents, CodeArtifact, Glacier).
 - Parallel parts in `aws.s3_transfer`.
 - SigV4a (multi-region access points) and S3 Express directory buckets' session signing.
 

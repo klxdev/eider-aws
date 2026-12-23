@@ -54,6 +54,12 @@ pub type Signed = { request: Request, canonical_request: List[u8], string_to_sig
 pub const ALGORITHM: str = "AWS4-HMAC-SHA256"
 pub const UNSIGNED_PAYLOAD: str = "UNSIGNED-PAYLOAD"
 
+/// The payload hash of a request whose body goes out in signed chunks (`Chunks`).
+pub const STREAMING_PAYLOAD: str = "STREAMING-AWS4-HMAC-SHA256-PAYLOAD"
+
+/// The same with a trailer after the last chunk (a checksum), signed too.
+pub const STREAMING_PAYLOAD_TRAILER: str = "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER"
+
 /// A request with no headers or body.
 pub fn request(method: str, path: str, query: str) -> Request {
     Request(sys.lit(method), sys.lit(path), sys.lit(query), List.new(), List.new())
@@ -438,4 +444,100 @@ pub fn presign(req: Request, p: Params) -> Signed {
     out.headers = base
     out.query = q
     Signed(out, cr, sts, sig)
+}
+
+// ------------------------------------------------------------------ chunks
+
+/// Signs a body in chunks (S3's `aws-chunked` content encoding), so that it needs to be
+/// neither held nor hashed before it is sent. The request itself is signed first, with
+/// `STREAMING_PAYLOAD` (or `STREAMING_PAYLOAD_TRAILER`) as `payload_hash`; each chunk's signature then covers
+/// the one before it.
+pub type Chunks = { key: List[u8], stamp: List[u8], scope: List[u8], previous: List[u8] }
+
+/// The chunks of the request that `sign(_, p)` gave `signature` to.
+pub fn chunks(p: Params, signature: List[u8]) -> Chunks {
+    let stamp = amz_date(p.time)
+    let date = bytes.slice(stamp, 0, 8)
+    Chunks(signing_key(p.secret_access_key, date, p.region, p.service), stamp, scope(p, date), signature)
+}
+
+impl Chunks {
+    fn sign(inout self, algorithm: str, hashes: List[List[u8]]) -> List[u8] {
+        let mut s = sys.lit(algorithm)
+        for x in List[self.stamp, self.scope, self.previous] {
+            s.push(10)
+            bytes.append(inout s, x)
+        }
+        for h in hashes {
+            s.push(10)
+            bytes.append(inout s, encoding.hex(crypto.sha256(h)).bytes())
+        }
+        self.previous = encoding.hex(hmac(self.key, s)).bytes()
+        self.previous.copy()
+    }
+
+    /// `data` as the next chunk: its size, its signature, its bytes. Every chunk but the last
+    /// with data must be at least 8192 bytes.
+    fn chunk(inout self, data: List[u8]) -> List[u8] {
+        let sig = self.sign("AWS4-HMAC-SHA256-PAYLOAD", List[List.new(), data])
+        let mut out = hex_size(data.len() as u64)
+        bytes.append(inout out, sys.lit(";chunk-signature="))
+        bytes.append(inout out, sig)
+        bytes.append(inout out, sys.lit("\r\n"))
+        bytes.append(inout out, data)
+        bytes.append(inout out, sys.lit("\r\n"))
+        out
+    }
+
+    /// The end of the body: the empty chunk and `trailer` (its name in lower case), if there is one.
+    fn finish(inout self, trailer: Option[Header]) -> List[u8] {
+        let sig = self.sign("AWS4-HMAC-SHA256-PAYLOAD", List[List.new(), List.new()])
+        let mut out = sys.lit("0;chunk-signature=")
+        bytes.append(inout out, sig)
+        bytes.append(inout out, sys.lit("\r\n"))
+        match trailer {
+            Some(t) => {
+                let mut l = t.name.copy()
+                l.push(58)
+                bytes.append(inout l, t.value)
+                bytes.append(inout out, l)
+                bytes.append(inout out, sys.lit("\r\nx-amz-trailer-signature:"))
+                l.push(10)
+                bytes.append(inout out, self.sign("AWS4-HMAC-SHA256-TRAILER", List[l]))
+                bytes.append(inout out, sys.lit("\r\n"))
+            }
+            None => {}
+        }
+        bytes.append(inout out, sys.lit("\r\n"))
+        out
+    }
+}
+
+/// How long `size` bytes are as chunks of `step` with their end, `trailer` (a name and the
+/// length of its value) included.
+pub fn chunks_length(size: u64, step: u64, trailer: Option[(str, u64)]) -> u64 {
+    // size;chunk-signature=<64>CRLF data CRLF
+    let whole = size / step
+    let rest = size % step
+    let mut n = whole * (hex_size(step).len() as u64 + 85 + step)
+    if rest > 0 { n += hex_size(rest).len() as u64 + 85 + rest }
+    n += 86
+    match trailer {
+        Some((name, len)) => { n += name.len() as u64 + 1 + len + 2 + 90 }
+        None => {}
+    }
+    n
+}
+
+fn hex_size(n: u64) -> List[u8] {
+    let mut rev: List[u8] = List.new()
+    let mut v = n
+    while v > 0 || rev.len() == 0 {
+        let d = (v % 16) as u8
+        rev.push(if d < 10 { 48 + d } else { 87 + d })
+        v = v / 16
+    }
+    let mut out: List[u8] = List.new()
+    for i in 0..rev.len() { out.push(rev[rev.len() - 1 - i]) }
+    out
 }

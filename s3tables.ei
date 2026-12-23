@@ -4609,7 +4609,7 @@ pub fn put_rows(c: Client, input: PutRowsRequest) -> Result[PutRowsResponse, cli
     req.body = input.payload.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     req.unsigned_payload = true
-    if client.header_value(req, "x-amz-checksum-crc32").is_none() {
+    if !runtime.has_checksum(req) {
         req.header("x-amz-checksum-crc32", codec.crc32_b64(req.body).bytes())
     }
     req.param("IsPutRowsEndpoint", endpoints.Bool(true))

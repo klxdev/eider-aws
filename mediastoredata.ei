@@ -376,8 +376,7 @@ pub fn list_items_pages(c: Client, input: ListItemsRequest, max_pages: usize) ->
     Ok(pages)
 }
 
-/// Uploads an object to the specified path.
-pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_put_object(input: PutObjectRequest) -> client.Request uses io {
     let mut req = client.request("PutObject")
     req.method = String.from("PUT")
     let mut path = String.from("")
@@ -403,6 +402,25 @@ pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectRespons
     req.body = input.body.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     req.unsigned_payload = true
+    req
+}
+
+/// `put_object` with `body` in place of the input's `body`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn put_object_from(c: Client, input: PutObjectRequest, body: streaming.Source) -> Result[PutObjectResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_object(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let d = match codec.j_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = jd_PutObjectResponse(d, d.root)
+    Ok(out)
+}
+
+/// Uploads an object to the specified path.
+pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_object(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
