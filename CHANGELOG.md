@@ -39,7 +39,7 @@ with (`eider` in eider.toml), the PATCH its own.
 - SQS: `send_message`, `send_message_batch` and `receive_message` check the MD5 checksums SQS
   returns (body, attributes, system attributes); a mismatch is an error.
   `Config.with_message_checksums(false)` turns it off.
-- Needs the eider-http release after 0.10.1 (`pool.Call.with_source`).
+- Needs eider-http 0.10.2 (`pool.Call.with_source`).
 
 ## 0.10.0
 
