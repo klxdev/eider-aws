@@ -7,6 +7,10 @@ with (`eider` in eider.toml), the PATCH its own.
 
 Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).
 
+- `aws.ec2` (869 operations; it adds about 25 s to the build of a program that imports it).
+- S3 SelectObjectContent and Lambda InvokeWithResponseStream, their events read once the
+  response has ended (`smithy.eventstream`).
+- Protocol tests for ec2Query and rpcv2Cbor.
 - Generated types: optional lists and maps are `Option`s (an empty one can be sent, and is told
   apart from an absent one), members with a `@default` are filled in, and `@sparse` collections
   of the JSON protocols hold `Option`s. Smithy's protocol test cases for these, left out before,

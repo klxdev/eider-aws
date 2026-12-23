@@ -12,6 +12,8 @@ import std.sort
 import std.time
 import http
 import json
+import smithy.codec
+import smithy.cbor
 import smithy.client as sc
 import smithy.model
 import smithy.xml
@@ -216,6 +218,24 @@ pub fn body_json(inout f: Found, o: transport.Outgoing, want: List[u8]) {
     let mut d = a.copy()
     let other = model.copy_node(b, b.root, inout d)
     if !model.same(d, a.root, other) { problem(inout f, "body (JSON)", want, o.body.copy()) }
+}
+
+/// The body as CBOR (the case gives it in base64): the same value, map entries in any order.
+pub fn body_cbor(inout f: Found, o: transport.Outgoing, want64: List[u8]) {
+    let want = codec.parse_blob(want64)
+    if want.len() == 0 || o.body.len() == 0 {
+        body(inout f, o, want)
+        return
+    }
+    let a = match cbor.parse(want.copy()) {
+        Ok(d) => d
+        Err(_) => { problem(inout f, "body (the case's CBOR doesn't parse)", want, o.body.copy()); return }
+    }
+    let b = match cbor.parse(o.body.copy()) {
+        Ok(d) => d
+        Err(_) => { problem(inout f, "body (not CBOR)", want, o.body.copy()); return }
+    }
+    if !cbor.same(a, a.root, b, b.root) { problem(inout f, "body (CBOR)", want, codec.blob_text(o.body.copy()).bytes()) }
 }
 
 /// The body as XML: the same elements, attributes (in any order) and text (whitespace

@@ -17,7 +17,7 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.partitions` | AWS's partitions, for the endpoint rules |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
-| `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_` | service clients generated from AWS's Smithy models |
+| `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_`, `aws.ec2` | service clients generated from AWS's Smithy models |
 
 ## Using it
 
@@ -215,9 +215,11 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
 
 ## What isn't there yet
 
-- Event-stream operations (S3 SelectObjectContent, Lambda InvokeWithResponseStream) are left
-  out of the generated clients.
-- Services beyond the eleven above: eider-smithy's `smithy-gen` generates one from its Smithy
+- Streamed responses: S3 SelectObjectContent and Lambda InvokeWithResponseStream return their
+  events as a `List`, once the response has ended (eider-http has no streamed bodies), and
+  are bounded like any body. CloudWatch Logs StartLiveTail, which runs until the caller
+  stops it, and operations with an input event stream are left out.
+- Services beyond the twelve above: eider-smithy's `smithy-gen` generates one from its Smithy
   model when it's added to the services in `tools/smithy-gen/aws.ei`.
 - S3 transfer helpers (multipart upload of a stream, parallel ranged downloads).
 

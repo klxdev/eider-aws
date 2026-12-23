@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import smithy.eventstream
 
 /// A Rest Json Protocol client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -217,6 +218,32 @@ pub type TopLevel = { dialog: Dialog, dialog_list: List[Dialog], dialog_map: Map
 pub type OperationWithNestedStructureInput = { top_level: TopLevel }
 
 pub type OperationWithNestedStructureOutput = { dialog: Dialog, dialog_list: List[Dialog], dialog_map: Map[String, Dialog] }
+
+pub type HeadersEvent = { boolean_header: Option[bool], byte_header: Option[i32], short_header: Option[i32], int_header: Option[i32], long_header: Option[i64], blob_header: Option[List[u8]], string_header: Option[String], timestamp_header: Option[time.Timestamp] }
+
+pub type BlobPayloadEvent = { payload: Option[List[u8]] }
+
+pub type StringPayloadEvent = { payload: Option[String] }
+
+pub type PayloadStructure = { structure_member: Option[String] }
+
+pub type StructurePayloadEvent = { payload: Option[PayloadStructure] }
+
+pub type PayloadUnion = | PayloadUnion_unionMember(v: String) | PayloadUnion_Unknown(name: String)
+
+pub type UnionPayloadEvent = { payload: Option[PayloadUnion] }
+
+pub type HeadersAndExplicitPayloadEvent = { header: Option[String], payload: Option[PayloadStructure] }
+
+pub type HeadersAndImplicitPayloadEvent = { header: Option[String], payload: Option[String] }
+
+pub type ErrorEvent = { message: Option[String] }
+
+pub type EventStream = | EventStream_headers(v: HeadersEvent) | EventStream_blobPayload(v: BlobPayloadEvent) | EventStream_stringPayload(v: StringPayloadEvent) | EventStream_structurePayload(v: StructurePayloadEvent) | EventStream_unionPayload(v: UnionPayloadEvent) | EventStream_headersAndExplicitPayload(v: HeadersAndExplicitPayloadEvent) | EventStream_headersAndImplicitPayload(v: HeadersAndImplicitPayloadEvent) | EventStream_error(v: ErrorEvent) | EventStream_Unknown(name: String)
+
+pub type OutputStreamOutput = { stream: List[EventStream] }
+
+pub type OutputStreamWithInitialResponseOutput = { initial_response_member: String, stream: List[EventStream] }
 
 pub type PlayerAction = | PlayerAction_quit | PlayerAction_Unknown(name: String)
 
@@ -733,6 +760,61 @@ fn zero_OperationWithNestedStructureInput() -> OperationWithNestedStructureInput
 pub fn new_operation_with_nested_structure_output(dialog: Dialog) -> OperationWithNestedStructureOutput { OperationWithNestedStructureOutput(dialog, List.new(), Map.deterministic()) }
 
 fn zero_OperationWithNestedStructureOutput() -> OperationWithNestedStructureOutput { OperationWithNestedStructureOutput(zero_Dialog(), List.new(), Map.deterministic()) }
+
+/// A HeadersEvent with its required members, the others unset.
+pub fn new_headers_event() -> HeadersEvent { HeadersEvent(None, None, None, None, None, None, None, None) }
+
+fn zero_HeadersEvent() -> HeadersEvent { HeadersEvent(None, None, None, None, None, None, None, None) }
+
+/// A BlobPayloadEvent with its required members, the others unset.
+pub fn new_blob_payload_event() -> BlobPayloadEvent { BlobPayloadEvent(None) }
+
+fn zero_BlobPayloadEvent() -> BlobPayloadEvent { BlobPayloadEvent(None) }
+
+/// A StringPayloadEvent with its required members, the others unset.
+pub fn new_string_payload_event() -> StringPayloadEvent { StringPayloadEvent(None) }
+
+fn zero_StringPayloadEvent() -> StringPayloadEvent { StringPayloadEvent(None) }
+
+/// A PayloadStructure with its required members, the others unset.
+pub fn new_payload_structure() -> PayloadStructure { PayloadStructure(None) }
+
+fn zero_PayloadStructure() -> PayloadStructure { PayloadStructure(None) }
+
+/// A StructurePayloadEvent with its required members, the others unset.
+pub fn new_structure_payload_event() -> StructurePayloadEvent { StructurePayloadEvent(None) }
+
+fn zero_StructurePayloadEvent() -> StructurePayloadEvent { StructurePayloadEvent(None) }
+
+/// A UnionPayloadEvent with its required members, the others unset.
+pub fn new_union_payload_event() -> UnionPayloadEvent { UnionPayloadEvent(None) }
+
+fn zero_UnionPayloadEvent() -> UnionPayloadEvent { UnionPayloadEvent(None) }
+
+/// A HeadersAndExplicitPayloadEvent with its required members, the others unset.
+pub fn new_headers_and_explicit_payload_event() -> HeadersAndExplicitPayloadEvent { HeadersAndExplicitPayloadEvent(None, None) }
+
+fn zero_HeadersAndExplicitPayloadEvent() -> HeadersAndExplicitPayloadEvent { HeadersAndExplicitPayloadEvent(None, None) }
+
+/// A HeadersAndImplicitPayloadEvent with its required members, the others unset.
+pub fn new_headers_and_implicit_payload_event() -> HeadersAndImplicitPayloadEvent { HeadersAndImplicitPayloadEvent(None, None) }
+
+fn zero_HeadersAndImplicitPayloadEvent() -> HeadersAndImplicitPayloadEvent { HeadersAndImplicitPayloadEvent(None, None) }
+
+/// A ErrorEvent with its required members, the others unset.
+pub fn new_error_event() -> ErrorEvent { ErrorEvent(None) }
+
+fn zero_ErrorEvent() -> ErrorEvent { ErrorEvent(None) }
+
+/// A OutputStreamOutput with its required members, the others unset.
+pub fn new_output_stream_output() -> OutputStreamOutput { OutputStreamOutput(List.new()) }
+
+fn zero_OutputStreamOutput() -> OutputStreamOutput { OutputStreamOutput(List.new()) }
+
+/// A OutputStreamWithInitialResponseOutput with its required members, the others unset.
+pub fn new_output_stream_with_initial_response_output(initial_response_member: String) -> OutputStreamWithInitialResponseOutput { OutputStreamWithInitialResponseOutput(initial_response_member, List.new()) }
+
+fn zero_OutputStreamWithInitialResponseOutput() -> OutputStreamWithInitialResponseOutput { OutputStreamWithInitialResponseOutput(String.from(""), List.new()) }
 
 /// A PostPlayerActionInput with its required members, the others unset.
 pub fn new_post_player_action_input() -> PostPlayerActionInput { PostPlayerActionInput(None) }
@@ -2792,6 +2874,138 @@ fn jd_OperationWithNestedStructureOutput(d: json.Doc, id: u32) -> OperationWithN
         match codec.member(d, id, "dialog") { Some(n) => jd_Dialog(d, n), None => zero_Dialog() },
         match codec.member(d, id, "dialogList") { Some(n) => jd_CDialogList(d, n), None => List.new() },
         match codec.member(d, id, "dialogMap") { Some(n) => jd_CDialogMap(d, n), None => Map.deterministic() }
+    )
+}
+
+fn jd_HeadersEvent(d: json.Doc, id: u32) -> HeadersEvent {
+    HeadersEvent(
+        match codec.member(d, id, "booleanHeader") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "byteHeader") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "shortHeader") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "intHeader") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "longHeader") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "blobHeader") { Some(n) => Some(codec.j_blob(d, n)), None => None },
+        match codec.member(d, id, "stringHeader") { Some(n) => Some(codec.j_string(d, n)), None => None },
+        match codec.member(d, id, "timestampHeader") { Some(n) => Some(codec.j_ts(d, n)), None => None }
+    )
+}
+
+fn jd_BlobPayloadEvent(d: json.Doc, id: u32) -> BlobPayloadEvent {
+    BlobPayloadEvent(
+        match codec.member(d, id, "payload") { Some(n) => Some(codec.j_blob(d, n)), None => None }
+    )
+}
+
+fn jd_StringPayloadEvent(d: json.Doc, id: u32) -> StringPayloadEvent {
+    StringPayloadEvent(
+        match codec.member(d, id, "payload") { Some(n) => Some(codec.j_string(d, n)), None => None }
+    )
+}
+
+fn jd_PayloadStructure(d: json.Doc, id: u32) -> PayloadStructure {
+    PayloadStructure(
+        match codec.member(d, id, "structureMember") { Some(n) => Some(codec.j_string(d, n)), None => None }
+    )
+}
+
+fn jd_StructurePayloadEvent(d: json.Doc, id: u32) -> StructurePayloadEvent {
+    StructurePayloadEvent(
+        match codec.member(d, id, "payload") { Some(n) => Some(jd_PayloadStructure(d, n)), None => None }
+    )
+}
+
+fn jd_PayloadUnion(d: json.Doc, id: u32) -> PayloadUnion {
+    match codec.member(d, id, "unionMember") {
+        Some(n) => return PayloadUnion_unionMember(codec.j_string(d, n))
+        None => {}
+    }
+    if json.len(d, id) > 0 {
+        match json.as_str(d, json.key_at(d, id, 0).unwrap()) {
+            Some(k) => return PayloadUnion_Unknown(String.from_bytes(k).unwrap_or(String.from("")))
+            None => {}
+        }
+    }
+    PayloadUnion_Unknown(String.from(""))
+}
+
+fn jd_UnionPayloadEvent(d: json.Doc, id: u32) -> UnionPayloadEvent {
+    UnionPayloadEvent(
+        match codec.member(d, id, "payload") { Some(n) => Some(jd_PayloadUnion(d, n)), None => None }
+    )
+}
+
+fn jd_HeadersAndExplicitPayloadEvent(d: json.Doc, id: u32) -> HeadersAndExplicitPayloadEvent {
+    HeadersAndExplicitPayloadEvent(
+        match codec.member(d, id, "header") { Some(n) => Some(codec.j_string(d, n)), None => None },
+        match codec.member(d, id, "payload") { Some(n) => Some(jd_PayloadStructure(d, n)), None => None }
+    )
+}
+
+fn jd_HeadersAndImplicitPayloadEvent(d: json.Doc, id: u32) -> HeadersAndImplicitPayloadEvent {
+    HeadersAndImplicitPayloadEvent(
+        match codec.member(d, id, "header") { Some(n) => Some(codec.j_string(d, n)), None => None },
+        match codec.member(d, id, "payload") { Some(n) => Some(codec.j_string(d, n)), None => None }
+    )
+}
+
+fn jd_ErrorEvent(d: json.Doc, id: u32) -> ErrorEvent {
+    ErrorEvent(
+        match codec.member(d, id, "message") { Some(n) => Some(codec.j_string(d, n)), None => None }
+    )
+}
+
+fn jd_EventStream(d: json.Doc, id: u32) -> EventStream {
+    match codec.member(d, id, "headers") {
+        Some(n) => return EventStream_headers(jd_HeadersEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "blobPayload") {
+        Some(n) => return EventStream_blobPayload(jd_BlobPayloadEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "stringPayload") {
+        Some(n) => return EventStream_stringPayload(jd_StringPayloadEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "structurePayload") {
+        Some(n) => return EventStream_structurePayload(jd_StructurePayloadEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "unionPayload") {
+        Some(n) => return EventStream_unionPayload(jd_UnionPayloadEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "headersAndExplicitPayload") {
+        Some(n) => return EventStream_headersAndExplicitPayload(jd_HeadersAndExplicitPayloadEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "headersAndImplicitPayload") {
+        Some(n) => return EventStream_headersAndImplicitPayload(jd_HeadersAndImplicitPayloadEvent(d, n))
+        None => {}
+    }
+    match codec.member(d, id, "error") {
+        Some(n) => return EventStream_error(jd_ErrorEvent(d, n))
+        None => {}
+    }
+    if json.len(d, id) > 0 {
+        match json.as_str(d, json.key_at(d, id, 0).unwrap()) {
+            Some(k) => return EventStream_Unknown(String.from_bytes(k).unwrap_or(String.from("")))
+            None => {}
+        }
+    }
+    EventStream_Unknown(String.from(""))
+}
+
+fn jd_OutputStreamOutput(d: json.Doc, id: u32) -> OutputStreamOutput {
+    OutputStreamOutput(
+        List.new()
+    )
+}
+
+fn jd_OutputStreamWithInitialResponseOutput(d: json.Doc, id: u32) -> OutputStreamWithInitialResponseOutput {
+    OutputStreamWithInitialResponseOutput(
+        match codec.member(d, id, "initialResponseMember") { Some(n) => codec.j_string(d, n), None => String.from("") },
+        List.new()
     )
 }
 
@@ -5348,6 +5562,34 @@ pub fn operation_with_nested_structure(c: Client, input: OperationWithNestedStru
     Ok(out)
 }
 
+pub fn output_stream(c: Client) -> Result[OutputStreamOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = client.request("OutputStream")
+    req.method = String.from("POST")
+    let mut path = String.from("")
+    path.push_str("/OutputStream")
+    req.path = path
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let mut out = zero_OutputStreamOutput()
+    out.stream = es_EventStream(resp.body.copy())?
+    Ok(out)
+}
+
+pub fn output_stream_with_initial_response(c: Client) -> Result[OutputStreamWithInitialResponseOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = client.request("OutputStreamWithInitialResponse")
+    req.method = String.from("POST")
+    let mut path = String.from("")
+    path.push_str("/OutputStreamWithInitialResponse")
+    req.path = path
+    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let mut out = zero_OutputStreamWithInitialResponseOutput()
+    match client.header_of(resp, "initial-response-member") {
+        Some(h) => { out.initial_response_member = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    out.stream = es_EventStream(resp.body.copy())?
+    Ok(out)
+}
+
 /// This operation defines a union with a Unit member.
 pub fn post_player_action(c: Client, input: PostPlayerActionInput) -> Result[PostPlayerActionOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PostPlayerAction")
@@ -5927,6 +6169,88 @@ fn hl_CTimestampList(v: List[u8]) -> List[time.Timestamp] {
         out.push(codec.parse_ts(s.bytes()).unwrap_or(time.unix(0)))
     }
     out
+}
+
+fn es_EventStream(body: List[u8]) -> Result[List[EventStream], client.Error] {
+    let msgs = match eventstream.decode(body) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out: List[EventStream] = List.new()
+    for m in msgs {
+        let mt = eventstream.header_text(m, ":message-type")
+        if mt == String.from("error") {
+            return Err(client.ServiceError(eventstream.header_text(m, ":error-code"), eventstream.header_text(m, ":error-message"), 200, String.from(""), m.payload.copy()))
+        }
+        if mt == String.from("exception") {
+            return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
+        }
+        let et = eventstream.header_text(m, ":event-type")
+        if et == String.from("headers") {
+            let mut v = zero_HeadersEvent()
+            let x = eventstream.header_text(m, "stringHeader")
+            if !x.is_empty() { v.string_header = Some(x) }
+            out.push(EventStream_headers(v))
+            continue
+        }
+        if et == String.from("blobPayload") {
+            let mut v = zero_BlobPayloadEvent()
+            v.payload = Some(m.payload.copy())
+            out.push(EventStream_blobPayload(v))
+            continue
+        }
+        if et == String.from("stringPayload") {
+            let mut v = zero_StringPayloadEvent()
+            v.payload = Some(String.from_bytes(m.payload.copy()).unwrap_or(String.from("")))
+            out.push(EventStream_stringPayload(v))
+            continue
+        }
+        if et == String.from("structurePayload") {
+            let mut v = zero_StructurePayloadEvent()
+            let pd = match codec.j_parse(m.payload.copy()) {
+                Ok(x) => x
+                Err(e) => return Err(client.Decode(e))
+            }
+            v.payload = Some(jd_PayloadStructure(pd, pd.root))
+            out.push(EventStream_structurePayload(v))
+            continue
+        }
+        if et == String.from("unionPayload") {
+            let mut v = zero_UnionPayloadEvent()
+            let pd = match codec.j_parse(m.payload.copy()) {
+                Ok(x) => x
+                Err(e) => return Err(client.Decode(e))
+            }
+            v.payload = Some(jd_PayloadUnion(pd, pd.root))
+            out.push(EventStream_unionPayload(v))
+            continue
+        }
+        if et == String.from("headersAndExplicitPayload") {
+            let mut v = zero_HeadersAndExplicitPayloadEvent()
+            let pd = match codec.j_parse(m.payload.copy()) {
+                Ok(x) => x
+                Err(e) => return Err(client.Decode(e))
+            }
+            v.payload = Some(jd_PayloadStructure(pd, pd.root))
+            let x = eventstream.header_text(m, "header")
+            if !x.is_empty() { v.header = Some(x) }
+            out.push(EventStream_headersAndExplicitPayload(v))
+            continue
+        }
+        if et == String.from("headersAndImplicitPayload") {
+            let d = match codec.j_parse(m.payload.copy()) {
+                Ok(x) => x
+                Err(e) => return Err(client.Decode(e))
+            }
+            let mut v = jd_HeadersAndImplicitPayloadEvent(d, d.root)
+            let x = eventstream.header_text(m, "header")
+            if !x.is_empty() { v.header = Some(x) }
+            out.push(EventStream_headersAndImplicitPayload(v))
+            continue
+        }
+        if et != String.from("initial-response") { out.push(EventStream_Unknown(et)) }
+    }
+    Ok(out)
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"type\":\"String\",\"builtIn\":\"AWS::Region\"}},\"UseFIPS\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false}},\"UseDualStack\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false}},\"Endpoint\":{{\"type\":\"String\",\"builtIn\":\"SDK::Endpoint\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"error\":\"this service has no endpoint rules: configure an endpoint\",\"type\":\"error\"}}]}}"

@@ -1,0 +1,73 @@
+// Output event streams (S3 SelectObjectContent) through the generated client, the response
+// given in place of the network.
+
+import core.sys
+import std.bytes
+import std.strings
+import smithy.client as client
+import smithy.eventstream
+import aws.client as runtime
+import aws.transport
+import aws.tests.protocol.check
+import aws.s3
+
+fn event(kind: str, header: str, name: str, payload: str) -> List[u8] {
+    let mut h: List[eventstream.Header] = List.new()
+    h.push(eventstream.string_header(":message-type", sys.lit(kind)))
+    h.push(eventstream.string_header(header, sys.lit(name)))
+    eventstream.encode(eventstream.Message(h, sys.lit(payload)))
+}
+
+fn records(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut body = event("event", ":event-type", "Records", "a,b\n")
+    bytes.append(inout body, event("event", ":event-type", "Cont", ""))
+    bytes.append(inout body, event("event", ":event-type", "Stats", "<Stats><BytesScanned>8</BytesScanned><BytesReturned>4</BytesReturned></Stats>"))
+    bytes.append(inout body, event("event", ":event-type", "New", ""))
+    bytes.append(inout body, event("event", ":event-type", "End", ""))
+    check.response(200, List.new(), body)
+}
+
+fn failing(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut body = event("event", ":event-type", "Records", "a,b\n")
+    bytes.append(inout body, event("exception", ":exception-type", "InternalError", ""))
+    check.response(200, List.new(), body)
+}
+
+fn cut(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let body = event("event", ":event-type", "Records", "a,b\n")
+    check.response(200, List.new(), bytes.slice(body, 0, body.len() - 2))
+}
+
+fn select(send: runtime.Sender) uses net, io, clock, threads, fs {
+    let c = s3.new(check.config().with_sender(send)).unwrap()
+    let input = s3.new_select_object_content_request(String.from("bucket"), String.from("key"), String.from("select * from s3object"), String.from("SQL"), s3.new_input_serialization(), s3.new_output_serialization())
+    match s3.select_object_content(c, input) {
+        Ok(out) => {
+            for e in out.payload {
+                match e {
+                    s3.SelectObjectContentEventStream_Records(r) => {
+                        let text = strings.trim(String.from_bytes(r.payload.unwrap_or(List.new())).unwrap())
+                        print("records {text}")
+                    }
+                    s3.SelectObjectContentEventStream_Stats(s) => {
+                        match s.details {
+                            Some(d) => print("stats {d.bytes_scanned.unwrap_or(0)} {d.bytes_returned.unwrap_or(0)}")
+                            None => print("stats without details")
+                        }
+                    }
+                    s3.SelectObjectContentEventStream_Cont => print("cont")
+                    s3.SelectObjectContentEventStream_End => print("end")
+                    s3.SelectObjectContentEventStream_Unknown(n) => print("unknown {n}")
+                    _ => print("other")
+                }
+            }
+        }
+        Err(e) => print("{client.error_text(e)}")
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    select(records)
+    select(failing)
+    select(cut)
+}
