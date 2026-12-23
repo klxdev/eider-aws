@@ -203,6 +203,49 @@ fn whole(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     check.response(200, List.new(), b)
 }
 
+/// GetLogObject's one event kind, a piece of the object as a blob, then its end.
+fn object(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    print("{o.method} {o.url}")
+    let target = header_of(o.headers, "x-amz-target")
+    let sent = String.from_bytes(o.body.copy()).unwrap()
+    print("target {target} {sent}")
+    let a = event("event", ":event-type", "fields", "{{\"data\":\"b25l\"}}")
+    let b = event("event", ":event-type", "fields", "{{\"data\":\"dHdv\"}}")
+    let c = event("event", ":event-type", "later", "{{}}")
+    opened(200, List[part(a, 0, 9), part(a, 9, a.len()), b, c])
+}
+
+fn object_broken(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let mut b = event("event", ":event-type", "fields", "{{\"data\":\"b25l\"}}")
+    bytes.append(inout b, event("exception", ":exception-type", "InternalStreamingException", "{{\"message\":\"lost it\"}}"))
+    opened(200, List[b])
+}
+
+fn get_object(open: runtime.Opener) uses net, io, clock, threads, fs {
+    let c = logs.new(check.config().with_opener(open)).unwrap()
+    let mut s = logs.get_log_object(c, logs.new_get_log_object_request(String.from("ptr"))).unwrap()
+    while true {
+        match s.next() {
+            Ok(Some(logs.GetLogObjectResponseStream_fields(f))) => {
+                let t = String.from_bytes(f.data.unwrap_or(List.new())).unwrap()
+                print("data {t}")
+            }
+            Ok(Some(logs.GetLogObjectResponseStream_Unknown(n))) => print("unknown {n}")
+            Ok(Some(_)) => print("other")
+            Ok(None) => {
+                print("ended")
+                break
+            }
+            Err(e) => {
+                let m = client.error_text(e)
+                print("error: {m}")
+                break
+            }
+        }
+    }
+    s.close()
+}
+
 fn request(group: String) -> logs.StartLiveTailRequest {
     let mut r = logs.new_start_live_tail_request()
     r.log_group_identifiers = List[group]
@@ -268,4 +311,8 @@ fn main() uses net, io, clock, threads, fs {
         Ok(None) => print("after close: none")
         _ => print("after close: something")
     }
+    print("-- get_log_object")
+    get_object(object)
+    print("-- get_log_object, exception")
+    get_object(object_broken)
 }

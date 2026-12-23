@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.message_md5
 
 /// A SQS client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -1574,7 +1575,9 @@ pub fn receive_message(c: Client, input: ReceiveMessageRequest) -> Result[Receiv
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
     }
-    Ok(jd_ReceiveMessageResult(d, d.root))
+    let out = jd_ReceiveMessageResult(d, d.root)
+    check_receive_message(c, input, out)?
+    Ok(out)
 }
 
 /// Revokes any permissions in the queue policy that matches the specified Label parameter.
@@ -1603,7 +1606,9 @@ pub fn send_message(c: Client, input: SendMessageRequest) -> Result[SendMessageR
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
     }
-    Ok(jd_SendMessageResult(d, d.root))
+    let out = jd_SendMessageResult(d, d.root)
+    check_send_message(c, input, out)?
+    Ok(out)
 }
 
 /// You can use SendMessageBatch to send up to 10 messages to the specified queue by assigning either identical or different values to each message (or by not assigning values at all).
@@ -1619,7 +1624,9 @@ pub fn send_message_batch(c: Client, input: SendMessageBatchRequest) -> Result[S
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
     }
-    Ok(jd_SendMessageBatchResult(d, d.root))
+    let out = jd_SendMessageBatchResult(d, d.root)
+    check_send_message_batch(c, input, out)?
+    Ok(out)
 }
 
 /// Sets the value of one or more queue attributes, like a policy.
@@ -1675,6 +1682,63 @@ pub fn untag_queue(c: Client, input: UntagQueueRequest) -> Result[(), client.Err
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
+}
+
+// The MD5 checksums SQS returns against the messages (`Config.with_message_checksums`): what
+// was sent is compared with what SQS says it got, what is received with what came with it.
+fn md5_attributes(m: Option[Map[String, MessageAttributeValue]]) -> List[message_md5.Attribute] {
+    let mut out: List[message_md5.Attribute] = List.new()
+    for (k, v) in m.unwrap_or(Map.new()).entries() {
+        out.push(message_md5.Attribute(k.copy(), v.data_type.copy(), v.string_value.copy(), v.binary_value.copy(), v.string_list_values.copy().unwrap_or(List.new()), v.binary_list_values.copy().unwrap_or(List.new())))
+    }
+    out
+}
+
+fn md5_system_attributes(m: Option[Map[String, MessageSystemAttributeValue]]) -> List[message_md5.Attribute] {
+    let mut out: List[message_md5.Attribute] = List.new()
+    for (k, v) in m.unwrap_or(Map.new()).entries() {
+        out.push(message_md5.Attribute(k.copy(), v.data_type.copy(), v.string_value.copy(), v.binary_value.copy(), v.string_list_values.copy().unwrap_or(List.new()), v.binary_list_values.copy().unwrap_or(List.new())))
+    }
+    out
+}
+
+fn check_send_message(c: Client, input: SendMessageRequest, out: SendMessageResult) -> Result[(), client.Error] {
+    if !c.cfg.message_checksums { return Ok(()) }
+    let mut bad: List[String] = List.new()
+    let id = out.message_id.copy().unwrap_or(String.from("?"))
+    message_md5.check_body(inout bad, id.copy(), input.message_body.copy(), out.md5_of_message_body.copy())
+    message_md5.check_attributes(inout bad, "attributes", id.copy(), md5_attributes(input.message_attributes.copy()), out.md5_of_message_attributes.copy())
+    message_md5.check_attributes(inout bad, "system attributes", id, md5_system_attributes(input.message_system_attributes.copy()), out.md5_of_message_system_attributes.copy())
+    message_md5.result(bad)
+}
+
+fn check_send_message_batch(c: Client, input: SendMessageBatchRequest, out: SendMessageBatchResult) -> Result[(), client.Error] {
+    if !c.cfg.message_checksums { return Ok(()) }
+    let mut bad: List[String] = List.new()
+    for r in out.successful {
+        for e in input.entries {
+            if e.id != r.id { continue }
+            // the entry's id, not the message's: it says which of the batch
+            message_md5.check_body(inout bad, e.id.copy(), e.message_body.copy(), if r.md5_of_message_body.is_empty() { None } else { Some(r.md5_of_message_body.copy()) })
+            message_md5.check_attributes(inout bad, "attributes", e.id.copy(), md5_attributes(e.message_attributes.copy()), r.md5_of_message_attributes.copy())
+            message_md5.check_attributes(inout bad, "system attributes", e.id.copy(), md5_system_attributes(e.message_system_attributes.copy()), r.md5_of_message_system_attributes.copy())
+        }
+    }
+    message_md5.result(bad)
+}
+
+fn check_receive_message(c: Client, _input: ReceiveMessageRequest, out: ReceiveMessageResult) -> Result[(), client.Error] {
+    if !c.cfg.message_checksums { return Ok(()) }
+    let mut bad: List[String] = List.new()
+    for m in out.messages.copy().unwrap_or(List.new()) {
+        let id = m.message_id.copy().unwrap_or(String.from("?"))
+        match m.body {
+            Some(b) => message_md5.check_body(inout bad, id.copy(), b.copy(), m.md5_of_body.copy())
+            None => {}
+        }
+        message_md5.check_attributes(inout bad, "attributes", id, md5_attributes(m.message_attributes.copy()), m.md5_of_message_attributes.copy())
+    }
+    message_md5.result(bad)
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"builtIn\":\"AWS::Region\",\"required\":false,\"documentation\":\"The AWS region used to dispatch the request.\",\"type\":\"string\"}},\"UseDualStack\":{{\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false,\"documentation\":\"When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.\",\"type\":\"boolean\"}},\"UseFIPS\":{{\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false,\"documentation\":\"When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.\",\"type\":\"boolean\"}},\"Endpoint\":{{\"builtIn\":\"SDK::Endpoint\",\"required\":false,\"documentation\":\"Override the endpoint used to send this request\",\"type\":\"string\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}},\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://sqs-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS and DualStack are enabled, but this partition does not support one or both\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"stringEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"name\"]}},\"aws-us-gov\"]}}],\"endpoint\":{{\"url\":\"https://sqs.{{Region}}.amazonaws.com\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://sqs-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS is enabled but this partition does not support FIPS\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://sqs.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"DualStack is enabled but this partition does not support DualStack\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://sqs.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Invalid Configuration: Missing Region\",\"type\":\"error\"}}]}}"

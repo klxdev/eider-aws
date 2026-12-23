@@ -236,10 +236,24 @@ export AWS_SHARED_CREDENTIALS_FILE=~/.aws/emulator/9297/emulator_credentials
 The emulator writes a config file with its `endpoint_url` and `ca_bundle`, and the keys it
 accepts. `client.load()` reads them like any other profile; nothing in the code changes.
 
+## SQS message checksums
+
+SQS returns an MD5 with every message. `send_message`, `send_message_batch` and
+`receive_message` compute their own and compare: the body, the attributes and, when sending,
+the system attributes (`AWSTraceHeader`). A difference is an error (`Decode`, "MD5 mismatch
+in ...") that names each message, or each batch entry by its id. This is on unless
+`Config.with_message_checksums(false)`, as in AWS's Java and Go SDKs (the Go SDK compares
+bodies only; botocore compares nothing). An answer without a checksum isn't an error.
+
+The call is not repeated on a mismatch, since SQS has already accepted the message or handed
+it out: sending again would put a second one in the queue, a batch's other entries are in the
+queue too, and received messages come back once their visibility timeout is over. MD5 finds
+accidental damage only; it is no protection against tampering.
+
 ## Event streams read as they arrive
 
 `logs.start_live_tail` (and `logs.get_log_object`) return a stream of events rather than a
-finished response. It needs eider-http's streamed responses, which are not in a release yet.
+finished response.
 
 ```
 let mut input = logs.new_start_live_tail_request()
@@ -266,7 +280,7 @@ or a connection that drops inside one is an error. One message at a time is held
 ## What isn't there yet
 
 - Streamed bodies: a request and a response are each held whole in memory (event streams of
-  CloudWatch Logs excepted, below). So S3 SelectObjectContent and Lambda
+  CloudWatch Logs excepted, above). So S3 SelectObjectContent and Lambda
   InvokeWithResponseStream return their events as a `List` once the response has ended.
   Operations with an input event stream are left out.
 - Parallel parts in `aws.s3_transfer`.

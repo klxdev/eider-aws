@@ -76,3 +76,23 @@ event one at 7
   closed
   closed
 after close: none
+-- get_log_object
+POST https://stream-example.com/
+target Logs_20140328.GetLogObject {"logObjectPointer":"ptr"}
+  read: 9 bytes
+  read: 65 bytes
+data one
+  read: 74 bytes
+data two
+  read: 60 bytes
+unknown later
+  read: end
+  closed
+ended
+  closed
+-- get_log_object, exception
+  read: 182 bytes
+data one
+  closed
+error: InternalStreamingException: lost it (HTTP 200)
+  closed

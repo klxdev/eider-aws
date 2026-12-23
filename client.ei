@@ -76,6 +76,7 @@ pub type Config = {
     app_id: Option[String],
     send_with: Option[Sender],
     open_with: Option[Opener],
+    message_checksums: bool,
 }
 
 /// What sends a request in place of the network (`with_sender`): it gets the request as it
@@ -106,52 +107,60 @@ pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
     }
     let h = http_for(e)?
     let p = credentials.with_client(credentials.DefaultChain, e, http_for(e)?)
-    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None))
+    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None, true))
 }
 
 impl Config {
     /// The same settings in another region.
     fn with_region(self, r: str) -> Config {
-        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with)
+        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// Every service at this URL (a local emulator, a VPC endpoint).
     fn with_endpoint(self, url: str) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// These credentials, whatever the environment says.
     fn with_credentials(self, creds: identity.Credentials) -> Config {
-        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with)
+        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// At most `n` attempts per call (1: no retries).
     fn with_max_attempts(self, n: u32) -> Config {
         let m: u32 = if n < 1 { 1 } else { n }
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 
     /// Requests go to `f` instead of the network, unsigned and without retries (tests: Smithy's
     /// protocol tests, a service's own fakes).
     fn with_sender(self, f: Sender) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with, self.message_checksums)
     }
 
     /// As `with_sender`, for the calls whose response is read as it arrives (event streams:
     /// `open`): `f` returns the head and a body it hands out piece by piece. Without it, such a
     /// call takes the whole response from `with_sender`'s function.
     fn with_opener(self, f: Opener) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f))
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f), self.message_checksums)
+    }
+
+    /// Whether SQS calls compare the MD5 checksums SQS returns with the messages (they do
+    /// unless this is `false`). A mismatch is a `Decode` error, and the call isn't repeated: a
+    /// message sent is in the queue by then, and one received is there again once its
+    /// visibility timeout is over.
+    fn with_message_checksums(self, on: bool) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, on)
     }
 
     /// The time each attempt may take.
     fn with_timeout(self, d: time.Duration) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
     }
 }
 
 fn in_region(c: Config, region: String) -> Config {
-    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with)
+    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with, c.message_checksums)
 }
 
 fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {

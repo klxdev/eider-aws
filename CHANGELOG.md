@@ -12,6 +12,9 @@ with (`eider` in eider.toml), the PATCH its own.
 - CloudWatch Logs `start_live_tail`: events are delivered as they arrive, with `next`,
   `next_by`, `close` and a `canceller` for other tasks (`aws.streaming`); `get_log_object`
   works the same way. `client.open` and `Config.with_opener` are new.
+- SQS: `send_message`, `send_message_batch` and `receive_message` check the MD5 checksums SQS
+  returns (body, attributes, system attributes); a mismatch is an error.
+  `Config.with_message_checksums(false)` turns it off.
 - Needs eider-http 0.10.1 (`pool.Client.open_cancellable`).
 
 ## 0.10.0
