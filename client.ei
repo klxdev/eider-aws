@@ -77,7 +77,11 @@ pub type Config = {
     send_with: Option[Sender],
     open_with: Option[Opener],
     message_checksums: bool,
+    discovered: sync.Lock[Map[String, Found]],
 }
+
+/// An address `DescribeEndpoints` gave, and when to ask again (`time.mono_ms`).
+type Found = { address: String, until_ms: i64 }
 
 /// What sends a request in place of the network (`with_sender`): it gets the request as it
 /// would go out, unsigned, with `Host`, and returns the response.
@@ -107,42 +111,42 @@ pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
     }
     let h = http_for(e)?
     let p = credentials.with_client(credentials.DefaultChain, e, http_for(e)?)
-    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None, true))
+    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None, true, sync.lock(Map.new())))
 }
 
 impl Config {
     /// The same settings in another region.
     fn with_region(self, r: str) -> Config {
-        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
+        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 
     /// Every service at this URL (a local emulator, a VPC endpoint).
     fn with_endpoint(self, url: str) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 
     /// These credentials, whatever the environment says.
     fn with_credentials(self, creds: identity.Credentials) -> Config {
-        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
+        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 
     /// At most `n` attempts per call (1: no retries).
     fn with_max_attempts(self, n: u32) -> Config {
         let m: u32 = if n < 1 { 1 } else { n }
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 
     /// Requests go to `f` instead of the network, unsigned and without retries (tests: Smithy's
     /// protocol tests, a service's own fakes).
     fn with_sender(self, f: Sender) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with, self.message_checksums)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with, self.message_checksums, self.discovered)
     }
 
     /// As `with_sender`, for the calls whose response is read as it arrives (event streams:
     /// `open`): `f` returns the head and a body it hands out piece by piece. Without it, such a
     /// call takes the whole response from `with_sender`'s function.
     fn with_opener(self, f: Opener) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f), self.message_checksums)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f), self.message_checksums, self.discovered)
     }
 
     /// Whether SQS calls compare the MD5 checksums SQS returns with the messages (they do
@@ -150,17 +154,17 @@ impl Config {
     /// message sent is in the queue by then, and one received is there again once its
     /// visibility timeout is over.
     fn with_message_checksums(self, on: bool) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, on)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, on, self.discovered)
     }
 
     /// The time each attempt may take.
     fn with_timeout(self, d: time.Duration) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 }
 
 fn in_region(c: Config, region: String) -> Config {
-    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with, c.message_checksums)
+    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with, c.message_checksums, c.discovered)
 }
 
 fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {
@@ -405,7 +409,7 @@ fn user_agent(c: Config, svc: Service) -> List[u8] {
 /// Sends `req` to `svc` with `c`'s settings: endpoint, signing, retries. Ok for a 2xx or
 /// 3xx answer; a 4xx or 5xx is a `ServiceError`.
 pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
-    calling(c, svc, req0, None, false)
+    calling(c, svc, req0, None, false, None)
 }
 
 /// `invoke` with a body read from `src` while it is sent (the generated `<operation>_from`), in place of
@@ -418,7 +422,7 @@ pub fn invoke_from(c: Config, svc: Service, req0: Request, src: pool.Source, che
     req.body = List.new()
     req.compress = false
     if sc.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
-    calling(c, svc, req, Some(src), checksum && !has_checksum(req))
+    calling(c, svc, req, Some(src), checksum && !has_checksum(req), None)
 }
 
 /// Whether the caller gave the body's checksum (`x-amz-checksum-sha256` and the like): S3 takes one.
@@ -461,11 +465,94 @@ fn all_of(src: pool.Source) -> Result[List[u8], String] uses io {
     Ok(out)
 }
 
-fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], checksum: bool) -> Result[Response, Error] uses net, io, clock, threads, fs {
+/// `invoke` for the operations of a service that names its endpoints itself (`aws.api#clientDiscoveredEndpoint`:
+/// Timestream): sent to the address the service's `DescribeEndpoints` gives, which is kept for
+/// as long as it says. With an endpoint of your own (`with_endpoint`, `AWS_ENDPOINT_URL`) that one is used.
+pub fn invoke_discovered(c: Config, svc: Service, req: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
+    if c.endpoint_url.is_some() || config.endpoint_url_of(c.env, svc.id.bytes()).is_some() { return invoke(c, svc, req) }
+    let creds = match credentials.resolve(c.creds) {
+        Ok(x) => x
+        Err(m) => return Err(sc.Auth(m))
+    }
+    // an address belongs to an account and region
+    let key = "{svc.id} {c.region} {creds.access_key_id}"
+    let at = discover(c, svc, key.copy())?
+    match calling(c, svc, req, None, false, Some(at)) {
+        Err(sc.ServiceError(code, msg, status, id, body)) => {
+            if code != String.from("InvalidEndpointException") && status != 421 { return Err(sc.ServiceError(code, msg, status, id, body)) }
+            // the address is no longer ours: ask once more
+            c.discovered.modify(|inout m: Map[String, Found]| -> () { m.remove(key.copy()) })
+            let again = discover(c, svc, key.copy())?
+            calling(c, svc, req, None, false, Some(again))
+        }
+        other => other
+    }
+}
+
+/// How long an expired address goes on being used when asking for a new one fails.
+const STALE_MS: i64 = 60000
+
+fn discover(c: Config, svc: Service, key: String) -> Result[String, Error] uses net, io, clock, threads, fs {
+    let known = c.discovered.modify(|inout m: Map[String, Found]| -> Option[Found] { m.get(key.copy()) })
+    match known {
+        Some(f) => { if time.mono_ms() < f.until_ms { return Ok(f.address.copy()) } }
+        None => {}
+    }
+    let keep = |f: Found| -> String {
+        c.discovered.modify(|inout m: Map[String, Found]| -> () { m.insert(key.copy(), f.copy()) })
+        f.address.copy()
+    }
+    match described(c, svc) {
+        Ok(f) => Ok(keep(f))
+        Err(e) => match known {
+            Some(f) => Ok(keep(Found(f.address.copy(), time.mono_ms() + STALE_MS)))
+            None => Err(e)
+        }
+    }
+}
+
+fn described(c: Config, svc: Service) -> Result[Found, Error] uses net, io, clock, threads, fs {
+    let mut req = sc.request("DescribeEndpoints")
+    let ct = match svc.protocol {
+        sc.AwsJson1_1 => "application/x-amz-json-1.1"
+        _ => "application/x-amz-json-1.0"
+    }
+    req.header("Content-Type", sys.lit(ct))
+    let target = "{svc.target_prefix}.DescribeEndpoints"
+    req.header("X-Amz-Target", target.bytes())
+    req.body = "{{}}".bytes()
+    let r = invoke(c, svc, req)?
+    let d = match json.parse(r.body) {
+        Ok(x) => x
+        Err(_) => return Err(sc.Decode(String.from("DescribeEndpoints: the answer is not JSON")))
+    }
+    let first = match json.field(d, d.root, "Endpoints") {
+        Some(l) => json.at(d, l, 0)
+        None => None
+    }
+    match first {
+        Some(e) => match json.field(d, e, "Address") {
+            Some(a) => {
+                let host = txt(json.as_str(d, a).unwrap_or(List.new()))
+                let mins = match json.field(d, e, "CachePeriodInMinutes") {
+                    Some(n) => json.as_int(d, n).unwrap_or(1)
+                    None => 1
+                }
+                if !host.is_empty() { return Ok(Found("https://{host}", time.mono_ms() + mins * 60000)) }
+            }
+            None => {}
+        }
+        None => {}
+    }
+    Err(sc.Endpoint(String.from("DescribeEndpoints gave no endpoint")))
+}
+
+fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], checksum: bool, at: Option[String]) -> Result[Response, Error] uses net, io, clock, threads, fs {
     let mut failed: Option[Error] = None
     let ep = endpoint(c, svc, req0)?
     let req = compressed(c, req0)
-    let base = if req.host_prefix.is_empty() { ep.url.copy() } else { with_host_prefix(ep.url.copy(), req.host_prefix.copy()) }
+    let home = at.unwrap_or(ep.url.copy())
+    let base = if req.host_prefix.is_empty() { home } else { with_host_prefix(home, req.host_prefix.copy()) }
     let url = join_url(base, req.path.copy(), req.query.copy())
     let (signing_name, signing_region, double) = auth_of(ep.properties, svc, c.region.copy())
     let inv = invocation_id()
@@ -500,7 +587,7 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
                 if r.status < 300 && !error_in_success(svc, req.op.copy(), r.body) { return Ok(r) }
                 match bucket_region(c, svc, r.status, r.headers) {
                     Some(region) => {
-                        return calling(in_region(c, region), svc, req0, body, checksum)
+                        return calling(in_region(c, region), svc, req0, body, checksum, at)
                     }
                     None => {}
                 }
@@ -522,7 +609,7 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
                 match bucket_region(c, svc, r.status, r.headers) {
                     Some(region) => {
                         // once: the second call's region is the one the header names
-                        return calling(in_region(c, region), svc, req0, body, checksum)
+                        return calling(in_region(c, region), svc, req0, body, checksum, at)
                     }
                     None => {}
                 }

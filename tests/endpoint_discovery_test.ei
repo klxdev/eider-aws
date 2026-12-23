@@ -1,0 +1,69 @@
+// Endpoint discovery (Timestream): operations go to the address `DescribeEndpoints` gives, which
+// is kept for its time, per credentials and region; asked for again when it has expired or the
+// service refuses it; not asked for with an endpoint of the caller's own. The service is a function in
+// place of the network, which prints each request.
+
+import core.sys
+import std.bytes
+import std.sync
+import std.time
+import http
+import smithy.client as client
+import aws.client as runtime
+import aws.config
+import aws.identity
+import aws.transport
+import aws.tests.protocol.check
+import aws.timestreamwrite
+
+/// What the service does: the address and minutes it gives, and what it says to other operations.
+type Plan = { address: str, minutes: i32, refuse: bool, down: bool }
+
+fn service(o: transport.Outgoing, plan: sync.Lock[Plan]) -> Result[runtime.Response, runtime.Error] uses io {
+    let mut op = String.from("?")
+    for h in o.headers {
+        if http.eq_ci_s(h.name, "x-amz-target") { op = String.from_bytes(h.value).unwrap() }
+    }
+    print("  {op} {o.url}")
+    let p = plan.modify(|inout x: Plan| -> Plan {
+        let was = Plan(x.address, x.minutes, x.refuse, x.down)
+        x.refuse = false
+        was
+    })
+    if bytes.ends_with(op.bytes(), sys.lit("DescribeEndpoints")) {
+        // a refusal is for the next operation
+        plan.modify(|inout x: Plan| -> () { x.refuse = p.refuse })
+        if p.down { return check.response(400, List.new(), "{{\"__type\":\"AccessDeniedException\",\"message\":\"not you\"}}".bytes()) }
+        return check.response(200, List.new(), "{{\"Endpoints\":[{{\"Address\":\"{p.address}\",\"CachePeriodInMinutes\":{p.minutes}}}]}}".bytes())
+    }
+    if p.refuse { return check.response(421, List.new(), "{{\"__type\":\"com.amazonaws.timestream.v20181101#InvalidEndpointException\"}}".bytes()) }
+    check.response(200, List.new(), "{{\"Databases\":[]}}".bytes())
+}
+
+fn list(what: str, c: runtime.Config) uses net, io, clock, threads, fs {
+    print("{what}")
+    match timestreamwrite.list_databases(timestreamwrite.new(c).unwrap(), timestreamwrite.new_list_databases_request()) {
+        Ok(_) => print("ok")
+        Err(e) => print("error: {client.error_text(e)}")
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let plan = sync.lock(Plan("cell1.timestream", 10, false, false))
+    let set = |p: Plan| -> () { plan.modify(|inout x: Plan| -> () { x = Plan(p.address, p.minutes, p.refuse, p.down) }) }
+    let c = runtime.from_env(config.vars_only(check.vars())).unwrap().with_max_attempts(1).with_sender(|o: transport.Outgoing| -> Result[runtime.Response, runtime.Error] { service(o, plan) })
+    list("asked once", c)
+    list("kept", c)
+    list("another region", c.with_region("eu-west-1"))
+    list("other credentials", c.with_credentials(identity.keys("AKIDOTHER", "secret")))
+    set(Plan("cell2.timestream", 0, true, false))
+    list("refused, so asked again", c)
+    set(Plan("cell3.timestream", 10, false, false))
+    list("expired (it was given for 0 minutes)", c)
+    set(Plan("cell4.timestream", 0, true, false))
+    list("refused again", c)
+    set(Plan("-", 0, false, true))
+    list("expired, and the service doesn't say: the old one", c)
+    list("an endpoint of my own", c.with_endpoint("https://my.endpoint"))
+    list("never known, and the service doesn't say", c.with_region("us-west-2"))
+}

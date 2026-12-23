@@ -1768,7 +1768,7 @@ pub fn create_batch_load_task(c: Client, input: CreateBatchLoadTaskRequest) -> R
     let mut w = json.writer()
     js_CreateBatchLoadTaskRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1784,7 +1784,7 @@ pub fn create_database(c: Client, input: CreateDatabaseRequest) -> Result[Create
     let mut w = json.writer()
     js_CreateDatabaseRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1800,7 +1800,7 @@ pub fn create_table(c: Client, input: CreateTableRequest) -> Result[CreateTableR
     let mut w = json.writer()
     js_CreateTableRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1816,7 +1816,7 @@ pub fn delete_database(c: Client, input: DeleteDatabaseRequest) -> Result[(), cl
     let mut w = json.writer()
     js_DeleteDatabaseRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1829,7 +1829,7 @@ pub fn delete_table(c: Client, input: DeleteTableRequest) -> Result[(), client.E
     let mut w = json.writer()
     js_DeleteTableRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1842,7 +1842,7 @@ pub fn describe_batch_load_task(c: Client, input: DescribeBatchLoadTaskRequest) 
     let mut w = json.writer()
     js_DescribeBatchLoadTaskRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1858,7 +1858,7 @@ pub fn describe_database(c: Client, input: DescribeDatabaseRequest) -> Result[De
     let mut w = json.writer()
     js_DescribeDatabaseRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1890,7 +1890,7 @@ pub fn describe_table(c: Client, input: DescribeTableRequest) -> Result[Describe
     let mut w = json.writer()
     js_DescribeTableRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1906,7 +1906,7 @@ pub fn list_batch_load_tasks(c: Client, input: ListBatchLoadTasksRequest) -> Res
     let mut w = json.writer()
     js_ListBatchLoadTasksRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1945,7 +1945,7 @@ pub fn list_databases(c: Client, input: ListDatabasesRequest) -> Result[ListData
     let mut w = json.writer()
     js_ListDatabasesRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1984,7 +1984,7 @@ pub fn list_tables(c: Client, input: ListTablesRequest) -> Result[ListTablesResp
     let mut w = json.writer()
     js_ListTablesRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2023,7 +2023,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     let mut w = json.writer()
     js_ListTagsForResourceRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2038,7 +2038,7 @@ pub fn resume_batch_load_task(c: Client, input: ResumeBatchLoadTaskRequest) -> R
     let mut w = json.writer()
     js_ResumeBatchLoadTaskRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2054,7 +2054,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceR
     let mut w = json.writer()
     js_TagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2070,7 +2070,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
     let mut w = json.writer()
     js_UntagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2086,7 +2086,7 @@ pub fn update_database(c: Client, input: UpdateDatabaseRequest) -> Result[Update
     let mut w = json.writer()
     js_UpdateDatabaseRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2102,7 +2102,7 @@ pub fn update_table(c: Client, input: UpdateTableRequest) -> Result[UpdateTableR
     let mut w = json.writer()
     js_UpdateTableRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -2118,7 +2118,7 @@ pub fn write_records(c: Client, input: WriteRecordsRequest) -> Result[WriteRecor
     let mut w = json.writer()
     js_WriteRecordsRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))

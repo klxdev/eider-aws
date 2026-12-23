@@ -1613,7 +1613,7 @@ pub fn cancel_query(c: Client, input: CancelQueryRequest) -> Result[CancelQueryR
     let mut w = json.writer()
     js_CancelQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1631,7 +1631,7 @@ pub fn create_scheduled_query(c: Client, input: CreateScheduledQueryRequest) -> 
     let mut w = json.writer()
     js_CreateScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1647,7 +1647,7 @@ pub fn delete_scheduled_query(c: Client, input: DeleteScheduledQueryRequest) -> 
     let mut w = json.writer()
     js_DeleteScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1660,7 +1660,7 @@ pub fn describe_account_settings(c: Client, input: DescribeAccountSettingsReques
     let mut w = json.writer()
     js_DescribeAccountSettingsRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1692,7 +1692,7 @@ pub fn describe_scheduled_query(c: Client, input: DescribeScheduledQueryRequest)
     let mut w = json.writer()
     js_DescribeScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1710,7 +1710,7 @@ pub fn execute_scheduled_query(c: Client, input: ExecuteScheduledQueryRequest) -
     let mut w = json.writer()
     js_ExecuteScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }
@@ -1723,7 +1723,7 @@ pub fn list_scheduled_queries(c: Client, input: ListScheduledQueriesRequest) -> 
     let mut w = json.writer()
     js_ListScheduledQueriesRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1762,7 +1762,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     let mut w = json.writer()
     js_ListTagsForResourceRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1801,7 +1801,7 @@ pub fn prepare_query(c: Client, input: PrepareQueryRequest) -> Result[PrepareQue
     let mut w = json.writer()
     js_PrepareQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1819,7 +1819,7 @@ pub fn query(c: Client, input: QueryRequest) -> Result[QueryResponse, client.Err
     let mut w = json.writer()
     js_QueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1858,7 +1858,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceR
     let mut w = json.writer()
     js_TagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1874,7 +1874,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
     let mut w = json.writer()
     js_UntagResourceRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1890,7 +1890,7 @@ pub fn update_account_settings(c: Client, input: UpdateAccountSettingsRequest) -
     let mut w = json.writer()
     js_UpdateAccountSettingsRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
         Err(m) => return Err(client.Decode(m))
@@ -1906,7 +1906,7 @@ pub fn update_scheduled_query(c: Client, input: UpdateScheduledQueryRequest) -> 
     let mut w = json.writer()
     js_UpdateScheduledQueryRequest(inout w, input)
     req.body = w.out
-    let resp = runtime.invoke(c.cfg, c.svc, req)?
+    let resp = runtime.invoke_discovered(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
 }

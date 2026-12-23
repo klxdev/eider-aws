@@ -24,6 +24,8 @@ with (`eider` in eider.toml), the PATCH its own.
   `put_object_annotation_from` and `write_get_object_response_from`, and the five operations of
   other services whose payload need not be signed. S3 bodies are signed in chunks (`aws-chunked`,
   `sigv4.Chunks`) with their CRC-32 after them (eider-lang#286).
+- Timestream (`timestreamwrite`, `timestreamquery`): operations go to the endpoint the service's
+  `DescribeEndpoints` gives, kept for as long as it says. They failed before.
 - S3: a request with a checksum of the caller's (`checksum_sha256` and the others) no longer gets a
   CRC-32 besides, which S3 refuses.
 - SQS: `send_message`, `send_message_batch` and `receive_message` check the MD5 checksums SQS

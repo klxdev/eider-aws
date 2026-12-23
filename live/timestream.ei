@@ -1,0 +1,17 @@
+// Live check, not run by scripts/test.sh: Timestream asks DescribeEndpoints first. The service is closed
+// to new customers, so in most accounts both calls end in the AccessDeniedException the AWS CLI gets.
+import aws.client
+import aws.timestreamquery
+import aws.timestreamwrite
+
+fn main() uses net, io, clock, threads, fs {
+    let cfg = client.load().unwrap()
+    match timestreamwrite.list_databases(timestreamwrite.new(cfg).unwrap(), timestreamwrite.new_list_databases_request()) {
+        Ok(_) => print("ok    list databases")
+        Err(e) => print("answered: {client.error_text(e)}")
+    }
+    match timestreamquery.list_scheduled_queries(timestreamquery.new(cfg).unwrap(), timestreamquery.new_list_scheduled_queries_request()) {
+        Ok(_) => print("ok    list scheduled queries")
+        Err(e) => print("answered: {client.error_text(e)}")
+    }
+}

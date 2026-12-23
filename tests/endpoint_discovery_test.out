@@ -1,0 +1,39 @@
+asked once
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-east-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell1.timestream/
+ok
+kept
+  Timestream_20181101.ListDatabases https://cell1.timestream/
+ok
+another region
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.eu-west-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell1.timestream/
+ok
+other credentials
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-east-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell1.timestream/
+ok
+refused, so asked again
+  Timestream_20181101.ListDatabases https://cell1.timestream/
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-east-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell2.timestream/
+ok
+expired (it was given for 0 minutes)
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-east-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell3.timestream/
+ok
+refused again
+  Timestream_20181101.ListDatabases https://cell3.timestream/
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-east-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell4.timestream/
+ok
+expired, and the service doesn't say: the old one
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-east-1.amazonaws.com/
+  Timestream_20181101.ListDatabases https://cell4.timestream/
+ok
+an endpoint of my own
+  Timestream_20181101.ListDatabases https://my.endpoint/
+ok
+never known, and the service doesn't say
+  Timestream_20181101.DescribeEndpoints https://ingest.timestream.us-west-2.amazonaws.com/
+error: AccessDeniedException: not you (HTTP 400)
