@@ -15,6 +15,7 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.credentials` | the default credentials chain and the other providers |
 | `aws.config` | the environment and the shared `config` and `credentials` files |
 | `aws.partitions` | AWS's partitions, for the endpoint rules |
+| `aws.s3_transfer` | multipart uploads and ranged downloads of large S3 objects |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
 | `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_`, `aws.ec2` | service clients generated from AWS's Smithy models |
@@ -84,7 +85,10 @@ fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.
   `ServiceError(code, message, status, request_id, body)` for an error AWS sent, or
   `Transport`, `Auth`, `Endpoint`, `Decode`, `Invalid`, `Waiter`.
   `client.code(e)` gives the error code (`ResourceNotFoundException`, `NoSuchKey`), and
-  `client.error_text(e)` a line for logs.
+  `client.error_text(e)` a line for logs. To `match` on the variants themselves, add
+  eider-smithy to your own package (`[deps.smithy]`, as above for `aws`, with its git URL
+  `https://github.com/klxdev/eider-smithy.git`, `rev = "main"` and `uses = ["clock", "io"]`)
+  and `import smithy.client`.
 - **Pagination**: `<op>_pages(c, input, max_pages)` follows the operation's tokens.
 - **Waiters**: `wait_<name>(c, input, max_wait_secs)`, such as `dynamodb.wait_table_exists`
   and `s3.wait_bucket_exists`, poll with the model's delays and acceptors.
@@ -112,6 +116,7 @@ fn configured() -> Result[client.Config, String] uses io, fs {
 | FIPS, dual-stack | `AWS_USE_FIPS_ENDPOINT`, `AWS_USE_DUALSTACK_ENDPOINT` | `use_fips_endpoint`, `use_dualstack_endpoint` |
 | CA bundle | `AWS_CA_BUNDLE` | `ca_bundle` |
 | app id in the user agent | | `sdk_ua_app_id` |
+| DynamoDB account-based endpoints (unset: off) | `AWS_ACCOUNT_ID_ENDPOINT_MODE` | `account_id_endpoint_mode` |
 
 `with_endpoint(url)` points every service at one URL (an emulator, a VPC endpoint).
 
@@ -142,8 +147,29 @@ capped at 20 seconds, and a retry quota so an outage doesn't multiply the load.
 
 Keys are encoded as S3 wants (`dir/a file+ü.txt` works), virtual-hosted addresses are used
 where the bucket name allows, and uploads carry a CRC32 checksum where the operation requires
-one. Bodies are read whole, up to `client.MAX_BODY` (256 MiB); for larger objects use ranged
-gets or multipart uploads. `sigv4.presign` makes presigned URLs.
+one.
+
+`CopyObject`, `UploadPartCopy` and `CompleteMultipartUpload` can fail after S3 has answered
+`200`; the SDK returns those as the errors they are. A call sent to the wrong region for its
+bucket is sent again to the region S3 names (`x-amz-bucket-region`).
+
+Bodies are read whole, up to `client.MAX_BODY` (256 MiB). `aws.s3_transfer` handles larger
+objects in parts (one part at a time; the file forms hold one part in memory):
+
+```eider
+import core.sys
+import smithy.client
+import aws.s3
+import aws.s3_transfer
+
+fn backup(c: s3.Client) -> Result[i64, client.Error] uses net, io, clock, threads, fs {
+    s3_transfer.upload_file(c, "my-bucket", "db.dump", sys.lit("db.dump"), s3_transfer.PART_SIZE)?
+    s3_transfer.download_file(c, "my-bucket", "db.dump", sys.lit("restored.dump"), s3_transfer.PART_SIZE)
+}
+```
+
+This snippet names `client.Error` from `smithy.client`, so it needs the `[deps.smithy]` above.
+`sigv4.presign` makes presigned URLs.
 
 ### Running on Lambda
 
@@ -176,7 +202,7 @@ x86_64-linux-musl` or `aarch64-linux-musl`), name it `bootstrap`, zip it, and cr
 function with runtime `provided.al2023` and handler `bootstrap`. `examples/lambda-echo` is a
 complete function.
 
-### Signing and XML directly
+### Signing directly
 
 ```eider
 import core.sys
@@ -193,10 +219,7 @@ fn signed(at: time.Timestamp) -> sigv4.Request {
 
 `sigv4.for_s3(p)` applies S3's rules, and `sigv4.presign(req, p)` makes a presigned URL's query.
 
-```eider
-let d = xml.parse(body)?
-let account = xml.path(d, xml.root(d), "GetCallerIdentityResult/Account")
-```
+eider-smithy has the XML reader and writer (`smithy.xml`) and the other encodings.
 
 ## Testing your service locally
 
@@ -215,13 +238,15 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
 
 ## What isn't there yet
 
-- Streamed responses: S3 SelectObjectContent and Lambda InvokeWithResponseStream return their
-  events as a `List`, once the response has ended (eider-http has no streamed bodies), and
-  are bounded like any body. CloudWatch Logs StartLiveTail, which runs until the caller
-  stops it, and operations with an input event stream are left out.
-- Services beyond the twelve above: eider-smithy's `smithy-gen` generates one from its Smithy
-  model when it's added to the services in `tools/smithy-gen/aws.ei`.
-- S3 transfer helpers (multipart upload of a stream, parallel ranged downloads).
+- Streamed bodies, in either direction: a request and a response are each held whole in memory
+  (eider-http's pooled client has no streamed bodies). So S3 SelectObjectContent and Lambda
+  InvokeWithResponseStream return their events as a `List` once the response has ended.
+  CloudWatch Logs StartLiveTail, which runs until the caller stops it, and operations with an
+  input event stream are left out.
+- Parallel parts in `aws.s3_transfer`.
+- SigV4a (multi-region access points) and S3 Express directory buckets' session signing.
+- Services beyond the twelve above: add one to the services in eider-smithy's
+  `tools/smithy-gen/aws.ei` and run `sh scripts/generate.sh`.
 
 ## How it's tested
 
@@ -232,6 +257,9 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
   (`tests/credentials_suite_test.ei`, from smithy-rs at a pinned commit).
 - The endpoint rules pass every service's own endpoint tests from its model, 1339 of them
   (`tests/endpoints_*_test.ei`); eider-smithy tests the engine itself.
+- Every client request and response case of Smithy's AWS protocol tests runs against generated
+  clients (`tests/protocol_*_test.ei`); `tests/s3_features_test.ei` and
+  `tests/event_streams_test.ei` cover what those don't.
 - `checks/protocols.ei` calls DynamoDB, SQS, STS, S3 and Lambda (one per wire protocol)
   against a local stand-in that checks each request and answers it, errors included.
 - `examples/lambda-echo` runs against a stand-in of the Lambda runtime API.
