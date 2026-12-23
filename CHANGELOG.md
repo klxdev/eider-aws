@@ -3,6 +3,14 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## Unreleased
+
+- CloudWatch Logs `start_live_tail`: events are delivered as they arrive, with `next`,
+  `next_by`, `close` and a `canceller` for other tasks (`aws.streaming`); `get_log_object`
+  works the same way. `client.open` and `Config.with_opener` are new.
+- Needs an eider-http with `pool.Client.open_cancellable` (not released yet: eider.toml's
+  `http` pin must move to that release before this can be released).
+
 ## 0.10.0
 
 Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).
