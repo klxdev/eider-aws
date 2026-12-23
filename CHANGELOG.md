@@ -14,7 +14,7 @@ with (`eider` in eider.toml), the PATCH its own.
 - CloudWatch Logs `start_live_tail`: events are delivered as they arrive, with `next`,
   `next_by`, `close` and a `canceller` for other tasks (`aws.streaming`); `get_log_object`
   works the same way. `client.open` and `Config.with_opener` are new.
-- `open_<operation>` for the 40 REST operations with a streamed response, next to the ones that
+- `open_<operation>` for the 46 REST operations with a streamed response, next to the ones that
   return it whole: the events of S3 `open_select_object_content`, Lambda
   `open_invoke_with_response_stream`, Bedrock's `open_converse_stream` and others one at a time as
   they arrive, and blobs (S3 `open_get_object`) as an `aws.streaming.Body`, a `stream.Reader`
