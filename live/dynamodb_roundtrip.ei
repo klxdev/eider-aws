@@ -19,8 +19,8 @@ fn main() uses io, fs, net, clock, threads {
     let mut name = String.from("eider-aws-test-")
     name.append(String.from_bytes(tok.bytes().slice(0, 8)).unwrap())
     let mut ct = dynamodb.new_create_table_input(name.copy())
-    ct.attribute_definitions = List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S")), dynamodb.new_attribute_definition(String.from("sk"), String.from("S"))]
-    ct.key_schema = List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH")), dynamodb.new_key_schema_element(String.from("sk"), String.from("RANGE"))]
+    ct.attribute_definitions = Some(List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S")), dynamodb.new_attribute_definition(String.from("sk"), String.from("S"))])
+    ct.key_schema = Some(List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH")), dynamodb.new_key_schema_element(String.from("sk"), String.from("RANGE"))])
     ct.billing_mode = Some(String.from("PAY_PER_REQUEST"))
     match dynamodb.create_table(db, ct) {
         Ok(o) => {
@@ -66,8 +66,9 @@ fn main() uses io, fs, net, clock, threads {
         g.consistent_read = Some(true)
         match dynamodb.get_item(db, g) {
             Ok(o) => {
-                let n = match o.item.get(String.from("n")) { Some(dynamodb.AttributeValue_N(x)) => x, _ => String.from("?") }
-                let meta = match o.item.get(String.from("meta")) {
+                let item = o.item.copy().unwrap_or(Map.new())
+                let n = match item.get(String.from("n")) { Some(dynamodb.AttributeValue_N(x)) => x, _ => String.from("?") }
+                let meta = match item.get(String.from("meta")) {
                     Some(dynamodb.AttributeValue_M(m)) => {
                         let tags = match m.get(String.from("tags")) { Some(dynamodb.AttributeValue_L(l)) => l.len(), _ => 0 }
                         let blob = match m.get(String.from("blob")) { Some(dynamodb.AttributeValue_B(b)) => b.len(), _ => 0 }
@@ -82,14 +83,16 @@ fn main() uses io, fs, net, clock, threads {
         }
         let mut q = dynamodb.new_query_input(name.copy())
         q.key_condition_expression = Some(String.from("pk = :p AND begins_with(sk, :s)"))
-        q.expression_attribute_values.insert(String.from(":p"), s("user#1"))
-        q.expression_attribute_values.insert(String.from(":s"), s("item#"))
+        let mut values: Map[String, dynamodb.AttributeValue] = Map.new()
+        values.insert(String.from(":p"), s("user#1"))
+        values.insert(String.from(":s"), s("item#"))
+        q.expression_attribute_values = Some(values)
         q.limit = Some(2)
         match dynamodb.query_pages(db, q, 10) {
             Ok(pages) => {
                 let np = pages.len()
                 let mut items: usize = 0
-                for pg in pages { items += pg.items.len() }
+                for pg in pages { items += pg.items.copy().unwrap_or(List.new()).len() }
                 print("query pages {np} items {items}")
             }
             Err(e) => fail("query", e)

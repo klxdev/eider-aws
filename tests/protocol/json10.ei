@@ -48,17 +48,17 @@ pub type JsonUnionsOutput = { contents: Option[MyUnion] }
 
 pub type NoInputAndOutputOutput = { unused_: bool }
 
-pub type Defaults = { default_string: Option[String], default_boolean: Option[bool], default_list: List[String], default_document_map: Option[String], default_document_string: Option[String], default_document_boolean: Option[String], default_document_list: Option[String], default_null_document: Option[String], default_timestamp: Option[time.Timestamp], default_blob: Option[List[u8]], default_byte: Option[i32], default_short: Option[i32], default_integer: Option[i32], default_long: Option[i64], default_float: Option[f64], default_double: Option[f64], default_map: Map[String, String], default_enum: Option[String], default_int_enum: Option[i32], empty_string: Option[String], false_boolean: Option[bool], empty_blob: Option[List[u8]], zero_byte: Option[i32], zero_short: Option[i32], zero_integer: Option[i32], zero_long: Option[i64], zero_float: Option[f64], zero_double: Option[f64] }
+pub type Defaults = { default_string: String, default_boolean: bool, default_list: List[String], default_document_map: String, default_document_string: String, default_document_boolean: String, default_document_list: String, default_null_document: Option[String], default_timestamp: time.Timestamp, default_blob: List[u8], default_byte: i32, default_short: i32, default_integer: i32, default_long: i64, default_float: f64, default_double: f64, default_map: Map[String, String], default_enum: String, default_int_enum: i32, empty_string: String, false_boolean: bool, empty_blob: List[u8], zero_byte: i32, zero_short: i32, zero_integer: i32, zero_long: i64, zero_float: f64, zero_double: f64 }
 
 pub type ClientOptionalDefaults = { member: Option[i32] }
 
 pub type OperationWithDefaultsInput = { defaults: Option[Defaults], client_optional_defaults: Option[ClientOptionalDefaults], top_level_default: Option[String], other_top_level_default: Option[i32] }
 
-pub type OperationWithDefaultsOutput = { default_string: Option[String], default_boolean: Option[bool], default_list: List[String], default_document_map: Option[String], default_document_string: Option[String], default_document_boolean: Option[String], default_document_list: Option[String], default_null_document: Option[String], default_timestamp: Option[time.Timestamp], default_blob: Option[List[u8]], default_byte: Option[i32], default_short: Option[i32], default_integer: Option[i32], default_long: Option[i64], default_float: Option[f64], default_double: Option[f64], default_map: Map[String, String], default_enum: Option[String], default_int_enum: Option[i32], empty_string: Option[String], false_boolean: Option[bool], empty_blob: Option[List[u8]], zero_byte: Option[i32], zero_short: Option[i32], zero_integer: Option[i32], zero_long: Option[i64], zero_float: Option[f64], zero_double: Option[f64] }
+pub type OperationWithDefaultsOutput = { default_string: String, default_boolean: bool, default_list: List[String], default_document_map: String, default_document_string: String, default_document_boolean: String, default_document_list: String, default_null_document: Option[String], default_timestamp: time.Timestamp, default_blob: List[u8], default_byte: i32, default_short: i32, default_integer: i32, default_long: i64, default_float: f64, default_double: f64, default_map: Map[String, String], default_enum: String, default_int_enum: i32, empty_string: String, false_boolean: bool, empty_blob: List[u8], zero_byte: i32, zero_short: i32, zero_integer: i32, zero_long: i64, zero_float: f64, zero_double: f64 }
 
-pub type Farewell = { phrase: Option[String] }
+pub type Farewell = { phrase: String }
 
-pub type Dialog = { language: Option[String], greeting: Option[String], farewell: Option[Farewell] }
+pub type Dialog = { language: Option[String], greeting: String, farewell: Option[Farewell] }
 
 pub type TopLevel = { dialog: Dialog, dialog_list: List[Dialog], dialog_map: Map[String, Dialog] }
 
@@ -132,9 +132,9 @@ pub fn new_no_input_and_output_output() -> NoInputAndOutputOutput { NoInputAndOu
 fn zero_NoInputAndOutputOutput() -> NoInputAndOutputOutput { NoInputAndOutputOutput(false) }
 
 /// A Defaults with its required members, the others unset.
-pub fn new_defaults() -> Defaults { Defaults(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_defaults() -> Defaults { Defaults(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
-fn zero_Defaults() -> Defaults { Defaults(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_Defaults() -> Defaults { Defaults(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
 /// A ClientOptionalDefaults with its required members, the others unset.
 pub fn new_client_optional_defaults() -> ClientOptionalDefaults { ClientOptionalDefaults(None) }
@@ -147,19 +147,19 @@ pub fn new_operation_with_defaults_input() -> OperationWithDefaultsInput { Opera
 fn zero_OperationWithDefaultsInput() -> OperationWithDefaultsInput { OperationWithDefaultsInput(None, None, None, None) }
 
 /// A OperationWithDefaultsOutput with its required members, the others unset.
-pub fn new_operation_with_defaults_output() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_operation_with_defaults_output() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
-fn zero_OperationWithDefaultsOutput() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_OperationWithDefaultsOutput() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
 /// A Farewell with its required members, the others unset.
-pub fn new_farewell() -> Farewell { Farewell(None) }
+pub fn new_farewell() -> Farewell { Farewell(String.from("bye")) }
 
-fn zero_Farewell() -> Farewell { Farewell(None) }
+fn zero_Farewell() -> Farewell { Farewell(String.from("bye")) }
 
 /// A Dialog with its required members, the others unset.
-pub fn new_dialog() -> Dialog { Dialog(None, None, None) }
+pub fn new_dialog() -> Dialog { Dialog(None, String.from("hi"), None) }
 
-fn zero_Dialog() -> Dialog { Dialog(None, None, None) }
+fn zero_Dialog() -> Dialog { Dialog(None, String.from("hi"), None) }
 
 /// A TopLevel with its required members, the others unset.
 pub fn new_top_level(dialog: Dialog) -> TopLevel { TopLevel(dialog, List.new(), Map.deterministic()) }
@@ -182,9 +182,9 @@ pub fn new_operation_with_required_members_output(required_string: String, requi
 fn zero_OperationWithRequiredMembersOutput() -> OperationWithRequiredMembersOutput { OperationWithRequiredMembersOutput(String.from(""), false, List.new(), time.unix(0), List.new(), 0, 0, 0, 0, 0.0, 0.0, Map.deterministic()) }
 
 /// A OperationWithRequiredMembersWithDefaultsOutput with its required members, the others unset.
-pub fn new_operation_with_required_members_with_defaults_output(required_string: String, required_boolean: bool, required_timestamp: time.Timestamp, required_blob: List[u8], required_byte: i32, required_short: i32, required_integer: i32, required_long: i64, required_float: f64, required_double: f64, required_enum: String, required_int_enum: i32) -> OperationWithRequiredMembersWithDefaultsOutput { OperationWithRequiredMembersWithDefaultsOutput(required_string, required_boolean, List.new(), required_timestamp, required_blob, required_byte, required_short, required_integer, required_long, required_float, required_double, Map.deterministic(), required_enum, required_int_enum) }
+pub fn new_operation_with_required_members_with_defaults_output() -> OperationWithRequiredMembersWithDefaultsOutput { OperationWithRequiredMembersWithDefaultsOutput(String.from("hi"), true, List.new(), time.unix(1), codec.parse_blob(sys.lit("YmxvYg==")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1) }
 
-fn zero_OperationWithRequiredMembersWithDefaultsOutput() -> OperationWithRequiredMembersWithDefaultsOutput { OperationWithRequiredMembersWithDefaultsOutput(String.from(""), false, List.new(), time.unix(0), List.new(), 0, 0, 0, 0, 0.0, 0.0, Map.deterministic(), String.from(""), 0) }
+fn zero_OperationWithRequiredMembersWithDefaultsOutput() -> OperationWithRequiredMembersWithDefaultsOutput { OperationWithRequiredMembersWithDefaultsOutput(String.from("hi"), true, List.new(), time.unix(1), codec.parse_blob(sys.lit("YmxvYg==")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1) }
 
 /// A PutWithContentEncodingInput with its required members, the others unset.
 pub fn new_put_with_content_encoding_input() -> PutWithContentEncodingInput { PutWithContentEncodingInput(None, None) }
@@ -473,52 +473,20 @@ fn jd_CTestStringMap(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_Defaults(inout w: json.Writer, v: Defaults) {
     w.begin_object()
-    match v.default_string {
-        Some(x) => {
-            w.key(sys.lit("defaultString"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
-    match v.default_boolean {
-        Some(x) => {
-            w.key(sys.lit("defaultBoolean"))
-            w.bool(x)
-        }
-        None => {}
-    }
-    if v.default_list.len() > 0 {
-        w.key(sys.lit("defaultList"))
-        js_CTestStringList(inout w, v.default_list)
-    }
-    match v.default_document_map {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentMap"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
-    match v.default_document_string {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentString"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
-    match v.default_document_boolean {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentBoolean"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
-    match v.default_document_list {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentList"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
+    w.key(sys.lit("defaultString"))
+    w.string(v.default_string.bytes())
+    w.key(sys.lit("defaultBoolean"))
+    w.bool(v.default_boolean)
+    w.key(sys.lit("defaultList"))
+    js_CTestStringList(inout w, v.default_list)
+    w.key(sys.lit("defaultDocumentMap"))
+    codec.put_raw(inout w, v.default_document_map.bytes())
+    w.key(sys.lit("defaultDocumentString"))
+    codec.put_raw(inout w, v.default_document_string.bytes())
+    w.key(sys.lit("defaultDocumentBoolean"))
+    codec.put_raw(inout w, v.default_document_boolean.bytes())
+    w.key(sys.lit("defaultDocumentList"))
+    codec.put_raw(inout w, v.default_document_list.bytes())
     match v.default_null_document {
         Some(x) => {
             w.key(sys.lit("defaultNullDocument"))
@@ -526,143 +494,46 @@ fn js_Defaults(inout w: json.Writer, v: Defaults) {
         }
         None => {}
     }
-    match v.default_timestamp {
-        Some(x) => {
-            w.key(sys.lit("defaultTimestamp"))
-            codec.put_ts(inout w, x, codec.EPOCH_SECONDS)
-        }
-        None => {}
-    }
-    match v.default_blob {
-        Some(x) => {
-            w.key(sys.lit("defaultBlob"))
-            w.string(codec.blob_text(x.copy()).bytes())
-        }
-        None => {}
-    }
-    match v.default_byte {
-        Some(x) => {
-            w.key(sys.lit("defaultByte"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.default_short {
-        Some(x) => {
-            w.key(sys.lit("defaultShort"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.default_integer {
-        Some(x) => {
-            w.key(sys.lit("defaultInteger"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.default_long {
-        Some(x) => {
-            w.key(sys.lit("defaultLong"))
-            w.int(x)
-        }
-        None => {}
-    }
-    match v.default_float {
-        Some(x) => {
-            w.key(sys.lit("defaultFloat"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
-    match v.default_double {
-        Some(x) => {
-            w.key(sys.lit("defaultDouble"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
-    if v.default_map.len() > 0 {
-        w.key(sys.lit("defaultMap"))
-        js_CTestStringMap(inout w, v.default_map)
-    }
-    match v.default_enum {
-        Some(x) => {
-            w.key(sys.lit("defaultEnum"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
-    match v.default_int_enum {
-        Some(x) => {
-            w.key(sys.lit("defaultIntEnum"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.empty_string {
-        Some(x) => {
-            w.key(sys.lit("emptyString"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
-    match v.false_boolean {
-        Some(x) => {
-            w.key(sys.lit("falseBoolean"))
-            w.bool(x)
-        }
-        None => {}
-    }
-    match v.empty_blob {
-        Some(x) => {
-            w.key(sys.lit("emptyBlob"))
-            w.string(codec.blob_text(x.copy()).bytes())
-        }
-        None => {}
-    }
-    match v.zero_byte {
-        Some(x) => {
-            w.key(sys.lit("zeroByte"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.zero_short {
-        Some(x) => {
-            w.key(sys.lit("zeroShort"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.zero_integer {
-        Some(x) => {
-            w.key(sys.lit("zeroInteger"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.zero_long {
-        Some(x) => {
-            w.key(sys.lit("zeroLong"))
-            w.int(x)
-        }
-        None => {}
-    }
-    match v.zero_float {
-        Some(x) => {
-            w.key(sys.lit("zeroFloat"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
-    match v.zero_double {
-        Some(x) => {
-            w.key(sys.lit("zeroDouble"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
+    w.key(sys.lit("defaultTimestamp"))
+    codec.put_ts(inout w, v.default_timestamp, codec.EPOCH_SECONDS)
+    w.key(sys.lit("defaultBlob"))
+    w.string(codec.blob_text(v.default_blob.copy()).bytes())
+    w.key(sys.lit("defaultByte"))
+    w.int(v.default_byte as i64)
+    w.key(sys.lit("defaultShort"))
+    w.int(v.default_short as i64)
+    w.key(sys.lit("defaultInteger"))
+    w.int(v.default_integer as i64)
+    w.key(sys.lit("defaultLong"))
+    w.int(v.default_long)
+    w.key(sys.lit("defaultFloat"))
+    codec.put_f64(inout w, v.default_float)
+    w.key(sys.lit("defaultDouble"))
+    codec.put_f64(inout w, v.default_double)
+    w.key(sys.lit("defaultMap"))
+    js_CTestStringMap(inout w, v.default_map)
+    w.key(sys.lit("defaultEnum"))
+    w.string(v.default_enum.bytes())
+    w.key(sys.lit("defaultIntEnum"))
+    w.int(v.default_int_enum as i64)
+    w.key(sys.lit("emptyString"))
+    w.string(v.empty_string.bytes())
+    w.key(sys.lit("falseBoolean"))
+    w.bool(v.false_boolean)
+    w.key(sys.lit("emptyBlob"))
+    w.string(codec.blob_text(v.empty_blob.copy()).bytes())
+    w.key(sys.lit("zeroByte"))
+    w.int(v.zero_byte as i64)
+    w.key(sys.lit("zeroShort"))
+    w.int(v.zero_short as i64)
+    w.key(sys.lit("zeroInteger"))
+    w.int(v.zero_integer as i64)
+    w.key(sys.lit("zeroLong"))
+    w.int(v.zero_long)
+    w.key(sys.lit("zeroFloat"))
+    codec.put_f64(inout w, v.zero_float)
+    w.key(sys.lit("zeroDouble"))
+    codec.put_f64(inout w, v.zero_double)
     w.end_object()
 }
 
@@ -713,52 +584,47 @@ fn js_OperationWithDefaultsInput(inout w: json.Writer, v: OperationWithDefaultsI
 
 fn jd_OperationWithDefaultsOutput(d: json.Doc, id: u32) -> OperationWithDefaultsOutput {
     OperationWithDefaultsOutput(
-        match codec.member(d, id, "defaultString") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "defaultBoolean") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "defaultString") { Some(n) => codec.j_string(d, n), None => String.from("hi") },
+        match codec.member(d, id, "defaultBoolean") { Some(n) => codec.j_bool(d, n), None => true },
         match codec.member(d, id, "defaultList") { Some(n) => jd_CTestStringList(d, n), None => List.new() },
-        match codec.member(d, id, "defaultDocumentMap") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultDocumentString") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultDocumentBoolean") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultDocumentList") { Some(n) => Some(codec.j_raw(d, n)), None => None },
+        match codec.member(d, id, "defaultDocumentMap") { Some(n) => codec.j_raw(d, n), None => String.from("{{}}") },
+        match codec.member(d, id, "defaultDocumentString") { Some(n) => codec.j_raw(d, n), None => String.from("\"hi\"") },
+        match codec.member(d, id, "defaultDocumentBoolean") { Some(n) => codec.j_raw(d, n), None => String.from("true") },
+        match codec.member(d, id, "defaultDocumentList") { Some(n) => codec.j_raw(d, n), None => String.from("[]") },
         match codec.member(d, id, "defaultNullDocument") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultTimestamp") { Some(n) => Some(codec.j_ts(d, n)), None => None },
-        match codec.member(d, id, "defaultBlob") { Some(n) => Some(codec.j_blob(d, n)), None => None },
-        match codec.member(d, id, "defaultByte") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "defaultShort") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "defaultInteger") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "defaultLong") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "defaultFloat") { Some(n) => Some(codec.j_f64(d, n)), None => None },
-        match codec.member(d, id, "defaultDouble") { Some(n) => Some(codec.j_f64(d, n)), None => None },
+        match codec.member(d, id, "defaultTimestamp") { Some(n) => codec.j_ts(d, n), None => time.unix(0) },
+        match codec.member(d, id, "defaultBlob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("YWJj")) },
+        match codec.member(d, id, "defaultByte") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "defaultShort") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "defaultInteger") { Some(n) => codec.j_i32(d, n), None => 10 },
+        match codec.member(d, id, "defaultLong") { Some(n) => codec.j_i64(d, n), None => 100 },
+        match codec.member(d, id, "defaultFloat") { Some(n) => codec.j_f64(d, n), None => 1.0 },
+        match codec.member(d, id, "defaultDouble") { Some(n) => codec.j_f64(d, n), None => 1.0 },
         match codec.member(d, id, "defaultMap") { Some(n) => jd_CTestStringMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "defaultEnum") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "defaultIntEnum") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "emptyString") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "falseBoolean") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "emptyBlob") { Some(n) => Some(codec.j_blob(d, n)), None => None },
-        match codec.member(d, id, "zeroByte") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "zeroShort") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "zeroInteger") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "zeroLong") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "zeroFloat") { Some(n) => Some(codec.j_f64(d, n)), None => None },
-        match codec.member(d, id, "zeroDouble") { Some(n) => Some(codec.j_f64(d, n)), None => None }
+        match codec.member(d, id, "defaultEnum") { Some(n) => codec.j_string(d, n), None => String.from("FOO") },
+        match codec.member(d, id, "defaultIntEnum") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "emptyString") { Some(n) => codec.j_string(d, n), None => String.from("") },
+        match codec.member(d, id, "falseBoolean") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "emptyBlob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("")) },
+        match codec.member(d, id, "zeroByte") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "zeroShort") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "zeroInteger") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "zeroLong") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "zeroFloat") { Some(n) => codec.j_f64(d, n), None => 0.0 },
+        match codec.member(d, id, "zeroDouble") { Some(n) => codec.j_f64(d, n), None => 0.0 }
     )
 }
 
 fn js_Farewell(inout w: json.Writer, v: Farewell) {
     w.begin_object()
-    match v.phrase {
-        Some(x) => {
-            w.key(sys.lit("phrase"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
+    w.key(sys.lit("phrase"))
+    w.string(v.phrase.bytes())
     w.end_object()
 }
 
 fn jd_Farewell(d: json.Doc, id: u32) -> Farewell {
     Farewell(
-        match codec.member(d, id, "phrase") { Some(n) => Some(codec.j_string(d, n)), None => None }
+        match codec.member(d, id, "phrase") { Some(n) => codec.j_string(d, n), None => String.from("bye") }
     )
 }
 
@@ -771,13 +637,8 @@ fn js_Dialog(inout w: json.Writer, v: Dialog) {
         }
         None => {}
     }
-    match v.greeting {
-        Some(x) => {
-            w.key(sys.lit("greeting"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
+    w.key(sys.lit("greeting"))
+    w.string(v.greeting.bytes())
     match v.farewell {
         Some(x) => {
             w.key(sys.lit("farewell"))
@@ -791,7 +652,7 @@ fn js_Dialog(inout w: json.Writer, v: Dialog) {
 fn jd_Dialog(d: json.Doc, id: u32) -> Dialog {
     Dialog(
         match codec.member(d, id, "language") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "greeting") { Some(n) => Some(codec.j_string(d, n)), None => None },
+        match codec.member(d, id, "greeting") { Some(n) => codec.j_string(d, n), None => String.from("hi") },
         match codec.member(d, id, "farewell") { Some(n) => Some(jd_Farewell(d, n)), None => None }
     )
 }
@@ -838,14 +699,10 @@ fn js_TopLevel(inout w: json.Writer, v: TopLevel) {
     w.begin_object()
     w.key(sys.lit("dialog"))
     js_Dialog(inout w, v.dialog)
-    if v.dialog_list.len() > 0 {
-        w.key(sys.lit("dialogList"))
-        js_CDialogList(inout w, v.dialog_list)
-    }
-    if v.dialog_map.len() > 0 {
-        w.key(sys.lit("dialogMap"))
-        js_CDialogMap(inout w, v.dialog_map)
-    }
+    w.key(sys.lit("dialogList"))
+    js_CDialogList(inout w, v.dialog_list)
+    w.key(sys.lit("dialogMap"))
+    js_CDialogMap(inout w, v.dialog_map)
     w.end_object()
 }
 
@@ -904,20 +761,20 @@ fn jd_OperationWithRequiredMembersOutput(d: json.Doc, id: u32) -> OperationWithR
 
 fn jd_OperationWithRequiredMembersWithDefaultsOutput(d: json.Doc, id: u32) -> OperationWithRequiredMembersWithDefaultsOutput {
     OperationWithRequiredMembersWithDefaultsOutput(
-        match codec.member(d, id, "requiredString") { Some(n) => codec.j_string(d, n), None => String.from("") },
-        match codec.member(d, id, "requiredBoolean") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "requiredString") { Some(n) => codec.j_string(d, n), None => String.from("hi") },
+        match codec.member(d, id, "requiredBoolean") { Some(n) => codec.j_bool(d, n), None => true },
         match codec.member(d, id, "requiredList") { Some(n) => jd_CRequiredStringList(d, n), None => List.new() },
-        match codec.member(d, id, "requiredTimestamp") { Some(n) => codec.j_ts(d, n), None => time.unix(0) },
-        match codec.member(d, id, "requiredBlob") { Some(n) => codec.j_blob(d, n), None => List.new() },
-        match codec.member(d, id, "requiredByte") { Some(n) => codec.j_i32(d, n), None => 0 },
-        match codec.member(d, id, "requiredShort") { Some(n) => codec.j_i32(d, n), None => 0 },
-        match codec.member(d, id, "requiredInteger") { Some(n) => codec.j_i32(d, n), None => 0 },
-        match codec.member(d, id, "requiredLong") { Some(n) => codec.j_i64(d, n), None => 0 },
-        match codec.member(d, id, "requiredFloat") { Some(n) => codec.j_f64(d, n), None => 0.0 },
-        match codec.member(d, id, "requiredDouble") { Some(n) => codec.j_f64(d, n), None => 0.0 },
+        match codec.member(d, id, "requiredTimestamp") { Some(n) => codec.j_ts(d, n), None => time.unix(1) },
+        match codec.member(d, id, "requiredBlob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("YmxvYg==")) },
+        match codec.member(d, id, "requiredByte") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "requiredShort") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "requiredInteger") { Some(n) => codec.j_i32(d, n), None => 10 },
+        match codec.member(d, id, "requiredLong") { Some(n) => codec.j_i64(d, n), None => 100 },
+        match codec.member(d, id, "requiredFloat") { Some(n) => codec.j_f64(d, n), None => 1.0 },
+        match codec.member(d, id, "requiredDouble") { Some(n) => codec.j_f64(d, n), None => 1.0 },
         match codec.member(d, id, "requiredMap") { Some(n) => jd_CRequiredStringMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "requiredEnum") { Some(n) => codec.j_string(d, n), None => String.from("") },
-        match codec.member(d, id, "requiredIntEnum") { Some(n) => codec.j_i32(d, n), None => 0 }
+        match codec.member(d, id, "requiredEnum") { Some(n) => codec.j_string(d, n), None => String.from("FOO") },
+        match codec.member(d, id, "requiredIntEnum") { Some(n) => codec.j_i32(d, n), None => 1 }
     )
 }
 

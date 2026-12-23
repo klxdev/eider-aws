@@ -31,13 +31,13 @@ pub type AbortMultipartUploadOutput = { request_charged: Option[String], version
 pub type CompletedPart = { e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], part_number: Option[i32] }
 
 /// The container for the completed multipart upload details.
-pub type CompletedMultipartUpload = { parts: List[CompletedPart] }
+pub type CompletedMultipartUpload = { parts: Option[List[CompletedPart]] }
 
 pub type CompleteMultipartUploadRequest = { bucket: String, key: String, multipart_upload: Option[CompletedMultipartUpload], upload_id: String, checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], mpu_object_size: Option[i64], request_payer: Option[String], expected_bucket_owner: Option[String], if_match: Option[String], if_none_match: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String] }
 
 pub type CompleteMultipartUploadOutput = { location: Option[String], bucket: Option[String], key: Option[String], expiration: Option[String], e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], server_side_encryption: Option[String], version_id: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], request_charged: Option[String] }
 
-pub type CopyObjectRequest = { acl: Option[String], bucket: String, cache_control: Option[String], checksum_algorithm: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_type: Option[String], copy_source: String, copy_source_if_match: Option[String], copy_source_if_modified_since: Option[time.Timestamp], copy_source_if_none_match: Option[String], copy_source_if_unmodified_since: Option[time.Timestamp], expires: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write_acp: Option[String], if_match: Option[String], if_none_match: Option[String], key: String, metadata: Map[String, String], metadata_directive: Option[String], tagging_directive: Option[String], annotation_directive: Option[String], server_side_encryption: Option[String], storage_class: Option[String], website_redirect_location: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], copy_source_sse_customer_algorithm: Option[String], copy_source_sse_customer_key: Option[String], copy_source_sse_customer_key_md5: Option[String], request_payer: Option[String], tagging: Option[String], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32], expected_bucket_owner: Option[String], expected_source_bucket_owner: Option[String] }
+pub type CopyObjectRequest = { acl: Option[String], bucket: String, cache_control: Option[String], checksum_algorithm: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_type: Option[String], copy_source: String, copy_source_if_match: Option[String], copy_source_if_modified_since: Option[time.Timestamp], copy_source_if_none_match: Option[String], copy_source_if_unmodified_since: Option[time.Timestamp], expires: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write_acp: Option[String], if_match: Option[String], if_none_match: Option[String], key: String, metadata: Option[Map[String, String]], metadata_directive: Option[String], tagging_directive: Option[String], annotation_directive: Option[String], server_side_encryption: Option[String], storage_class: Option[String], website_redirect_location: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], copy_source_sse_customer_algorithm: Option[String], copy_source_sse_customer_key: Option[String], copy_source_sse_customer_key_md5: Option[String], request_payer: Option[String], tagging: Option[String], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32], expected_bucket_owner: Option[String], expected_source_bucket_owner: Option[String] }
 
 /// Container for all response elements.
 pub type CopyObjectResult = { e_tag: Option[String], last_modified: Option[time.Timestamp], checksum_type: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String] }
@@ -54,7 +54,7 @@ pub type BucketInfo = { data_redundancy: Option[String], type_: Option[String] }
 pub type Tag = { key: String, value: String }
 
 /// The configuration information for the bucket.
-pub type CreateBucketConfiguration = { location_constraint: Option[String], location: Option[LocationInfo], bucket: Option[BucketInfo], tags: List[Tag] }
+pub type CreateBucketConfiguration = { location_constraint: Option[String], location: Option[LocationInfo], bucket: Option[BucketInfo], tags: Option[List[Tag]] }
 
 pub type CreateBucketRequest = { acl: Option[String], bucket: String, create_bucket_configuration: Option[CreateBucketConfiguration], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write: Option[String], grant_write_acp: Option[String], object_lock_enabled_for_bucket: Option[bool], object_ownership: Option[String], bucket_namespace: Option[String] }
 
@@ -88,7 +88,7 @@ pub type MetadataTableConfiguration = { s3_tables_destination: S3TablesDestinati
 
 pub type CreateBucketMetadataTableConfigurationRequest = { bucket: String, content_md5: Option[String], checksum_algorithm: Option[String], metadata_table_configuration: MetadataTableConfiguration, expected_bucket_owner: Option[String] }
 
-pub type CreateMultipartUploadRequest = { acl: Option[String], bucket: String, cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_type: Option[String], expires: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write_acp: Option[String], key: String, metadata: Map[String, String], server_side_encryption: Option[String], storage_class: Option[String], website_redirect_location: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], request_payer: Option[String], tagging: Option[String], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32], expected_bucket_owner: Option[String], checksum_algorithm: Option[String], checksum_type: Option[String] }
+pub type CreateMultipartUploadRequest = { acl: Option[String], bucket: String, cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_type: Option[String], expires: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write_acp: Option[String], key: String, metadata: Option[Map[String, String]], server_side_encryption: Option[String], storage_class: Option[String], website_redirect_location: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], request_payer: Option[String], tagging: Option[String], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32], expected_bucket_owner: Option[String], checksum_algorithm: Option[String], checksum_type: Option[String] }
 
 pub type CreateMultipartUploadOutput = { abort_date: Option[time.Timestamp], abort_rule_id: Option[String], bucket: Option[String], key: Option[String], upload_id: Option[String], server_side_encryption: Option[String], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], request_charged: Option[String], checksum_algorithm: Option[String], checksum_type: Option[String], version_id: Option[String] }
 
@@ -155,7 +155,7 @@ pub type DeletedObject = { key: Option[String], version_id: Option[String], dele
 /// For information about using the Amazon S3 API—including error handling—see the Amazon S3 Developer Guide.
 pub type ErrorShape = { key: Option[String], version_id: Option[String], code: Option[String], message: Option[String] }
 
-pub type DeleteObjectsOutput = { deleted: List[DeletedObject], request_charged: Option[String], errors: List[ErrorShape] }
+pub type DeleteObjectsOutput = { deleted: Option[List[DeletedObject]], request_charged: Option[String], errors: Option[List[ErrorShape]] }
 
 pub type DeletePublicAccessBlockRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
@@ -181,12 +181,12 @@ pub type Grantee = { display_name: Option[String], email_address: Option[String]
 /// Container for grant information.
 pub type Grant = { grantee: Option[Grantee], permission: Option[String] }
 
-pub type GetBucketAclOutput = { owner: Option[Owner], grants: List[Grant] }
+pub type GetBucketAclOutput = { owner: Option[Owner], grants: Option[List[Grant]] }
 
 pub type GetBucketAnalyticsConfigurationRequest = { bucket: String, id: String, expected_bucket_owner: Option[String] }
 
 /// A conjunction (logical AND) of predicates, which is used in evaluating a metrics filter.
-pub type AnalyticsAndOperator = { prefix: Option[String], tags: List[Tag] }
+pub type AnalyticsAndOperator = { prefix: Option[String], tags: Option[List[Tag]] }
 
 /// The filter used to describe a set of objects for analyses.
 pub type AnalyticsFilter = | AnalyticsFilter_Prefix(v: String) | AnalyticsFilter_Tag(v: Tag) | AnalyticsFilter_And(v: AnalyticsAndOperator) | AnalyticsFilter_Unknown(name: String)
@@ -211,9 +211,9 @@ pub type GetBucketAnalyticsConfigurationOutput = { analytics_configuration: Opti
 pub type GetBucketCorsRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
 /// Specifies a cross-origin access rule for an Amazon S3 bucket.
-pub type CORSRule = { id: Option[String], allowed_headers: List[String], allowed_methods: List[String], allowed_origins: List[String], expose_headers: List[String], max_age_seconds: Option[i32] }
+pub type CORSRule = { id: Option[String], allowed_headers: Option[List[String]], allowed_methods: List[String], allowed_origins: List[String], expose_headers: Option[List[String]], max_age_seconds: Option[i32] }
 
-pub type GetBucketCorsOutput = { cors_rules: List[CORSRule] }
+pub type GetBucketCorsOutput = { cors_rules: Option[List[CORSRule]] }
 
 pub type GetBucketDefaultStorageClassRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
@@ -228,7 +228,7 @@ pub type GetBucketEncryptionRequest = { bucket: String, expected_bucket_owner: O
 pub type ServerSideEncryptionByDefault = { sse_algorithm: String, kms_master_key_id: Option[String] }
 
 /// A bucket-level setting for Amazon S3 general purpose buckets used to prevent the upload of new objects encrypted with the specified server-side encryption type.
-pub type BlockedEncryptionTypes = { encryption_type: List[String] }
+pub type BlockedEncryptionTypes = { encryption_type: Option[List[String]] }
 
 /// Specifies the default server-side encryption configuration.
 pub type ServerSideEncryptionRule = { apply_server_side_encryption_by_default: Option[ServerSideEncryptionByDefault], bucket_key_enabled: Option[bool], blocked_encryption_types: Option[BlockedEncryptionTypes] }
@@ -241,7 +241,7 @@ pub type GetBucketEncryptionOutput = { server_side_encryption_configuration: Opt
 pub type GetBucketIntelligentTieringConfigurationRequest = { bucket: String, id: String, expected_bucket_owner: Option[String] }
 
 /// A container for specifying S3 Intelligent-Tiering filters.
-pub type IntelligentTieringAndOperator = { prefix: Option[String], tags: List[Tag] }
+pub type IntelligentTieringAndOperator = { prefix: Option[String], tags: Option[List[Tag]] }
 
 /// The Filter is used to identify objects that the S3 Intelligent-Tiering configuration applies to.
 pub type IntelligentTieringFilter = { prefix: Option[String], tag: Option[Tag], and: Option[IntelligentTieringAndOperator] }
@@ -278,7 +278,7 @@ pub type InventoryFilter = { prefix: String }
 pub type InventorySchedule = { frequency: String }
 
 /// Specifies the S3 Inventory configuration for an Amazon S3 bucket.
-pub type InventoryConfiguration = { destination: InventoryDestination, is_enabled: bool, filter: Option[InventoryFilter], id: String, included_object_versions: String, optional_fields: List[String], schedule: InventorySchedule }
+pub type InventoryConfiguration = { destination: InventoryDestination, is_enabled: bool, filter: Option[InventoryFilter], id: String, included_object_versions: String, optional_fields: Option[List[String]], schedule: InventorySchedule }
 
 pub type GetBucketInventoryConfigurationOutput = { inventory_configuration: Option[InventoryConfiguration] }
 
@@ -288,7 +288,7 @@ pub type GetBucketLifecycleConfigurationRequest = { bucket: String, expected_buc
 pub type LifecycleExpiration = { date: Option[time.Timestamp], days: Option[i32], expired_object_delete_marker: Option[bool] }
 
 /// This is used in a Lifecycle Rule Filter to apply a logical AND to two or more predicates.
-pub type LifecycleRuleAndOperator = { prefix: Option[String], tags: List[Tag], object_size_greater_than: Option[i64], object_size_less_than: Option[i64] }
+pub type LifecycleRuleAndOperator = { prefix: Option[String], tags: Option[List[Tag]], object_size_greater_than: Option[i64], object_size_less_than: Option[i64] }
 
 /// The Filter is used to identify objects that a Lifecycle Rule applies to.
 pub type LifecycleRuleFilter = { prefix: Option[String], tag: Option[Tag], object_size_greater_than: Option[i64], object_size_less_than: Option[i64], and: Option[LifecycleRuleAndOperator] }
@@ -306,9 +306,9 @@ pub type NoncurrentVersionExpiration = { noncurrent_days: Option[i32], newer_non
 pub type AbortIncompleteMultipartUpload = { days_after_initiation: Option[i32] }
 
 /// A lifecycle rule for individual objects in an Amazon S3 bucket.
-pub type LifecycleRule = { expiration: Option[LifecycleExpiration], id: Option[String], prefix: Option[String], filter: Option[LifecycleRuleFilter], status: String, transitions: List[Transition], noncurrent_version_transitions: List[NoncurrentVersionTransition], noncurrent_version_expiration: Option[NoncurrentVersionExpiration], abort_incomplete_multipart_upload: Option[AbortIncompleteMultipartUpload] }
+pub type LifecycleRule = { expiration: Option[LifecycleExpiration], id: Option[String], prefix: Option[String], filter: Option[LifecycleRuleFilter], status: String, transitions: Option[List[Transition]], noncurrent_version_transitions: Option[List[NoncurrentVersionTransition]], noncurrent_version_expiration: Option[NoncurrentVersionExpiration], abort_incomplete_multipart_upload: Option[AbortIncompleteMultipartUpload] }
 
-pub type GetBucketLifecycleConfigurationOutput = { rules: List[LifecycleRule], transition_default_minimum_object_size: Option[String] }
+pub type GetBucketLifecycleConfigurationOutput = { rules: Option[List[LifecycleRule]], transition_default_minimum_object_size: Option[String] }
 
 pub type GetBucketLocationRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
@@ -329,7 +329,7 @@ pub type PartitionedPrefix = { partition_date_source: Option[String] }
 pub type TargetObjectKeyFormat = { simple_prefix: Option[SimplePrefix], partitioned_prefix: Option[PartitionedPrefix] }
 
 /// Describes where logs are stored and the prefix that Amazon S3 assigns to all log object keys for a bucket.
-pub type LoggingEnabled = { target_bucket: String, target_grants: List[TargetGrant], target_prefix: String, target_object_key_format: Option[TargetObjectKeyFormat] }
+pub type LoggingEnabled = { target_bucket: String, target_grants: Option[List[TargetGrant]], target_prefix: String, target_object_key_format: Option[TargetObjectKeyFormat] }
 
 pub type GetBucketLoggingOutput = { logging_enabled: Option[LoggingEnabled] }
 
@@ -374,7 +374,7 @@ pub type GetBucketMetadataTableConfigurationOutput = { get_bucket_metadata_table
 pub type GetBucketMetricsConfigurationRequest = { bucket: String, id: String, expected_bucket_owner: Option[String] }
 
 /// A conjunction (logical AND) of predicates, which is used in evaluating a metrics filter.
-pub type MetricsAndOperator = { prefix: Option[String], tags: List[Tag], access_point_arn: Option[String] }
+pub type MetricsAndOperator = { prefix: Option[String], tags: Option[List[Tag]], access_point_arn: Option[String] }
 
 /// Specifies a metrics configuration filter.
 pub type MetricsFilter = | MetricsFilter_Prefix(v: String) | MetricsFilter_Tag(v: Tag) | MetricsFilter_AccessPointArn(v: String) | MetricsFilter_And(v: MetricsAndOperator) | MetricsFilter_Unknown(name: String)
@@ -390,7 +390,7 @@ pub type GetBucketNotificationConfigurationRequest = { bucket: String, expected_
 pub type FilterRule = { name: Option[String], value: Option[String] }
 
 /// A container for object key name prefix and suffix filtering rules.
-pub type S3KeyFilter = { filter_rules: List[FilterRule] }
+pub type S3KeyFilter = { filter_rules: Option[List[FilterRule]] }
 
 /// Specifies object key name filtering rules.
 pub type NotificationConfigurationFilter = { key: Option[S3KeyFilter] }
@@ -408,7 +408,7 @@ pub type LambdaFunctionConfiguration = { id: Option[String], lambda_function_arn
 pub type EventBridgeConfiguration = { unused_: bool }
 
 /// A container for specifying the notification configuration of the bucket.
-pub type NotificationConfiguration = { topic_configurations: List[TopicConfiguration], queue_configurations: List[QueueConfiguration], lambda_function_configurations: List[LambdaFunctionConfiguration], event_bridge_configuration: Option[EventBridgeConfiguration] }
+pub type NotificationConfiguration = { topic_configurations: Option[List[TopicConfiguration]], queue_configurations: Option[List[QueueConfiguration]], lambda_function_configurations: Option[List[LambdaFunctionConfiguration]], event_bridge_configuration: Option[EventBridgeConfiguration] }
 
 pub type GetBucketOwnershipControlsRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
@@ -434,13 +434,13 @@ pub type GetBucketPolicyStatusOutput = { policy_status: Option[PolicyStatus] }
 pub type GetBucketReplicationRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
 /// A container for specifying one or more prefix or tag filters.
-pub type ReplicationRuleOrOperator = { prefixes: List[String], tags: List[Tag] }
+pub type ReplicationRuleOrOperator = { prefixes: Option[List[String]], tags: Option[List[Tag]] }
 
 /// A container for specifying a filter that excludes matching objects from the replication rule.
 pub type ReplicationRuleNotOperator = { prefix: Option[String], tag: Option[Tag], or: Option[ReplicationRuleOrOperator] }
 
 /// A container for specifying rule filters.
-pub type ReplicationRuleAndOperator = { prefix: Option[String], tags: List[Tag], not: Option[ReplicationRuleNotOperator] }
+pub type ReplicationRuleAndOperator = { prefix: Option[String], tags: Option[List[Tag]], not: Option[ReplicationRuleNotOperator] }
 
 /// A filter that identifies the subset of objects to which the replication rule applies.
 pub type ReplicationRuleFilter = { prefix: Option[String], tag: Option[Tag], and: Option[ReplicationRuleAndOperator], not: Option[ReplicationRuleNotOperator] }
@@ -521,19 +521,19 @@ pub type Redirect = { host_name: Option[String], http_redirect_code: Option[Stri
 /// Specifies the redirect behavior and when a redirect is applied.
 pub type RoutingRule = { condition: Option[Condition], redirect: Redirect }
 
-pub type GetBucketWebsiteOutput = { redirect_all_requests_to: Option[RedirectAllRequestsTo], index_document: Option[IndexDocument], error_document: Option[ErrorDocument], routing_rules: List[RoutingRule] }
+pub type GetBucketWebsiteOutput = { redirect_all_requests_to: Option[RedirectAllRequestsTo], index_document: Option[IndexDocument], error_document: Option[ErrorDocument], routing_rules: Option[List[RoutingRule]] }
 
 pub type GetObjectRequest = { bucket: String, if_match: Option[String], if_modified_since: Option[time.Timestamp], if_none_match: Option[String], if_unmodified_since: Option[time.Timestamp], key: String, range: Option[String], response_cache_control: Option[String], response_content_disposition: Option[String], response_content_encoding: Option[String], response_content_language: Option[String], response_content_type: Option[String], response_expires: Option[time.Timestamp], version_id: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], request_payer: Option[String], part_number: Option[i32], expected_bucket_owner: Option[String], checksum_mode: Option[String] }
 
-pub type GetObjectOutput = { body: Option[List[u8]], delete_marker: Option[bool], accept_ranges: Option[String], expiration: Option[String], restore: Option[String], last_modified: Option[time.Timestamp], content_length: Option[i64], e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], missing_meta: Option[i32], version_id: Option[String], cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_range: Option[String], content_type: Option[String], expires: Option[String], website_redirect_location: Option[String], server_side_encryption: Option[String], metadata: Map[String, String], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], storage_class: Option[String], request_charged: Option[String], replication_status: Option[String], parts_count: Option[i32], tag_count: Option[i32], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32] }
+pub type GetObjectOutput = { body: List[u8], delete_marker: Option[bool], accept_ranges: Option[String], expiration: Option[String], restore: Option[String], last_modified: Option[time.Timestamp], content_length: Option[i64], e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], missing_meta: Option[i32], version_id: Option[String], cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_range: Option[String], content_type: Option[String], expires: Option[String], website_redirect_location: Option[String], server_side_encryption: Option[String], metadata: Option[Map[String, String]], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], storage_class: Option[String], request_charged: Option[String], replication_status: Option[String], parts_count: Option[i32], tag_count: Option[i32], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32] }
 
 pub type GetObjectAclRequest = { bucket: String, key: String, version_id: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String] }
 
-pub type GetObjectAclOutput = { owner: Option[Owner], grants: List[Grant], request_charged: Option[String] }
+pub type GetObjectAclOutput = { owner: Option[Owner], grants: Option[List[Grant]], request_charged: Option[String] }
 
 pub type GetObjectAnnotationRequest = { bucket: String, key: String, annotation_name: String, version_id: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String], checksum_mode: Option[String] }
 
-pub type GetObjectAnnotationOutput = { annotation_payload: Option[List[u8]], object_version_id: Option[String], last_modified: Option[time.Timestamp], content_length: Option[i64], e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], server_side_encryption: Option[String], request_charged: Option[String], replication_status: Option[String] }
+pub type GetObjectAnnotationOutput = { annotation_payload: List[u8], object_version_id: Option[String], last_modified: Option[time.Timestamp], content_length: Option[i64], e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], server_side_encryption: Option[String], request_charged: Option[String], replication_status: Option[String] }
 
 pub type GetObjectAttributesRequest = { bucket: String, key: String, version_id: Option[String], max_parts: Option[i32], part_number_marker: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String], object_attributes: List[String] }
 
@@ -544,7 +544,7 @@ pub type Checksum = { checksum_crc32: Option[String], checksum_crc32_c: Option[S
 pub type ObjectPart = { part_number: Option[i32], size: Option[i64], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String] }
 
 /// A collection of parts associated with a multipart upload.
-pub type GetObjectAttributesParts = { total_parts_count: Option[i32], part_number_marker: Option[String], next_part_number_marker: Option[String], max_parts: Option[i32], is_truncated: Option[bool], parts: List[ObjectPart] }
+pub type GetObjectAttributesParts = { total_parts_count: Option[i32], part_number_marker: Option[String], next_part_number_marker: Option[String], max_parts: Option[i32], is_truncated: Option[bool], parts: Option[List[ObjectPart]] }
 
 pub type GetObjectAttributesOutput = { delete_marker: Option[bool], last_modified: Option[time.Timestamp], version_id: Option[String], request_charged: Option[String], e_tag: Option[String], checksum: Option[Checksum], object_parts: Option[GetObjectAttributesParts], storage_class: Option[String], object_size: Option[i64] }
 
@@ -584,11 +584,11 @@ pub type GetObjectTaggingOutput = { version_id: Option[String], tag_set: List[Ta
 
 pub type GetObjectTorrentRequest = { bucket: String, key: String, request_payer: Option[String], expected_bucket_owner: Option[String] }
 
-pub type GetObjectTorrentOutput = { body: Option[List[u8]], request_charged: Option[String] }
+pub type GetObjectTorrentOutput = { body: List[u8], request_charged: Option[String] }
 
 pub type GetPartRequest = { bucket: String, key: String, range: Option[String], request_payer: Option[String], upload_id: String, part_number: i32, expected_bucket_owner: Option[String], checksum_mode: Option[String] }
 
-pub type GetPartOutput = { body: Option[List[u8]], accept_ranges: Option[String], content_length: Option[i64], e_tag: Option[String], multipart_upload_status: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], version_id: Option[String], content_range: Option[String], server_side_encryption: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], storage_class: Option[String], request_charged: Option[String] }
+pub type GetPartOutput = { body: List[u8], accept_ranges: Option[String], content_length: Option[i64], e_tag: Option[String], multipart_upload_status: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], version_id: Option[String], content_range: Option[String], server_side_encryption: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], storage_class: Option[String], request_charged: Option[String] }
 
 pub type GetPublicAccessBlockRequest = { bucket: String, expected_bucket_owner: Option[String] }
 
@@ -603,34 +603,34 @@ pub type HeadBucketOutput = { bucket_arn: Option[String], bucket_location_type: 
 
 pub type HeadObjectRequest = { bucket: String, if_match: Option[String], if_modified_since: Option[time.Timestamp], if_none_match: Option[String], if_unmodified_since: Option[time.Timestamp], key: String, range: Option[String], response_cache_control: Option[String], response_content_disposition: Option[String], response_content_encoding: Option[String], response_content_language: Option[String], response_content_type: Option[String], response_expires: Option[time.Timestamp], version_id: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], request_payer: Option[String], part_number: Option[i32], expected_bucket_owner: Option[String], checksum_mode: Option[String] }
 
-pub type HeadObjectOutput = { delete_marker: Option[bool], accept_ranges: Option[String], expiration: Option[String], restore: Option[String], archive_status: Option[String], last_modified: Option[time.Timestamp], content_length: Option[i64], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], e_tag: Option[String], missing_meta: Option[i32], version_id: Option[String], cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_type: Option[String], content_range: Option[String], expires: Option[String], website_redirect_location: Option[String], server_side_encryption: Option[String], metadata: Map[String, String], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], storage_class: Option[String], request_charged: Option[String], replication_status: Option[String], parts_count: Option[i32], tag_count: Option[i32], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32] }
+pub type HeadObjectOutput = { delete_marker: Option[bool], accept_ranges: Option[String], expiration: Option[String], restore: Option[String], archive_status: Option[String], last_modified: Option[time.Timestamp], content_length: Option[i64], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], e_tag: Option[String], missing_meta: Option[i32], version_id: Option[String], cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_type: Option[String], content_range: Option[String], expires: Option[String], website_redirect_location: Option[String], server_side_encryption: Option[String], metadata: Option[Map[String, String]], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], storage_class: Option[String], request_charged: Option[String], replication_status: Option[String], parts_count: Option[i32], tag_count: Option[i32], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32] }
 
 pub type ListBucketAnalyticsConfigurationsRequest = { bucket: String, continuation_token: Option[String], expected_bucket_owner: Option[String] }
 
-pub type ListBucketAnalyticsConfigurationsOutput = { is_truncated: Option[bool], continuation_token: Option[String], next_continuation_token: Option[String], analytics_configuration_list: List[AnalyticsConfiguration] }
+pub type ListBucketAnalyticsConfigurationsOutput = { is_truncated: Option[bool], continuation_token: Option[String], next_continuation_token: Option[String], analytics_configuration_list: Option[List[AnalyticsConfiguration]] }
 
 pub type ListBucketIntelligentTieringConfigurationsRequest = { bucket: String, continuation_token: Option[String], expected_bucket_owner: Option[String] }
 
-pub type ListBucketIntelligentTieringConfigurationsOutput = { is_truncated: Option[bool], continuation_token: Option[String], next_continuation_token: Option[String], intelligent_tiering_configuration_list: List[IntelligentTieringConfiguration] }
+pub type ListBucketIntelligentTieringConfigurationsOutput = { is_truncated: Option[bool], continuation_token: Option[String], next_continuation_token: Option[String], intelligent_tiering_configuration_list: Option[List[IntelligentTieringConfiguration]] }
 
 pub type ListBucketInventoryConfigurationsRequest = { bucket: String, continuation_token: Option[String], expected_bucket_owner: Option[String] }
 
-pub type ListBucketInventoryConfigurationsOutput = { continuation_token: Option[String], inventory_configuration_list: List[InventoryConfiguration], is_truncated: Option[bool], next_continuation_token: Option[String] }
+pub type ListBucketInventoryConfigurationsOutput = { continuation_token: Option[String], inventory_configuration_list: Option[List[InventoryConfiguration]], is_truncated: Option[bool], next_continuation_token: Option[String] }
 
 pub type ListBucketMetricsConfigurationsRequest = { bucket: String, continuation_token: Option[String], expected_bucket_owner: Option[String] }
 
-pub type ListBucketMetricsConfigurationsOutput = { is_truncated: Option[bool], continuation_token: Option[String], next_continuation_token: Option[String], metrics_configuration_list: List[MetricsConfiguration] }
+pub type ListBucketMetricsConfigurationsOutput = { is_truncated: Option[bool], continuation_token: Option[String], next_continuation_token: Option[String], metrics_configuration_list: Option[List[MetricsConfiguration]] }
 
 pub type ListBucketsRequest = { max_buckets: Option[i32], continuation_token: Option[String], prefix: Option[String], bucket_region: Option[String] }
 
 /// In terms of implementation, a Bucket is a resource.
 pub type Bucket = { name: Option[String], creation_date: Option[time.Timestamp], bucket_region: Option[String], bucket_arn: Option[String] }
 
-pub type ListBucketsOutput = { buckets: List[Bucket], owner: Option[Owner], continuation_token: Option[String], prefix: Option[String] }
+pub type ListBucketsOutput = { buckets: Option[List[Bucket]], owner: Option[Owner], continuation_token: Option[String], prefix: Option[String] }
 
 pub type ListDirectoryBucketsRequest = { continuation_token: Option[String], max_directory_buckets: Option[i32] }
 
-pub type ListDirectoryBucketsOutput = { buckets: List[Bucket], continuation_token: Option[String] }
+pub type ListDirectoryBucketsOutput = { buckets: Option[List[Bucket]], continuation_token: Option[String] }
 
 pub type ListMultipartUploadsRequest = { bucket: String, delimiter: Option[String], encoding_type: Option[String], key_marker: Option[String], max_uploads: Option[i32], prefix: Option[String], upload_id_marker: Option[String], expected_bucket_owner: Option[String], request_payer: Option[String] }
 
@@ -643,45 +643,45 @@ pub type MultipartUpload = { upload_id: Option[String], key: Option[String], ini
 /// Container for all (if there are any) keys between Prefix and the next occurrence of the string specified by a delimiter.
 pub type CommonPrefix = { prefix: Option[String] }
 
-pub type ListMultipartUploadsOutput = { bucket: Option[String], key_marker: Option[String], upload_id_marker: Option[String], next_key_marker: Option[String], prefix: Option[String], delimiter: Option[String], next_upload_id_marker: Option[String], max_uploads: Option[i32], is_truncated: Option[bool], uploads: List[MultipartUpload], common_prefixes: List[CommonPrefix], encoding_type: Option[String], request_charged: Option[String] }
+pub type ListMultipartUploadsOutput = { bucket: Option[String], key_marker: Option[String], upload_id_marker: Option[String], next_key_marker: Option[String], prefix: Option[String], delimiter: Option[String], next_upload_id_marker: Option[String], max_uploads: Option[i32], is_truncated: Option[bool], uploads: Option[List[MultipartUpload]], common_prefixes: Option[List[CommonPrefix]], encoding_type: Option[String], request_charged: Option[String] }
 
 pub type ListObjectAnnotationsRequest = { bucket: String, key: String, version_id: Option[String], max_annotation_results: Option[i32], annotation_prefix: Option[String], continuation_token: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String] }
 
 /// Describes a single annotation attached to an object, including its name, last modified time, size, ETag, checksum algorithm, and replication status.
-pub type AnnotationEntry = { annotation_name: String, last_modified: time.Timestamp, e_tag: Option[String], checksum_algorithm: List[String], size: i64, replication_status: Option[String] }
+pub type AnnotationEntry = { annotation_name: String, last_modified: time.Timestamp, e_tag: Option[String], checksum_algorithm: Option[List[String]], size: i64, replication_status: Option[String] }
 
-pub type ListObjectAnnotationsOutput = { annotations: List[AnnotationEntry], bucket: Option[String], key: Option[String], object_version_id: Option[String], annotation_prefix: Option[String], max_annotation_results: Option[i32], annotation_count: Option[i32], continuation_token: Option[String], next_continuation_token: Option[String], request_charged: Option[String] }
+pub type ListObjectAnnotationsOutput = { annotations: Option[List[AnnotationEntry]], bucket: Option[String], key: Option[String], object_version_id: Option[String], annotation_prefix: Option[String], max_annotation_results: Option[i32], annotation_count: Option[i32], continuation_token: Option[String], next_continuation_token: Option[String], request_charged: Option[String] }
 
-pub type ListObjectVersionsRequest = { bucket: String, delimiter: Option[String], encoding_type: Option[String], key_marker: Option[String], max_keys: Option[i32], prefix: Option[String], version_id_marker: Option[String], expected_bucket_owner: Option[String], request_payer: Option[String], optional_object_attributes: List[String] }
+pub type ListObjectVersionsRequest = { bucket: String, delimiter: Option[String], encoding_type: Option[String], key_marker: Option[String], max_keys: Option[i32], prefix: Option[String], version_id_marker: Option[String], expected_bucket_owner: Option[String], request_payer: Option[String], optional_object_attributes: Option[List[String]] }
 
 /// Specifies the restoration status of an object.
 pub type RestoreStatus = { is_restore_in_progress: Option[bool], restore_expiry_date: Option[time.Timestamp] }
 
 /// The version of an object.
-pub type ObjectVersion = { e_tag: Option[String], checksum_algorithm: List[String], checksum_type: Option[String], size: Option[i64], storage_class: Option[String], key: Option[String], version_id: Option[String], is_latest: Option[bool], last_modified: Option[time.Timestamp], owner: Option[Owner], restore_status: Option[RestoreStatus] }
+pub type ObjectVersion = { e_tag: Option[String], checksum_algorithm: Option[List[String]], checksum_type: Option[String], size: Option[i64], storage_class: Option[String], key: Option[String], version_id: Option[String], is_latest: Option[bool], last_modified: Option[time.Timestamp], owner: Option[Owner], restore_status: Option[RestoreStatus] }
 
 /// Information about the delete marker.
 pub type DeleteMarkerEntry = { owner: Option[Owner], key: Option[String], version_id: Option[String], is_latest: Option[bool], last_modified: Option[time.Timestamp] }
 
-pub type ListObjectVersionsOutput = { is_truncated: Option[bool], key_marker: Option[String], version_id_marker: Option[String], next_key_marker: Option[String], next_version_id_marker: Option[String], versions: List[ObjectVersion], delete_markers: List[DeleteMarkerEntry], name: Option[String], prefix: Option[String], delimiter: Option[String], max_keys: Option[i32], common_prefixes: List[CommonPrefix], encoding_type: Option[String], request_charged: Option[String] }
+pub type ListObjectVersionsOutput = { is_truncated: Option[bool], key_marker: Option[String], version_id_marker: Option[String], next_key_marker: Option[String], next_version_id_marker: Option[String], versions: Option[List[ObjectVersion]], delete_markers: Option[List[DeleteMarkerEntry]], name: Option[String], prefix: Option[String], delimiter: Option[String], max_keys: Option[i32], common_prefixes: Option[List[CommonPrefix]], encoding_type: Option[String], request_charged: Option[String] }
 
-pub type ListObjectsRequest = { bucket: String, delimiter: Option[String], encoding_type: Option[String], marker: Option[String], max_keys: Option[i32], prefix: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String], optional_object_attributes: List[String] }
+pub type ListObjectsRequest = { bucket: String, delimiter: Option[String], encoding_type: Option[String], marker: Option[String], max_keys: Option[i32], prefix: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String], optional_object_attributes: Option[List[String]] }
 
 /// An object consists of data and its descriptive metadata.
-pub type Object = { key: Option[String], last_modified: Option[time.Timestamp], e_tag: Option[String], checksum_algorithm: List[String], checksum_type: Option[String], size: Option[i64], storage_class: Option[String], owner: Option[Owner], restore_status: Option[RestoreStatus] }
+pub type Object = { key: Option[String], last_modified: Option[time.Timestamp], e_tag: Option[String], checksum_algorithm: Option[List[String]], checksum_type: Option[String], size: Option[i64], storage_class: Option[String], owner: Option[Owner], restore_status: Option[RestoreStatus] }
 
-pub type ListObjectsOutput = { is_truncated: Option[bool], marker: Option[String], next_marker: Option[String], contents: List[Object], name: Option[String], prefix: Option[String], delimiter: Option[String], max_keys: Option[i32], common_prefixes: List[CommonPrefix], encoding_type: Option[String], request_charged: Option[String] }
+pub type ListObjectsOutput = { is_truncated: Option[bool], marker: Option[String], next_marker: Option[String], contents: Option[List[Object]], name: Option[String], prefix: Option[String], delimiter: Option[String], max_keys: Option[i32], common_prefixes: Option[List[CommonPrefix]], encoding_type: Option[String], request_charged: Option[String] }
 
-pub type ListObjectsV2Request = { bucket: String, delimiter: Option[String], encoding_type: Option[String], max_keys: Option[i32], prefix: Option[String], continuation_token: Option[String], fetch_owner: Option[bool], start_after: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String], optional_object_attributes: List[String] }
+pub type ListObjectsV2Request = { bucket: String, delimiter: Option[String], encoding_type: Option[String], max_keys: Option[i32], prefix: Option[String], continuation_token: Option[String], fetch_owner: Option[bool], start_after: Option[String], request_payer: Option[String], expected_bucket_owner: Option[String], optional_object_attributes: Option[List[String]] }
 
-pub type ListObjectsV2Output = { is_truncated: Option[bool], contents: List[Object], name: Option[String], prefix: Option[String], delimiter: Option[String], max_keys: Option[i32], common_prefixes: List[CommonPrefix], encoding_type: Option[String], key_count: Option[i32], continuation_token: Option[String], next_continuation_token: Option[String], start_after: Option[String], request_charged: Option[String] }
+pub type ListObjectsV2Output = { is_truncated: Option[bool], contents: Option[List[Object]], name: Option[String], prefix: Option[String], delimiter: Option[String], max_keys: Option[i32], common_prefixes: Option[List[CommonPrefix]], encoding_type: Option[String], key_count: Option[i32], continuation_token: Option[String], next_continuation_token: Option[String], start_after: Option[String], request_charged: Option[String] }
 
 pub type ListPartsRequest = { bucket: String, key: String, max_parts: Option[i32], part_number_marker: Option[String], upload_id: String, request_payer: Option[String], expected_bucket_owner: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String] }
 
 /// Container for elements related to a part.
 pub type Part = { part_number: Option[i32], last_modified: Option[time.Timestamp], e_tag: Option[String], size: Option[i64], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String] }
 
-pub type ListPartsOutput = { abort_date: Option[time.Timestamp], abort_rule_id: Option[String], bucket: Option[String], key: Option[String], upload_id: Option[String], part_number_marker: Option[String], next_part_number_marker: Option[String], max_parts: Option[i32], is_truncated: Option[bool], parts: List[Part], initiator: Option[Initiator], owner: Option[Owner], storage_class: Option[String], request_charged: Option[String], checksum_algorithm: Option[String], checksum_type: Option[String], version_id: Option[String] }
+pub type ListPartsOutput = { abort_date: Option[time.Timestamp], abort_rule_id: Option[String], bucket: Option[String], key: Option[String], upload_id: Option[String], part_number_marker: Option[String], next_part_number_marker: Option[String], max_parts: Option[i32], is_truncated: Option[bool], parts: Option[List[Part]], initiator: Option[Initiator], owner: Option[Owner], storage_class: Option[String], request_charged: Option[String], checksum_algorithm: Option[String], checksum_type: Option[String], version_id: Option[String] }
 
 pub type PutBucketAbacRequest = { bucket: String, content_md5: Option[String], checksum_algorithm: Option[String], expected_bucket_owner: Option[String], abac_status: AbacStatus }
 
@@ -691,7 +691,7 @@ pub type AccelerateConfiguration = { status: Option[String] }
 pub type PutBucketAccelerateConfigurationRequest = { bucket: String, accelerate_configuration: AccelerateConfiguration, expected_bucket_owner: Option[String], checksum_algorithm: Option[String] }
 
 /// Contains the elements that set the ACL permissions for an object per grantee.
-pub type AccessControlPolicy = { grants: List[Grant], owner: Option[Owner] }
+pub type AccessControlPolicy = { grants: Option[List[Grant]], owner: Option[Owner] }
 
 pub type PutBucketAclRequest = { acl: Option[String], access_control_policy: Option[AccessControlPolicy], bucket: String, content_md5: Option[String], checksum_algorithm: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write: Option[String], grant_write_acp: Option[String], expected_bucket_owner: Option[String] }
 
@@ -748,11 +748,11 @@ pub type VersioningConfiguration = { mfa_delete: Option[String], status: Option[
 pub type PutBucketVersioningRequest = { bucket: String, content_md5: Option[String], checksum_algorithm: Option[String], mfa: Option[String], versioning_configuration: VersioningConfiguration, expected_bucket_owner: Option[String] }
 
 /// Specifies website configuration parameters for an Amazon S3 bucket.
-pub type WebsiteConfiguration = { error_document: Option[ErrorDocument], index_document: Option[IndexDocument], redirect_all_requests_to: Option[RedirectAllRequestsTo], routing_rules: List[RoutingRule] }
+pub type WebsiteConfiguration = { error_document: Option[ErrorDocument], index_document: Option[IndexDocument], redirect_all_requests_to: Option[RedirectAllRequestsTo], routing_rules: Option[List[RoutingRule]] }
 
 pub type PutBucketWebsiteRequest = { bucket: String, content_md5: Option[String], checksum_algorithm: Option[String], website_configuration: WebsiteConfiguration, expected_bucket_owner: Option[String] }
 
-pub type PutObjectRequest = { acl: Option[String], body: Option[List[u8]], bucket: String, cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_length: Option[i64], content_md5: Option[String], content_type: Option[String], checksum_algorithm: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], expires: Option[String], if_match: Option[String], if_none_match: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write_acp: Option[String], key: String, write_offset_bytes: Option[i64], metadata: Map[String, String], server_side_encryption: Option[String], storage_class: Option[String], website_redirect_location: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], request_payer: Option[String], tagging: Option[String], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32], expected_bucket_owner: Option[String] }
+pub type PutObjectRequest = { acl: Option[String], body: Option[List[u8]], bucket: String, cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_length: Option[i64], content_md5: Option[String], content_type: Option[String], checksum_algorithm: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], expires: Option[String], if_match: Option[String], if_none_match: Option[String], grant_full_control: Option[String], grant_read: Option[String], grant_read_acp: Option[String], grant_write_acp: Option[String], key: String, write_offset_bytes: Option[i64], metadata: Option[Map[String, String]], server_side_encryption: Option[String], storage_class: Option[String], website_redirect_location: Option[String], sse_customer_algorithm: Option[String], sse_customer_key: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], request_payer: Option[String], tagging: Option[String], object_lock_mode: Option[String], object_lock_retain_until_date: Option[time.Timestamp], object_lock_legal_hold_status: Option[String], object_lock_event_hold: Option[String], object_lock_event_hold_duration_days: Option[i32], object_lock_event_hold_duration_years: Option[i32], expected_bucket_owner: Option[String] }
 
 pub type PutObjectOutput = { expiration: Option[String], e_tag: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], checksum_type: Option[String], server_side_encryption: Option[String], version_id: Option[String], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], ssekms_encryption_context: Option[String], bucket_key_enabled: Option[bool], size: Option[i64], request_charged: Option[String] }
 
@@ -820,7 +820,7 @@ pub type Encryption = { encryption_type: String, kms_key_id: Option[String], kms
 pub type MetadataEntry = { name: Option[String], value: Option[String] }
 
 /// Describes an Amazon S3 location that will receive the results of the restore request.
-pub type S3Location = { bucket_name: String, prefix: String, encryption: Option[Encryption], canned_acl: Option[String], access_control_list: List[Grant], tagging: Option[Tagging], user_metadata: List[MetadataEntry], storage_class: Option[String] }
+pub type S3Location = { bucket_name: String, prefix: String, encryption: Option[Encryption], canned_acl: Option[String], access_control_list: Option[List[Grant]], tagging: Option[Tagging], user_metadata: Option[List[MetadataEntry]], storage_class: Option[String] }
 
 /// Describes the location where the restore job's output is stored.
 pub type OutputLocation = { s3: Option[S3Location] }
@@ -868,7 +868,7 @@ pub type CopyPartResult = { e_tag: Option[String], last_modified: Option[time.Ti
 
 pub type UploadPartCopyOutput = { copy_source_version_id: Option[String], copy_part_result: Option[CopyPartResult], server_side_encryption: Option[String], sse_customer_algorithm: Option[String], sse_customer_key_md5: Option[String], ssekms_key_id: Option[String], bucket_key_enabled: Option[bool], request_charged: Option[String], version_id: Option[String] }
 
-pub type WriteGetObjectResponseRequest = { request_route: String, request_token: String, body: Option[List[u8]], status_code: Option[i32], error_code: Option[String], error_message: Option[String], accept_ranges: Option[String], cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_length: Option[i64], content_range: Option[String], content_type: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], delete_marker: Option[bool], e_tag: Option[String], expires: Option[String], expiration: Option[String], last_modified: Option[time.Timestamp], missing_meta: Option[i32], metadata: Map[String, String], object_lock_mode: Option[String], object_lock_legal_hold_status: Option[String], object_lock_retain_until_date: Option[time.Timestamp], parts_count: Option[i32], replication_status: Option[String], request_charged: Option[String], restore: Option[String], server_side_encryption: Option[String], sse_customer_algorithm: Option[String], ssekms_key_id: Option[String], sse_customer_key_md5: Option[String], storage_class: Option[String], tag_count: Option[i32], version_id: Option[String], bucket_key_enabled: Option[bool] }
+pub type WriteGetObjectResponseRequest = { request_route: String, request_token: String, body: Option[List[u8]], status_code: Option[i32], error_code: Option[String], error_message: Option[String], accept_ranges: Option[String], cache_control: Option[String], content_disposition: Option[String], content_encoding: Option[String], content_language: Option[String], content_length: Option[i64], content_range: Option[String], content_type: Option[String], checksum_crc32: Option[String], checksum_crc32_c: Option[String], checksum_crc64_nvme: Option[String], checksum_sha1: Option[String], checksum_sha256: Option[String], checksum_sha512: Option[String], checksum_md5: Option[String], checksum_xxhash64: Option[String], checksum_xxhash3: Option[String], checksum_xxhash128: Option[String], delete_marker: Option[bool], e_tag: Option[String], expires: Option[String], expiration: Option[String], last_modified: Option[time.Timestamp], missing_meta: Option[i32], metadata: Option[Map[String, String]], object_lock_mode: Option[String], object_lock_legal_hold_status: Option[String], object_lock_retain_until_date: Option[time.Timestamp], parts_count: Option[i32], replication_status: Option[String], request_charged: Option[String], restore: Option[String], server_side_encryption: Option[String], sse_customer_algorithm: Option[String], ssekms_key_id: Option[String], sse_customer_key_md5: Option[String], storage_class: Option[String], tag_count: Option[i32], version_id: Option[String], bucket_key_enabled: Option[bool] }
 
 /// A AbortMultipartUploadRequest with its required members, the others unset.
 pub fn new_abort_multipart_upload_request(bucket: String, key: String, upload_id: String) -> AbortMultipartUploadRequest { AbortMultipartUploadRequest(bucket, key, upload_id, None, None, None) }
@@ -886,9 +886,9 @@ pub fn new_completed_part() -> CompletedPart { CompletedPart(None, None, None, N
 fn zero_CompletedPart() -> CompletedPart { CompletedPart(None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A CompletedMultipartUpload with its required members, the others unset.
-pub fn new_completed_multipart_upload() -> CompletedMultipartUpload { CompletedMultipartUpload(List.new()) }
+pub fn new_completed_multipart_upload() -> CompletedMultipartUpload { CompletedMultipartUpload(None) }
 
-fn zero_CompletedMultipartUpload() -> CompletedMultipartUpload { CompletedMultipartUpload(List.new()) }
+fn zero_CompletedMultipartUpload() -> CompletedMultipartUpload { CompletedMultipartUpload(None) }
 
 /// A CompleteMultipartUploadRequest with its required members, the others unset.
 pub fn new_complete_multipart_upload_request(bucket: String, key: String, upload_id: String) -> CompleteMultipartUploadRequest { CompleteMultipartUploadRequest(bucket, key, None, upload_id, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
@@ -901,9 +901,9 @@ pub fn new_complete_multipart_upload_output() -> CompleteMultipartUploadOutput {
 fn zero_CompleteMultipartUploadOutput() -> CompleteMultipartUploadOutput { CompleteMultipartUploadOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A CopyObjectRequest with its required members, the others unset.
-pub fn new_copy_object_request(bucket: String, copy_source: String, key: String) -> CopyObjectRequest { CopyObjectRequest(None, bucket, None, None, None, None, None, None, copy_source, None, None, None, None, None, None, None, None, None, None, None, key, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_copy_object_request(bucket: String, copy_source: String, key: String) -> CopyObjectRequest { CopyObjectRequest(None, bucket, None, None, None, None, None, None, copy_source, None, None, None, None, None, None, None, None, None, None, None, key, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_CopyObjectRequest() -> CopyObjectRequest { CopyObjectRequest(None, String.from(""), None, None, None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, String.from(""), Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_CopyObjectRequest() -> CopyObjectRequest { CopyObjectRequest(None, String.from(""), None, None, None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A CopyObjectResult with its required members, the others unset.
 pub fn new_copy_object_result() -> CopyObjectResult { CopyObjectResult(None, None, None, None, None, None, None, None, None, None, None, None, None) }
@@ -931,9 +931,9 @@ pub fn new_tag(key: String, value: String) -> Tag { Tag(key, value) }
 fn zero_Tag() -> Tag { Tag(String.from(""), String.from("")) }
 
 /// A CreateBucketConfiguration with its required members, the others unset.
-pub fn new_create_bucket_configuration() -> CreateBucketConfiguration { CreateBucketConfiguration(None, None, None, List.new()) }
+pub fn new_create_bucket_configuration() -> CreateBucketConfiguration { CreateBucketConfiguration(None, None, None, None) }
 
-fn zero_CreateBucketConfiguration() -> CreateBucketConfiguration { CreateBucketConfiguration(None, None, None, List.new()) }
+fn zero_CreateBucketConfiguration() -> CreateBucketConfiguration { CreateBucketConfiguration(None, None, None, None) }
 
 /// A CreateBucketRequest with its required members, the others unset.
 pub fn new_create_bucket_request(bucket: String) -> CreateBucketRequest { CreateBucketRequest(None, bucket, None, None, None, None, None, None, None, None, None) }
@@ -996,9 +996,9 @@ pub fn new_create_bucket_metadata_table_configuration_request(bucket: String, me
 fn zero_CreateBucketMetadataTableConfigurationRequest() -> CreateBucketMetadataTableConfigurationRequest { CreateBucketMetadataTableConfigurationRequest(String.from(""), None, None, zero_MetadataTableConfiguration(), None) }
 
 /// A CreateMultipartUploadRequest with its required members, the others unset.
-pub fn new_create_multipart_upload_request(bucket: String, key: String) -> CreateMultipartUploadRequest { CreateMultipartUploadRequest(None, bucket, None, None, None, None, None, None, None, None, None, None, key, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_create_multipart_upload_request(bucket: String, key: String) -> CreateMultipartUploadRequest { CreateMultipartUploadRequest(None, bucket, None, None, None, None, None, None, None, None, None, None, key, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_CreateMultipartUploadRequest() -> CreateMultipartUploadRequest { CreateMultipartUploadRequest(None, String.from(""), None, None, None, None, None, None, None, None, None, None, String.from(""), Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_CreateMultipartUploadRequest() -> CreateMultipartUploadRequest { CreateMultipartUploadRequest(None, String.from(""), None, None, None, None, None, None, None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A CreateMultipartUploadOutput with its required members, the others unset.
 pub fn new_create_multipart_upload_output() -> CreateMultipartUploadOutput { CreateMultipartUploadOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
@@ -1151,9 +1151,9 @@ pub fn new_error_shape() -> ErrorShape { ErrorShape(None, None, None, None) }
 fn zero_ErrorShape() -> ErrorShape { ErrorShape(None, None, None, None) }
 
 /// A DeleteObjectsOutput with its required members, the others unset.
-pub fn new_delete_objects_output() -> DeleteObjectsOutput { DeleteObjectsOutput(List.new(), None, List.new()) }
+pub fn new_delete_objects_output() -> DeleteObjectsOutput { DeleteObjectsOutput(None, None, None) }
 
-fn zero_DeleteObjectsOutput() -> DeleteObjectsOutput { DeleteObjectsOutput(List.new(), None, List.new()) }
+fn zero_DeleteObjectsOutput() -> DeleteObjectsOutput { DeleteObjectsOutput(None, None, None) }
 
 /// A DeletePublicAccessBlockRequest with its required members, the others unset.
 pub fn new_delete_public_access_block_request(bucket: String) -> DeletePublicAccessBlockRequest { DeletePublicAccessBlockRequest(bucket, None) }
@@ -1206,9 +1206,9 @@ pub fn new_grant() -> Grant { Grant(None, None) }
 fn zero_Grant() -> Grant { Grant(None, None) }
 
 /// A GetBucketAclOutput with its required members, the others unset.
-pub fn new_get_bucket_acl_output() -> GetBucketAclOutput { GetBucketAclOutput(None, List.new()) }
+pub fn new_get_bucket_acl_output() -> GetBucketAclOutput { GetBucketAclOutput(None, None) }
 
-fn zero_GetBucketAclOutput() -> GetBucketAclOutput { GetBucketAclOutput(None, List.new()) }
+fn zero_GetBucketAclOutput() -> GetBucketAclOutput { GetBucketAclOutput(None, None) }
 
 /// A GetBucketAnalyticsConfigurationRequest with its required members, the others unset.
 pub fn new_get_bucket_analytics_configuration_request(bucket: String, id: String) -> GetBucketAnalyticsConfigurationRequest { GetBucketAnalyticsConfigurationRequest(bucket, id, None) }
@@ -1216,9 +1216,9 @@ pub fn new_get_bucket_analytics_configuration_request(bucket: String, id: String
 fn zero_GetBucketAnalyticsConfigurationRequest() -> GetBucketAnalyticsConfigurationRequest { GetBucketAnalyticsConfigurationRequest(String.from(""), String.from(""), None) }
 
 /// A AnalyticsAndOperator with its required members, the others unset.
-pub fn new_analytics_and_operator() -> AnalyticsAndOperator { AnalyticsAndOperator(None, List.new()) }
+pub fn new_analytics_and_operator() -> AnalyticsAndOperator { AnalyticsAndOperator(None, None) }
 
-fn zero_AnalyticsAndOperator() -> AnalyticsAndOperator { AnalyticsAndOperator(None, List.new()) }
+fn zero_AnalyticsAndOperator() -> AnalyticsAndOperator { AnalyticsAndOperator(None, None) }
 
 /// A AnalyticsS3BucketDestination with its required members, the others unset.
 pub fn new_analytics_s3_bucket_destination(format: String, bucket: String) -> AnalyticsS3BucketDestination { AnalyticsS3BucketDestination(format, None, bucket, None) }
@@ -1256,14 +1256,14 @@ pub fn new_get_bucket_cors_request(bucket: String) -> GetBucketCorsRequest { Get
 fn zero_GetBucketCorsRequest() -> GetBucketCorsRequest { GetBucketCorsRequest(String.from(""), None) }
 
 /// A CORSRule with its required members, the others unset.
-pub fn new_cors_rule() -> CORSRule { CORSRule(None, List.new(), List.new(), List.new(), List.new(), None) }
+pub fn new_cors_rule() -> CORSRule { CORSRule(None, None, List.new(), List.new(), None, None) }
 
-fn zero_CORSRule() -> CORSRule { CORSRule(None, List.new(), List.new(), List.new(), List.new(), None) }
+fn zero_CORSRule() -> CORSRule { CORSRule(None, None, List.new(), List.new(), None, None) }
 
 /// A GetBucketCorsOutput with its required members, the others unset.
-pub fn new_get_bucket_cors_output() -> GetBucketCorsOutput { GetBucketCorsOutput(List.new()) }
+pub fn new_get_bucket_cors_output() -> GetBucketCorsOutput { GetBucketCorsOutput(None) }
 
-fn zero_GetBucketCorsOutput() -> GetBucketCorsOutput { GetBucketCorsOutput(List.new()) }
+fn zero_GetBucketCorsOutput() -> GetBucketCorsOutput { GetBucketCorsOutput(None) }
 
 /// A GetBucketDefaultStorageClassRequest with its required members, the others unset.
 pub fn new_get_bucket_default_storage_class_request(bucket: String) -> GetBucketDefaultStorageClassRequest { GetBucketDefaultStorageClassRequest(bucket, None) }
@@ -1291,9 +1291,9 @@ pub fn new_server_side_encryption_by_default(sse_algorithm: String) -> ServerSid
 fn zero_ServerSideEncryptionByDefault() -> ServerSideEncryptionByDefault { ServerSideEncryptionByDefault(String.from(""), None) }
 
 /// A BlockedEncryptionTypes with its required members, the others unset.
-pub fn new_blocked_encryption_types() -> BlockedEncryptionTypes { BlockedEncryptionTypes(List.new()) }
+pub fn new_blocked_encryption_types() -> BlockedEncryptionTypes { BlockedEncryptionTypes(None) }
 
-fn zero_BlockedEncryptionTypes() -> BlockedEncryptionTypes { BlockedEncryptionTypes(List.new()) }
+fn zero_BlockedEncryptionTypes() -> BlockedEncryptionTypes { BlockedEncryptionTypes(None) }
 
 /// A ServerSideEncryptionRule with its required members, the others unset.
 pub fn new_server_side_encryption_rule() -> ServerSideEncryptionRule { ServerSideEncryptionRule(None, None, None) }
@@ -1316,9 +1316,9 @@ pub fn new_get_bucket_intelligent_tiering_configuration_request(bucket: String, 
 fn zero_GetBucketIntelligentTieringConfigurationRequest() -> GetBucketIntelligentTieringConfigurationRequest { GetBucketIntelligentTieringConfigurationRequest(String.from(""), String.from(""), None) }
 
 /// A IntelligentTieringAndOperator with its required members, the others unset.
-pub fn new_intelligent_tiering_and_operator() -> IntelligentTieringAndOperator { IntelligentTieringAndOperator(None, List.new()) }
+pub fn new_intelligent_tiering_and_operator() -> IntelligentTieringAndOperator { IntelligentTieringAndOperator(None, None) }
 
-fn zero_IntelligentTieringAndOperator() -> IntelligentTieringAndOperator { IntelligentTieringAndOperator(None, List.new()) }
+fn zero_IntelligentTieringAndOperator() -> IntelligentTieringAndOperator { IntelligentTieringAndOperator(None, None) }
 
 /// A IntelligentTieringFilter with its required members, the others unset.
 pub fn new_intelligent_tiering_filter() -> IntelligentTieringFilter { IntelligentTieringFilter(None, None, None) }
@@ -1381,9 +1381,9 @@ pub fn new_inventory_schedule(frequency: String) -> InventorySchedule { Inventor
 fn zero_InventorySchedule() -> InventorySchedule { InventorySchedule(String.from("")) }
 
 /// A InventoryConfiguration with its required members, the others unset.
-pub fn new_inventory_configuration(destination: InventoryDestination, is_enabled: bool, id: String, included_object_versions: String, schedule: InventorySchedule) -> InventoryConfiguration { InventoryConfiguration(destination, is_enabled, None, id, included_object_versions, List.new(), schedule) }
+pub fn new_inventory_configuration(destination: InventoryDestination, is_enabled: bool, id: String, included_object_versions: String, schedule: InventorySchedule) -> InventoryConfiguration { InventoryConfiguration(destination, is_enabled, None, id, included_object_versions, None, schedule) }
 
-fn zero_InventoryConfiguration() -> InventoryConfiguration { InventoryConfiguration(zero_InventoryDestination(), false, None, String.from(""), String.from(""), List.new(), zero_InventorySchedule()) }
+fn zero_InventoryConfiguration() -> InventoryConfiguration { InventoryConfiguration(zero_InventoryDestination(), false, None, String.from(""), String.from(""), None, zero_InventorySchedule()) }
 
 /// A GetBucketInventoryConfigurationOutput with its required members, the others unset.
 pub fn new_get_bucket_inventory_configuration_output() -> GetBucketInventoryConfigurationOutput { GetBucketInventoryConfigurationOutput(None) }
@@ -1401,9 +1401,9 @@ pub fn new_lifecycle_expiration() -> LifecycleExpiration { LifecycleExpiration(N
 fn zero_LifecycleExpiration() -> LifecycleExpiration { LifecycleExpiration(None, None, None) }
 
 /// A LifecycleRuleAndOperator with its required members, the others unset.
-pub fn new_lifecycle_rule_and_operator() -> LifecycleRuleAndOperator { LifecycleRuleAndOperator(None, List.new(), None, None) }
+pub fn new_lifecycle_rule_and_operator() -> LifecycleRuleAndOperator { LifecycleRuleAndOperator(None, None, None, None) }
 
-fn zero_LifecycleRuleAndOperator() -> LifecycleRuleAndOperator { LifecycleRuleAndOperator(None, List.new(), None, None) }
+fn zero_LifecycleRuleAndOperator() -> LifecycleRuleAndOperator { LifecycleRuleAndOperator(None, None, None, None) }
 
 /// A LifecycleRuleFilter with its required members, the others unset.
 pub fn new_lifecycle_rule_filter() -> LifecycleRuleFilter { LifecycleRuleFilter(None, None, None, None, None) }
@@ -1431,14 +1431,14 @@ pub fn new_abort_incomplete_multipart_upload() -> AbortIncompleteMultipartUpload
 fn zero_AbortIncompleteMultipartUpload() -> AbortIncompleteMultipartUpload { AbortIncompleteMultipartUpload(None) }
 
 /// A LifecycleRule with its required members, the others unset.
-pub fn new_lifecycle_rule(status: String) -> LifecycleRule { LifecycleRule(None, None, None, None, status, List.new(), List.new(), None, None) }
+pub fn new_lifecycle_rule(status: String) -> LifecycleRule { LifecycleRule(None, None, None, None, status, None, None, None, None) }
 
-fn zero_LifecycleRule() -> LifecycleRule { LifecycleRule(None, None, None, None, String.from(""), List.new(), List.new(), None, None) }
+fn zero_LifecycleRule() -> LifecycleRule { LifecycleRule(None, None, None, None, String.from(""), None, None, None, None) }
 
 /// A GetBucketLifecycleConfigurationOutput with its required members, the others unset.
-pub fn new_get_bucket_lifecycle_configuration_output() -> GetBucketLifecycleConfigurationOutput { GetBucketLifecycleConfigurationOutput(List.new(), None) }
+pub fn new_get_bucket_lifecycle_configuration_output() -> GetBucketLifecycleConfigurationOutput { GetBucketLifecycleConfigurationOutput(None, None) }
 
-fn zero_GetBucketLifecycleConfigurationOutput() -> GetBucketLifecycleConfigurationOutput { GetBucketLifecycleConfigurationOutput(List.new(), None) }
+fn zero_GetBucketLifecycleConfigurationOutput() -> GetBucketLifecycleConfigurationOutput { GetBucketLifecycleConfigurationOutput(None, None) }
 
 /// A GetBucketLocationRequest with its required members, the others unset.
 pub fn new_get_bucket_location_request(bucket: String) -> GetBucketLocationRequest { GetBucketLocationRequest(bucket, None) }
@@ -1476,9 +1476,9 @@ pub fn new_target_object_key_format() -> TargetObjectKeyFormat { TargetObjectKey
 fn zero_TargetObjectKeyFormat() -> TargetObjectKeyFormat { TargetObjectKeyFormat(None, None) }
 
 /// A LoggingEnabled with its required members, the others unset.
-pub fn new_logging_enabled(target_bucket: String, target_prefix: String) -> LoggingEnabled { LoggingEnabled(target_bucket, List.new(), target_prefix, None) }
+pub fn new_logging_enabled(target_bucket: String, target_prefix: String) -> LoggingEnabled { LoggingEnabled(target_bucket, None, target_prefix, None) }
 
-fn zero_LoggingEnabled() -> LoggingEnabled { LoggingEnabled(String.from(""), List.new(), String.from(""), None) }
+fn zero_LoggingEnabled() -> LoggingEnabled { LoggingEnabled(String.from(""), None, String.from(""), None) }
 
 /// A GetBucketLoggingOutput with its required members, the others unset.
 pub fn new_get_bucket_logging_output() -> GetBucketLoggingOutput { GetBucketLoggingOutput(None) }
@@ -1561,9 +1561,9 @@ pub fn new_get_bucket_metrics_configuration_request(bucket: String, id: String) 
 fn zero_GetBucketMetricsConfigurationRequest() -> GetBucketMetricsConfigurationRequest { GetBucketMetricsConfigurationRequest(String.from(""), String.from(""), None) }
 
 /// A MetricsAndOperator with its required members, the others unset.
-pub fn new_metrics_and_operator() -> MetricsAndOperator { MetricsAndOperator(None, List.new(), None) }
+pub fn new_metrics_and_operator() -> MetricsAndOperator { MetricsAndOperator(None, None, None) }
 
-fn zero_MetricsAndOperator() -> MetricsAndOperator { MetricsAndOperator(None, List.new(), None) }
+fn zero_MetricsAndOperator() -> MetricsAndOperator { MetricsAndOperator(None, None, None) }
 
 /// A MetricsConfiguration with its required members, the others unset.
 pub fn new_metrics_configuration(id: String) -> MetricsConfiguration { MetricsConfiguration(id, None) }
@@ -1586,9 +1586,9 @@ pub fn new_filter_rule() -> FilterRule { FilterRule(None, None) }
 fn zero_FilterRule() -> FilterRule { FilterRule(None, None) }
 
 /// A S3KeyFilter with its required members, the others unset.
-pub fn new_s3_key_filter() -> S3KeyFilter { S3KeyFilter(List.new()) }
+pub fn new_s3_key_filter() -> S3KeyFilter { S3KeyFilter(None) }
 
-fn zero_S3KeyFilter() -> S3KeyFilter { S3KeyFilter(List.new()) }
+fn zero_S3KeyFilter() -> S3KeyFilter { S3KeyFilter(None) }
 
 /// A NotificationConfigurationFilter with its required members, the others unset.
 pub fn new_notification_configuration_filter() -> NotificationConfigurationFilter { NotificationConfigurationFilter(None) }
@@ -1616,9 +1616,9 @@ pub fn new_event_bridge_configuration() -> EventBridgeConfiguration { EventBridg
 fn zero_EventBridgeConfiguration() -> EventBridgeConfiguration { EventBridgeConfiguration(false) }
 
 /// A NotificationConfiguration with its required members, the others unset.
-pub fn new_notification_configuration() -> NotificationConfiguration { NotificationConfiguration(List.new(), List.new(), List.new(), None) }
+pub fn new_notification_configuration() -> NotificationConfiguration { NotificationConfiguration(None, None, None, None) }
 
-fn zero_NotificationConfiguration() -> NotificationConfiguration { NotificationConfiguration(List.new(), List.new(), List.new(), None) }
+fn zero_NotificationConfiguration() -> NotificationConfiguration { NotificationConfiguration(None, None, None, None) }
 
 /// A GetBucketOwnershipControlsRequest with its required members, the others unset.
 pub fn new_get_bucket_ownership_controls_request(bucket: String) -> GetBucketOwnershipControlsRequest { GetBucketOwnershipControlsRequest(bucket, None) }
@@ -1671,9 +1671,9 @@ pub fn new_get_bucket_replication_request(bucket: String) -> GetBucketReplicatio
 fn zero_GetBucketReplicationRequest() -> GetBucketReplicationRequest { GetBucketReplicationRequest(String.from(""), None) }
 
 /// A ReplicationRuleOrOperator with its required members, the others unset.
-pub fn new_replication_rule_or_operator() -> ReplicationRuleOrOperator { ReplicationRuleOrOperator(List.new(), List.new()) }
+pub fn new_replication_rule_or_operator() -> ReplicationRuleOrOperator { ReplicationRuleOrOperator(None, None) }
 
-fn zero_ReplicationRuleOrOperator() -> ReplicationRuleOrOperator { ReplicationRuleOrOperator(List.new(), List.new()) }
+fn zero_ReplicationRuleOrOperator() -> ReplicationRuleOrOperator { ReplicationRuleOrOperator(None, None) }
 
 /// A ReplicationRuleNotOperator with its required members, the others unset.
 pub fn new_replication_rule_not_operator() -> ReplicationRuleNotOperator { ReplicationRuleNotOperator(None, None, None) }
@@ -1681,9 +1681,9 @@ pub fn new_replication_rule_not_operator() -> ReplicationRuleNotOperator { Repli
 fn zero_ReplicationRuleNotOperator() -> ReplicationRuleNotOperator { ReplicationRuleNotOperator(None, None, None) }
 
 /// A ReplicationRuleAndOperator with its required members, the others unset.
-pub fn new_replication_rule_and_operator() -> ReplicationRuleAndOperator { ReplicationRuleAndOperator(None, List.new(), None) }
+pub fn new_replication_rule_and_operator() -> ReplicationRuleAndOperator { ReplicationRuleAndOperator(None, None, None) }
 
-fn zero_ReplicationRuleAndOperator() -> ReplicationRuleAndOperator { ReplicationRuleAndOperator(None, List.new(), None) }
+fn zero_ReplicationRuleAndOperator() -> ReplicationRuleAndOperator { ReplicationRuleAndOperator(None, None, None) }
 
 /// A ReplicationRuleFilter with its required members, the others unset.
 pub fn new_replication_rule_filter() -> ReplicationRuleFilter { ReplicationRuleFilter(None, None, None, None) }
@@ -1831,9 +1831,9 @@ pub fn new_routing_rule(redirect: Redirect) -> RoutingRule { RoutingRule(None, r
 fn zero_RoutingRule() -> RoutingRule { RoutingRule(None, zero_Redirect()) }
 
 /// A GetBucketWebsiteOutput with its required members, the others unset.
-pub fn new_get_bucket_website_output() -> GetBucketWebsiteOutput { GetBucketWebsiteOutput(None, None, None, List.new()) }
+pub fn new_get_bucket_website_output() -> GetBucketWebsiteOutput { GetBucketWebsiteOutput(None, None, None, None) }
 
-fn zero_GetBucketWebsiteOutput() -> GetBucketWebsiteOutput { GetBucketWebsiteOutput(None, None, None, List.new()) }
+fn zero_GetBucketWebsiteOutput() -> GetBucketWebsiteOutput { GetBucketWebsiteOutput(None, None, None, None) }
 
 /// A GetObjectRequest with its required members, the others unset.
 pub fn new_get_object_request(bucket: String, key: String) -> GetObjectRequest { GetObjectRequest(bucket, None, None, None, None, key, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
@@ -1841,9 +1841,9 @@ pub fn new_get_object_request(bucket: String, key: String) -> GetObjectRequest {
 fn zero_GetObjectRequest() -> GetObjectRequest { GetObjectRequest(String.from(""), None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GetObjectOutput with its required members, the others unset.
-pub fn new_get_object_output() -> GetObjectOutput { GetObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_get_object_output() -> GetObjectOutput { GetObjectOutput(codec.parse_blob(sys.lit("")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_GetObjectOutput() -> GetObjectOutput { GetObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_GetObjectOutput() -> GetObjectOutput { GetObjectOutput(codec.parse_blob(sys.lit("")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GetObjectAclRequest with its required members, the others unset.
 pub fn new_get_object_acl_request(bucket: String, key: String) -> GetObjectAclRequest { GetObjectAclRequest(bucket, key, None, None, None) }
@@ -1851,9 +1851,9 @@ pub fn new_get_object_acl_request(bucket: String, key: String) -> GetObjectAclRe
 fn zero_GetObjectAclRequest() -> GetObjectAclRequest { GetObjectAclRequest(String.from(""), String.from(""), None, None, None) }
 
 /// A GetObjectAclOutput with its required members, the others unset.
-pub fn new_get_object_acl_output() -> GetObjectAclOutput { GetObjectAclOutput(None, List.new(), None) }
+pub fn new_get_object_acl_output() -> GetObjectAclOutput { GetObjectAclOutput(None, None, None) }
 
-fn zero_GetObjectAclOutput() -> GetObjectAclOutput { GetObjectAclOutput(None, List.new(), None) }
+fn zero_GetObjectAclOutput() -> GetObjectAclOutput { GetObjectAclOutput(None, None, None) }
 
 /// A GetObjectAnnotationRequest with its required members, the others unset.
 pub fn new_get_object_annotation_request(bucket: String, key: String, annotation_name: String) -> GetObjectAnnotationRequest { GetObjectAnnotationRequest(bucket, key, annotation_name, None, None, None, None) }
@@ -1861,9 +1861,9 @@ pub fn new_get_object_annotation_request(bucket: String, key: String, annotation
 fn zero_GetObjectAnnotationRequest() -> GetObjectAnnotationRequest { GetObjectAnnotationRequest(String.from(""), String.from(""), String.from(""), None, None, None, None) }
 
 /// A GetObjectAnnotationOutput with its required members, the others unset.
-pub fn new_get_object_annotation_output() -> GetObjectAnnotationOutput { GetObjectAnnotationOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_get_object_annotation_output() -> GetObjectAnnotationOutput { GetObjectAnnotationOutput(codec.parse_blob(sys.lit("")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_GetObjectAnnotationOutput() -> GetObjectAnnotationOutput { GetObjectAnnotationOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_GetObjectAnnotationOutput() -> GetObjectAnnotationOutput { GetObjectAnnotationOutput(codec.parse_blob(sys.lit("")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GetObjectAttributesRequest with its required members, the others unset.
 pub fn new_get_object_attributes_request(bucket: String, key: String) -> GetObjectAttributesRequest { GetObjectAttributesRequest(bucket, key, None, None, None, None, None, None, None, None, List.new()) }
@@ -1881,9 +1881,9 @@ pub fn new_object_part() -> ObjectPart { ObjectPart(None, None, None, None, None
 fn zero_ObjectPart() -> ObjectPart { ObjectPart(None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GetObjectAttributesParts with its required members, the others unset.
-pub fn new_get_object_attributes_parts() -> GetObjectAttributesParts { GetObjectAttributesParts(None, None, None, None, None, List.new()) }
+pub fn new_get_object_attributes_parts() -> GetObjectAttributesParts { GetObjectAttributesParts(None, None, None, None, None, None) }
 
-fn zero_GetObjectAttributesParts() -> GetObjectAttributesParts { GetObjectAttributesParts(None, None, None, None, None, List.new()) }
+fn zero_GetObjectAttributesParts() -> GetObjectAttributesParts { GetObjectAttributesParts(None, None, None, None, None, None) }
 
 /// A GetObjectAttributesOutput with its required members, the others unset.
 pub fn new_get_object_attributes_output() -> GetObjectAttributesOutput { GetObjectAttributesOutput(None, None, None, None, None, None, None, None, None) }
@@ -1966,9 +1966,9 @@ pub fn new_get_object_torrent_request(bucket: String, key: String) -> GetObjectT
 fn zero_GetObjectTorrentRequest() -> GetObjectTorrentRequest { GetObjectTorrentRequest(String.from(""), String.from(""), None, None) }
 
 /// A GetObjectTorrentOutput with its required members, the others unset.
-pub fn new_get_object_torrent_output() -> GetObjectTorrentOutput { GetObjectTorrentOutput(None, None) }
+pub fn new_get_object_torrent_output() -> GetObjectTorrentOutput { GetObjectTorrentOutput(codec.parse_blob(sys.lit("")), None) }
 
-fn zero_GetObjectTorrentOutput() -> GetObjectTorrentOutput { GetObjectTorrentOutput(None, None) }
+fn zero_GetObjectTorrentOutput() -> GetObjectTorrentOutput { GetObjectTorrentOutput(codec.parse_blob(sys.lit("")), None) }
 
 /// A GetPartRequest with its required members, the others unset.
 pub fn new_get_part_request(bucket: String, key: String, upload_id: String, part_number: i32) -> GetPartRequest { GetPartRequest(bucket, key, None, None, upload_id, part_number, None, None) }
@@ -1976,9 +1976,9 @@ pub fn new_get_part_request(bucket: String, key: String, upload_id: String, part
 fn zero_GetPartRequest() -> GetPartRequest { GetPartRequest(String.from(""), String.from(""), None, None, String.from(""), 0, None, None) }
 
 /// A GetPartOutput with its required members, the others unset.
-pub fn new_get_part_output() -> GetPartOutput { GetPartOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_get_part_output() -> GetPartOutput { GetPartOutput(codec.parse_blob(sys.lit("")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_GetPartOutput() -> GetPartOutput { GetPartOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_GetPartOutput() -> GetPartOutput { GetPartOutput(codec.parse_blob(sys.lit("")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GetPublicAccessBlockRequest with its required members, the others unset.
 pub fn new_get_public_access_block_request(bucket: String) -> GetPublicAccessBlockRequest { GetPublicAccessBlockRequest(bucket, None) }
@@ -2011,9 +2011,9 @@ pub fn new_head_object_request(bucket: String, key: String) -> HeadObjectRequest
 fn zero_HeadObjectRequest() -> HeadObjectRequest { HeadObjectRequest(String.from(""), None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A HeadObjectOutput with its required members, the others unset.
-pub fn new_head_object_output() -> HeadObjectOutput { HeadObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_head_object_output() -> HeadObjectOutput { HeadObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_HeadObjectOutput() -> HeadObjectOutput { HeadObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_HeadObjectOutput() -> HeadObjectOutput { HeadObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListBucketAnalyticsConfigurationsRequest with its required members, the others unset.
 pub fn new_list_bucket_analytics_configurations_request(bucket: String) -> ListBucketAnalyticsConfigurationsRequest { ListBucketAnalyticsConfigurationsRequest(bucket, None, None) }
@@ -2021,9 +2021,9 @@ pub fn new_list_bucket_analytics_configurations_request(bucket: String) -> ListB
 fn zero_ListBucketAnalyticsConfigurationsRequest() -> ListBucketAnalyticsConfigurationsRequest { ListBucketAnalyticsConfigurationsRequest(String.from(""), None, None) }
 
 /// A ListBucketAnalyticsConfigurationsOutput with its required members, the others unset.
-pub fn new_list_bucket_analytics_configurations_output() -> ListBucketAnalyticsConfigurationsOutput { ListBucketAnalyticsConfigurationsOutput(None, None, None, List.new()) }
+pub fn new_list_bucket_analytics_configurations_output() -> ListBucketAnalyticsConfigurationsOutput { ListBucketAnalyticsConfigurationsOutput(None, None, None, None) }
 
-fn zero_ListBucketAnalyticsConfigurationsOutput() -> ListBucketAnalyticsConfigurationsOutput { ListBucketAnalyticsConfigurationsOutput(None, None, None, List.new()) }
+fn zero_ListBucketAnalyticsConfigurationsOutput() -> ListBucketAnalyticsConfigurationsOutput { ListBucketAnalyticsConfigurationsOutput(None, None, None, None) }
 
 /// A ListBucketIntelligentTieringConfigurationsRequest with its required members, the others unset.
 pub fn new_list_bucket_intelligent_tiering_configurations_request(bucket: String) -> ListBucketIntelligentTieringConfigurationsRequest { ListBucketIntelligentTieringConfigurationsRequest(bucket, None, None) }
@@ -2031,9 +2031,9 @@ pub fn new_list_bucket_intelligent_tiering_configurations_request(bucket: String
 fn zero_ListBucketIntelligentTieringConfigurationsRequest() -> ListBucketIntelligentTieringConfigurationsRequest { ListBucketIntelligentTieringConfigurationsRequest(String.from(""), None, None) }
 
 /// A ListBucketIntelligentTieringConfigurationsOutput with its required members, the others unset.
-pub fn new_list_bucket_intelligent_tiering_configurations_output() -> ListBucketIntelligentTieringConfigurationsOutput { ListBucketIntelligentTieringConfigurationsOutput(None, None, None, List.new()) }
+pub fn new_list_bucket_intelligent_tiering_configurations_output() -> ListBucketIntelligentTieringConfigurationsOutput { ListBucketIntelligentTieringConfigurationsOutput(None, None, None, None) }
 
-fn zero_ListBucketIntelligentTieringConfigurationsOutput() -> ListBucketIntelligentTieringConfigurationsOutput { ListBucketIntelligentTieringConfigurationsOutput(None, None, None, List.new()) }
+fn zero_ListBucketIntelligentTieringConfigurationsOutput() -> ListBucketIntelligentTieringConfigurationsOutput { ListBucketIntelligentTieringConfigurationsOutput(None, None, None, None) }
 
 /// A ListBucketInventoryConfigurationsRequest with its required members, the others unset.
 pub fn new_list_bucket_inventory_configurations_request(bucket: String) -> ListBucketInventoryConfigurationsRequest { ListBucketInventoryConfigurationsRequest(bucket, None, None) }
@@ -2041,9 +2041,9 @@ pub fn new_list_bucket_inventory_configurations_request(bucket: String) -> ListB
 fn zero_ListBucketInventoryConfigurationsRequest() -> ListBucketInventoryConfigurationsRequest { ListBucketInventoryConfigurationsRequest(String.from(""), None, None) }
 
 /// A ListBucketInventoryConfigurationsOutput with its required members, the others unset.
-pub fn new_list_bucket_inventory_configurations_output() -> ListBucketInventoryConfigurationsOutput { ListBucketInventoryConfigurationsOutput(None, List.new(), None, None) }
+pub fn new_list_bucket_inventory_configurations_output() -> ListBucketInventoryConfigurationsOutput { ListBucketInventoryConfigurationsOutput(None, None, None, None) }
 
-fn zero_ListBucketInventoryConfigurationsOutput() -> ListBucketInventoryConfigurationsOutput { ListBucketInventoryConfigurationsOutput(None, List.new(), None, None) }
+fn zero_ListBucketInventoryConfigurationsOutput() -> ListBucketInventoryConfigurationsOutput { ListBucketInventoryConfigurationsOutput(None, None, None, None) }
 
 /// A ListBucketMetricsConfigurationsRequest with its required members, the others unset.
 pub fn new_list_bucket_metrics_configurations_request(bucket: String) -> ListBucketMetricsConfigurationsRequest { ListBucketMetricsConfigurationsRequest(bucket, None, None) }
@@ -2051,9 +2051,9 @@ pub fn new_list_bucket_metrics_configurations_request(bucket: String) -> ListBuc
 fn zero_ListBucketMetricsConfigurationsRequest() -> ListBucketMetricsConfigurationsRequest { ListBucketMetricsConfigurationsRequest(String.from(""), None, None) }
 
 /// A ListBucketMetricsConfigurationsOutput with its required members, the others unset.
-pub fn new_list_bucket_metrics_configurations_output() -> ListBucketMetricsConfigurationsOutput { ListBucketMetricsConfigurationsOutput(None, None, None, List.new()) }
+pub fn new_list_bucket_metrics_configurations_output() -> ListBucketMetricsConfigurationsOutput { ListBucketMetricsConfigurationsOutput(None, None, None, None) }
 
-fn zero_ListBucketMetricsConfigurationsOutput() -> ListBucketMetricsConfigurationsOutput { ListBucketMetricsConfigurationsOutput(None, None, None, List.new()) }
+fn zero_ListBucketMetricsConfigurationsOutput() -> ListBucketMetricsConfigurationsOutput { ListBucketMetricsConfigurationsOutput(None, None, None, None) }
 
 /// A ListBucketsRequest with its required members, the others unset.
 pub fn new_list_buckets_request() -> ListBucketsRequest { ListBucketsRequest(None, None, None, None) }
@@ -2066,9 +2066,9 @@ pub fn new_bucket() -> Bucket { Bucket(None, None, None, None) }
 fn zero_Bucket() -> Bucket { Bucket(None, None, None, None) }
 
 /// A ListBucketsOutput with its required members, the others unset.
-pub fn new_list_buckets_output() -> ListBucketsOutput { ListBucketsOutput(List.new(), None, None, None) }
+pub fn new_list_buckets_output() -> ListBucketsOutput { ListBucketsOutput(None, None, None, None) }
 
-fn zero_ListBucketsOutput() -> ListBucketsOutput { ListBucketsOutput(List.new(), None, None, None) }
+fn zero_ListBucketsOutput() -> ListBucketsOutput { ListBucketsOutput(None, None, None, None) }
 
 /// A ListDirectoryBucketsRequest with its required members, the others unset.
 pub fn new_list_directory_buckets_request() -> ListDirectoryBucketsRequest { ListDirectoryBucketsRequest(None, None) }
@@ -2076,9 +2076,9 @@ pub fn new_list_directory_buckets_request() -> ListDirectoryBucketsRequest { Lis
 fn zero_ListDirectoryBucketsRequest() -> ListDirectoryBucketsRequest { ListDirectoryBucketsRequest(None, None) }
 
 /// A ListDirectoryBucketsOutput with its required members, the others unset.
-pub fn new_list_directory_buckets_output() -> ListDirectoryBucketsOutput { ListDirectoryBucketsOutput(List.new(), None) }
+pub fn new_list_directory_buckets_output() -> ListDirectoryBucketsOutput { ListDirectoryBucketsOutput(None, None) }
 
-fn zero_ListDirectoryBucketsOutput() -> ListDirectoryBucketsOutput { ListDirectoryBucketsOutput(List.new(), None) }
+fn zero_ListDirectoryBucketsOutput() -> ListDirectoryBucketsOutput { ListDirectoryBucketsOutput(None, None) }
 
 /// A ListMultipartUploadsRequest with its required members, the others unset.
 pub fn new_list_multipart_uploads_request(bucket: String) -> ListMultipartUploadsRequest { ListMultipartUploadsRequest(bucket, None, None, None, None, None, None, None, None) }
@@ -2101,9 +2101,9 @@ pub fn new_common_prefix() -> CommonPrefix { CommonPrefix(None) }
 fn zero_CommonPrefix() -> CommonPrefix { CommonPrefix(None) }
 
 /// A ListMultipartUploadsOutput with its required members, the others unset.
-pub fn new_list_multipart_uploads_output() -> ListMultipartUploadsOutput { ListMultipartUploadsOutput(None, None, None, None, None, None, None, None, None, List.new(), List.new(), None, None) }
+pub fn new_list_multipart_uploads_output() -> ListMultipartUploadsOutput { ListMultipartUploadsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListMultipartUploadsOutput() -> ListMultipartUploadsOutput { ListMultipartUploadsOutput(None, None, None, None, None, None, None, None, None, List.new(), List.new(), None, None) }
+fn zero_ListMultipartUploadsOutput() -> ListMultipartUploadsOutput { ListMultipartUploadsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListObjectAnnotationsRequest with its required members, the others unset.
 pub fn new_list_object_annotations_request(bucket: String, key: String) -> ListObjectAnnotationsRequest { ListObjectAnnotationsRequest(bucket, key, None, None, None, None, None, None) }
@@ -2111,19 +2111,19 @@ pub fn new_list_object_annotations_request(bucket: String, key: String) -> ListO
 fn zero_ListObjectAnnotationsRequest() -> ListObjectAnnotationsRequest { ListObjectAnnotationsRequest(String.from(""), String.from(""), None, None, None, None, None, None) }
 
 /// A AnnotationEntry with its required members, the others unset.
-pub fn new_annotation_entry(annotation_name: String, last_modified: time.Timestamp, size: i64) -> AnnotationEntry { AnnotationEntry(annotation_name, last_modified, None, List.new(), size, None) }
+pub fn new_annotation_entry(annotation_name: String, last_modified: time.Timestamp, size: i64) -> AnnotationEntry { AnnotationEntry(annotation_name, last_modified, None, None, size, None) }
 
-fn zero_AnnotationEntry() -> AnnotationEntry { AnnotationEntry(String.from(""), time.unix(0), None, List.new(), 0, None) }
+fn zero_AnnotationEntry() -> AnnotationEntry { AnnotationEntry(String.from(""), time.unix(0), None, None, 0, None) }
 
 /// A ListObjectAnnotationsOutput with its required members, the others unset.
-pub fn new_list_object_annotations_output() -> ListObjectAnnotationsOutput { ListObjectAnnotationsOutput(List.new(), None, None, None, None, None, None, None, None, None) }
+pub fn new_list_object_annotations_output() -> ListObjectAnnotationsOutput { ListObjectAnnotationsOutput(None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectAnnotationsOutput() -> ListObjectAnnotationsOutput { ListObjectAnnotationsOutput(List.new(), None, None, None, None, None, None, None, None, None) }
+fn zero_ListObjectAnnotationsOutput() -> ListObjectAnnotationsOutput { ListObjectAnnotationsOutput(None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListObjectVersionsRequest with its required members, the others unset.
-pub fn new_list_object_versions_request(bucket: String) -> ListObjectVersionsRequest { ListObjectVersionsRequest(bucket, None, None, None, None, None, None, None, None, List.new()) }
+pub fn new_list_object_versions_request(bucket: String) -> ListObjectVersionsRequest { ListObjectVersionsRequest(bucket, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectVersionsRequest() -> ListObjectVersionsRequest { ListObjectVersionsRequest(String.from(""), None, None, None, None, None, None, None, None, List.new()) }
+fn zero_ListObjectVersionsRequest() -> ListObjectVersionsRequest { ListObjectVersionsRequest(String.from(""), None, None, None, None, None, None, None, None, None) }
 
 /// A RestoreStatus with its required members, the others unset.
 pub fn new_restore_status() -> RestoreStatus { RestoreStatus(None, None) }
@@ -2131,9 +2131,9 @@ pub fn new_restore_status() -> RestoreStatus { RestoreStatus(None, None) }
 fn zero_RestoreStatus() -> RestoreStatus { RestoreStatus(None, None) }
 
 /// A ObjectVersion with its required members, the others unset.
-pub fn new_object_version() -> ObjectVersion { ObjectVersion(None, List.new(), None, None, None, None, None, None, None, None, None) }
+pub fn new_object_version() -> ObjectVersion { ObjectVersion(None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ObjectVersion() -> ObjectVersion { ObjectVersion(None, List.new(), None, None, None, None, None, None, None, None, None) }
+fn zero_ObjectVersion() -> ObjectVersion { ObjectVersion(None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A DeleteMarkerEntry with its required members, the others unset.
 pub fn new_delete_marker_entry() -> DeleteMarkerEntry { DeleteMarkerEntry(None, None, None, None, None) }
@@ -2141,34 +2141,34 @@ pub fn new_delete_marker_entry() -> DeleteMarkerEntry { DeleteMarkerEntry(None, 
 fn zero_DeleteMarkerEntry() -> DeleteMarkerEntry { DeleteMarkerEntry(None, None, None, None, None) }
 
 /// A ListObjectVersionsOutput with its required members, the others unset.
-pub fn new_list_object_versions_output() -> ListObjectVersionsOutput { ListObjectVersionsOutput(None, None, None, None, None, List.new(), List.new(), None, None, None, None, List.new(), None, None) }
+pub fn new_list_object_versions_output() -> ListObjectVersionsOutput { ListObjectVersionsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectVersionsOutput() -> ListObjectVersionsOutput { ListObjectVersionsOutput(None, None, None, None, None, List.new(), List.new(), None, None, None, None, List.new(), None, None) }
+fn zero_ListObjectVersionsOutput() -> ListObjectVersionsOutput { ListObjectVersionsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListObjectsRequest with its required members, the others unset.
-pub fn new_list_objects_request(bucket: String) -> ListObjectsRequest { ListObjectsRequest(bucket, None, None, None, None, None, None, None, List.new()) }
+pub fn new_list_objects_request(bucket: String) -> ListObjectsRequest { ListObjectsRequest(bucket, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectsRequest() -> ListObjectsRequest { ListObjectsRequest(String.from(""), None, None, None, None, None, None, None, List.new()) }
+fn zero_ListObjectsRequest() -> ListObjectsRequest { ListObjectsRequest(String.from(""), None, None, None, None, None, None, None, None) }
 
 /// A Object with its required members, the others unset.
-pub fn new_object() -> Object { Object(None, None, None, List.new(), None, None, None, None, None) }
+pub fn new_object() -> Object { Object(None, None, None, None, None, None, None, None, None) }
 
-fn zero_Object() -> Object { Object(None, None, None, List.new(), None, None, None, None, None) }
+fn zero_Object() -> Object { Object(None, None, None, None, None, None, None, None, None) }
 
 /// A ListObjectsOutput with its required members, the others unset.
-pub fn new_list_objects_output() -> ListObjectsOutput { ListObjectsOutput(None, None, None, List.new(), None, None, None, None, List.new(), None, None) }
+pub fn new_list_objects_output() -> ListObjectsOutput { ListObjectsOutput(None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectsOutput() -> ListObjectsOutput { ListObjectsOutput(None, None, None, List.new(), None, None, None, None, List.new(), None, None) }
+fn zero_ListObjectsOutput() -> ListObjectsOutput { ListObjectsOutput(None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListObjectsV2Request with its required members, the others unset.
-pub fn new_list_objects_v2_request(bucket: String) -> ListObjectsV2Request { ListObjectsV2Request(bucket, None, None, None, None, None, None, None, None, None, List.new()) }
+pub fn new_list_objects_v2_request(bucket: String) -> ListObjectsV2Request { ListObjectsV2Request(bucket, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectsV2Request() -> ListObjectsV2Request { ListObjectsV2Request(String.from(""), None, None, None, None, None, None, None, None, None, List.new()) }
+fn zero_ListObjectsV2Request() -> ListObjectsV2Request { ListObjectsV2Request(String.from(""), None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListObjectsV2Output with its required members, the others unset.
-pub fn new_list_objects_v2_output() -> ListObjectsV2Output { ListObjectsV2Output(None, List.new(), None, None, None, None, List.new(), None, None, None, None, None, None) }
+pub fn new_list_objects_v2_output() -> ListObjectsV2Output { ListObjectsV2Output(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListObjectsV2Output() -> ListObjectsV2Output { ListObjectsV2Output(None, List.new(), None, None, None, None, List.new(), None, None, None, None, None, None) }
+fn zero_ListObjectsV2Output() -> ListObjectsV2Output { ListObjectsV2Output(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListPartsRequest with its required members, the others unset.
 pub fn new_list_parts_request(bucket: String, key: String, upload_id: String) -> ListPartsRequest { ListPartsRequest(bucket, key, None, None, upload_id, None, None, None, None, None) }
@@ -2181,9 +2181,9 @@ pub fn new_part() -> Part { Part(None, None, None, None, None, None, None, None,
 fn zero_Part() -> Part { Part(None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListPartsOutput with its required members, the others unset.
-pub fn new_list_parts_output() -> ListPartsOutput { ListPartsOutput(None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None, None, None) }
+pub fn new_list_parts_output() -> ListPartsOutput { ListPartsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_ListPartsOutput() -> ListPartsOutput { ListPartsOutput(None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None, None, None) }
+fn zero_ListPartsOutput() -> ListPartsOutput { ListPartsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A PutBucketAbacRequest with its required members, the others unset.
 pub fn new_put_bucket_abac_request(bucket: String, abac_status: AbacStatus) -> PutBucketAbacRequest { PutBucketAbacRequest(bucket, None, None, None, abac_status) }
@@ -2201,9 +2201,9 @@ pub fn new_put_bucket_accelerate_configuration_request(bucket: String, accelerat
 fn zero_PutBucketAccelerateConfigurationRequest() -> PutBucketAccelerateConfigurationRequest { PutBucketAccelerateConfigurationRequest(String.from(""), zero_AccelerateConfiguration(), None, None) }
 
 /// A AccessControlPolicy with its required members, the others unset.
-pub fn new_access_control_policy() -> AccessControlPolicy { AccessControlPolicy(List.new(), None) }
+pub fn new_access_control_policy() -> AccessControlPolicy { AccessControlPolicy(None, None) }
 
-fn zero_AccessControlPolicy() -> AccessControlPolicy { AccessControlPolicy(List.new(), None) }
+fn zero_AccessControlPolicy() -> AccessControlPolicy { AccessControlPolicy(None, None) }
 
 /// A PutBucketAclRequest with its required members, the others unset.
 pub fn new_put_bucket_acl_request(bucket: String) -> PutBucketAclRequest { PutBucketAclRequest(None, None, bucket, None, None, None, None, None, None, None, None) }
@@ -2326,9 +2326,9 @@ pub fn new_put_bucket_versioning_request(bucket: String, versioning_configuratio
 fn zero_PutBucketVersioningRequest() -> PutBucketVersioningRequest { PutBucketVersioningRequest(String.from(""), None, None, None, zero_VersioningConfiguration(), None) }
 
 /// A WebsiteConfiguration with its required members, the others unset.
-pub fn new_website_configuration() -> WebsiteConfiguration { WebsiteConfiguration(None, None, None, List.new()) }
+pub fn new_website_configuration() -> WebsiteConfiguration { WebsiteConfiguration(None, None, None, None) }
 
-fn zero_WebsiteConfiguration() -> WebsiteConfiguration { WebsiteConfiguration(None, None, None, List.new()) }
+fn zero_WebsiteConfiguration() -> WebsiteConfiguration { WebsiteConfiguration(None, None, None, None) }
 
 /// A PutBucketWebsiteRequest with its required members, the others unset.
 pub fn new_put_bucket_website_request(bucket: String, website_configuration: WebsiteConfiguration) -> PutBucketWebsiteRequest { PutBucketWebsiteRequest(bucket, None, None, website_configuration, None) }
@@ -2336,9 +2336,9 @@ pub fn new_put_bucket_website_request(bucket: String, website_configuration: Web
 fn zero_PutBucketWebsiteRequest() -> PutBucketWebsiteRequest { PutBucketWebsiteRequest(String.from(""), None, None, zero_WebsiteConfiguration(), None) }
 
 /// A PutObjectRequest with its required members, the others unset.
-pub fn new_put_object_request(bucket: String, key: String) -> PutObjectRequest { PutObjectRequest(None, None, bucket, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, key, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_put_object_request(bucket: String, key: String) -> PutObjectRequest { PutObjectRequest(None, None, bucket, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, key, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_PutObjectRequest() -> PutObjectRequest { PutObjectRequest(None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, String.from(""), None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_PutObjectRequest() -> PutObjectRequest { PutObjectRequest(None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A PutObjectOutput with its required members, the others unset.
 pub fn new_put_object_output() -> PutObjectOutput { PutObjectOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
@@ -2476,9 +2476,9 @@ pub fn new_metadata_entry() -> MetadataEntry { MetadataEntry(None, None) }
 fn zero_MetadataEntry() -> MetadataEntry { MetadataEntry(None, None) }
 
 /// A S3Location with its required members, the others unset.
-pub fn new_s3_location(bucket_name: String, prefix: String) -> S3Location { S3Location(bucket_name, prefix, None, None, List.new(), None, List.new(), None) }
+pub fn new_s3_location(bucket_name: String, prefix: String) -> S3Location { S3Location(bucket_name, prefix, None, None, None, None, None, None) }
 
-fn zero_S3Location() -> S3Location { S3Location(String.from(""), String.from(""), None, None, List.new(), None, List.new(), None) }
+fn zero_S3Location() -> S3Location { S3Location(String.from(""), String.from(""), None, None, None, None, None, None) }
 
 /// A OutputLocation with its required members, the others unset.
 pub fn new_output_location() -> OutputLocation { OutputLocation(None) }
@@ -2571,9 +2571,9 @@ pub fn new_upload_part_copy_output() -> UploadPartCopyOutput { UploadPartCopyOut
 fn zero_UploadPartCopyOutput() -> UploadPartCopyOutput { UploadPartCopyOutput(None, None, None, None, None, None, None, None, None) }
 
 /// A WriteGetObjectResponseRequest with its required members, the others unset.
-pub fn new_write_get_object_response_request(request_route: String, request_token: String) -> WriteGetObjectResponseRequest { WriteGetObjectResponseRequest(request_route, request_token, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_write_get_object_response_request(request_route: String, request_token: String) -> WriteGetObjectResponseRequest { WriteGetObjectResponseRequest(request_route, request_token, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_WriteGetObjectResponseRequest() -> WriteGetObjectResponseRequest { WriteGetObjectResponseRequest(String.from(""), String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_WriteGetObjectResponseRequest() -> WriteGetObjectResponseRequest { WriteGetObjectResponseRequest(String.from(""), String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 fn xs_AbortMultipartUploadRequest(inout xw: xml.Writer, v: AbortMultipartUploadRequest) {
 }
@@ -2673,8 +2673,11 @@ fn xs_CCompletedPartList(inout xw: xml.Writer, name: str, v: List[CompletedPart]
 }
 
 fn xs_CompletedMultipartUpload(inout xw: xml.Writer, v: CompletedMultipartUpload) {
-    if v.parts.len() > 0 {
-        xs_CCompletedPartList(inout xw, "Part", v.parts, true, "", "")
+    match v.parts {
+        Some(y) => {
+            xs_CCompletedPartList(inout xw, "Part", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -2775,8 +2778,11 @@ fn xs_CreateBucketConfiguration(inout xw: xml.Writer, v: CreateBucketConfigurati
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tags", v.tags, false, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tags", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -3119,8 +3125,11 @@ fn xs_AnalyticsAndOperator(inout xw: xml.Writer, v: AnalyticsAndOperator) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tag", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -3269,8 +3278,11 @@ fn xs_CORSRule(inout xw: xml.Writer, v: CORSRule) {
         }
         None => {}
     }
-    if v.allowed_headers.len() > 0 {
-        xs_CAllowedHeaders(inout xw, "AllowedHeader", v.allowed_headers, true, "", "")
+    match v.allowed_headers {
+        Some(y) => {
+            xs_CAllowedHeaders(inout xw, "AllowedHeader", y, true, "", "")
+        }
+        None => {}
     }
     if v.allowed_methods.len() > 0 {
         xs_CAllowedMethods(inout xw, "AllowedMethod", v.allowed_methods, true, "", "")
@@ -3278,8 +3290,11 @@ fn xs_CORSRule(inout xw: xml.Writer, v: CORSRule) {
     if v.allowed_origins.len() > 0 {
         xs_CAllowedOrigins(inout xw, "AllowedOrigin", v.allowed_origins, true, "", "")
     }
-    if v.expose_headers.len() > 0 {
-        xs_CExposeHeaders(inout xw, "ExposeHeader", v.expose_headers, true, "", "")
+    match v.expose_headers {
+        Some(y) => {
+            xs_CExposeHeaders(inout xw, "ExposeHeader", y, true, "", "")
+        }
+        None => {}
     }
     match v.max_age_seconds {
         Some(y) => {
@@ -3344,8 +3359,11 @@ fn xs_CEncryptionTypeList(inout xw: xml.Writer, name: str, v: List[String], flat
 }
 
 fn xs_BlockedEncryptionTypes(inout xw: xml.Writer, v: BlockedEncryptionTypes) {
-    if v.encryption_type.len() > 0 {
-        xs_CEncryptionTypeList(inout xw, "EncryptionType", v.encryption_type, true, "", "")
+    match v.encryption_type {
+        Some(y) => {
+            xs_CEncryptionTypeList(inout xw, "EncryptionType", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -3409,8 +3427,11 @@ fn xs_IntelligentTieringAndOperator(inout xw: xml.Writer, v: IntelligentTieringA
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tag", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -3577,8 +3598,11 @@ fn xs_InventoryConfiguration(inout xw: xml.Writer, v: InventoryConfiguration) {
     }
     xml.leaf(inout xw, sys.lit("Id"), v.id.bytes())
     xml.leaf(inout xw, sys.lit("IncludedObjectVersions"), v.included_object_versions.bytes())
-    if v.optional_fields.len() > 0 {
-        xs_CInventoryOptionalFields(inout xw, "OptionalFields", v.optional_fields, false, "", "")
+    match v.optional_fields {
+        Some(y) => {
+            xs_CInventoryOptionalFields(inout xw, "OptionalFields", y, false, "", "")
+        }
+        None => {}
     }
     xml.start(inout xw, sys.lit("Schedule"))
     xs_InventorySchedule(inout xw, v.schedule)
@@ -3616,8 +3640,11 @@ fn xs_LifecycleRuleAndOperator(inout xw: xml.Writer, v: LifecycleRuleAndOperator
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tag", y, true, "", "")
+        }
+        None => {}
     }
     match v.object_size_greater_than {
         Some(y) => {
@@ -3804,11 +3831,17 @@ fn xs_LifecycleRule(inout xw: xml.Writer, v: LifecycleRule) {
         None => {}
     }
     xml.leaf(inout xw, sys.lit("Status"), v.status.bytes())
-    if v.transitions.len() > 0 {
-        xs_CTransitionList(inout xw, "Transition", v.transitions, true, "", "")
+    match v.transitions {
+        Some(y) => {
+            xs_CTransitionList(inout xw, "Transition", y, true, "", "")
+        }
+        None => {}
     }
-    if v.noncurrent_version_transitions.len() > 0 {
-        xs_CNoncurrentVersionTransitionList(inout xw, "NoncurrentVersionTransition", v.noncurrent_version_transitions, true, "", "")
+    match v.noncurrent_version_transitions {
+        Some(y) => {
+            xs_CNoncurrentVersionTransitionList(inout xw, "NoncurrentVersionTransition", y, true, "", "")
+        }
+        None => {}
     }
     match v.noncurrent_version_expiration {
         Some(y) => {
@@ -3923,8 +3956,11 @@ fn xs_TargetObjectKeyFormat(inout xw: xml.Writer, v: TargetObjectKeyFormat) {
 
 fn xs_LoggingEnabled(inout xw: xml.Writer, v: LoggingEnabled) {
     xml.leaf(inout xw, sys.lit("TargetBucket"), v.target_bucket.bytes())
-    if v.target_grants.len() > 0 {
-        xs_CTargetGrants(inout xw, "TargetGrants", v.target_grants, false, "", "")
+    match v.target_grants {
+        Some(y) => {
+            xs_CTargetGrants(inout xw, "TargetGrants", y, false, "", "")
+        }
+        None => {}
     }
     xml.leaf(inout xw, sys.lit("TargetPrefix"), v.target_prefix.bytes())
     match v.target_object_key_format {
@@ -3953,8 +3989,11 @@ fn xs_MetricsAndOperator(inout xw: xml.Writer, v: MetricsAndOperator) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tag", y, true, "", "")
+        }
+        None => {}
     }
     match v.access_point_arn {
         Some(y) => {
@@ -4051,8 +4090,11 @@ fn xs_CFilterRuleList(inout xw: xml.Writer, name: str, v: List[FilterRule], flat
 }
 
 fn xs_S3KeyFilter(inout xw: xml.Writer, v: S3KeyFilter) {
-    if v.filter_rules.len() > 0 {
-        xs_CFilterRuleList(inout xw, "FilterRule", v.filter_rules, true, "", "")
+    match v.filter_rules {
+        Some(y) => {
+            xs_CFilterRuleList(inout xw, "FilterRule", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -4191,14 +4233,23 @@ fn xs_EventBridgeConfiguration(inout xw: xml.Writer, v: EventBridgeConfiguration
 }
 
 fn xs_NotificationConfiguration(inout xw: xml.Writer, v: NotificationConfiguration) {
-    if v.topic_configurations.len() > 0 {
-        xs_CTopicConfigurationList(inout xw, "TopicConfiguration", v.topic_configurations, true, "", "")
+    match v.topic_configurations {
+        Some(y) => {
+            xs_CTopicConfigurationList(inout xw, "TopicConfiguration", y, true, "", "")
+        }
+        None => {}
     }
-    if v.queue_configurations.len() > 0 {
-        xs_CQueueConfigurationList(inout xw, "QueueConfiguration", v.queue_configurations, true, "", "")
+    match v.queue_configurations {
+        Some(y) => {
+            xs_CQueueConfigurationList(inout xw, "QueueConfiguration", y, true, "", "")
+        }
+        None => {}
     }
-    if v.lambda_function_configurations.len() > 0 {
-        xs_CLambdaFunctionConfigurationList(inout xw, "CloudFunctionConfiguration", v.lambda_function_configurations, true, "", "")
+    match v.lambda_function_configurations {
+        Some(y) => {
+            xs_CLambdaFunctionConfigurationList(inout xw, "CloudFunctionConfiguration", y, true, "", "")
+        }
+        None => {}
     }
     match v.event_bridge_configuration {
         Some(y) => {
@@ -4267,11 +4318,17 @@ fn xs_CReplicationPrefixList(inout xw: xml.Writer, name: str, v: List[String], f
 }
 
 fn xs_ReplicationRuleOrOperator(inout xw: xml.Writer, v: ReplicationRuleOrOperator) {
-    if v.prefixes.len() > 0 {
-        xs_CReplicationPrefixList(inout xw, "Prefix", v.prefixes, true, "", "")
+    match v.prefixes {
+        Some(y) => {
+            xs_CReplicationPrefixList(inout xw, "Prefix", y, true, "", "")
+        }
+        None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tag", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -4307,8 +4364,11 @@ fn xs_ReplicationRuleAndOperator(inout xw: xml.Writer, v: ReplicationRuleAndOper
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        xs_CTagSet(inout xw, "Tag", v.tags, true, "", "")
+    match v.tags {
+        Some(y) => {
+            xs_CTagSet(inout xw, "Tag", y, true, "", "")
+        }
+        None => {}
     }
     match v.not {
         Some(y) => {
@@ -4946,8 +5006,11 @@ fn xs_PutBucketAccelerateConfigurationRequest(inout xw: xml.Writer, v: PutBucket
 }
 
 fn xs_AccessControlPolicy(inout xw: xml.Writer, v: AccessControlPolicy) {
-    if v.grants.len() > 0 {
-        xs_CGrants(inout xw, "AccessControlList", v.grants, false, "", "")
+    match v.grants {
+        Some(y) => {
+            xs_CGrants(inout xw, "AccessControlList", y, false, "", "")
+        }
+        None => {}
     }
     match v.owner {
         Some(y) => {
@@ -5083,8 +5146,11 @@ fn xs_WebsiteConfiguration(inout xw: xml.Writer, v: WebsiteConfiguration) {
         }
         None => {}
     }
-    if v.routing_rules.len() > 0 {
-        xs_CRoutingRules(inout xw, "RoutingRules", v.routing_rules, false, "", "")
+    match v.routing_rules {
+        Some(y) => {
+            xs_CRoutingRules(inout xw, "RoutingRules", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -5351,8 +5417,11 @@ fn xs_S3Location(inout xw: xml.Writer, v: S3Location) {
         }
         None => {}
     }
-    if v.access_control_list.len() > 0 {
-        xs_CGrants(inout xw, "AccessControlList", v.access_control_list, false, "", "")
+    match v.access_control_list {
+        Some(y) => {
+            xs_CGrants(inout xw, "AccessControlList", y, false, "", "")
+        }
+        None => {}
     }
     match v.tagging {
         Some(y) => {
@@ -5362,8 +5431,11 @@ fn xs_S3Location(inout xw: xml.Writer, v: S3Location) {
         }
         None => {}
     }
-    if v.user_metadata.len() > 0 {
-        xs_CUserMetadata(inout xw, "UserMetadata", v.user_metadata, false, "", "")
+    match v.user_metadata {
+        Some(y) => {
+            xs_CUserMetadata(inout xw, "UserMetadata", y, false, "", "")
+        }
+        None => {}
     }
     match v.storage_class {
         Some(y) => {
@@ -5743,9 +5815,9 @@ fn xd_CErrors(d: xml.Doc, id: u32, name: str, flat: bool) -> List[ErrorShape] {
 
 fn xd_DeleteObjectsOutput(d: xml.Doc, id: u32) -> DeleteObjectsOutput {
     DeleteObjectsOutput(
-        xd_CDeletedObjects(d, id, "Deleted", true),
+        if codec.x_child(d, id, "Deleted").is_some() { Some(xd_CDeletedObjects(d, id, "Deleted", true)) } else { None },
         None,
-        xd_CErrors(d, id, "Error", true)
+        if codec.x_child(d, id, "Error").is_some() { Some(xd_CErrors(d, id, "Error", true)) } else { None }
     )
 }
 
@@ -5809,14 +5881,14 @@ fn xd_CGrants(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Grant] {
 fn xd_GetBucketAclOutput(d: xml.Doc, id: u32) -> GetBucketAclOutput {
     GetBucketAclOutput(
         match codec.x_child(d, id, "Owner") { Some(n) => Some(xd_Owner(d, n)), None => None },
-        xd_CGrants(d, id, "AccessControlList", false)
+        if codec.x_child(d, id, "AccessControlList").is_some() { Some(xd_CGrants(d, id, "AccessControlList", false)) } else { None }
     )
 }
 
 fn xd_AnalyticsAndOperator(d: xml.Doc, id: u32) -> AnalyticsAndOperator {
     AnalyticsAndOperator(
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CTagSet(d, id, "Tag", true)
+        if codec.x_child(d, id, "Tag").is_some() { Some(xd_CTagSet(d, id, "Tag", true)) } else { None }
     )
 }
 
@@ -5937,10 +6009,10 @@ fn xd_CExposeHeaders(d: xml.Doc, id: u32, name: str, flat: bool) -> List[String]
 fn xd_CORSRule(d: xml.Doc, id: u32) -> CORSRule {
     CORSRule(
         match codec.x_child(d, id, "ID") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CAllowedHeaders(d, id, "AllowedHeader", true),
+        if codec.x_child(d, id, "AllowedHeader").is_some() { Some(xd_CAllowedHeaders(d, id, "AllowedHeader", true)) } else { None },
         xd_CAllowedMethods(d, id, "AllowedMethod", true),
         xd_CAllowedOrigins(d, id, "AllowedOrigin", true),
-        xd_CExposeHeaders(d, id, "ExposeHeader", true),
+        if codec.x_child(d, id, "ExposeHeader").is_some() { Some(xd_CExposeHeaders(d, id, "ExposeHeader", true)) } else { None },
         match codec.x_child(d, id, "MaxAgeSeconds") { Some(n) => Some(codec.x_i32(d, n)), None => None }
     )
 }
@@ -5961,7 +6033,7 @@ fn xd_CCORSRules(d: xml.Doc, id: u32, name: str, flat: bool) -> List[CORSRule] {
 
 fn xd_GetBucketCorsOutput(d: xml.Doc, id: u32) -> GetBucketCorsOutput {
     GetBucketCorsOutput(
-        xd_CCORSRules(d, id, "CORSRule", true)
+        if codec.x_child(d, id, "CORSRule").is_some() { Some(xd_CCORSRules(d, id, "CORSRule", true)) } else { None }
     )
 }
 
@@ -6000,7 +6072,7 @@ fn xd_CEncryptionTypeList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[St
 
 fn xd_BlockedEncryptionTypes(d: xml.Doc, id: u32) -> BlockedEncryptionTypes {
     BlockedEncryptionTypes(
-        xd_CEncryptionTypeList(d, id, "EncryptionType", true)
+        if codec.x_child(d, id, "EncryptionType").is_some() { Some(xd_CEncryptionTypeList(d, id, "EncryptionType", true)) } else { None }
     )
 }
 
@@ -6041,7 +6113,7 @@ fn xd_GetBucketEncryptionOutput(d: xml.Doc, id: u32) -> GetBucketEncryptionOutpu
 fn xd_IntelligentTieringAndOperator(d: xml.Doc, id: u32) -> IntelligentTieringAndOperator {
     IntelligentTieringAndOperator(
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CTagSet(d, id, "Tag", true)
+        if codec.x_child(d, id, "Tag").is_some() { Some(xd_CTagSet(d, id, "Tag", true)) } else { None }
     )
 }
 
@@ -6157,7 +6229,7 @@ fn xd_InventoryConfiguration(d: xml.Doc, id: u32) -> InventoryConfiguration {
         match codec.x_child(d, id, "Filter") { Some(n) => Some(xd_InventoryFilter(d, n)), None => None },
         match codec.x_child(d, id, "Id") { Some(n) => codec.x_string(d, n), None => String.from("") },
         match codec.x_child(d, id, "IncludedObjectVersions") { Some(n) => codec.x_string(d, n), None => String.from("") },
-        xd_CInventoryOptionalFields(d, id, "OptionalFields", false),
+        if codec.x_child(d, id, "OptionalFields").is_some() { Some(xd_CInventoryOptionalFields(d, id, "OptionalFields", false)) } else { None },
         match codec.x_child(d, id, "Schedule") { Some(n) => xd_InventorySchedule(d, n), None => zero_InventorySchedule() }
     )
 }
@@ -6179,7 +6251,7 @@ fn xd_LifecycleExpiration(d: xml.Doc, id: u32) -> LifecycleExpiration {
 fn xd_LifecycleRuleAndOperator(d: xml.Doc, id: u32) -> LifecycleRuleAndOperator {
     LifecycleRuleAndOperator(
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CTagSet(d, id, "Tag", true),
+        if codec.x_child(d, id, "Tag").is_some() { Some(xd_CTagSet(d, id, "Tag", true)) } else { None },
         match codec.x_child(d, id, "ObjectSizeGreaterThan") { Some(n) => Some(codec.x_i64(d, n)), None => None },
         match codec.x_child(d, id, "ObjectSizeLessThan") { Some(n) => Some(codec.x_i64(d, n)), None => None }
     )
@@ -6259,8 +6331,8 @@ fn xd_LifecycleRule(d: xml.Doc, id: u32) -> LifecycleRule {
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Filter") { Some(n) => Some(xd_LifecycleRuleFilter(d, n)), None => None },
         match codec.x_child(d, id, "Status") { Some(n) => codec.x_string(d, n), None => String.from("") },
-        xd_CTransitionList(d, id, "Transition", true),
-        xd_CNoncurrentVersionTransitionList(d, id, "NoncurrentVersionTransition", true),
+        if codec.x_child(d, id, "Transition").is_some() { Some(xd_CTransitionList(d, id, "Transition", true)) } else { None },
+        if codec.x_child(d, id, "NoncurrentVersionTransition").is_some() { Some(xd_CNoncurrentVersionTransitionList(d, id, "NoncurrentVersionTransition", true)) } else { None },
         match codec.x_child(d, id, "NoncurrentVersionExpiration") { Some(n) => Some(xd_NoncurrentVersionExpiration(d, n)), None => None },
         match codec.x_child(d, id, "AbortIncompleteMultipartUpload") { Some(n) => Some(xd_AbortIncompleteMultipartUpload(d, n)), None => None }
     )
@@ -6282,7 +6354,7 @@ fn xd_CLifecycleRules(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Lifecy
 
 fn xd_GetBucketLifecycleConfigurationOutput(d: xml.Doc, id: u32) -> GetBucketLifecycleConfigurationOutput {
     GetBucketLifecycleConfigurationOutput(
-        xd_CLifecycleRules(d, id, "Rule", true),
+        if codec.x_child(d, id, "Rule").is_some() { Some(xd_CLifecycleRules(d, id, "Rule", true)) } else { None },
         None
     )
 }
@@ -6336,7 +6408,7 @@ fn xd_TargetObjectKeyFormat(d: xml.Doc, id: u32) -> TargetObjectKeyFormat {
 fn xd_LoggingEnabled(d: xml.Doc, id: u32) -> LoggingEnabled {
     LoggingEnabled(
         match codec.x_child(d, id, "TargetBucket") { Some(n) => codec.x_string(d, n), None => String.from("") },
-        xd_CTargetGrants(d, id, "TargetGrants", false),
+        if codec.x_child(d, id, "TargetGrants").is_some() { Some(xd_CTargetGrants(d, id, "TargetGrants", false)) } else { None },
         match codec.x_child(d, id, "TargetPrefix") { Some(n) => codec.x_string(d, n), None => String.from("") },
         match codec.x_child(d, id, "TargetObjectKeyFormat") { Some(n) => Some(xd_TargetObjectKeyFormat(d, n)), None => None }
     )
@@ -6447,7 +6519,7 @@ fn xd_GetBucketMetadataTableConfigurationOutput(d: xml.Doc, id: u32) -> GetBucke
 fn xd_MetricsAndOperator(d: xml.Doc, id: u32) -> MetricsAndOperator {
     MetricsAndOperator(
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CTagSet(d, id, "Tag", true),
+        if codec.x_child(d, id, "Tag").is_some() { Some(xd_CTagSet(d, id, "Tag", true)) } else { None },
         match codec.x_child(d, id, "AccessPointArn") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
@@ -6522,7 +6594,7 @@ fn xd_CFilterRuleList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Filter
 
 fn xd_S3KeyFilter(d: xml.Doc, id: u32) -> S3KeyFilter {
     S3KeyFilter(
-        xd_CFilterRuleList(d, id, "FilterRule", true)
+        if codec.x_child(d, id, "FilterRule").is_some() { Some(xd_CFilterRuleList(d, id, "FilterRule", true)) } else { None }
     )
 }
 
@@ -6609,9 +6681,9 @@ fn xd_EventBridgeConfiguration(d: xml.Doc, id: u32) -> EventBridgeConfiguration 
 
 fn xd_NotificationConfiguration(d: xml.Doc, id: u32) -> NotificationConfiguration {
     NotificationConfiguration(
-        xd_CTopicConfigurationList(d, id, "TopicConfiguration", true),
-        xd_CQueueConfigurationList(d, id, "QueueConfiguration", true),
-        xd_CLambdaFunctionConfigurationList(d, id, "CloudFunctionConfiguration", true),
+        if codec.x_child(d, id, "TopicConfiguration").is_some() { Some(xd_CTopicConfigurationList(d, id, "TopicConfiguration", true)) } else { None },
+        if codec.x_child(d, id, "QueueConfiguration").is_some() { Some(xd_CQueueConfigurationList(d, id, "QueueConfiguration", true)) } else { None },
+        if codec.x_child(d, id, "CloudFunctionConfiguration").is_some() { Some(xd_CLambdaFunctionConfigurationList(d, id, "CloudFunctionConfiguration", true)) } else { None },
         match codec.x_child(d, id, "EventBridgeConfiguration") { Some(n) => Some(xd_EventBridgeConfiguration(d, n)), None => None }
     )
 }
@@ -6682,8 +6754,8 @@ fn xd_CReplicationPrefixList(d: xml.Doc, id: u32, name: str, flat: bool) -> List
 
 fn xd_ReplicationRuleOrOperator(d: xml.Doc, id: u32) -> ReplicationRuleOrOperator {
     ReplicationRuleOrOperator(
-        xd_CReplicationPrefixList(d, id, "Prefix", true),
-        xd_CTagSet(d, id, "Tag", true)
+        if codec.x_child(d, id, "Prefix").is_some() { Some(xd_CReplicationPrefixList(d, id, "Prefix", true)) } else { None },
+        if codec.x_child(d, id, "Tag").is_some() { Some(xd_CTagSet(d, id, "Tag", true)) } else { None }
     )
 }
 
@@ -6698,7 +6770,7 @@ fn xd_ReplicationRuleNotOperator(d: xml.Doc, id: u32) -> ReplicationRuleNotOpera
 fn xd_ReplicationRuleAndOperator(d: xml.Doc, id: u32) -> ReplicationRuleAndOperator {
     ReplicationRuleAndOperator(
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CTagSet(d, id, "Tag", true),
+        if codec.x_child(d, id, "Tag").is_some() { Some(xd_CTagSet(d, id, "Tag", true)) } else { None },
         match codec.x_child(d, id, "Not") { Some(n) => Some(xd_ReplicationRuleNotOperator(d, n)), None => None }
     )
 }
@@ -6916,12 +6988,13 @@ fn xd_GetBucketWebsiteOutput(d: xml.Doc, id: u32) -> GetBucketWebsiteOutput {
         match codec.x_child(d, id, "RedirectAllRequestsTo") { Some(n) => Some(xd_RedirectAllRequestsTo(d, n)), None => None },
         match codec.x_child(d, id, "IndexDocument") { Some(n) => Some(xd_IndexDocument(d, n)), None => None },
         match codec.x_child(d, id, "ErrorDocument") { Some(n) => Some(xd_ErrorDocument(d, n)), None => None },
-        xd_CRoutingRules(d, id, "RoutingRules", false)
+        if codec.x_child(d, id, "RoutingRules").is_some() { Some(xd_CRoutingRules(d, id, "RoutingRules", false)) } else { None }
     )
 }
 
 fn xd_GetObjectOutput(d: xml.Doc, id: u32) -> GetObjectOutput {
     GetObjectOutput(
+        codec.parse_blob(sys.lit("")),
         None,
         None,
         None,
@@ -6952,7 +7025,6 @@ fn xd_GetObjectOutput(d: xml.Doc, id: u32) -> GetObjectOutput {
         None,
         None,
         None,
-        Map.deterministic(),
         None,
         None,
         None,
@@ -6974,14 +7046,14 @@ fn xd_GetObjectOutput(d: xml.Doc, id: u32) -> GetObjectOutput {
 fn xd_GetObjectAclOutput(d: xml.Doc, id: u32) -> GetObjectAclOutput {
     GetObjectAclOutput(
         match codec.x_child(d, id, "Owner") { Some(n) => Some(xd_Owner(d, n)), None => None },
-        xd_CGrants(d, id, "AccessControlList", false),
+        if codec.x_child(d, id, "AccessControlList").is_some() { Some(xd_CGrants(d, id, "AccessControlList", false)) } else { None },
         None
     )
 }
 
 fn xd_GetObjectAnnotationOutput(d: xml.Doc, id: u32) -> GetObjectAnnotationOutput {
     GetObjectAnnotationOutput(
-        None,
+        codec.parse_blob(sys.lit("")),
         None,
         None,
         None,
@@ -7057,7 +7129,7 @@ fn xd_GetObjectAttributesParts(d: xml.Doc, id: u32) -> GetObjectAttributesParts 
         match codec.x_child(d, id, "NextPartNumberMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "MaxParts") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
-        xd_CPartsList(d, id, "Part", true)
+        if codec.x_child(d, id, "Part").is_some() { Some(xd_CPartsList(d, id, "Part", true)) } else { None }
     )
 }
 
@@ -7146,14 +7218,14 @@ fn xd_GetObjectTaggingOutput(d: xml.Doc, id: u32) -> GetObjectTaggingOutput {
 
 fn xd_GetObjectTorrentOutput(d: xml.Doc, id: u32) -> GetObjectTorrentOutput {
     GetObjectTorrentOutput(
-        None,
+        codec.parse_blob(sys.lit("")),
         None
     )
 }
 
 fn xd_GetPartOutput(d: xml.Doc, id: u32) -> GetPartOutput {
     GetPartOutput(
-        None,
+        codec.parse_blob(sys.lit("")),
         None,
         None,
         None,
@@ -7235,7 +7307,7 @@ fn xd_HeadObjectOutput(d: xml.Doc, id: u32) -> HeadObjectOutput {
         None,
         None,
         None,
-        Map.deterministic(),
+        None,
         None,
         None,
         None,
@@ -7273,7 +7345,7 @@ fn xd_ListBucketAnalyticsConfigurationsOutput(d: xml.Doc, id: u32) -> ListBucket
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "NextContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CAnalyticsConfigurationList(d, id, "AnalyticsConfiguration", true)
+        if codec.x_child(d, id, "AnalyticsConfiguration").is_some() { Some(xd_CAnalyticsConfigurationList(d, id, "AnalyticsConfiguration", true)) } else { None }
     )
 }
 
@@ -7296,7 +7368,7 @@ fn xd_ListBucketIntelligentTieringConfigurationsOutput(d: xml.Doc, id: u32) -> L
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "NextContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CIntelligentTieringConfigurationList(d, id, "IntelligentTieringConfiguration", true)
+        if codec.x_child(d, id, "IntelligentTieringConfiguration").is_some() { Some(xd_CIntelligentTieringConfigurationList(d, id, "IntelligentTieringConfiguration", true)) } else { None }
     )
 }
 
@@ -7317,7 +7389,7 @@ fn xd_CInventoryConfigurationList(d: xml.Doc, id: u32, name: str, flat: bool) ->
 fn xd_ListBucketInventoryConfigurationsOutput(d: xml.Doc, id: u32) -> ListBucketInventoryConfigurationsOutput {
     ListBucketInventoryConfigurationsOutput(
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CInventoryConfigurationList(d, id, "InventoryConfiguration", true),
+        if codec.x_child(d, id, "InventoryConfiguration").is_some() { Some(xd_CInventoryConfigurationList(d, id, "InventoryConfiguration", true)) } else { None },
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
         match codec.x_child(d, id, "NextContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
@@ -7342,7 +7414,7 @@ fn xd_ListBucketMetricsConfigurationsOutput(d: xml.Doc, id: u32) -> ListBucketMe
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "NextContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CMetricsConfigurationList(d, id, "MetricsConfiguration", true)
+        if codec.x_child(d, id, "MetricsConfiguration").is_some() { Some(xd_CMetricsConfigurationList(d, id, "MetricsConfiguration", true)) } else { None }
     )
 }
 
@@ -7371,7 +7443,7 @@ fn xd_CBuckets(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Bucket] {
 
 fn xd_ListBucketsOutput(d: xml.Doc, id: u32) -> ListBucketsOutput {
     ListBucketsOutput(
-        xd_CBuckets(d, id, "Buckets", false),
+        if codec.x_child(d, id, "Buckets").is_some() { Some(xd_CBuckets(d, id, "Buckets", false)) } else { None },
         match codec.x_child(d, id, "Owner") { Some(n) => Some(xd_Owner(d, n)), None => None },
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None }
@@ -7380,7 +7452,7 @@ fn xd_ListBucketsOutput(d: xml.Doc, id: u32) -> ListBucketsOutput {
 
 fn xd_ListDirectoryBucketsOutput(d: xml.Doc, id: u32) -> ListDirectoryBucketsOutput {
     ListDirectoryBucketsOutput(
-        xd_CBuckets(d, id, "Buckets", false),
+        if codec.x_child(d, id, "Buckets").is_some() { Some(xd_CBuckets(d, id, "Buckets", false)) } else { None },
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
@@ -7451,8 +7523,8 @@ fn xd_ListMultipartUploadsOutput(d: xml.Doc, id: u32) -> ListMultipartUploadsOut
         match codec.x_child(d, id, "NextUploadIdMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "MaxUploads") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
-        xd_CMultipartUploadList(d, id, "Upload", true),
-        xd_CCommonPrefixList(d, id, "CommonPrefixes", true),
+        if codec.x_child(d, id, "Upload").is_some() { Some(xd_CMultipartUploadList(d, id, "Upload", true)) } else { None },
+        if codec.x_child(d, id, "CommonPrefixes").is_some() { Some(xd_CCommonPrefixList(d, id, "CommonPrefixes", true)) } else { None },
         match codec.x_child(d, id, "EncodingType") { Some(n) => Some(codec.x_string(d, n)), None => None },
         None
     )
@@ -7477,7 +7549,7 @@ fn xd_AnnotationEntry(d: xml.Doc, id: u32) -> AnnotationEntry {
         match codec.x_child(d, id, "AnnotationName") { Some(n) => codec.x_string(d, n), None => String.from("") },
         match codec.x_child(d, id, "LastModified") { Some(n) => codec.x_ts(d, n), None => time.unix(0) },
         match codec.x_child(d, id, "ETag") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CChecksumAlgorithmList(d, id, "ChecksumAlgorithm", true),
+        if codec.x_child(d, id, "ChecksumAlgorithm").is_some() { Some(xd_CChecksumAlgorithmList(d, id, "ChecksumAlgorithm", true)) } else { None },
         match codec.x_child(d, id, "Size") { Some(n) => codec.x_i64(d, n), None => 0 },
         match codec.x_child(d, id, "ReplicationStatus") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
@@ -7499,7 +7571,7 @@ fn xd_CAnnotationList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Annota
 
 fn xd_ListObjectAnnotationsOutput(d: xml.Doc, id: u32) -> ListObjectAnnotationsOutput {
     ListObjectAnnotationsOutput(
-        xd_CAnnotationList(d, id, "Annotations", false),
+        if codec.x_child(d, id, "Annotations").is_some() { Some(xd_CAnnotationList(d, id, "Annotations", false)) } else { None },
         match codec.x_child(d, id, "Bucket") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Key") { Some(n) => Some(codec.x_string(d, n)), None => None },
         None,
@@ -7522,7 +7594,7 @@ fn xd_RestoreStatus(d: xml.Doc, id: u32) -> RestoreStatus {
 fn xd_ObjectVersion(d: xml.Doc, id: u32) -> ObjectVersion {
     ObjectVersion(
         match codec.x_child(d, id, "ETag") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CChecksumAlgorithmList(d, id, "ChecksumAlgorithm", true),
+        if codec.x_child(d, id, "ChecksumAlgorithm").is_some() { Some(xd_CChecksumAlgorithmList(d, id, "ChecksumAlgorithm", true)) } else { None },
         match codec.x_child(d, id, "ChecksumType") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Size") { Some(n) => Some(codec.x_i64(d, n)), None => None },
         match codec.x_child(d, id, "StorageClass") { Some(n) => Some(codec.x_string(d, n)), None => None },
@@ -7580,13 +7652,13 @@ fn xd_ListObjectVersionsOutput(d: xml.Doc, id: u32) -> ListObjectVersionsOutput 
         match codec.x_child(d, id, "VersionIdMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "NextKeyMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "NextVersionIdMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CObjectVersionList(d, id, "Version", true),
-        xd_CDeleteMarkers(d, id, "DeleteMarker", true),
+        if codec.x_child(d, id, "Version").is_some() { Some(xd_CObjectVersionList(d, id, "Version", true)) } else { None },
+        if codec.x_child(d, id, "DeleteMarker").is_some() { Some(xd_CDeleteMarkers(d, id, "DeleteMarker", true)) } else { None },
         match codec.x_child(d, id, "Name") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Delimiter") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "MaxKeys") { Some(n) => Some(codec.x_i32(d, n)), None => None },
-        xd_CCommonPrefixList(d, id, "CommonPrefixes", true),
+        if codec.x_child(d, id, "CommonPrefixes").is_some() { Some(xd_CCommonPrefixList(d, id, "CommonPrefixes", true)) } else { None },
         match codec.x_child(d, id, "EncodingType") { Some(n) => Some(codec.x_string(d, n)), None => None },
         None
     )
@@ -7597,7 +7669,7 @@ fn xd_Object(d: xml.Doc, id: u32) -> Object {
         match codec.x_child(d, id, "Key") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "LastModified") { Some(n) => Some(codec.x_ts(d, n)), None => None },
         match codec.x_child(d, id, "ETag") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CChecksumAlgorithmList(d, id, "ChecksumAlgorithm", true),
+        if codec.x_child(d, id, "ChecksumAlgorithm").is_some() { Some(xd_CChecksumAlgorithmList(d, id, "ChecksumAlgorithm", true)) } else { None },
         match codec.x_child(d, id, "ChecksumType") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Size") { Some(n) => Some(codec.x_i64(d, n)), None => None },
         match codec.x_child(d, id, "StorageClass") { Some(n) => Some(codec.x_string(d, n)), None => None },
@@ -7625,12 +7697,12 @@ fn xd_ListObjectsOutput(d: xml.Doc, id: u32) -> ListObjectsOutput {
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
         match codec.x_child(d, id, "Marker") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "NextMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CObjectList(d, id, "Contents", true),
+        if codec.x_child(d, id, "Contents").is_some() { Some(xd_CObjectList(d, id, "Contents", true)) } else { None },
         match codec.x_child(d, id, "Name") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Delimiter") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "MaxKeys") { Some(n) => Some(codec.x_i32(d, n)), None => None },
-        xd_CCommonPrefixList(d, id, "CommonPrefixes", true),
+        if codec.x_child(d, id, "CommonPrefixes").is_some() { Some(xd_CCommonPrefixList(d, id, "CommonPrefixes", true)) } else { None },
         match codec.x_child(d, id, "EncodingType") { Some(n) => Some(codec.x_string(d, n)), None => None },
         None
     )
@@ -7639,12 +7711,12 @@ fn xd_ListObjectsOutput(d: xml.Doc, id: u32) -> ListObjectsOutput {
 fn xd_ListObjectsV2Output(d: xml.Doc, id: u32) -> ListObjectsV2Output {
     ListObjectsV2Output(
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
-        xd_CObjectList(d, id, "Contents", true),
+        if codec.x_child(d, id, "Contents").is_some() { Some(xd_CObjectList(d, id, "Contents", true)) } else { None },
         match codec.x_child(d, id, "Name") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Prefix") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Delimiter") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "MaxKeys") { Some(n) => Some(codec.x_i32(d, n)), None => None },
-        xd_CCommonPrefixList(d, id, "CommonPrefixes", true),
+        if codec.x_child(d, id, "CommonPrefixes").is_some() { Some(xd_CCommonPrefixList(d, id, "CommonPrefixes", true)) } else { None },
         match codec.x_child(d, id, "EncodingType") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "KeyCount") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "ContinuationToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
@@ -7698,7 +7770,7 @@ fn xd_ListPartsOutput(d: xml.Doc, id: u32) -> ListPartsOutput {
         match codec.x_child(d, id, "NextPartNumberMarker") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "MaxParts") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "IsTruncated") { Some(n) => Some(codec.x_bool(d, n)), None => None },
-        xd_CParts(d, id, "Part", true),
+        if codec.x_child(d, id, "Part").is_some() { Some(xd_CParts(d, id, "Part", true)) } else { None },
         match codec.x_child(d, id, "Initiator") { Some(n) => Some(xd_Initiator(d, n)), None => None },
         match codec.x_child(d, id, "Owner") { Some(n) => Some(xd_Owner(d, n)), None => None },
         match codec.x_child(d, id, "StorageClass") { Some(n) => Some(codec.x_string(d, n)), None => None },
@@ -8118,10 +8190,15 @@ pub fn copy_object(c: Client, input: CopyObjectRequest) -> Result[CopyObjectOutp
         Some(x) => req.header("If-None-Match", x.copy().bytes())
         None => {}
     }
-    for (k, x) in input.metadata.entries() {
+    match input.metadata {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         let mut hn = sys.lit("x-amz-meta-")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     match input.metadata_directive {
         Some(x) => req.header("x-amz-metadata-directive", x.copy().bytes())
@@ -8475,10 +8552,15 @@ pub fn create_multipart_upload(c: Client, input: CreateMultipartUploadRequest) -
         Some(x) => req.header("x-amz-grant-write-acp", x.copy().bytes())
         None => {}
     }
-    for (k, x) in input.metadata.entries() {
+    match input.metadata {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         let mut hn = sys.lit("x-amz-meta-")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     match input.server_side_encryption {
         Some(x) => req.header("x-amz-server-side-encryption", x.copy().bytes())
@@ -9831,7 +9913,7 @@ pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectOutput,
     req.param("Key", endpoints.Str(input.key.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectOutput()
-    if resp.body.len() > 0 { out.body = Some(resp.body.copy()) }
+    out.body = resp.body.copy()
     match client.header_of(resp, "x-amz-delete-marker") {
         Some(h) => { out.delete_marker = Some(bytes.eq(h, sys.lit("true"))) }
         None => {}
@@ -9948,12 +10030,14 @@ pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectOutput,
         Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
     }
+    let mut prefixed_metadata: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("x-amz-meta-")) {
-            out.metadata.insert(String.from_bytes(bytes.slice(ln, 11, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_metadata.insert(String.from_bytes(bytes.slice(ln, 11, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.metadata = Some(prefixed_metadata)
     match client.header_of(resp, "x-amz-server-side-encryption-customer-algorithm") {
         Some(h) => { out.sse_customer_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -10084,7 +10168,7 @@ pub fn get_object_annotation(c: Client, input: GetObjectAnnotationRequest) -> Re
     req.param("Key", endpoints.Str(input.key.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectAnnotationOutput()
-    if resp.body.len() > 0 { out.annotation_payload = Some(resp.body.copy()) }
+    out.annotation_payload = resp.body.copy()
     match client.header_of(resp, "x-amz-object-version-id") {
         Some(h) => { out.object_version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -10374,7 +10458,7 @@ pub fn get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[G
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectTorrentOutput()
-    if resp.body.len() > 0 { out.body = Some(resp.body.copy()) }
+    out.body = resp.body.copy()
     match client.header_of(resp, "x-amz-request-charged") {
         Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -10413,7 +10497,7 @@ pub fn get_part(c: Client, input: GetPartRequest) -> Result[GetPartOutput, clien
     req.param("Key", endpoints.Str(input.key.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetPartOutput()
-    if resp.body.len() > 0 { out.body = Some(resp.body.copy()) }
+    out.body = resp.body.copy()
     match client.header_of(resp, "accept-ranges") {
         Some(h) => { out.accept_ranges = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -10770,12 +10854,14 @@ pub fn head_object(c: Client, input: HeadObjectRequest) -> Result[HeadObjectOutp
         Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
     }
+    let mut prefixed_metadata: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("x-amz-meta-")) {
-            out.metadata.insert(String.from_bytes(bytes.slice(ln, 11, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_metadata.insert(String.from_bytes(bytes.slice(ln, 11, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.metadata = Some(prefixed_metadata)
     match client.header_of(resp, "x-amz-server-side-encryption-customer-algorithm") {
         Some(h) => { out.sse_customer_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -10994,7 +11080,7 @@ pub fn list_buckets_pages(c: Client, input: ListBucketsRequest, max_pages: usize
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.continuation_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -11043,7 +11129,7 @@ pub fn list_directory_buckets_pages(c: Client, input: ListDirectoryBucketsReques
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.continuation_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -11176,7 +11262,7 @@ pub fn list_object_annotations_pages(c: Client, input: ListObjectAnnotationsRequ
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.continuation_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -11229,10 +11315,15 @@ pub fn list_object_versions(c: Client, input: ListObjectVersionsRequest) -> Resu
         Some(x) => req.header("x-amz-request-payer", x.copy().bytes())
         None => {}
     }
-    if input.optional_object_attributes.len() > 0 {
+    match input.optional_object_attributes {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.optional_object_attributes { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("x-amz-optional-object-attributes", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     match input.prefix {
@@ -11287,10 +11378,15 @@ pub fn list_objects(c: Client, input: ListObjectsRequest) -> Result[ListObjectsO
         Some(x) => req.header("x-amz-expected-bucket-owner", x.copy().bytes())
         None => {}
     }
-    if input.optional_object_attributes.len() > 0 {
+    match input.optional_object_attributes {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.optional_object_attributes { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("x-amz-optional-object-attributes", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     match input.prefix {
@@ -11354,10 +11450,15 @@ pub fn list_objects_v2(c: Client, input: ListObjectsV2Request) -> Result[ListObj
         Some(x) => req.header("x-amz-expected-bucket-owner", x.copy().bytes())
         None => {}
     }
-    if input.optional_object_attributes.len() > 0 {
+    match input.optional_object_attributes {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.optional_object_attributes { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("x-amz-optional-object-attributes", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     match input.prefix {
@@ -11387,7 +11488,7 @@ pub fn list_objects_v2_pages(c: Client, input: ListObjectsV2Request, max_pages: 
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.continuation_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -11475,7 +11576,7 @@ pub fn list_parts_pages(c: Client, input: ListPartsRequest, max_pages: usize) ->
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.part_number_marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -12338,10 +12439,15 @@ pub fn put_object(c: Client, input: PutObjectRequest) -> Result[PutObjectOutput,
         Some(x) => req.header("x-amz-write-offset-bytes", codec.int_text(x).bytes())
         None => {}
     }
-    for (k, x) in input.metadata.entries() {
+    match input.metadata {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         let mut hn = sys.lit("x-amz-meta-")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     match input.server_side_encryption {
         Some(x) => req.header("x-amz-server-side-encryption", x.copy().bytes())
@@ -13670,10 +13776,15 @@ pub fn write_get_object_response(c: Client, input: WriteGetObjectResponseRequest
         Some(x) => req.header("x-amz-fwd-header-x-amz-missing-meta", codec.int_text(x as i64).bytes())
         None => {}
     }
-    for (k, x) in input.metadata.entries() {
+    match input.metadata {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         let mut hn = sys.lit("x-amz-meta-")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     match input.object_lock_mode {
         Some(x) => req.header("x-amz-fwd-header-x-amz-object-lock-mode", x.copy().bytes())

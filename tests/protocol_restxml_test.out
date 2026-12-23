@@ -90,8 +90,8 @@ ok   NoInputAndNoOutput
 ok   NoInputAndNoOutput
 ok   NoInputAndOutput
 ok   NoInputAndOutput
-skip NullAndEmptyHeaders: a null member
-skip RestXmlOmitsNullQuery: a null member
+ok   NullAndEmptyHeaders
+ok   RestXmlOmitsNullQuery
 ok   RestXmlSerializesEmptyString
 ok   SDKAppliedContentEncoding_restXml
 ok   SDKAppendedGzipAfterProvidedEncoding_restXml
@@ -130,10 +130,10 @@ ok   XmlBlobs
 ok   XmlBlobs
 ok   XmlEmptyBlobs
 ok   XmlEmptySelfClosedBlobs
-skip XmlEmptyLists: collections are plain values, so an empty one is never sent (eider-smithy#5)
-skip XmlEmptyLists: collections are plain values, so an empty one is never sent (eider-smithy#5)
-skip XmlEmptyMaps: collections are plain values, so an empty one is never sent (eider-smithy#5)
-skip XmlEmptyMaps: collections are plain values, so an empty one is never sent (eider-smithy#5)
+ok   XmlEmptyLists
+ok   XmlEmptyLists
+ok   XmlEmptyMaps
+ok   XmlEmptyMaps
 ok   XmlEmptySelfClosedMaps
 ok   XmlEmptyStrings
 ok   XmlEmptyStrings

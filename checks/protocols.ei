@@ -32,12 +32,13 @@ fn main() uses io, fs, net, clock, threads {
     g.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("x")))
     match dynamodb.get_item(db, g) {
         Ok(o) => {
-            let n = o.item.len()
-            let m = match o.item.get(String.from("m")) {
+            let item = o.item.copy().unwrap_or(Map.new())
+            let n = item.len()
+            let m = match item.get(String.from("m")) {
                 Some(dynamodb.AttributeValue_M(x)) => match x.get(String.from("inner")) { Some(dynamodb.AttributeValue_SS(ss)) => ss.len(), _ => 99 }
                 _ => 98
             }
-            let b = match o.item.get(String.from("b")) { Some(dynamodb.AttributeValue_B(x)) => x.len(), _ => 97 }
+            let b = match item.get(String.from("b")) { Some(dynamodb.AttributeValue_B(x)) => x.len(), _ => 97 }
             print("dynamodb get: {n} attributes, inner set {m}, blob {b}")
         }
         Err(e) => err("dynamodb get", e)
@@ -63,7 +64,7 @@ fn main() uses io, fs, net, clock, threads {
     let s = sts.new(cfg).unwrap()
     let mut ar = sts.new_assume_role_request(String.from("arn:aws:iam::000000000000:role/r"), String.from("s 1"))
     ar.duration_seconds = Some(900)
-    ar.transitive_tag_keys = List[String.from("k1"), String.from("k2")]
+    ar.transitive_tag_keys = Some(List[String.from("k1"), String.from("k2")])
     match sts.assume_role(s, ar) {
         Ok(o) => {
             match o.credentials {
@@ -86,7 +87,9 @@ fn main() uses io, fs, net, clock, threads {
     let b = s3.new(cfg).unwrap()
     let mut po = s3.new_put_object_request(String.from("bkt"), String.from("a b/c+d.txt"))
     po.body = Some(String.from("data").bytes())
-    po.metadata.insert(String.from("color"), String.from("blue"))
+    let mut tags: Map[String, String] = Map.new()
+    tags.insert(String.from("color"), String.from("blue"))
+    po.metadata = Some(tags)
     po.content_type = Some(String.from("text/plain"))
     match s3.put_object(b, po) {
         Ok(o) => {
@@ -99,10 +102,11 @@ fn main() uses io, fs, net, clock, threads {
     lo.prefix = Some(String.from("a b/"))
     match s3.list_objects_v2(b, lo) {
         Ok(o) => {
-            let n = o.contents.len()
-            let k = o.contents[1].key.copy().unwrap_or(String.from("?"))
-            let sz = o.contents[1].size.unwrap_or(-1)
-            let lm = match o.contents[1].last_modified { Some(t) => t.rfc3339(), None => String.from("?") }
+            let contents = o.contents.copy().unwrap_or(List.new())
+            let n = contents.len()
+            let k = contents[1].key.copy().unwrap_or(String.from("?"))
+            let sz = contents[1].size.unwrap_or(-1)
+            let lm = match contents[1].last_modified { Some(t) => t.rfc3339(), None => String.from("?") }
             let tr = o.is_truncated.unwrap_or(true)
             print("s3 list: {n} objects, second {k} ({sz} bytes, {lm}), truncated {tr}")
         }
@@ -121,7 +125,7 @@ fn main() uses io, fs, net, clock, threads {
     inv.qualifier = Some(String.from("live"))
     match lambda_.invoke(l, inv) {
         Ok(o) => {
-            let st = o.status_code.unwrap_or(-1)
+            let st = o.status_code
             let pl = String.from_bytes(o.payload.unwrap_or(List.new())).unwrap()
             let ver = o.executed_version.unwrap_or(String.from("?"))
             print("lambda invoke: {st} {pl} version {ver}")

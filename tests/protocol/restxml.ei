@@ -23,7 +23,7 @@ pub fn new(cfg: runtime.Config) -> Result[Client, String] {
     Ok(Client(cfg, runtime.Service(String.from("Rest Xml Protocol"), String.from("restxml"), client.RestXml, String.from("2019-12-16"), rules, String.from("RestXml"), false)))
 }
 
-pub type AllQueryStringTypesInput = { query_string: Option[String], query_string_list: List[String], query_string_set: List[String], query_byte: Option[i32], query_short: Option[i32], query_integer: Option[i32], query_integer_list: List[i32], query_integer_set: List[i32], query_long: Option[i64], query_float: Option[f64], query_double: Option[f64], query_double_list: List[f64], query_boolean: Option[bool], query_boolean_list: List[bool], query_timestamp: Option[time.Timestamp], query_timestamp_list: List[time.Timestamp], query_enum: Option[String], query_enum_list: List[String], query_integer_enum: Option[i32], query_integer_enum_list: List[i32], query_params_map_of_strings: Map[String, String] }
+pub type AllQueryStringTypesInput = { query_string: Option[String], query_string_list: Option[List[String]], query_string_set: Option[List[String]], query_byte: Option[i32], query_short: Option[i32], query_integer: Option[i32], query_integer_list: Option[List[i32]], query_integer_set: Option[List[i32]], query_long: Option[i64], query_float: Option[f64], query_double: Option[f64], query_double_list: Option[List[f64]], query_boolean: Option[bool], query_boolean_list: Option[List[bool]], query_timestamp: Option[time.Timestamp], query_timestamp_list: Option[List[time.Timestamp]], query_enum: Option[String], query_enum_list: Option[List[String]], query_integer_enum: Option[i32], query_integer_enum_list: Option[List[i32]], query_params_map_of_strings: Option[Map[String, String]] }
 
 pub type PayloadWithXmlName = { name: Option[String] }
 
@@ -47,23 +47,23 @@ pub type HostLabelHeaderInput = { account_id: String }
 
 pub type EndpointWithHostLabelOperationRequest = { label: String }
 
-pub type FlattenedXmlMapRequest = { my_map: Map[String, String] }
+pub type FlattenedXmlMapRequest = { my_map: Option[Map[String, String]] }
 
-pub type FlattenedXmlMapResponse = { my_map: Map[String, String] }
+pub type FlattenedXmlMapResponse = { my_map: Option[Map[String, String]] }
 
-pub type FlattenedXmlMapWithXmlNameRequest = { my_map: Map[String, String] }
+pub type FlattenedXmlMapWithXmlNameRequest = { my_map: Option[Map[String, String]] }
 
-pub type FlattenedXmlMapWithXmlNameResponse = { my_map: Map[String, String] }
+pub type FlattenedXmlMapWithXmlNameResponse = { my_map: Option[Map[String, String]] }
 
-pub type FlattenedXmlMapWithXmlNamespaceOutput = { my_map: Map[String, String] }
+pub type FlattenedXmlMapWithXmlNamespaceOutput = { my_map: Option[Map[String, String]] }
 
 pub type FractionalSecondsOutput = { datetime: Option[time.Timestamp] }
 
 pub type GreetingWithErrorsOutput = { greeting: Option[String] }
 
-pub type HttpEmptyPrefixHeadersInput = { prefix_headers: Map[String, String], specific_header: Option[String] }
+pub type HttpEmptyPrefixHeadersInput = { prefix_headers: Option[Map[String, String]], specific_header: Option[String] }
 
-pub type HttpEmptyPrefixHeadersOutput = { prefix_headers: Map[String, String], specific_header: Option[String] }
+pub type HttpEmptyPrefixHeadersOutput = { prefix_headers: Option[Map[String, String]], specific_header: Option[String] }
 
 pub type EnumPayloadInput = { payload: Option[String] }
 
@@ -91,7 +91,7 @@ pub type PayloadWithXmlNamespaceAndPrefix = { name: Option[String] }
 
 pub type HttpPayloadWithXmlNamespaceAndPrefixInputOutput = { nested: Option[PayloadWithXmlNamespaceAndPrefix] }
 
-pub type HttpPrefixHeadersInputOutput = { foo: Option[String], foo_map: Map[String, String] }
+pub type HttpPrefixHeadersInputOutput = { foo: Option[String], foo_map: Option[Map[String, String]] }
 
 pub type HttpRequestWithFloatLabelsInput = { float: f64, double: f64 }
 
@@ -107,19 +107,19 @@ pub type StringPayloadInput = { payload: Option[String] }
 
 pub type IgnoreQueryParamsInResponseOutput = { baz: Option[String] }
 
-pub type InputAndOutputWithHeadersIO = { header_string: Option[String], header_byte: Option[i32], header_short: Option[i32], header_integer: Option[i32], header_long: Option[i64], header_float: Option[f64], header_double: Option[f64], header_true_bool: Option[bool], header_false_bool: Option[bool], header_string_list: List[String], header_string_set: List[String], header_integer_list: List[i32], header_boolean_list: List[bool], header_timestamp_list: List[time.Timestamp], header_enum: Option[String], header_enum_list: List[String] }
+pub type InputAndOutputWithHeadersIO = { header_string: Option[String], header_byte: Option[i32], header_short: Option[i32], header_integer: Option[i32], header_long: Option[i64], header_float: Option[f64], header_double: Option[f64], header_true_bool: Option[bool], header_false_bool: Option[bool], header_string_list: Option[List[String]], header_string_set: Option[List[String]], header_integer_list: Option[List[i32]], header_boolean_list: Option[List[bool]], header_timestamp_list: Option[List[time.Timestamp]], header_enum: Option[String], header_enum_list: Option[List[String]] }
 
-pub type NestedXmlMapWithXmlNameRequest = { nested_xml_map_with_xml_name_map: Map[String, Map[String, String]] }
+pub type NestedXmlMapWithXmlNameRequest = { nested_xml_map_with_xml_name_map: Option[Map[String, Map[String, String]]] }
 
-pub type NestedXmlMapWithXmlNameResponse = { nested_xml_map_with_xml_name_map: Map[String, Map[String, String]] }
+pub type NestedXmlMapWithXmlNameResponse = { nested_xml_map_with_xml_name_map: Option[Map[String, Map[String, String]]] }
 
-pub type NestedXmlMapsRequest = { nested_map: Map[String, Map[String, String]], flat_nested_map: Map[String, Map[String, String]] }
+pub type NestedXmlMapsRequest = { nested_map: Option[Map[String, Map[String, String]]], flat_nested_map: Option[Map[String, Map[String, String]]] }
 
-pub type NestedXmlMapsResponse = { nested_map: Map[String, Map[String, String]], flat_nested_map: Map[String, Map[String, String]] }
+pub type NestedXmlMapsResponse = { nested_map: Option[Map[String, Map[String, String]]], flat_nested_map: Option[Map[String, Map[String, String]]] }
 
 pub type NoInputAndOutputOutput = { unused_: bool }
 
-pub type NullAndEmptyHeadersIO = { a: Option[String], b: Option[String], c: List[String] }
+pub type NullAndEmptyHeadersIO = { a: Option[String], b: Option[String], c: Option[List[String]] }
 
 pub type OmitsNullSerializesEmptyStringInput = { null_value: Option[String], empty_string: Option[String] }
 
@@ -127,9 +127,9 @@ pub type PutWithContentEncodingInput = { encoding: Option[String], data: Option[
 
 pub type QueryIdempotencyTokenAutoFillInput = { token: Option[String] }
 
-pub type QueryParamsAsStringListMapInput = { qux: Option[String], foo: Map[String, List[String]] }
+pub type QueryParamsAsStringListMapInput = { qux: Option[String], foo: Option[Map[String, List[String]]] }
 
-pub type QueryPrecedenceInput = { foo: Option[String], baz: Map[String, String] }
+pub type QueryPrecedenceInput = { foo: Option[String], baz: Option[Map[String, String]] }
 
 pub type RecursiveShapesInputOutputNested2 = { bar: Option[String], recursive_member: List[RecursiveShapesInputOutputNested1] }
 
@@ -175,45 +175,45 @@ pub type XmlEmptyBlobsResponse = { data: Option[List[u8]] }
 
 pub type StructureListMember = { a: Option[String], b: Option[String] }
 
-pub type XmlEmptyListsRequest = { string_list: List[String], string_set: List[String], integer_list: List[i32], boolean_list: List[bool], timestamp_list: List[time.Timestamp], enum_list: List[String], int_enum_list: List[i32], nested_string_list: List[List[String]], renamed_list_members: List[String], flattened_list: List[String], flattened_list2: List[String], flattened_list_with_member_namespace: List[String], flattened_list_with_namespace: List[String], structure_list: List[StructureListMember], flattened_structure_list: List[StructureListMember] }
+pub type XmlEmptyListsRequest = { string_list: Option[List[String]], string_set: Option[List[String]], integer_list: Option[List[i32]], boolean_list: Option[List[bool]], timestamp_list: Option[List[time.Timestamp]], enum_list: Option[List[String]], int_enum_list: Option[List[i32]], nested_string_list: Option[List[List[String]]], renamed_list_members: Option[List[String]], flattened_list: Option[List[String]], flattened_list2: Option[List[String]], flattened_list_with_member_namespace: Option[List[String]], flattened_list_with_namespace: Option[List[String]], structure_list: Option[List[StructureListMember]], flattened_structure_list: Option[List[StructureListMember]] }
 
-pub type XmlEmptyListsResponse = { string_list: List[String], string_set: List[String], integer_list: List[i32], boolean_list: List[bool], timestamp_list: List[time.Timestamp], enum_list: List[String], int_enum_list: List[i32], nested_string_list: List[List[String]], renamed_list_members: List[String], flattened_list: List[String], flattened_list2: List[String], flattened_list_with_member_namespace: List[String], flattened_list_with_namespace: List[String], structure_list: List[StructureListMember], flattened_structure_list: List[StructureListMember] }
+pub type XmlEmptyListsResponse = { string_list: Option[List[String]], string_set: Option[List[String]], integer_list: Option[List[i32]], boolean_list: Option[List[bool]], timestamp_list: Option[List[time.Timestamp]], enum_list: Option[List[String]], int_enum_list: Option[List[i32]], nested_string_list: Option[List[List[String]]], renamed_list_members: Option[List[String]], flattened_list: Option[List[String]], flattened_list2: Option[List[String]], flattened_list_with_member_namespace: Option[List[String]], flattened_list_with_namespace: Option[List[String]], structure_list: Option[List[StructureListMember]], flattened_structure_list: Option[List[StructureListMember]] }
 
 pub type GreetingStruct = { hi: Option[String] }
 
-pub type XmlEmptyMapsRequest = { my_map: Map[String, GreetingStruct] }
+pub type XmlEmptyMapsRequest = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlEmptyMapsResponse = { my_map: Map[String, GreetingStruct] }
+pub type XmlEmptyMapsResponse = { my_map: Option[Map[String, GreetingStruct]] }
 
 pub type XmlEmptyStringsRequest = { empty_string: Option[String] }
 
 pub type XmlEmptyStringsResponse = { empty_string: Option[String] }
 
-pub type XmlEnumsRequest = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: List[String], foo_enum_set: List[String], foo_enum_map: Map[String, String] }
+pub type XmlEnumsRequest = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: Option[List[String]], foo_enum_set: Option[List[String]], foo_enum_map: Option[Map[String, String]] }
 
-pub type XmlEnumsResponse = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: List[String], foo_enum_set: List[String], foo_enum_map: Map[String, String] }
+pub type XmlEnumsResponse = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: Option[List[String]], foo_enum_set: Option[List[String]], foo_enum_map: Option[Map[String, String]] }
 
-pub type XmlIntEnumsRequest = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: List[i32], int_enum_set: List[i32], int_enum_map: Map[String, i32] }
+pub type XmlIntEnumsRequest = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: Option[List[i32]], int_enum_set: Option[List[i32]], int_enum_map: Option[Map[String, i32]] }
 
-pub type XmlIntEnumsResponse = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: List[i32], int_enum_set: List[i32], int_enum_map: Map[String, i32] }
+pub type XmlIntEnumsResponse = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: Option[List[i32]], int_enum_set: Option[List[i32]], int_enum_map: Option[Map[String, i32]] }
 
-pub type XmlListsRequest = { string_list: List[String], string_set: List[String], integer_list: List[i32], boolean_list: List[bool], timestamp_list: List[time.Timestamp], enum_list: List[String], int_enum_list: List[i32], nested_string_list: List[List[String]], renamed_list_members: List[String], flattened_list: List[String], flattened_list2: List[String], flattened_list_with_member_namespace: List[String], flattened_list_with_namespace: List[String], structure_list: List[StructureListMember], flattened_structure_list: List[StructureListMember] }
+pub type XmlListsRequest = { string_list: Option[List[String]], string_set: Option[List[String]], integer_list: Option[List[i32]], boolean_list: Option[List[bool]], timestamp_list: Option[List[time.Timestamp]], enum_list: Option[List[String]], int_enum_list: Option[List[i32]], nested_string_list: Option[List[List[String]]], renamed_list_members: Option[List[String]], flattened_list: Option[List[String]], flattened_list2: Option[List[String]], flattened_list_with_member_namespace: Option[List[String]], flattened_list_with_namespace: Option[List[String]], structure_list: Option[List[StructureListMember]], flattened_structure_list: Option[List[StructureListMember]] }
 
-pub type XmlListsResponse = { string_list: List[String], string_set: List[String], integer_list: List[i32], boolean_list: List[bool], timestamp_list: List[time.Timestamp], enum_list: List[String], int_enum_list: List[i32], nested_string_list: List[List[String]], renamed_list_members: List[String], flattened_list: List[String], flattened_list2: List[String], flattened_list_with_member_namespace: List[String], flattened_list_with_namespace: List[String], structure_list: List[StructureListMember], flattened_structure_list: List[StructureListMember] }
+pub type XmlListsResponse = { string_list: Option[List[String]], string_set: Option[List[String]], integer_list: Option[List[i32]], boolean_list: Option[List[bool]], timestamp_list: Option[List[time.Timestamp]], enum_list: Option[List[String]], int_enum_list: Option[List[i32]], nested_string_list: Option[List[List[String]]], renamed_list_members: Option[List[String]], flattened_list: Option[List[String]], flattened_list2: Option[List[String]], flattened_list_with_member_namespace: Option[List[String]], flattened_list_with_namespace: Option[List[String]], structure_list: Option[List[StructureListMember]], flattened_structure_list: Option[List[StructureListMember]] }
 
-pub type XmlMapWithXmlNamespaceRequest = { my_map: Map[String, String] }
+pub type XmlMapWithXmlNamespaceRequest = { my_map: Option[Map[String, String]] }
 
-pub type XmlMapWithXmlNamespaceResponse = { my_map: Map[String, String] }
+pub type XmlMapWithXmlNamespaceResponse = { my_map: Option[Map[String, String]] }
 
-pub type XmlMapsRequest = { my_map: Map[String, GreetingStruct] }
+pub type XmlMapsRequest = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlMapsResponse = { my_map: Map[String, GreetingStruct] }
+pub type XmlMapsResponse = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlMapsXmlNameRequest = { my_map: Map[String, GreetingStruct] }
+pub type XmlMapsXmlNameRequest = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlMapsXmlNameResponse = { my_map: Map[String, GreetingStruct] }
+pub type XmlMapsXmlNameResponse = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlNamespaceNested = { foo: Option[String], values: List[String] }
+pub type XmlNamespaceNested = { foo: Option[String], values: Option[List[String]] }
 
 pub type XmlNamespacesRequest = { nested: Option[XmlNamespaceNested] }
 
@@ -232,9 +232,9 @@ pub type XmlUnionsRequest = { union_value: Option[XmlUnionShape] }
 pub type XmlUnionsResponse = { union_value: Option[XmlUnionShape] }
 
 /// A AllQueryStringTypesInput with its required members, the others unset.
-pub fn new_all_query_string_types_input() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, None, None, List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), Map.deterministic()) }
+pub fn new_all_query_string_types_input() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_AllQueryStringTypesInput() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, None, None, List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), Map.deterministic()) }
+fn zero_AllQueryStringTypesInput() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A PayloadWithXmlName with its required members, the others unset.
 pub fn new_payload_with_xml_name() -> PayloadWithXmlName { PayloadWithXmlName(None) }
@@ -292,29 +292,29 @@ pub fn new_endpoint_with_host_label_operation_request(label: String) -> Endpoint
 fn zero_EndpointWithHostLabelOperationRequest() -> EndpointWithHostLabelOperationRequest { EndpointWithHostLabelOperationRequest(String.from("")) }
 
 /// A FlattenedXmlMapRequest with its required members, the others unset.
-pub fn new_flattened_xml_map_request() -> FlattenedXmlMapRequest { FlattenedXmlMapRequest(Map.deterministic()) }
+pub fn new_flattened_xml_map_request() -> FlattenedXmlMapRequest { FlattenedXmlMapRequest(None) }
 
-fn zero_FlattenedXmlMapRequest() -> FlattenedXmlMapRequest { FlattenedXmlMapRequest(Map.deterministic()) }
+fn zero_FlattenedXmlMapRequest() -> FlattenedXmlMapRequest { FlattenedXmlMapRequest(None) }
 
 /// A FlattenedXmlMapResponse with its required members, the others unset.
-pub fn new_flattened_xml_map_response() -> FlattenedXmlMapResponse { FlattenedXmlMapResponse(Map.deterministic()) }
+pub fn new_flattened_xml_map_response() -> FlattenedXmlMapResponse { FlattenedXmlMapResponse(None) }
 
-fn zero_FlattenedXmlMapResponse() -> FlattenedXmlMapResponse { FlattenedXmlMapResponse(Map.deterministic()) }
+fn zero_FlattenedXmlMapResponse() -> FlattenedXmlMapResponse { FlattenedXmlMapResponse(None) }
 
 /// A FlattenedXmlMapWithXmlNameRequest with its required members, the others unset.
-pub fn new_flattened_xml_map_with_xml_name_request() -> FlattenedXmlMapWithXmlNameRequest { FlattenedXmlMapWithXmlNameRequest(Map.deterministic()) }
+pub fn new_flattened_xml_map_with_xml_name_request() -> FlattenedXmlMapWithXmlNameRequest { FlattenedXmlMapWithXmlNameRequest(None) }
 
-fn zero_FlattenedXmlMapWithXmlNameRequest() -> FlattenedXmlMapWithXmlNameRequest { FlattenedXmlMapWithXmlNameRequest(Map.deterministic()) }
+fn zero_FlattenedXmlMapWithXmlNameRequest() -> FlattenedXmlMapWithXmlNameRequest { FlattenedXmlMapWithXmlNameRequest(None) }
 
 /// A FlattenedXmlMapWithXmlNameResponse with its required members, the others unset.
-pub fn new_flattened_xml_map_with_xml_name_response() -> FlattenedXmlMapWithXmlNameResponse { FlattenedXmlMapWithXmlNameResponse(Map.deterministic()) }
+pub fn new_flattened_xml_map_with_xml_name_response() -> FlattenedXmlMapWithXmlNameResponse { FlattenedXmlMapWithXmlNameResponse(None) }
 
-fn zero_FlattenedXmlMapWithXmlNameResponse() -> FlattenedXmlMapWithXmlNameResponse { FlattenedXmlMapWithXmlNameResponse(Map.deterministic()) }
+fn zero_FlattenedXmlMapWithXmlNameResponse() -> FlattenedXmlMapWithXmlNameResponse { FlattenedXmlMapWithXmlNameResponse(None) }
 
 /// A FlattenedXmlMapWithXmlNamespaceOutput with its required members, the others unset.
-pub fn new_flattened_xml_map_with_xml_namespace_output() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(Map.deterministic()) }
+pub fn new_flattened_xml_map_with_xml_namespace_output() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(None) }
 
-fn zero_FlattenedXmlMapWithXmlNamespaceOutput() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(Map.deterministic()) }
+fn zero_FlattenedXmlMapWithXmlNamespaceOutput() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(None) }
 
 /// A FractionalSecondsOutput with its required members, the others unset.
 pub fn new_fractional_seconds_output() -> FractionalSecondsOutput { FractionalSecondsOutput(None) }
@@ -327,14 +327,14 @@ pub fn new_greeting_with_errors_output() -> GreetingWithErrorsOutput { GreetingW
 fn zero_GreetingWithErrorsOutput() -> GreetingWithErrorsOutput { GreetingWithErrorsOutput(None) }
 
 /// A HttpEmptyPrefixHeadersInput with its required members, the others unset.
-pub fn new_http_empty_prefix_headers_input() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(Map.deterministic(), None) }
+pub fn new_http_empty_prefix_headers_input() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(None, None) }
 
-fn zero_HttpEmptyPrefixHeadersInput() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(Map.deterministic(), None) }
+fn zero_HttpEmptyPrefixHeadersInput() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(None, None) }
 
 /// A HttpEmptyPrefixHeadersOutput with its required members, the others unset.
-pub fn new_http_empty_prefix_headers_output() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(Map.deterministic(), None) }
+pub fn new_http_empty_prefix_headers_output() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(None, None) }
 
-fn zero_HttpEmptyPrefixHeadersOutput() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(Map.deterministic(), None) }
+fn zero_HttpEmptyPrefixHeadersOutput() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(None, None) }
 
 /// A EnumPayloadInput with its required members, the others unset.
 pub fn new_enum_payload_input() -> EnumPayloadInput { EnumPayloadInput(None) }
@@ -397,9 +397,9 @@ pub fn new_http_payload_with_xml_namespace_and_prefix_input_output() -> HttpPayl
 fn zero_HttpPayloadWithXmlNamespaceAndPrefixInputOutput() -> HttpPayloadWithXmlNamespaceAndPrefixInputOutput { HttpPayloadWithXmlNamespaceAndPrefixInputOutput(None) }
 
 /// A HttpPrefixHeadersInputOutput with its required members, the others unset.
-pub fn new_http_prefix_headers_input_output() -> HttpPrefixHeadersInputOutput { HttpPrefixHeadersInputOutput(None, Map.deterministic()) }
+pub fn new_http_prefix_headers_input_output() -> HttpPrefixHeadersInputOutput { HttpPrefixHeadersInputOutput(None, None) }
 
-fn zero_HttpPrefixHeadersInputOutput() -> HttpPrefixHeadersInputOutput { HttpPrefixHeadersInputOutput(None, Map.deterministic()) }
+fn zero_HttpPrefixHeadersInputOutput() -> HttpPrefixHeadersInputOutput { HttpPrefixHeadersInputOutput(None, None) }
 
 /// A HttpRequestWithFloatLabelsInput with its required members, the others unset.
 pub fn new_http_request_with_float_labels_input(float: f64, double: f64) -> HttpRequestWithFloatLabelsInput { HttpRequestWithFloatLabelsInput(float, double) }
@@ -437,29 +437,29 @@ pub fn new_ignore_query_params_in_response_output() -> IgnoreQueryParamsInRespon
 fn zero_IgnoreQueryParamsInResponseOutput() -> IgnoreQueryParamsInResponseOutput { IgnoreQueryParamsInResponseOutput(None) }
 
 /// A InputAndOutputWithHeadersIO with its required members, the others unset.
-pub fn new_input_and_output_with_headers_io() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new()) }
+pub fn new_input_and_output_with_headers_io() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_InputAndOutputWithHeadersIO() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new()) }
+fn zero_InputAndOutputWithHeadersIO() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A NestedXmlMapWithXmlNameRequest with its required members, the others unset.
-pub fn new_nested_xml_map_with_xml_name_request() -> NestedXmlMapWithXmlNameRequest { NestedXmlMapWithXmlNameRequest(Map.deterministic()) }
+pub fn new_nested_xml_map_with_xml_name_request() -> NestedXmlMapWithXmlNameRequest { NestedXmlMapWithXmlNameRequest(None) }
 
-fn zero_NestedXmlMapWithXmlNameRequest() -> NestedXmlMapWithXmlNameRequest { NestedXmlMapWithXmlNameRequest(Map.deterministic()) }
+fn zero_NestedXmlMapWithXmlNameRequest() -> NestedXmlMapWithXmlNameRequest { NestedXmlMapWithXmlNameRequest(None) }
 
 /// A NestedXmlMapWithXmlNameResponse with its required members, the others unset.
-pub fn new_nested_xml_map_with_xml_name_response() -> NestedXmlMapWithXmlNameResponse { NestedXmlMapWithXmlNameResponse(Map.deterministic()) }
+pub fn new_nested_xml_map_with_xml_name_response() -> NestedXmlMapWithXmlNameResponse { NestedXmlMapWithXmlNameResponse(None) }
 
-fn zero_NestedXmlMapWithXmlNameResponse() -> NestedXmlMapWithXmlNameResponse { NestedXmlMapWithXmlNameResponse(Map.deterministic()) }
+fn zero_NestedXmlMapWithXmlNameResponse() -> NestedXmlMapWithXmlNameResponse { NestedXmlMapWithXmlNameResponse(None) }
 
 /// A NestedXmlMapsRequest with its required members, the others unset.
-pub fn new_nested_xml_maps_request() -> NestedXmlMapsRequest { NestedXmlMapsRequest(Map.deterministic(), Map.deterministic()) }
+pub fn new_nested_xml_maps_request() -> NestedXmlMapsRequest { NestedXmlMapsRequest(None, None) }
 
-fn zero_NestedXmlMapsRequest() -> NestedXmlMapsRequest { NestedXmlMapsRequest(Map.deterministic(), Map.deterministic()) }
+fn zero_NestedXmlMapsRequest() -> NestedXmlMapsRequest { NestedXmlMapsRequest(None, None) }
 
 /// A NestedXmlMapsResponse with its required members, the others unset.
-pub fn new_nested_xml_maps_response() -> NestedXmlMapsResponse { NestedXmlMapsResponse(Map.deterministic(), Map.deterministic()) }
+pub fn new_nested_xml_maps_response() -> NestedXmlMapsResponse { NestedXmlMapsResponse(None, None) }
 
-fn zero_NestedXmlMapsResponse() -> NestedXmlMapsResponse { NestedXmlMapsResponse(Map.deterministic(), Map.deterministic()) }
+fn zero_NestedXmlMapsResponse() -> NestedXmlMapsResponse { NestedXmlMapsResponse(None, None) }
 
 /// A NoInputAndOutputOutput with its required members, the others unset.
 pub fn new_no_input_and_output_output() -> NoInputAndOutputOutput { NoInputAndOutputOutput(false) }
@@ -467,9 +467,9 @@ pub fn new_no_input_and_output_output() -> NoInputAndOutputOutput { NoInputAndOu
 fn zero_NoInputAndOutputOutput() -> NoInputAndOutputOutput { NoInputAndOutputOutput(false) }
 
 /// A NullAndEmptyHeadersIO with its required members, the others unset.
-pub fn new_null_and_empty_headers_io() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, List.new()) }
+pub fn new_null_and_empty_headers_io() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, None) }
 
-fn zero_NullAndEmptyHeadersIO() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, List.new()) }
+fn zero_NullAndEmptyHeadersIO() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, None) }
 
 /// A OmitsNullSerializesEmptyStringInput with its required members, the others unset.
 pub fn new_omits_null_serializes_empty_string_input() -> OmitsNullSerializesEmptyStringInput { OmitsNullSerializesEmptyStringInput(None, None) }
@@ -487,14 +487,14 @@ pub fn new_query_idempotency_token_auto_fill_input() -> QueryIdempotencyTokenAut
 fn zero_QueryIdempotencyTokenAutoFillInput() -> QueryIdempotencyTokenAutoFillInput { QueryIdempotencyTokenAutoFillInput(None) }
 
 /// A QueryParamsAsStringListMapInput with its required members, the others unset.
-pub fn new_query_params_as_string_list_map_input() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, Map.deterministic()) }
+pub fn new_query_params_as_string_list_map_input() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, None) }
 
-fn zero_QueryParamsAsStringListMapInput() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, Map.deterministic()) }
+fn zero_QueryParamsAsStringListMapInput() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, None) }
 
 /// A QueryPrecedenceInput with its required members, the others unset.
-pub fn new_query_precedence_input() -> QueryPrecedenceInput { QueryPrecedenceInput(None, Map.deterministic()) }
+pub fn new_query_precedence_input() -> QueryPrecedenceInput { QueryPrecedenceInput(None, None) }
 
-fn zero_QueryPrecedenceInput() -> QueryPrecedenceInput { QueryPrecedenceInput(None, Map.deterministic()) }
+fn zero_QueryPrecedenceInput() -> QueryPrecedenceInput { QueryPrecedenceInput(None, None) }
 
 /// A RecursiveShapesInputOutputNested2 with its required members, the others unset.
 pub fn new_recursive_shapes_input_output_nested2() -> RecursiveShapesInputOutputNested2 { RecursiveShapesInputOutputNested2(None, List.new()) }
@@ -607,14 +607,14 @@ pub fn new_structure_list_member() -> StructureListMember { StructureListMember(
 fn zero_StructureListMember() -> StructureListMember { StructureListMember(None, None) }
 
 /// A XmlEmptyListsRequest with its required members, the others unset.
-pub fn new_xml_empty_lists_request() -> XmlEmptyListsRequest { XmlEmptyListsRequest(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_xml_empty_lists_request() -> XmlEmptyListsRequest { XmlEmptyListsRequest(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_XmlEmptyListsRequest() -> XmlEmptyListsRequest { XmlEmptyListsRequest(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_XmlEmptyListsRequest() -> XmlEmptyListsRequest { XmlEmptyListsRequest(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A XmlEmptyListsResponse with its required members, the others unset.
-pub fn new_xml_empty_lists_response() -> XmlEmptyListsResponse { XmlEmptyListsResponse(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_xml_empty_lists_response() -> XmlEmptyListsResponse { XmlEmptyListsResponse(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_XmlEmptyListsResponse() -> XmlEmptyListsResponse { XmlEmptyListsResponse(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_XmlEmptyListsResponse() -> XmlEmptyListsResponse { XmlEmptyListsResponse(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GreetingStruct with its required members, the others unset.
 pub fn new_greeting_struct() -> GreetingStruct { GreetingStruct(None) }
@@ -622,14 +622,14 @@ pub fn new_greeting_struct() -> GreetingStruct { GreetingStruct(None) }
 fn zero_GreetingStruct() -> GreetingStruct { GreetingStruct(None) }
 
 /// A XmlEmptyMapsRequest with its required members, the others unset.
-pub fn new_xml_empty_maps_request() -> XmlEmptyMapsRequest { XmlEmptyMapsRequest(Map.deterministic()) }
+pub fn new_xml_empty_maps_request() -> XmlEmptyMapsRequest { XmlEmptyMapsRequest(None) }
 
-fn zero_XmlEmptyMapsRequest() -> XmlEmptyMapsRequest { XmlEmptyMapsRequest(Map.deterministic()) }
+fn zero_XmlEmptyMapsRequest() -> XmlEmptyMapsRequest { XmlEmptyMapsRequest(None) }
 
 /// A XmlEmptyMapsResponse with its required members, the others unset.
-pub fn new_xml_empty_maps_response() -> XmlEmptyMapsResponse { XmlEmptyMapsResponse(Map.deterministic()) }
+pub fn new_xml_empty_maps_response() -> XmlEmptyMapsResponse { XmlEmptyMapsResponse(None) }
 
-fn zero_XmlEmptyMapsResponse() -> XmlEmptyMapsResponse { XmlEmptyMapsResponse(Map.deterministic()) }
+fn zero_XmlEmptyMapsResponse() -> XmlEmptyMapsResponse { XmlEmptyMapsResponse(None) }
 
 /// A XmlEmptyStringsRequest with its required members, the others unset.
 pub fn new_xml_empty_strings_request() -> XmlEmptyStringsRequest { XmlEmptyStringsRequest(None) }
@@ -642,69 +642,69 @@ pub fn new_xml_empty_strings_response() -> XmlEmptyStringsResponse { XmlEmptyStr
 fn zero_XmlEmptyStringsResponse() -> XmlEmptyStringsResponse { XmlEmptyStringsResponse(None) }
 
 /// A XmlEnumsRequest with its required members, the others unset.
-pub fn new_xml_enums_request() -> XmlEnumsRequest { XmlEnumsRequest(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_xml_enums_request() -> XmlEnumsRequest { XmlEnumsRequest(None, None, None, None, None, None) }
 
-fn zero_XmlEnumsRequest() -> XmlEnumsRequest { XmlEnumsRequest(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_XmlEnumsRequest() -> XmlEnumsRequest { XmlEnumsRequest(None, None, None, None, None, None) }
 
 /// A XmlEnumsResponse with its required members, the others unset.
-pub fn new_xml_enums_response() -> XmlEnumsResponse { XmlEnumsResponse(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_xml_enums_response() -> XmlEnumsResponse { XmlEnumsResponse(None, None, None, None, None, None) }
 
-fn zero_XmlEnumsResponse() -> XmlEnumsResponse { XmlEnumsResponse(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_XmlEnumsResponse() -> XmlEnumsResponse { XmlEnumsResponse(None, None, None, None, None, None) }
 
 /// A XmlIntEnumsRequest with its required members, the others unset.
-pub fn new_xml_int_enums_request() -> XmlIntEnumsRequest { XmlIntEnumsRequest(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_xml_int_enums_request() -> XmlIntEnumsRequest { XmlIntEnumsRequest(None, None, None, None, None, None) }
 
-fn zero_XmlIntEnumsRequest() -> XmlIntEnumsRequest { XmlIntEnumsRequest(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_XmlIntEnumsRequest() -> XmlIntEnumsRequest { XmlIntEnumsRequest(None, None, None, None, None, None) }
 
 /// A XmlIntEnumsResponse with its required members, the others unset.
-pub fn new_xml_int_enums_response() -> XmlIntEnumsResponse { XmlIntEnumsResponse(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_xml_int_enums_response() -> XmlIntEnumsResponse { XmlIntEnumsResponse(None, None, None, None, None, None) }
 
-fn zero_XmlIntEnumsResponse() -> XmlIntEnumsResponse { XmlIntEnumsResponse(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_XmlIntEnumsResponse() -> XmlIntEnumsResponse { XmlIntEnumsResponse(None, None, None, None, None, None) }
 
 /// A XmlListsRequest with its required members, the others unset.
-pub fn new_xml_lists_request() -> XmlListsRequest { XmlListsRequest(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_xml_lists_request() -> XmlListsRequest { XmlListsRequest(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_XmlListsRequest() -> XmlListsRequest { XmlListsRequest(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_XmlListsRequest() -> XmlListsRequest { XmlListsRequest(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A XmlListsResponse with its required members, the others unset.
-pub fn new_xml_lists_response() -> XmlListsResponse { XmlListsResponse(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_xml_lists_response() -> XmlListsResponse { XmlListsResponse(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_XmlListsResponse() -> XmlListsResponse { XmlListsResponse(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_XmlListsResponse() -> XmlListsResponse { XmlListsResponse(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A XmlMapWithXmlNamespaceRequest with its required members, the others unset.
-pub fn new_xml_map_with_xml_namespace_request() -> XmlMapWithXmlNamespaceRequest { XmlMapWithXmlNamespaceRequest(Map.deterministic()) }
+pub fn new_xml_map_with_xml_namespace_request() -> XmlMapWithXmlNamespaceRequest { XmlMapWithXmlNamespaceRequest(None) }
 
-fn zero_XmlMapWithXmlNamespaceRequest() -> XmlMapWithXmlNamespaceRequest { XmlMapWithXmlNamespaceRequest(Map.deterministic()) }
+fn zero_XmlMapWithXmlNamespaceRequest() -> XmlMapWithXmlNamespaceRequest { XmlMapWithXmlNamespaceRequest(None) }
 
 /// A XmlMapWithXmlNamespaceResponse with its required members, the others unset.
-pub fn new_xml_map_with_xml_namespace_response() -> XmlMapWithXmlNamespaceResponse { XmlMapWithXmlNamespaceResponse(Map.deterministic()) }
+pub fn new_xml_map_with_xml_namespace_response() -> XmlMapWithXmlNamespaceResponse { XmlMapWithXmlNamespaceResponse(None) }
 
-fn zero_XmlMapWithXmlNamespaceResponse() -> XmlMapWithXmlNamespaceResponse { XmlMapWithXmlNamespaceResponse(Map.deterministic()) }
+fn zero_XmlMapWithXmlNamespaceResponse() -> XmlMapWithXmlNamespaceResponse { XmlMapWithXmlNamespaceResponse(None) }
 
 /// A XmlMapsRequest with its required members, the others unset.
-pub fn new_xml_maps_request() -> XmlMapsRequest { XmlMapsRequest(Map.deterministic()) }
+pub fn new_xml_maps_request() -> XmlMapsRequest { XmlMapsRequest(None) }
 
-fn zero_XmlMapsRequest() -> XmlMapsRequest { XmlMapsRequest(Map.deterministic()) }
+fn zero_XmlMapsRequest() -> XmlMapsRequest { XmlMapsRequest(None) }
 
 /// A XmlMapsResponse with its required members, the others unset.
-pub fn new_xml_maps_response() -> XmlMapsResponse { XmlMapsResponse(Map.deterministic()) }
+pub fn new_xml_maps_response() -> XmlMapsResponse { XmlMapsResponse(None) }
 
-fn zero_XmlMapsResponse() -> XmlMapsResponse { XmlMapsResponse(Map.deterministic()) }
+fn zero_XmlMapsResponse() -> XmlMapsResponse { XmlMapsResponse(None) }
 
 /// A XmlMapsXmlNameRequest with its required members, the others unset.
-pub fn new_xml_maps_xml_name_request() -> XmlMapsXmlNameRequest { XmlMapsXmlNameRequest(Map.deterministic()) }
+pub fn new_xml_maps_xml_name_request() -> XmlMapsXmlNameRequest { XmlMapsXmlNameRequest(None) }
 
-fn zero_XmlMapsXmlNameRequest() -> XmlMapsXmlNameRequest { XmlMapsXmlNameRequest(Map.deterministic()) }
+fn zero_XmlMapsXmlNameRequest() -> XmlMapsXmlNameRequest { XmlMapsXmlNameRequest(None) }
 
 /// A XmlMapsXmlNameResponse with its required members, the others unset.
-pub fn new_xml_maps_xml_name_response() -> XmlMapsXmlNameResponse { XmlMapsXmlNameResponse(Map.deterministic()) }
+pub fn new_xml_maps_xml_name_response() -> XmlMapsXmlNameResponse { XmlMapsXmlNameResponse(None) }
 
-fn zero_XmlMapsXmlNameResponse() -> XmlMapsXmlNameResponse { XmlMapsXmlNameResponse(Map.deterministic()) }
+fn zero_XmlMapsXmlNameResponse() -> XmlMapsXmlNameResponse { XmlMapsXmlNameResponse(None) }
 
 /// A XmlNamespaceNested with its required members, the others unset.
-pub fn new_xml_namespace_nested() -> XmlNamespaceNested { XmlNamespaceNested(None, List.new()) }
+pub fn new_xml_namespace_nested() -> XmlNamespaceNested { XmlNamespaceNested(None, None) }
 
-fn zero_XmlNamespaceNested() -> XmlNamespaceNested { XmlNamespaceNested(None, List.new()) }
+fn zero_XmlNamespaceNested() -> XmlNamespaceNested { XmlNamespaceNested(None, None) }
 
 /// A XmlNamespacesRequest with its required members, the others unset.
 pub fn new_xml_namespaces_request() -> XmlNamespacesRequest { XmlNamespacesRequest(None) }
@@ -953,8 +953,11 @@ fn xs_CFooEnumMap(inout xw: xml.Writer, name: str, v: Map[String, String], flat:
 }
 
 fn xs_FlattenedXmlMapRequest(inout xw: xml.Writer, v: FlattenedXmlMapRequest) {
-    if v.my_map.len() > 0 {
-        xs_CFooEnumMap(inout xw, "myMap", v.my_map, true, "", "")
+    match v.my_map {
+        Some(y) => {
+            xs_CFooEnumMap(inout xw, "myMap", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -973,8 +976,11 @@ fn xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw: xml.Writer, name: str,
 }
 
 fn xs_FlattenedXmlMapWithXmlNameRequest(inout xw: xml.Writer, v: FlattenedXmlMapWithXmlNameRequest) {
-    if v.my_map.len() > 0 {
-        xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw, "KVP", v.my_map, true, "", "")
+    match v.my_map {
+        Some(y) => {
+            xs_CFlattenedXmlMapWithXmlNameInputOutputMap(inout xw, "KVP", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1114,8 +1120,11 @@ fn xs_CNestedXmlMapWithXmlNameMap(inout xw: xml.Writer, name: str, v: Map[String
 }
 
 fn xs_NestedXmlMapWithXmlNameRequest(inout xw: xml.Writer, v: NestedXmlMapWithXmlNameRequest) {
-    if v.nested_xml_map_with_xml_name_map.len() > 0 {
-        xs_CNestedXmlMapWithXmlNameMap(inout xw, "nestedXmlMapWithXmlNameMap", v.nested_xml_map_with_xml_name_map, false, "", "")
+    match v.nested_xml_map_with_xml_name_map {
+        Some(y) => {
+            xs_CNestedXmlMapWithXmlNameMap(inout xw, "nestedXmlMapWithXmlNameMap", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1134,11 +1143,17 @@ fn xs_CNestedMap(inout xw: xml.Writer, name: str, v: Map[String, Map[String, Str
 }
 
 fn xs_NestedXmlMapsRequest(inout xw: xml.Writer, v: NestedXmlMapsRequest) {
-    if v.nested_map.len() > 0 {
-        xs_CNestedMap(inout xw, "nestedMap", v.nested_map, false, "", "")
+    match v.nested_map {
+        Some(y) => {
+            xs_CNestedMap(inout xw, "nestedMap", y, false, "", "")
+        }
+        None => {}
     }
-    if v.flat_nested_map.len() > 0 {
-        xs_CNestedMap(inout xw, "flatNestedMap", v.flat_nested_map, true, "", "")
+    match v.flat_nested_map {
+        Some(y) => {
+            xs_CNestedMap(inout xw, "flatNestedMap", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1449,50 +1464,95 @@ fn xs_CStructureList(inout xw: xml.Writer, name: str, v: List[StructureListMembe
 }
 
 fn xs_XmlEmptyListsRequest(inout xw: xml.Writer, v: XmlEmptyListsRequest) {
-    if v.string_list.len() > 0 {
-        xs_CStringList(inout xw, "stringList", v.string_list, false, "", "")
+    match v.string_list {
+        Some(y) => {
+            xs_CStringList(inout xw, "stringList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.string_set.len() > 0 {
-        xs_CStringSet(inout xw, "stringSet", v.string_set, false, "", "")
+    match v.string_set {
+        Some(y) => {
+            xs_CStringSet(inout xw, "stringSet", y, false, "", "")
+        }
+        None => {}
     }
-    if v.integer_list.len() > 0 {
-        xs_CIntegerList(inout xw, "integerList", v.integer_list, false, "", "")
+    match v.integer_list {
+        Some(y) => {
+            xs_CIntegerList(inout xw, "integerList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.boolean_list.len() > 0 {
-        xs_CBooleanList(inout xw, "booleanList", v.boolean_list, false, "", "")
+    match v.boolean_list {
+        Some(y) => {
+            xs_CBooleanList(inout xw, "booleanList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.timestamp_list.len() > 0 {
-        xs_CTimestampList(inout xw, "timestampList", v.timestamp_list, false, "", "")
+    match v.timestamp_list {
+        Some(y) => {
+            xs_CTimestampList(inout xw, "timestampList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.enum_list.len() > 0 {
-        xs_CFooEnumList(inout xw, "enumList", v.enum_list, false, "", "")
+    match v.enum_list {
+        Some(y) => {
+            xs_CFooEnumList(inout xw, "enumList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.int_enum_list.len() > 0 {
-        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false, "", "")
+    match v.int_enum_list {
+        Some(y) => {
+            xs_CIntegerEnumList(inout xw, "intEnumList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.nested_string_list.len() > 0 {
-        xs_CNestedStringList(inout xw, "nestedStringList", v.nested_string_list, false, "", "")
+    match v.nested_string_list {
+        Some(y) => {
+            xs_CNestedStringList(inout xw, "nestedStringList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.renamed_list_members.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "renamed", v.renamed_list_members, false, "", "")
+    match v.renamed_list_members {
+        Some(y) => {
+            xs_CRenamedListMembers(inout xw, "renamed", y, false, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "flattenedList", v.flattened_list, true, "", "")
+    match v.flattened_list {
+        Some(y) => {
+            xs_CRenamedListMembers(inout xw, "flattenedList", y, true, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list2.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "customName", v.flattened_list2, true, "", "")
+    match v.flattened_list2 {
+        Some(y) => {
+            xs_CRenamedListMembers(inout xw, "customName", y, true, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list_with_member_namespace.len() > 0 {
-        xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", v.flattened_list_with_member_namespace, true, "", "")
+    match v.flattened_list_with_member_namespace {
+        Some(y) => {
+            xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", y, true, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list_with_namespace.len() > 0 {
-        xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", v.flattened_list_with_namespace, true, "", "")
+    match v.flattened_list_with_namespace {
+        Some(y) => {
+            xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", y, true, "", "")
+        }
+        None => {}
     }
-    if v.structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "myStructureList", v.structure_list, false, "", "")
+    match v.structure_list {
+        Some(y) => {
+            xs_CStructureList(inout xw, "myStructureList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.flattened_structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "flattenedStructureList", v.flattened_structure_list, true, "", "")
+    match v.flattened_structure_list {
+        Some(y) => {
+            xs_CStructureList(inout xw, "flattenedStructureList", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1522,8 +1582,11 @@ fn xs_CXmlMapsInputOutputMap(inout xw: xml.Writer, name: str, v: Map[String, Gre
 }
 
 fn xs_XmlEmptyMapsRequest(inout xw: xml.Writer, v: XmlEmptyMapsRequest) {
-    if v.my_map.len() > 0 {
-        xs_CXmlMapsInputOutputMap(inout xw, "myMap", v.my_map, false, "", "")
+    match v.my_map {
+        Some(y) => {
+            xs_CXmlMapsInputOutputMap(inout xw, "myMap", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1570,14 +1633,23 @@ fn xs_XmlEnumsRequest(inout xw: xml.Writer, v: XmlEnumsRequest) {
         }
         None => {}
     }
-    if v.foo_enum_list.len() > 0 {
-        xs_CFooEnumList(inout xw, "fooEnumList", v.foo_enum_list, false, "", "")
+    match v.foo_enum_list {
+        Some(y) => {
+            xs_CFooEnumList(inout xw, "fooEnumList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.foo_enum_set.len() > 0 {
-        xs_CFooEnumSet(inout xw, "fooEnumSet", v.foo_enum_set, false, "", "")
+    match v.foo_enum_set {
+        Some(y) => {
+            xs_CFooEnumSet(inout xw, "fooEnumSet", y, false, "", "")
+        }
+        None => {}
     }
-    if v.foo_enum_map.len() > 0 {
-        xs_CFooEnumMap(inout xw, "fooEnumMap", v.foo_enum_map, false, "", "")
+    match v.foo_enum_map {
+        Some(y) => {
+            xs_CFooEnumMap(inout xw, "fooEnumMap", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1629,62 +1701,116 @@ fn xs_XmlIntEnumsRequest(inout xw: xml.Writer, v: XmlIntEnumsRequest) {
         }
         None => {}
     }
-    if v.int_enum_list.len() > 0 {
-        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false, "", "")
+    match v.int_enum_list {
+        Some(y) => {
+            xs_CIntegerEnumList(inout xw, "intEnumList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.int_enum_set.len() > 0 {
-        xs_CIntegerEnumSet(inout xw, "intEnumSet", v.int_enum_set, false, "", "")
+    match v.int_enum_set {
+        Some(y) => {
+            xs_CIntegerEnumSet(inout xw, "intEnumSet", y, false, "", "")
+        }
+        None => {}
     }
-    if v.int_enum_map.len() > 0 {
-        xs_CIntegerEnumMap(inout xw, "intEnumMap", v.int_enum_map, false, "", "")
+    match v.int_enum_map {
+        Some(y) => {
+            xs_CIntegerEnumMap(inout xw, "intEnumMap", y, false, "", "")
+        }
+        None => {}
     }
 }
 
 fn xs_XmlListsRequest(inout xw: xml.Writer, v: XmlListsRequest) {
-    if v.string_list.len() > 0 {
-        xs_CStringList(inout xw, "stringList", v.string_list, false, "", "")
+    match v.string_list {
+        Some(y) => {
+            xs_CStringList(inout xw, "stringList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.string_set.len() > 0 {
-        xs_CStringSet(inout xw, "stringSet", v.string_set, false, "", "")
+    match v.string_set {
+        Some(y) => {
+            xs_CStringSet(inout xw, "stringSet", y, false, "", "")
+        }
+        None => {}
     }
-    if v.integer_list.len() > 0 {
-        xs_CIntegerList(inout xw, "integerList", v.integer_list, false, "", "")
+    match v.integer_list {
+        Some(y) => {
+            xs_CIntegerList(inout xw, "integerList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.boolean_list.len() > 0 {
-        xs_CBooleanList(inout xw, "booleanList", v.boolean_list, false, "", "")
+    match v.boolean_list {
+        Some(y) => {
+            xs_CBooleanList(inout xw, "booleanList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.timestamp_list.len() > 0 {
-        xs_CTimestampList(inout xw, "timestampList", v.timestamp_list, false, "", "")
+    match v.timestamp_list {
+        Some(y) => {
+            xs_CTimestampList(inout xw, "timestampList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.enum_list.len() > 0 {
-        xs_CFooEnumList(inout xw, "enumList", v.enum_list, false, "", "")
+    match v.enum_list {
+        Some(y) => {
+            xs_CFooEnumList(inout xw, "enumList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.int_enum_list.len() > 0 {
-        xs_CIntegerEnumList(inout xw, "intEnumList", v.int_enum_list, false, "", "")
+    match v.int_enum_list {
+        Some(y) => {
+            xs_CIntegerEnumList(inout xw, "intEnumList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.nested_string_list.len() > 0 {
-        xs_CNestedStringList(inout xw, "nestedStringList", v.nested_string_list, false, "", "")
+    match v.nested_string_list {
+        Some(y) => {
+            xs_CNestedStringList(inout xw, "nestedStringList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.renamed_list_members.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "renamed", v.renamed_list_members, false, "", "")
+    match v.renamed_list_members {
+        Some(y) => {
+            xs_CRenamedListMembers(inout xw, "renamed", y, false, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "flattenedList", v.flattened_list, true, "", "")
+    match v.flattened_list {
+        Some(y) => {
+            xs_CRenamedListMembers(inout xw, "flattenedList", y, true, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list2.len() > 0 {
-        xs_CRenamedListMembers(inout xw, "customName", v.flattened_list2, true, "", "")
+    match v.flattened_list2 {
+        Some(y) => {
+            xs_CRenamedListMembers(inout xw, "customName", y, true, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list_with_member_namespace.len() > 0 {
-        xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", v.flattened_list_with_member_namespace, true, "", "")
+    match v.flattened_list_with_member_namespace {
+        Some(y) => {
+            xs_CListWithMemberNamespace(inout xw, "flattenedListWithMemberNamespace", y, true, "", "")
+        }
+        None => {}
     }
-    if v.flattened_list_with_namespace.len() > 0 {
-        xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", v.flattened_list_with_namespace, true, "", "")
+    match v.flattened_list_with_namespace {
+        Some(y) => {
+            xs_CListWithNamespace(inout xw, "flattenedListWithNamespace", y, true, "", "")
+        }
+        None => {}
     }
-    if v.structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "myStructureList", v.structure_list, false, "", "")
+    match v.structure_list {
+        Some(y) => {
+            xs_CStructureList(inout xw, "myStructureList", y, false, "", "")
+        }
+        None => {}
     }
-    if v.flattened_structure_list.len() > 0 {
-        xs_CStructureList(inout xw, "flattenedStructureList", v.flattened_structure_list, true, "", "")
+    match v.flattened_structure_list {
+        Some(y) => {
+            xs_CStructureList(inout xw, "flattenedStructureList", y, true, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1709,14 +1835,20 @@ fn xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw: xml.Writer, name: str, v: 
 }
 
 fn xs_XmlMapWithXmlNamespaceRequest(inout xw: xml.Writer, v: XmlMapWithXmlNamespaceRequest) {
-    if v.my_map.len() > 0 {
-        xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw, "KVP", v.my_map, false, "xmlns", "https://the-member.example.com")
+    match v.my_map {
+        Some(y) => {
+            xs_CXmlMapWithXmlNamespaceInputOutputMap(inout xw, "KVP", y, false, "xmlns", "https://the-member.example.com")
+        }
+        None => {}
     }
 }
 
 fn xs_XmlMapsRequest(inout xw: xml.Writer, v: XmlMapsRequest) {
-    if v.my_map.len() > 0 {
-        xs_CXmlMapsInputOutputMap(inout xw, "myMap", v.my_map, false, "", "")
+    match v.my_map {
+        Some(y) => {
+            xs_CXmlMapsInputOutputMap(inout xw, "myMap", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1737,8 +1869,11 @@ fn xs_CXmlMapsXmlNameInputOutputMap(inout xw: xml.Writer, name: str, v: Map[Stri
 }
 
 fn xs_XmlMapsXmlNameRequest(inout xw: xml.Writer, v: XmlMapsXmlNameRequest) {
-    if v.my_map.len() > 0 {
-        xs_CXmlMapsXmlNameInputOutputMap(inout xw, "myMap", v.my_map, false, "", "")
+    match v.my_map {
+        Some(y) => {
+            xs_CXmlMapsXmlNameInputOutputMap(inout xw, "myMap", y, false, "", "")
+        }
+        None => {}
     }
 }
 
@@ -1773,8 +1908,11 @@ fn xs_XmlNamespaceNested(inout xw: xml.Writer, v: XmlNamespaceNested) {
         }
         None => {}
     }
-    if v.values.len() > 0 {
-        xs_CXmlNamespacedList(inout xw, "values", v.values, false, "xmlns", "http://qux.com")
+    match v.values {
+        Some(y) => {
+            xs_CXmlNamespacedList(inout xw, "values", y, false, "xmlns", "http://qux.com")
+        }
+        None => {}
     }
 }
 
@@ -2102,7 +2240,7 @@ fn xd_CFooEnumMap(d: xml.Doc, id: u32, name: str, flat: bool) -> Map[String, Str
 
 fn xd_FlattenedXmlMapResponse(d: xml.Doc, id: u32) -> FlattenedXmlMapResponse {
     FlattenedXmlMapResponse(
-        xd_CFooEnumMap(d, id, "myMap", true)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CFooEnumMap(d, id, "myMap", true)) } else { None }
     )
 }
 
@@ -2125,7 +2263,7 @@ fn xd_CFlattenedXmlMapWithXmlNameInputOutputMap(d: xml.Doc, id: u32, name: str, 
 
 fn xd_FlattenedXmlMapWithXmlNameResponse(d: xml.Doc, id: u32) -> FlattenedXmlMapWithXmlNameResponse {
     FlattenedXmlMapWithXmlNameResponse(
-        xd_CFlattenedXmlMapWithXmlNameInputOutputMap(d, id, "KVP", true)
+        if codec.x_child(d, id, "KVP").is_some() { Some(xd_CFlattenedXmlMapWithXmlNameInputOutputMap(d, id, "KVP", true)) } else { None }
     )
 }
 
@@ -2148,7 +2286,7 @@ fn xd_CFlattenedXmlMapWithXmlNamespaceOutputMap(d: xml.Doc, id: u32, name: str, 
 
 fn xd_FlattenedXmlMapWithXmlNamespaceOutput(d: xml.Doc, id: u32) -> FlattenedXmlMapWithXmlNamespaceOutput {
     FlattenedXmlMapWithXmlNamespaceOutput(
-        xd_CFlattenedXmlMapWithXmlNamespaceOutputMap(d, id, "KVP", true)
+        if codec.x_child(d, id, "KVP").is_some() { Some(xd_CFlattenedXmlMapWithXmlNamespaceOutputMap(d, id, "KVP", true)) } else { None }
     )
 }
 
@@ -2166,7 +2304,7 @@ fn xd_GreetingWithErrorsOutput(d: xml.Doc, id: u32) -> GreetingWithErrorsOutput 
 
 fn xd_HttpEmptyPrefixHeadersOutput(d: xml.Doc, id: u32) -> HttpEmptyPrefixHeadersOutput {
     HttpEmptyPrefixHeadersOutput(
-        Map.deterministic(),
+        None,
         None
     )
 }
@@ -2274,7 +2412,7 @@ fn xd_CFooPrefixHeaders(d: xml.Doc, id: u32, name: str, flat: bool) -> Map[Strin
 fn xd_HttpPrefixHeadersInputOutput(d: xml.Doc, id: u32) -> HttpPrefixHeadersInputOutput {
     HttpPrefixHeadersInputOutput(
         None,
-        Map.deterministic()
+        None
     )
 }
 
@@ -2307,13 +2445,13 @@ fn xd_InputAndOutputWithHeadersIO(d: xml.Doc, id: u32) -> InputAndOutputWithHead
         None,
         None,
         None,
-        List.new(),
-        List.new(),
-        List.new(),
-        List.new(),
-        List.new(),
         None,
-        List.new()
+        None,
+        None,
+        None,
+        None,
+        None,
+        None
     )
 }
 
@@ -2353,7 +2491,7 @@ fn xd_CNestedXmlMapWithXmlNameMap(d: xml.Doc, id: u32, name: str, flat: bool) ->
 
 fn xd_NestedXmlMapWithXmlNameResponse(d: xml.Doc, id: u32) -> NestedXmlMapWithXmlNameResponse {
     NestedXmlMapWithXmlNameResponse(
-        xd_CNestedXmlMapWithXmlNameMap(d, id, "nestedXmlMapWithXmlNameMap", false)
+        if codec.x_child(d, id, "nestedXmlMapWithXmlNameMap").is_some() { Some(xd_CNestedXmlMapWithXmlNameMap(d, id, "nestedXmlMapWithXmlNameMap", false)) } else { None }
     )
 }
 
@@ -2376,8 +2514,8 @@ fn xd_CNestedMap(d: xml.Doc, id: u32, name: str, flat: bool) -> Map[String, Map[
 
 fn xd_NestedXmlMapsResponse(d: xml.Doc, id: u32) -> NestedXmlMapsResponse {
     NestedXmlMapsResponse(
-        xd_CNestedMap(d, id, "nestedMap", false),
-        xd_CNestedMap(d, id, "flatNestedMap", true)
+        if codec.x_child(d, id, "nestedMap").is_some() { Some(xd_CNestedMap(d, id, "nestedMap", false)) } else { None },
+        if codec.x_child(d, id, "flatNestedMap").is_some() { Some(xd_CNestedMap(d, id, "flatNestedMap", true)) } else { None }
     )
 }
 
@@ -2391,7 +2529,7 @@ fn xd_NullAndEmptyHeadersIO(d: xml.Doc, id: u32) -> NullAndEmptyHeadersIO {
     NullAndEmptyHeadersIO(
         None,
         None,
-        List.new()
+        None
     )
 }
 
@@ -2567,21 +2705,21 @@ fn xd_CStructureList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Structu
 
 fn xd_XmlEmptyListsResponse(d: xml.Doc, id: u32) -> XmlEmptyListsResponse {
     XmlEmptyListsResponse(
-        xd_CStringList(d, id, "stringList", false),
-        xd_CStringSet(d, id, "stringSet", false),
-        xd_CIntegerList(d, id, "integerList", false),
-        xd_CBooleanList(d, id, "booleanList", false),
-        xd_CTimestampList(d, id, "timestampList", false),
-        xd_CFooEnumList(d, id, "enumList", false),
-        xd_CIntegerEnumList(d, id, "intEnumList", false),
-        xd_CNestedStringList(d, id, "nestedStringList", false),
-        xd_CRenamedListMembers(d, id, "renamed", false),
-        xd_CRenamedListMembers(d, id, "flattenedList", true),
-        xd_CRenamedListMembers(d, id, "customName", true),
-        xd_CListWithMemberNamespace(d, id, "flattenedListWithMemberNamespace", true),
-        xd_CListWithNamespace(d, id, "flattenedListWithNamespace", true),
-        xd_CStructureList(d, id, "myStructureList", false),
-        xd_CStructureList(d, id, "flattenedStructureList", true)
+        if codec.x_child(d, id, "stringList").is_some() { Some(xd_CStringList(d, id, "stringList", false)) } else { None },
+        if codec.x_child(d, id, "stringSet").is_some() { Some(xd_CStringSet(d, id, "stringSet", false)) } else { None },
+        if codec.x_child(d, id, "integerList").is_some() { Some(xd_CIntegerList(d, id, "integerList", false)) } else { None },
+        if codec.x_child(d, id, "booleanList").is_some() { Some(xd_CBooleanList(d, id, "booleanList", false)) } else { None },
+        if codec.x_child(d, id, "timestampList").is_some() { Some(xd_CTimestampList(d, id, "timestampList", false)) } else { None },
+        if codec.x_child(d, id, "enumList").is_some() { Some(xd_CFooEnumList(d, id, "enumList", false)) } else { None },
+        if codec.x_child(d, id, "intEnumList").is_some() { Some(xd_CIntegerEnumList(d, id, "intEnumList", false)) } else { None },
+        if codec.x_child(d, id, "nestedStringList").is_some() { Some(xd_CNestedStringList(d, id, "nestedStringList", false)) } else { None },
+        if codec.x_child(d, id, "renamed").is_some() { Some(xd_CRenamedListMembers(d, id, "renamed", false)) } else { None },
+        if codec.x_child(d, id, "flattenedList").is_some() { Some(xd_CRenamedListMembers(d, id, "flattenedList", true)) } else { None },
+        if codec.x_child(d, id, "customName").is_some() { Some(xd_CRenamedListMembers(d, id, "customName", true)) } else { None },
+        if codec.x_child(d, id, "flattenedListWithMemberNamespace").is_some() { Some(xd_CListWithMemberNamespace(d, id, "flattenedListWithMemberNamespace", true)) } else { None },
+        if codec.x_child(d, id, "flattenedListWithNamespace").is_some() { Some(xd_CListWithNamespace(d, id, "flattenedListWithNamespace", true)) } else { None },
+        if codec.x_child(d, id, "myStructureList").is_some() { Some(xd_CStructureList(d, id, "myStructureList", false)) } else { None },
+        if codec.x_child(d, id, "flattenedStructureList").is_some() { Some(xd_CStructureList(d, id, "flattenedStructureList", true)) } else { None }
     )
 }
 
@@ -2610,7 +2748,7 @@ fn xd_CXmlMapsInputOutputMap(d: xml.Doc, id: u32, name: str, flat: bool) -> Map[
 
 fn xd_XmlEmptyMapsResponse(d: xml.Doc, id: u32) -> XmlEmptyMapsResponse {
     XmlEmptyMapsResponse(
-        xd_CXmlMapsInputOutputMap(d, id, "myMap", false)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CXmlMapsInputOutputMap(d, id, "myMap", false)) } else { None }
     )
 }
 
@@ -2639,9 +2777,9 @@ fn xd_XmlEnumsResponse(d: xml.Doc, id: u32) -> XmlEnumsResponse {
         match codec.x_child(d, id, "fooEnum1") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "fooEnum2") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "fooEnum3") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CFooEnumList(d, id, "fooEnumList", false),
-        xd_CFooEnumSet(d, id, "fooEnumSet", false),
-        xd_CFooEnumMap(d, id, "fooEnumMap", false)
+        if codec.x_child(d, id, "fooEnumList").is_some() { Some(xd_CFooEnumList(d, id, "fooEnumList", false)) } else { None },
+        if codec.x_child(d, id, "fooEnumSet").is_some() { Some(xd_CFooEnumSet(d, id, "fooEnumSet", false)) } else { None },
+        if codec.x_child(d, id, "fooEnumMap").is_some() { Some(xd_CFooEnumMap(d, id, "fooEnumMap", false)) } else { None }
     )
 }
 
@@ -2681,29 +2819,29 @@ fn xd_XmlIntEnumsResponse(d: xml.Doc, id: u32) -> XmlIntEnumsResponse {
         match codec.x_child(d, id, "intEnum1") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "intEnum2") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "intEnum3") { Some(n) => Some(codec.x_i32(d, n)), None => None },
-        xd_CIntegerEnumList(d, id, "intEnumList", false),
-        xd_CIntegerEnumSet(d, id, "intEnumSet", false),
-        xd_CIntegerEnumMap(d, id, "intEnumMap", false)
+        if codec.x_child(d, id, "intEnumList").is_some() { Some(xd_CIntegerEnumList(d, id, "intEnumList", false)) } else { None },
+        if codec.x_child(d, id, "intEnumSet").is_some() { Some(xd_CIntegerEnumSet(d, id, "intEnumSet", false)) } else { None },
+        if codec.x_child(d, id, "intEnumMap").is_some() { Some(xd_CIntegerEnumMap(d, id, "intEnumMap", false)) } else { None }
     )
 }
 
 fn xd_XmlListsResponse(d: xml.Doc, id: u32) -> XmlListsResponse {
     XmlListsResponse(
-        xd_CStringList(d, id, "stringList", false),
-        xd_CStringSet(d, id, "stringSet", false),
-        xd_CIntegerList(d, id, "integerList", false),
-        xd_CBooleanList(d, id, "booleanList", false),
-        xd_CTimestampList(d, id, "timestampList", false),
-        xd_CFooEnumList(d, id, "enumList", false),
-        xd_CIntegerEnumList(d, id, "intEnumList", false),
-        xd_CNestedStringList(d, id, "nestedStringList", false),
-        xd_CRenamedListMembers(d, id, "renamed", false),
-        xd_CRenamedListMembers(d, id, "flattenedList", true),
-        xd_CRenamedListMembers(d, id, "customName", true),
-        xd_CListWithMemberNamespace(d, id, "flattenedListWithMemberNamespace", true),
-        xd_CListWithNamespace(d, id, "flattenedListWithNamespace", true),
-        xd_CStructureList(d, id, "myStructureList", false),
-        xd_CStructureList(d, id, "flattenedStructureList", true)
+        if codec.x_child(d, id, "stringList").is_some() { Some(xd_CStringList(d, id, "stringList", false)) } else { None },
+        if codec.x_child(d, id, "stringSet").is_some() { Some(xd_CStringSet(d, id, "stringSet", false)) } else { None },
+        if codec.x_child(d, id, "integerList").is_some() { Some(xd_CIntegerList(d, id, "integerList", false)) } else { None },
+        if codec.x_child(d, id, "booleanList").is_some() { Some(xd_CBooleanList(d, id, "booleanList", false)) } else { None },
+        if codec.x_child(d, id, "timestampList").is_some() { Some(xd_CTimestampList(d, id, "timestampList", false)) } else { None },
+        if codec.x_child(d, id, "enumList").is_some() { Some(xd_CFooEnumList(d, id, "enumList", false)) } else { None },
+        if codec.x_child(d, id, "intEnumList").is_some() { Some(xd_CIntegerEnumList(d, id, "intEnumList", false)) } else { None },
+        if codec.x_child(d, id, "nestedStringList").is_some() { Some(xd_CNestedStringList(d, id, "nestedStringList", false)) } else { None },
+        if codec.x_child(d, id, "renamed").is_some() { Some(xd_CRenamedListMembers(d, id, "renamed", false)) } else { None },
+        if codec.x_child(d, id, "flattenedList").is_some() { Some(xd_CRenamedListMembers(d, id, "flattenedList", true)) } else { None },
+        if codec.x_child(d, id, "customName").is_some() { Some(xd_CRenamedListMembers(d, id, "customName", true)) } else { None },
+        if codec.x_child(d, id, "flattenedListWithMemberNamespace").is_some() { Some(xd_CListWithMemberNamespace(d, id, "flattenedListWithMemberNamespace", true)) } else { None },
+        if codec.x_child(d, id, "flattenedListWithNamespace").is_some() { Some(xd_CListWithNamespace(d, id, "flattenedListWithNamespace", true)) } else { None },
+        if codec.x_child(d, id, "myStructureList").is_some() { Some(xd_CStructureList(d, id, "myStructureList", false)) } else { None },
+        if codec.x_child(d, id, "flattenedStructureList").is_some() { Some(xd_CStructureList(d, id, "flattenedStructureList", true)) } else { None }
     )
 }
 
@@ -2726,13 +2864,13 @@ fn xd_CXmlMapWithXmlNamespaceInputOutputMap(d: xml.Doc, id: u32, name: str, flat
 
 fn xd_XmlMapWithXmlNamespaceResponse(d: xml.Doc, id: u32) -> XmlMapWithXmlNamespaceResponse {
     XmlMapWithXmlNamespaceResponse(
-        xd_CXmlMapWithXmlNamespaceInputOutputMap(d, id, "KVP", false)
+        if codec.x_child(d, id, "KVP").is_some() { Some(xd_CXmlMapWithXmlNamespaceInputOutputMap(d, id, "KVP", false)) } else { None }
     )
 }
 
 fn xd_XmlMapsResponse(d: xml.Doc, id: u32) -> XmlMapsResponse {
     XmlMapsResponse(
-        xd_CXmlMapsInputOutputMap(d, id, "myMap", false)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CXmlMapsInputOutputMap(d, id, "myMap", false)) } else { None }
     )
 }
 
@@ -2755,7 +2893,7 @@ fn xd_CXmlMapsXmlNameInputOutputMap(d: xml.Doc, id: u32, name: str, flat: bool) 
 
 fn xd_XmlMapsXmlNameResponse(d: xml.Doc, id: u32) -> XmlMapsXmlNameResponse {
     XmlMapsXmlNameResponse(
-        xd_CXmlMapsXmlNameInputOutputMap(d, id, "myMap", false)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CXmlMapsXmlNameInputOutputMap(d, id, "myMap", false)) } else { None }
     )
 }
 
@@ -2776,7 +2914,7 @@ fn xd_CXmlNamespacedList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Str
 fn xd_XmlNamespaceNested(d: xml.Doc, id: u32) -> XmlNamespaceNested {
     XmlNamespaceNested(
         match codec.x_child(d, id, "foo") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CXmlNamespacedList(d, id, "values", false)
+        if codec.x_child(d, id, "values").is_some() { Some(xd_CXmlNamespacedList(d, id, "values", false)) } else { None }
     )
 }
 
@@ -2872,11 +3010,21 @@ pub fn all_query_string_types(c: Client, input: AllQueryStringTypesInput) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("String"), x.copy()))
         None => {}
     }
-    for x in input.query_string_list {
+    match input.query_string_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("StringList"), x.copy()))
     }
-    for x in input.query_string_set {
+        }
+        None => {}
+    }
+    match input.query_string_set {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("StringSet"), x.copy()))
+    }
+        }
+        None => {}
     }
     match input.query_byte {
         Some(x) => req.query.push(codec.query_pair(String.from("Byte"), codec.int_text(x as i64)))
@@ -2890,11 +3038,21 @@ pub fn all_query_string_types(c: Client, input: AllQueryStringTypesInput) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("Integer"), codec.int_text(x as i64)))
         None => {}
     }
-    for x in input.query_integer_list {
+    match input.query_integer_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerList"), codec.int_text(x as i64)))
     }
-    for x in input.query_integer_set {
+        }
+        None => {}
+    }
+    match input.query_integer_set {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerSet"), codec.int_text(x as i64)))
+    }
+        }
+        None => {}
     }
     match input.query_long {
         Some(x) => req.query.push(codec.query_pair(String.from("Long"), codec.int_text(x)))
@@ -2908,40 +3066,70 @@ pub fn all_query_string_types(c: Client, input: AllQueryStringTypesInput) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("Double"), codec.f64_text(x)))
         None => {}
     }
-    for x in input.query_double_list {
+    match input.query_double_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("DoubleList"), codec.f64_text(x)))
+    }
+        }
+        None => {}
     }
     match input.query_boolean {
         Some(x) => req.query.push(codec.query_pair(String.from("Boolean"), codec.bool_text(x)))
         None => {}
     }
-    for x in input.query_boolean_list {
+    match input.query_boolean_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("BooleanList"), codec.bool_text(x)))
+    }
+        }
+        None => {}
     }
     match input.query_timestamp {
         Some(x) => req.query.push(codec.query_pair(String.from("Timestamp"), codec.ts_text(x, codec.DATE_TIME)))
         None => {}
     }
-    for x in input.query_timestamp_list {
+    match input.query_timestamp_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("TimestampList"), codec.ts_text(x, codec.DATE_TIME)))
+    }
+        }
+        None => {}
     }
     match input.query_enum {
         Some(x) => req.query.push(codec.query_pair(String.from("Enum"), x.copy()))
         None => {}
     }
-    for x in input.query_enum_list {
+    match input.query_enum_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("EnumList"), x.copy()))
+    }
+        }
+        None => {}
     }
     match input.query_integer_enum {
         Some(x) => req.query.push(codec.query_pair(String.from("IntegerEnum"), codec.int_text(x as i64)))
         None => {}
     }
-    for x in input.query_integer_enum_list {
+    match input.query_integer_enum_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerEnumList"), codec.int_text(x as i64)))
     }
-    for (k, x) in input.query_params_map_of_strings.entries() {
+        }
+        None => {}
+    }
+    match input.query_params_map_of_strings {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if k == String.from("String") || k == String.from("StringList") || k == String.from("StringSet") || k == String.from("Byte") || k == String.from("Short") || k == String.from("Integer") || k == String.from("IntegerList") || k == String.from("IntegerSet") || k == String.from("Long") || k == String.from("Float") || k == String.from("Double") || k == String.from("DoubleList") || k == String.from("Boolean") || k == String.from("BooleanList") || k == String.from("Timestamp") || k == String.from("TimestampList") || k == String.from("Enum") || k == String.from("EnumList") || k == String.from("IntegerEnum") || k == String.from("IntegerEnumList") { continue }
         req.query.push(codec.query_pair(k.copy(), x.copy()))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -3201,11 +3389,16 @@ pub fn http_empty_prefix_headers(c: Client, input: HttpEmptyPrefixHeadersInput) 
     let mut path = String.from("")
     path.push_str("/HttpEmptyPrefixHeaders")
     req.path = path
-    for (k, x) in input.prefix_headers.entries() {
+    match input.prefix_headers {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if http.eq_ci_s(k.bytes(), "hello") { continue }
         let mut hn = sys.lit("")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     match input.specific_header {
         Some(x) => req.header("hello", x.copy().bytes())
@@ -3213,12 +3406,14 @@ pub fn http_empty_prefix_headers(c: Client, input: HttpEmptyPrefixHeadersInput) 
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HttpEmptyPrefixHeadersOutput()
+    let mut prefixed_prefix_headers: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("")) {
-            out.prefix_headers.insert(String.from_bytes(bytes.slice(ln, 0, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_prefix_headers.insert(String.from_bytes(bytes.slice(ln, 0, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.prefix_headers = Some(prefixed_prefix_headers)
     match client.header_of(resp, "hello") {
         Some(h) => { out.specific_header = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -3482,10 +3677,15 @@ pub fn http_prefix_headers(c: Client, input: HttpPrefixHeadersInputOutput) -> Re
         Some(x) => req.header("x-foo", x.copy().bytes())
         None => {}
     }
-    for (k, x) in input.foo_map.entries() {
+    match input.foo_map {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         let mut hn = sys.lit("x-foo-")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HttpPrefixHeadersInputOutput()
@@ -3493,12 +3693,14 @@ pub fn http_prefix_headers(c: Client, input: HttpPrefixHeadersInputOutput) -> Re
         Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
     }
+    let mut prefixed_foo_map: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("x-foo-")) {
-            out.foo_map.insert(String.from_bytes(bytes.slice(ln, 6, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_foo_map.insert(String.from_bytes(bytes.slice(ln, 6, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.foo_map = Some(prefixed_foo_map)
     Ok(out)
 }
 
@@ -3672,39 +3874,69 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         Some(x) => req.header("X-Boolean2", codec.bool_text(x).bytes())
         None => {}
     }
-    if input.header_string_list.len() > 0 {
+    match input.header_string_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_string_list { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-StringList", codec.header_list(items))
     }
-    if input.header_string_set.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_string_set {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_string_set { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-StringSet", codec.header_list(items))
     }
-    if input.header_integer_list.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_integer_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_integer_list { items.push(codec.int_text(x as i64)) }
+        for x in cv { items.push(codec.int_text(x as i64)) }
         req.header("X-IntegerList", codec.header_list(items))
     }
-    if input.header_boolean_list.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_boolean_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_boolean_list { items.push(codec.bool_text(x)) }
+        for x in cv { items.push(codec.bool_text(x)) }
         req.header("X-BooleanList", codec.header_list(items))
     }
-    if input.header_timestamp_list.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_timestamp_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_timestamp_list { items.push(codec.ts_text(x, codec.HTTP_DATE)) }
+        for x in cv { items.push(codec.ts_text(x, codec.HTTP_DATE)) }
         req.header("X-TimestampList", codec.header_list_plain(items))
+    }
+        }
+        None => {}
     }
     match input.header_enum {
         Some(x) => req.header("X-Enum", x.copy().bytes())
         None => {}
     }
-    if input.header_enum_list.len() > 0 {
+    match input.header_enum_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_enum_list { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-EnumList", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InputAndOutputWithHeadersIO()
@@ -3745,23 +3977,23 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-StringList") {
-        Some(h) => { out.header_string_list = codec.split_header(h) }
+        Some(h) => { out.header_string_list = Some(codec.split_header(h)) }
         None => {}
     }
     match client.header_of(resp, "X-StringSet") {
-        Some(h) => { out.header_string_set = codec.split_header(h) }
+        Some(h) => { out.header_string_set = Some(codec.split_header(h)) }
         None => {}
     }
     match client.header_of(resp, "X-IntegerList") {
-        Some(h) => { out.header_integer_list = hl_CIntegerList(h) }
+        Some(h) => { out.header_integer_list = Some(hl_CIntegerList(h)) }
         None => {}
     }
     match client.header_of(resp, "X-BooleanList") {
-        Some(h) => { out.header_boolean_list = hl_CBooleanList(h) }
+        Some(h) => { out.header_boolean_list = Some(hl_CBooleanList(h)) }
         None => {}
     }
     match client.header_of(resp, "X-TimestampList") {
-        Some(h) => { out.header_timestamp_list = hl_CTimestampList(h) }
+        Some(h) => { out.header_timestamp_list = Some(hl_CTimestampList(h)) }
         None => {}
     }
     match client.header_of(resp, "X-Enum") {
@@ -3769,7 +4001,7 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-EnumList") {
-        Some(h) => { out.header_enum_list = codec.split_header(h) }
+        Some(h) => { out.header_enum_list = Some(codec.split_header(h)) }
         None => {}
     }
     Ok(out)
@@ -3857,10 +4089,15 @@ pub fn null_and_empty_headers_client(c: Client, input: NullAndEmptyHeadersIO) ->
         Some(x) => req.header("X-B", x.copy().bytes())
         None => {}
     }
-    if input.c.len() > 0 {
+    match input.c {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.c { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-C", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_NullAndEmptyHeadersIO()
@@ -3873,7 +4110,7 @@ pub fn null_and_empty_headers_client(c: Client, input: NullAndEmptyHeadersIO) ->
         None => {}
     }
     match client.header_of(resp, "X-C") {
-        Some(h) => { out.c = codec.split_header(h) }
+        Some(h) => { out.c = Some(codec.split_header(h)) }
         None => {}
     }
     Ok(out)
@@ -3894,10 +4131,15 @@ pub fn null_and_empty_headers_server(c: Client, input: NullAndEmptyHeadersIO) ->
         Some(x) => req.header("X-B", x.copy().bytes())
         None => {}
     }
-    if input.c.len() > 0 {
+    match input.c {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.c { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-C", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_NullAndEmptyHeadersIO()
@@ -3910,7 +4152,7 @@ pub fn null_and_empty_headers_server(c: Client, input: NullAndEmptyHeadersIO) ->
         None => {}
     }
     match client.header_of(resp, "X-C") {
-        Some(h) => { out.c = codec.split_header(h) }
+        Some(h) => { out.c = Some(codec.split_header(h)) }
         None => {}
     }
     Ok(out)
@@ -3986,9 +4228,14 @@ pub fn query_params_as_string_list_map(c: Client, input: QueryParamsAsStringList
         Some(x) => req.query.push(codec.query_pair(String.from("corge"), x.copy()))
         None => {}
     }
-    for (k, x) in input.foo.entries() {
+    match input.foo {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if k == String.from("corge") { continue }
         for y in x { req.query.push(codec.query_pair(k.copy(), y.copy())) }
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -4005,9 +4252,14 @@ pub fn query_precedence(c: Client, input: QueryPrecedenceInput) -> Result[(), cl
         Some(x) => req.query.push(codec.query_pair(String.from("bar"), x.copy()))
         None => {}
     }
-    for (k, x) in input.baz.entries() {
+    match input.baz {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if k == String.from("bar") { continue }
         req.query.push(codec.query_pair(k.copy(), x.copy()))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status

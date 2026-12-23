@@ -222,7 +222,7 @@ fn send_12(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_12() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_12)).unwrap()
-    check.report("AwsJson11Enums", svc.json_enums(c, svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), List[String.from("Foo"), String.from("0")], List[String.from("Foo"), String.from("0")], map_1())))
+    check.report("AwsJson11Enums", svc.json_enums(c, svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), Some(List[String.from("Foo"), String.from("0")]), Some(List[String.from("Foo"), String.from("0")]), Some(map_1()))))
 }
 
 fn map_2() -> Map[String, String] {
@@ -238,8 +238,8 @@ fn respond_13(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_13() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_13)).unwrap()
-    match svc.json_enums(c, svc.JsonEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), List[String.from("Foo"), String.from("0")], List[String.from("Foo"), String.from("0")], map_2())
+    match svc.json_enums(c, svc.JsonEnumsInputOutput(None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), Some(List[String.from("Foo"), String.from("0")]), Some(List[String.from("Foo"), String.from("0")]), Some(map_2()))
             if v == w { print("ok   AwsJson11Enums") } else {
                 let mut d = String.from("FAIL AwsJson11Enums: the output differs in")
                 if v.foo_enum1 != w.foo_enum1 { d.push_str(" fooEnum1") }
@@ -276,7 +276,7 @@ fn send_14(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_14() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_14)).unwrap()
-    check.report("AwsJson11IntEnums", svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), List[1, 2], List[1, 2], map_3())))
+    check.report("AwsJson11IntEnums", svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), Some(List[1, 2]), Some(List[1, 2]), Some(map_3()))))
 }
 
 fn map_4() -> Map[String, i32] {
@@ -292,8 +292,8 @@ fn respond_15(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_15() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_15)).unwrap()
-    match svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), List[1, 2], List[1, 2], map_4())
+    match svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), Some(List[1, 2]), Some(List[1, 2]), Some(map_4()))
             if v == w { print("ok   AwsJson11IntEnums") } else {
                 let mut d = String.from("FAIL AwsJson11IntEnums: the output differs in")
                 if v.int_enum1 != w.int_enum1 { d.push_str(" intEnum1") }
@@ -673,7 +673,7 @@ fn send_35(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_35() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_35)).unwrap()
-    check.report("serializes_string_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, Some(String.from("abc xyz")), None, None, None)))
+    check.report("serializes_string_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, Some(String.from("abc xyz")), None, None, None)))
 }
 
 fn send_36(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -689,7 +689,7 @@ fn send_36(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_36() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_36)).unwrap()
-    check.report("serializes_string_shapes_with_jsonvalue_trait", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, Some(String.from("{{\"string\":\"value\",\"number\":1234.5,\"boolTrue\":true,\"boolFalse\":false,\"array\":[1,2,3,4],\"object\":{{\"key\":\"value\"}},\"null\":null}}")), List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_string_shapes_with_jsonvalue_trait", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, Some(String.from("{{\"string\":\"value\",\"number\":1234.5,\"boolTrue\":true,\"boolFalse\":false,\"array\":[1,2,3,4],\"object\":{{\"key\":\"value\"}},\"null\":null}}")), None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_37(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -705,7 +705,7 @@ fn send_37(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_37() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_37)).unwrap()
-    check.report("serializes_integer_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, Some(1234), None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_integer_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, Some(1234), None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_38(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -721,7 +721,7 @@ fn send_38(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_38() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_38)).unwrap()
-    check.report("serializes_long_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), Some(999999999999), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_long_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, Some(999999999999), None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_39(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -737,7 +737,7 @@ fn send_39(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_39() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_39)).unwrap()
-    check.report("serializes_float_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, Some(1234.5), None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_float_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, Some(1234.5), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_40(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -753,7 +753,7 @@ fn send_40(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_40() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_40)).unwrap()
-    check.report("serializes_double_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, Some(1234.5), None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_double_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, Some(1234.5), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_41(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -769,7 +769,7 @@ fn send_41(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_41() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_41)).unwrap()
-    check.report("serializes_blob_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(Some(sys.lit("binary-value")), None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_blob_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(Some(sys.lit("binary-value")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_42(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -785,7 +785,7 @@ fn send_42(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_42() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_42)).unwrap()
-    check.report("serializes_boolean_shapes_true", svc.kitchen_sink_operation(c, svc.KitchenSink(None, Some(true), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_boolean_shapes_true", svc.kitchen_sink_operation(c, svc.KitchenSink(None, Some(true), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_43(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -801,7 +801,7 @@ fn send_43(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_43() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_43)).unwrap()
-    check.report("serializes_boolean_shapes_false", svc.kitchen_sink_operation(c, svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_boolean_shapes_false", svc.kitchen_sink_operation(c, svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_44(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -817,7 +817,7 @@ fn send_44(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_44() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_44)).unwrap()
-    check.report("serializes_timestamp_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, Some(time.timestamp(946845296, 0)), None)))
+    check.report("serializes_timestamp_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, Some(time.timestamp(946845296, 0)), None)))
 }
 
 fn send_45(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -833,7 +833,7 @@ fn send_45(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_45() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_45)).unwrap()
-    check.report("serializes_timestamp_shapes_with_iso8601_timestampformat", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_timestamp_shapes_with_iso8601_timestampformat", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_46(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -849,7 +849,7 @@ fn send_46(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_46() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_46)).unwrap()
-    check.report("serializes_timestamp_shapes_with_httpdate_timestampformat", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_timestamp_shapes_with_httpdate_timestampformat", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_47(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -865,7 +865,7 @@ fn send_47(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_47() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_47)).unwrap()
-    check.report("serializes_timestamp_shapes_with_unixtimestamp_timestampformat", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, Some(time.timestamp(946845296, 0)))))
+    check.report("serializes_timestamp_shapes_with_unixtimestamp_timestampformat", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, Some(time.timestamp(946845296, 0)))))
 }
 
 fn send_48(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -881,7 +881,23 @@ fn send_48(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_48() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_48)).unwrap()
-    check.report("serializes_list_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List[String.from("abc"), String.from("mno"), String.from("xyz")], List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_list_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, Some(List[String.from("abc"), String.from("mno"), String.from("xyz")]), None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
+}
+
+fn send_49(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.1")
+    check.header(inout f, o, "X-Amz-Target", "JsonProtocol.KitchenSinkOperation")
+    check.header_present(inout f, o, "Content-Length")
+    check.body_json(inout f, o, sys.lit("{{\"ListOfStrings\":[]}}"))
+    check.done(f)
+}
+
+fn request_49() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_49)).unwrap()
+    check.report("serializes_empty_list_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, Some(List.new()), None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn map_7() -> Map[String, String] {
@@ -915,7 +931,7 @@ fn send_50(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_50() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_50)).unwrap()
-    check.report("serializes_list_of_map_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List[map_7(), map_8(), map_9()], List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_list_of_map_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, Some(List[map_7(), map_8(), map_9()]), None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_51(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -931,7 +947,7 @@ fn send_51(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_51() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_51)).unwrap()
-    check.report("serializes_list_of_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List[svc.SimpleStruct(Some(String.from("abc"))), svc.SimpleStruct(Some(String.from("mno"))), svc.SimpleStruct(Some(String.from("xyz")))], None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_list_of_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.SimpleStruct(Some(String.from("abc"))), svc.SimpleStruct(Some(String.from("mno"))), svc.SimpleStruct(Some(String.from("xyz")))]), None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn send_52(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -947,7 +963,7 @@ fn send_52(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_52() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_52)).unwrap()
-    check.report("serializes_list_of_recursive_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, Some(123), None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)], Map.deterministic(), List.new(), None, None, None, None, None)], Map.deterministic(), List.new(), None, None, None, None, None)], Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_list_of_recursive_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, Some(123), None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)]), None, List.new(), None, None, None, None, None)]), None, List.new(), None, None, None, None, None)]), None, List.new(), None, None, None, None, None)))
 }
 
 fn map_10() -> Map[String, String] {
@@ -970,7 +986,23 @@ fn send_53(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_53() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_53)).unwrap()
-    check.report("serializes_map_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), map_10(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_map_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_10()), None, None, None, List.new(), None, None, None, None, None)))
+}
+
+fn send_54(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.1")
+    check.header(inout f, o, "X-Amz-Target", "JsonProtocol.KitchenSinkOperation")
+    check.header_present(inout f, o, "Content-Length")
+    check.body_json(inout f, o, sys.lit("{{\"MapOfStrings\":{{}}}}"))
+    check.done(f)
+}
+
+fn request_54() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_54)).unwrap()
+    check.report("serializes_empty_map_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(Map.deterministic()), None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn map_11() -> Map[String, List[String]] {
@@ -993,7 +1025,7 @@ fn send_55(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_55() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_55)).unwrap()
-    check.report("serializes_map_of_list_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, map_11(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_map_of_list_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_11()), None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn map_12() -> Map[String, svc.SimpleStruct] {
@@ -1016,24 +1048,24 @@ fn send_56(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_56() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_56)).unwrap()
-    check.report("serializes_map_of_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), map_12(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_map_of_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_12()), None, None, List.new(), None, None, None, None, None)))
 }
 
 fn map_15() -> Map[String, svc.KitchenSink] {
     let mut m: Map[String, svc.KitchenSink] = Map.deterministic()
-    m.insert(String.from("key3"), svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None))
+    m.insert(String.from("key3"), svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None))
     m
 }
 
 fn map_14() -> Map[String, svc.KitchenSink] {
     let mut m: Map[String, svc.KitchenSink] = Map.deterministic()
-    m.insert(String.from("key2"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), map_15(), List.new(), None, None, None, None, None))
+    m.insert(String.from("key2"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_15()), List.new(), None, None, None, None, None))
     m
 }
 
 fn map_13() -> Map[String, svc.KitchenSink] {
     let mut m: Map[String, svc.KitchenSink] = Map.deterministic()
-    m.insert(String.from("key1"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), map_14(), List.new(), None, None, None, None, None))
+    m.insert(String.from("key1"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_14()), List.new(), None, None, None, None, None))
     m
 }
 
@@ -1050,7 +1082,7 @@ fn send_57(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_57() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_57)).unwrap()
-    check.report("serializes_map_of_recursive_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), map_13(), List.new(), None, None, None, None, None)))
+    check.report("serializes_map_of_recursive_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_13()), List.new(), None, None, None, None, None)))
 }
 
 fn send_58(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1066,7 +1098,7 @@ fn send_58(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_58() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_58)).unwrap()
-    check.report("serializes_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), Some(svc.SimpleStruct(Some(String.from("abc")))), None, None, None, None)))
+    check.report("serializes_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), Some(svc.SimpleStruct(Some(String.from("abc")))), None, None, None, None)))
 }
 
 fn send_59(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1082,7 +1114,7 @@ fn send_59(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_59() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_59)).unwrap()
-    check.report("serializes_structure_members_with_locationname_traits", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, Some(svc.StructWithJsonName(Some(String.from("some-value")))), None, None)))
+    check.report("serializes_structure_members_with_locationname_traits", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, Some(svc.StructWithJsonName(Some(String.from("some-value")))), None, None)))
 }
 
 fn send_60(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1098,7 +1130,7 @@ fn send_60(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_60() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_60)).unwrap()
-    check.report("serializes_empty_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), Some(svc.SimpleStruct(None)), None, None, None, None)))
+    check.report("serializes_empty_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), Some(svc.SimpleStruct(None)), None, None, None, None)))
 }
 
 fn send_61(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1114,7 +1146,7 @@ fn send_61(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_61() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_61)).unwrap()
-    check.report("serializes_structure_which_have_no_members", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, Some(svc.EmptyStruct(false)), None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)))
+    check.report("serializes_structure_which_have_no_members", svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, Some(svc.EmptyStruct(false)), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)))
 }
 
 fn map_16() -> Map[String, String] {
@@ -1137,7 +1169,7 @@ fn send_62(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_62() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_62)).unwrap()
-    check.report("serializes_recursive_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List[svc.KitchenSink(None, Some(true), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, Some(String.from("string-only")), None, None, None), svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), map_16(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)], None, None, None, None, None)], Map.deterministic(), List.new(), None, Some(String.from("nested-value")), None, None, None)], None, Some(String.from("top-value")), None, None, None)))
+    check.report("serializes_recursive_structure_shapes", svc.kitchen_sink_operation(c, svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List[svc.KitchenSink(None, Some(true), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, Some(String.from("string-only")), None, None, None), svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_16()), None, None, None, List.new(), None, None, None, None, None)], None, None, None, None, None)]), None, List.new(), None, Some(String.from("nested-value")), None, None, None)], None, Some(String.from("top-value")), None, None, None)))
 }
 
 fn respond_63(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1146,8 +1178,8 @@ fn respond_63(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_63() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_63)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_operations_with_empty_json_bodies") } else {
                 let mut d = String.from("FAIL parses_operations_with_empty_json_bodies: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1191,8 +1223,8 @@ fn respond_64(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_64() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_64)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, Some(String.from("string-value")), None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, Some(String.from("string-value")), None, None, None)
             if v == w { print("ok   parses_string_shapes") } else {
                 let mut d = String.from("FAIL parses_string_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1236,8 +1268,8 @@ fn respond_65(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_65() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_65)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, Some(1234), None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, Some(1234), None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_integer_shapes") } else {
                 let mut d = String.from("FAIL parses_integer_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1281,8 +1313,8 @@ fn respond_66(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_66() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_66)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), Some(1234567890123456789), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, Some(1234567890123456789), None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_long_shapes") } else {
                 let mut d = String.from("FAIL parses_long_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1326,8 +1358,8 @@ fn respond_67(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_67() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_67)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, Some(1234.5), None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, Some(1234.5), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_float_shapes") } else {
                 let mut d = String.from("FAIL parses_float_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1371,8 +1403,8 @@ fn respond_68(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_68() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_68)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, Some(123456789.12345679), None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, Some(123456789.12345679), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_double_shapes") } else {
                 let mut d = String.from("FAIL parses_double_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1416,8 +1448,8 @@ fn respond_69(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_69() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_69)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, Some(true), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, Some(true), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_boolean_shapes_true") } else {
                 let mut d = String.from("FAIL parses_boolean_shapes_true: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1461,8 +1493,8 @@ fn respond_70(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_70() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_70)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, Some(false), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_boolean_false") } else {
                 let mut d = String.from("FAIL parses_boolean_false: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1506,8 +1538,8 @@ fn respond_71(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_71() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_71)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(Some(sys.lit("binary-value")), None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(Some(sys.lit("binary-value")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_blob_shapes") } else {
                 let mut d = String.from("FAIL parses_blob_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1551,8 +1583,8 @@ fn respond_72(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_72() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_72)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, Some(time.timestamp(946845296, 0)), None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, Some(time.timestamp(946845296, 0)), None)
             if v == w { print("ok   parses_timestamp_shapes") } else {
                 let mut d = String.from("FAIL parses_timestamp_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1596,8 +1628,8 @@ fn respond_73(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_73() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_73)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_iso8601_timestamps") } else {
                 let mut d = String.from("FAIL parses_iso8601_timestamps: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1641,8 +1673,8 @@ fn respond_74(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_74() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_74)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, Some(time.timestamp(946845296, 0)), None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_httpdate_timestamps") } else {
                 let mut d = String.from("FAIL parses_httpdate_timestamps: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1686,8 +1718,8 @@ fn respond_75(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_75() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_75)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List[String.from("abc"), String.from("mno"), String.from("xyz")], List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, Some(List[String.from("abc"), String.from("mno"), String.from("xyz")]), None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_list_shapes") } else {
                 let mut d = String.from("FAIL parses_list_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1743,8 +1775,8 @@ fn respond_76(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_76() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_76)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List[map_17(), map_18()], List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, Some(List[map_17(), map_18()]), None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_list_of_map_shapes") } else {
                 let mut d = String.from("FAIL parses_list_of_map_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1788,8 +1820,8 @@ fn respond_77(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_77() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_77)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List[List[String.from("abc"), String.from("mno"), String.from("xyz")], List[String.from("hjk"), String.from("qrs"), String.from("tuv")]], List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, Some(List[List[String.from("abc"), String.from("mno"), String.from("xyz")], List[String.from("hjk"), String.from("qrs"), String.from("tuv")]]), None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_list_of_list_shapes") } else {
                 let mut d = String.from("FAIL parses_list_of_list_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1833,8 +1865,8 @@ fn respond_78(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_78() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_78)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List[svc.SimpleStruct(Some(String.from("value-1"))), svc.SimpleStruct(Some(String.from("value-2")))], None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.SimpleStruct(Some(String.from("value-1"))), svc.SimpleStruct(Some(String.from("value-2")))]), None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_list_of_structure_shapes") } else {
                 let mut d = String.from("FAIL parses_list_of_structure_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1878,8 +1910,8 @@ fn respond_79(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_79() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_79)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, Some(String.from("value")), None, None, None)], Map.deterministic(), List.new(), None, None, None, None, None)], Map.deterministic(), List.new(), None, None, None, None, None)], Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, Some(String.from("value")), None, None, None)]), None, List.new(), None, None, None, None, None)]), None, List.new(), None, None, None, None, None)]), None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_list_of_recursive_structure_shapes") } else {
                 let mut d = String.from("FAIL parses_list_of_recursive_structure_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1930,8 +1962,8 @@ fn respond_80(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_80() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_80)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), map_19(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_19()), None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_map_shapes") } else {
                 let mut d = String.from("FAIL parses_map_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -1982,8 +2014,8 @@ fn respond_81(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_81() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_81)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, map_20(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_20()), None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_map_of_list_shapes") } else {
                 let mut d = String.from("FAIL parses_map_of_list_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -2048,8 +2080,8 @@ fn respond_82(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_82() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_82)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), map_21(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_21()), None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_map_of_map_shapes") } else {
                 let mut d = String.from("FAIL parses_map_of_map_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -2100,8 +2132,8 @@ fn respond_83(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_83() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_83)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), map_24(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_24()), None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_map_of_structure_shapes") } else {
                 let mut d = String.from("FAIL parses_map_of_structure_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -2141,19 +2173,19 @@ fn response_83() uses net, io, clock, threads, fs {
 
 fn map_27() -> Map[String, svc.KitchenSink] {
     let mut m: Map[String, svc.KitchenSink] = Map.deterministic()
-    m.insert(String.from("key-3"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, Some(String.from("value")), None, None, None))
+    m.insert(String.from("key-3"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, Some(String.from("value")), None, None, None))
     m
 }
 
 fn map_26() -> Map[String, svc.KitchenSink] {
     let mut m: Map[String, svc.KitchenSink] = Map.deterministic()
-    m.insert(String.from("key-2"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), map_27(), List.new(), None, None, None, None, None))
+    m.insert(String.from("key-2"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_27()), List.new(), None, None, None, None, None))
     m
 }
 
 fn map_25() -> Map[String, svc.KitchenSink] {
     let mut m: Map[String, svc.KitchenSink] = Map.deterministic()
-    m.insert(String.from("key-1"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), map_26(), List.new(), None, None, None, None, None))
+    m.insert(String.from("key-1"), svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_26()), List.new(), None, None, None, None, None))
     m
 }
 
@@ -2163,8 +2195,8 @@ fn respond_84(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_84() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_84)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), map_25(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_25()), List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_map_of_recursive_structure_shapes") } else {
                 let mut d = String.from("FAIL parses_map_of_recursive_structure_shapes: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -2208,8 +2240,8 @@ fn respond_85(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_85() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_85)).unwrap()
-    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)) {
-        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None)
+    match svc.kitchen_sink_operation(c, svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)) {
+        Ok(v) => { let w = svc.KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None)
             if v == w { print("ok   parses_the_request_id_from_the_response") } else {
                 let mut d = String.from("FAIL parses_the_request_id_from_the_response: the output differs in")
                 if v.blob != w.blob { d.push_str(" Blob") }
@@ -2245,6 +2277,21 @@ fn response_85() uses net, io, clock, threads, fs {
             print("FAIL parses_the_request_id_from_the_response: {t}")
         }
     }
+}
+
+fn send_86(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.1")
+    check.header(inout f, o, "X-Amz-Target", "JsonProtocol.NullOperation")
+    check.body_json(inout f, o, sys.lit("{{}}"))
+    check.done(f)
+}
+
+fn request_86() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_86)).unwrap()
+    check.report("AwsJson11StructuresDontSerializeNullValues", svc.null_operation(c, svc.NullOperationInputOutput(None)))
 }
 
 fn respond_87(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -2427,6 +2474,90 @@ fn response_99() uses net, io, clock, threads, fs {
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson11SupportsNegativeInfinityFloatInputs: {t}")
+        }
+    }
+}
+
+fn map_28() -> Map[String, Option[String]] {
+    let mut m: Map[String, Option[String]] = Map.deterministic()
+    m.insert(String.from("foo"), None)
+    m
+}
+
+fn send_100(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.1")
+    check.header(inout f, o, "X-Amz-Target", "JsonProtocol.SparseNullsOperation")
+    check.body_json(inout f, o, sys.lit("{{\n    \"sparseStringMap\": {{\n        \"foo\": null\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_100() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_100)).unwrap()
+    check.report("AwsJson11SparseMapsSerializeNullValues", svc.sparse_nulls_operation(c, svc.SparseNullsOperationInputOutput(None, Some(map_28()))))
+}
+
+fn send_101(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.1")
+    check.header(inout f, o, "X-Amz-Target", "JsonProtocol.SparseNullsOperation")
+    check.body_json(inout f, o, sys.lit("{{\n    \"sparseStringList\": [\n        null\n    ]\n}}"))
+    check.done(f)
+}
+
+fn request_101() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_101)).unwrap()
+    check.report("AwsJson11SparseListsSerializeNull", svc.sparse_nulls_operation(c, svc.SparseNullsOperationInputOutput(Some(List[None]), None)))
+}
+
+fn map_29() -> Map[String, Option[String]] {
+    let mut m: Map[String, Option[String]] = Map.deterministic()
+    m.insert(String.from("foo"), None)
+    m
+}
+
+fn respond_102(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.1")], sys.lit("{{\n    \"sparseStringMap\": {{\n        \"foo\": null\n    }}\n}}"))
+}
+
+fn response_102() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_102)).unwrap()
+    match svc.sparse_nulls_operation(c, svc.SparseNullsOperationInputOutput(None, None)) {
+        Ok(v) => { let w = svc.SparseNullsOperationInputOutput(None, Some(map_29()))
+            if v == w { print("ok   AwsJson11SparseMapsDeserializeNullValues") } else {
+                let mut d = String.from("FAIL AwsJson11SparseMapsDeserializeNullValues: the output differs in")
+                if v.sparse_string_list != w.sparse_string_list { d.push_str(" sparseStringList") }
+                if v.sparse_string_map != w.sparse_string_map { d.push_str(" sparseStringMap") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL AwsJson11SparseMapsDeserializeNullValues: {t}")
+        }
+    }
+}
+
+fn respond_103(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.1")], sys.lit("{{\n    \"sparseStringList\": [\n        null\n    ]\n}}"))
+}
+
+fn response_103() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_103)).unwrap()
+    match svc.sparse_nulls_operation(c, svc.SparseNullsOperationInputOutput(None, None)) {
+        Ok(v) => { let w = svc.SparseNullsOperationInputOutput(Some(List[None]), None)
+            if v == w { print("ok   AwsJson11SparseListsDeserializeNull") } else {
+                let mut d = String.from("FAIL AwsJson11SparseListsDeserializeNull: the output differs in")
+                if v.sparse_string_list != w.sparse_string_list { d.push_str(" sparseStringList") }
+                if v.sparse_string_map != w.sparse_string_map { d.push_str(" sparseStringMap") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL AwsJson11SparseListsDeserializeNull: {t}")
         }
     }
 }
@@ -2733,12 +2864,12 @@ fn main() uses net, io, clock, threads, fs {
     request_46()
     request_47()
     request_48()
-    print("skip serializes_empty_list_shapes: collections are plain values, so an empty one is never sent (eider-smithy#5)")
+    request_49()
     request_50()
     request_51()
     request_52()
     request_53()
-    print("skip serializes_empty_map_shapes: collections are plain values, so an empty one is never sent (eider-smithy#5)")
+    request_54()
     request_55()
     request_56()
     request_57()
@@ -2770,7 +2901,7 @@ fn main() uses net, io, clock, threads, fs {
     response_83()
     response_84()
     response_85()
-    print("skip AwsJson11StructuresDontSerializeNullValues: a null member")
+    request_86()
     response_87()
     request_88()
     request_89()
@@ -2784,10 +2915,10 @@ fn main() uses net, io, clock, threads, fs {
     print("skip AwsJson11SupportsNaNFloatInputs: NaN (never equal to itself)")
     response_98()
     response_99()
-    print("skip AwsJson11SparseMapsSerializeNullValues: a null value")
-    print("skip AwsJson11SparseListsSerializeNull: a null value")
-    print("skip AwsJson11SparseMapsDeserializeNullValues: a null value")
-    print("skip AwsJson11SparseListsDeserializeNull: a null value")
+    request_100()
+    request_101()
+    response_102()
+    response_103()
     response_104()
     response_105()
     response_106()

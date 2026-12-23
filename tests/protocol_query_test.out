@@ -22,7 +22,7 @@ ok   SDKAppendsGzipAndIgnoresHttpProvidedEncoding_awsQuery
 skip QueryProtocolIdempotencyTokenAutoFill: the case wants a fixed idempotency token; tokens are random
 ok   QueryProtocolIdempotencyTokenAutoFillIsSet
 ok   QueryLists
-skip EmptyQueryLists: collections are plain values, so an empty one is never sent (eider-smithy#5)
+ok   EmptyQueryLists
 ok   FlattenedQueryLists
 ok   QueryListArgWithXmlNameMember
 ok   QueryFlattenedListArgWithXmlName

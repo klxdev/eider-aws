@@ -19,8 +19,8 @@ fn main() uses io, fs, net, clock, threads {
     name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
     let db = dynamodb.new(client.load().unwrap()).unwrap()
     let mut ct = dynamodb.new_create_table_input(name.copy())
-    ct.attribute_definitions = List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S"))]
-    ct.key_schema = List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH"))]
+    ct.attribute_definitions = Some(List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S"))])
+    ct.key_schema = Some(List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH"))])
     ct.billing_mode = Some(String.from("PAY_PER_REQUEST"))
     match dynamodb.create_table(db, ct) {
         Ok(_) => {}

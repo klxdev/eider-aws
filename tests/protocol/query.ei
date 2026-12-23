@@ -31,11 +31,11 @@ pub type EmptyInputAndEmptyOutputOutput = { unused_: bool }
 
 pub type HostLabelInput = { label: String }
 
-pub type FlattenedXmlMapOutput = { my_map: Map[String, String] }
+pub type FlattenedXmlMapOutput = { my_map: Option[Map[String, String]] }
 
-pub type FlattenedXmlMapWithXmlNameOutput = { my_map: Map[String, String] }
+pub type FlattenedXmlMapWithXmlNameOutput = { my_map: Option[Map[String, String]] }
 
-pub type FlattenedXmlMapWithXmlNamespaceOutput = { my_map: Map[String, String] }
+pub type FlattenedXmlMapWithXmlNamespaceOutput = { my_map: Option[Map[String, String]] }
 
 pub type FractionalSecondsOutput = { datetime: Option[time.Timestamp] }
 
@@ -57,13 +57,13 @@ pub type QueryIdempotencyTokenAutoFillInput = { token: Option[String] }
 
 pub type GreetingStruct = { hi: Option[String] }
 
-pub type NestedStructWithList = { list_arg: List[String] }
+pub type NestedStructWithList = { list_arg: Option[List[String]] }
 
-pub type QueryListsInput = { list_arg: List[String], complex_list_arg: List[GreetingStruct], flattened_list_arg: List[String], list_arg_with_xml_name_member: List[String], flattened_list_arg_with_xml_name: List[String], nested_with_list: Option[NestedStructWithList] }
+pub type QueryListsInput = { list_arg: Option[List[String]], complex_list_arg: Option[List[GreetingStruct]], flattened_list_arg: Option[List[String]], list_arg_with_xml_name_member: Option[List[String]], flattened_list_arg_with_xml_name: Option[List[String]], nested_with_list: Option[NestedStructWithList] }
 
-pub type NestedStructWithMap = { map_arg: Map[String, String] }
+pub type NestedStructWithMap = { map_arg: Option[Map[String, String]] }
 
-pub type QueryMapsInput = { map_arg: Map[String, String], renamed_map_arg: Map[String, String], complex_map_arg: Map[String, GreetingStruct], map_with_xml_member_name: Map[String, String], flattened_map: Map[String, String], flattened_map_with_xml_name: Map[String, String], map_of_lists: Map[String, List[String]], nested_struct_with_map: Option[NestedStructWithMap] }
+pub type QueryMapsInput = { map_arg: Option[Map[String, String]], renamed_map_arg: Option[Map[String, String]], complex_map_arg: Option[Map[String, GreetingStruct]], map_with_xml_member_name: Option[Map[String, String]], flattened_map: Option[Map[String, String]], flattened_map_with_xml_name: Option[Map[String, String]], map_of_lists: Option[Map[String, List[String]]], nested_struct_with_map: Option[NestedStructWithMap] }
 
 pub type QueryTimestampsInput = { normal_format: Option[time.Timestamp], epoch_member: Option[time.Timestamp], epoch_target: Option[time.Timestamp] }
 
@@ -81,17 +81,17 @@ pub type XmlBlobsOutput = { data: Option[List[u8]] }
 
 pub type StructureListMember = { a: Option[String], b: Option[String] }
 
-pub type XmlListsOutput = { string_list: List[String], string_set: List[String], integer_list: List[i32], boolean_list: List[bool], timestamp_list: List[time.Timestamp], enum_list: List[String], int_enum_list: List[i32], nested_string_list: List[List[String]], renamed_list_members: List[String], flattened_list: List[String], flattened_list2: List[String], flattened_list_with_member_namespace: List[String], flattened_list_with_namespace: List[String], structure_list: List[StructureListMember] }
+pub type XmlListsOutput = { string_list: Option[List[String]], string_set: Option[List[String]], integer_list: Option[List[i32]], boolean_list: Option[List[bool]], timestamp_list: Option[List[time.Timestamp]], enum_list: Option[List[String]], int_enum_list: Option[List[i32]], nested_string_list: Option[List[List[String]]], renamed_list_members: Option[List[String]], flattened_list: Option[List[String]], flattened_list2: Option[List[String]], flattened_list_with_member_namespace: Option[List[String]], flattened_list_with_namespace: Option[List[String]], structure_list: Option[List[StructureListMember]] }
 
-pub type XmlMapsOutput = { my_map: Map[String, GreetingStruct] }
+pub type XmlMapsOutput = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlEnumsOutput = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: List[String], foo_enum_set: List[String], foo_enum_map: Map[String, String] }
+pub type XmlEnumsOutput = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: Option[List[String]], foo_enum_set: Option[List[String]], foo_enum_map: Option[Map[String, String]] }
 
-pub type XmlIntEnumsOutput = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: List[i32], int_enum_set: List[i32], int_enum_map: Map[String, i32] }
+pub type XmlIntEnumsOutput = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: Option[List[i32]], int_enum_set: Option[List[i32]], int_enum_map: Option[Map[String, i32]] }
 
-pub type XmlMapsXmlNameOutput = { my_map: Map[String, GreetingStruct] }
+pub type XmlMapsXmlNameOutput = { my_map: Option[Map[String, GreetingStruct]] }
 
-pub type XmlNamespaceNested = { foo: Option[String], values: List[String] }
+pub type XmlNamespaceNested = { foo: Option[String], values: Option[List[String]] }
 
 pub type XmlNamespacesOutput = { nested: Option[XmlNamespaceNested] }
 
@@ -118,19 +118,19 @@ pub fn new_host_label_input(label: String) -> HostLabelInput { HostLabelInput(la
 fn zero_HostLabelInput() -> HostLabelInput { HostLabelInput(String.from("")) }
 
 /// A FlattenedXmlMapOutput with its required members, the others unset.
-pub fn new_flattened_xml_map_output() -> FlattenedXmlMapOutput { FlattenedXmlMapOutput(Map.deterministic()) }
+pub fn new_flattened_xml_map_output() -> FlattenedXmlMapOutput { FlattenedXmlMapOutput(None) }
 
-fn zero_FlattenedXmlMapOutput() -> FlattenedXmlMapOutput { FlattenedXmlMapOutput(Map.deterministic()) }
+fn zero_FlattenedXmlMapOutput() -> FlattenedXmlMapOutput { FlattenedXmlMapOutput(None) }
 
 /// A FlattenedXmlMapWithXmlNameOutput with its required members, the others unset.
-pub fn new_flattened_xml_map_with_xml_name_output() -> FlattenedXmlMapWithXmlNameOutput { FlattenedXmlMapWithXmlNameOutput(Map.deterministic()) }
+pub fn new_flattened_xml_map_with_xml_name_output() -> FlattenedXmlMapWithXmlNameOutput { FlattenedXmlMapWithXmlNameOutput(None) }
 
-fn zero_FlattenedXmlMapWithXmlNameOutput() -> FlattenedXmlMapWithXmlNameOutput { FlattenedXmlMapWithXmlNameOutput(Map.deterministic()) }
+fn zero_FlattenedXmlMapWithXmlNameOutput() -> FlattenedXmlMapWithXmlNameOutput { FlattenedXmlMapWithXmlNameOutput(None) }
 
 /// A FlattenedXmlMapWithXmlNamespaceOutput with its required members, the others unset.
-pub fn new_flattened_xml_map_with_xml_namespace_output() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(Map.deterministic()) }
+pub fn new_flattened_xml_map_with_xml_namespace_output() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(None) }
 
-fn zero_FlattenedXmlMapWithXmlNamespaceOutput() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(Map.deterministic()) }
+fn zero_FlattenedXmlMapWithXmlNamespaceOutput() -> FlattenedXmlMapWithXmlNamespaceOutput { FlattenedXmlMapWithXmlNamespaceOutput(None) }
 
 /// A FractionalSecondsOutput with its required members, the others unset.
 pub fn new_fractional_seconds_output() -> FractionalSecondsOutput { FractionalSecondsOutput(None) }
@@ -183,24 +183,24 @@ pub fn new_greeting_struct() -> GreetingStruct { GreetingStruct(None) }
 fn zero_GreetingStruct() -> GreetingStruct { GreetingStruct(None) }
 
 /// A NestedStructWithList with its required members, the others unset.
-pub fn new_nested_struct_with_list() -> NestedStructWithList { NestedStructWithList(List.new()) }
+pub fn new_nested_struct_with_list() -> NestedStructWithList { NestedStructWithList(None) }
 
-fn zero_NestedStructWithList() -> NestedStructWithList { NestedStructWithList(List.new()) }
+fn zero_NestedStructWithList() -> NestedStructWithList { NestedStructWithList(None) }
 
 /// A QueryListsInput with its required members, the others unset.
-pub fn new_query_lists_input() -> QueryListsInput { QueryListsInput(List.new(), List.new(), List.new(), List.new(), List.new(), None) }
+pub fn new_query_lists_input() -> QueryListsInput { QueryListsInput(None, None, None, None, None, None) }
 
-fn zero_QueryListsInput() -> QueryListsInput { QueryListsInput(List.new(), List.new(), List.new(), List.new(), List.new(), None) }
+fn zero_QueryListsInput() -> QueryListsInput { QueryListsInput(None, None, None, None, None, None) }
 
 /// A NestedStructWithMap with its required members, the others unset.
-pub fn new_nested_struct_with_map() -> NestedStructWithMap { NestedStructWithMap(Map.deterministic()) }
+pub fn new_nested_struct_with_map() -> NestedStructWithMap { NestedStructWithMap(None) }
 
-fn zero_NestedStructWithMap() -> NestedStructWithMap { NestedStructWithMap(Map.deterministic()) }
+fn zero_NestedStructWithMap() -> NestedStructWithMap { NestedStructWithMap(None) }
 
 /// A QueryMapsInput with its required members, the others unset.
-pub fn new_query_maps_input() -> QueryMapsInput { QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None) }
+pub fn new_query_maps_input() -> QueryMapsInput { QueryMapsInput(None, None, None, None, None, None, None, None) }
 
-fn zero_QueryMapsInput() -> QueryMapsInput { QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None) }
+fn zero_QueryMapsInput() -> QueryMapsInput { QueryMapsInput(None, None, None, None, None, None, None, None) }
 
 /// A QueryTimestampsInput with its required members, the others unset.
 pub fn new_query_timestamps_input() -> QueryTimestampsInput { QueryTimestampsInput(None, None, None) }
@@ -243,34 +243,34 @@ pub fn new_structure_list_member() -> StructureListMember { StructureListMember(
 fn zero_StructureListMember() -> StructureListMember { StructureListMember(None, None) }
 
 /// A XmlListsOutput with its required members, the others unset.
-pub fn new_xml_lists_output() -> XmlListsOutput { XmlListsOutput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_xml_lists_output() -> XmlListsOutput { XmlListsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_XmlListsOutput() -> XmlListsOutput { XmlListsOutput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_XmlListsOutput() -> XmlListsOutput { XmlListsOutput(None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A XmlMapsOutput with its required members, the others unset.
-pub fn new_xml_maps_output() -> XmlMapsOutput { XmlMapsOutput(Map.deterministic()) }
+pub fn new_xml_maps_output() -> XmlMapsOutput { XmlMapsOutput(None) }
 
-fn zero_XmlMapsOutput() -> XmlMapsOutput { XmlMapsOutput(Map.deterministic()) }
+fn zero_XmlMapsOutput() -> XmlMapsOutput { XmlMapsOutput(None) }
 
 /// A XmlEnumsOutput with its required members, the others unset.
-pub fn new_xml_enums_output() -> XmlEnumsOutput { XmlEnumsOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_xml_enums_output() -> XmlEnumsOutput { XmlEnumsOutput(None, None, None, None, None, None) }
 
-fn zero_XmlEnumsOutput() -> XmlEnumsOutput { XmlEnumsOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_XmlEnumsOutput() -> XmlEnumsOutput { XmlEnumsOutput(None, None, None, None, None, None) }
 
 /// A XmlIntEnumsOutput with its required members, the others unset.
-pub fn new_xml_int_enums_output() -> XmlIntEnumsOutput { XmlIntEnumsOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_xml_int_enums_output() -> XmlIntEnumsOutput { XmlIntEnumsOutput(None, None, None, None, None, None) }
 
-fn zero_XmlIntEnumsOutput() -> XmlIntEnumsOutput { XmlIntEnumsOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_XmlIntEnumsOutput() -> XmlIntEnumsOutput { XmlIntEnumsOutput(None, None, None, None, None, None) }
 
 /// A XmlMapsXmlNameOutput with its required members, the others unset.
-pub fn new_xml_maps_xml_name_output() -> XmlMapsXmlNameOutput { XmlMapsXmlNameOutput(Map.deterministic()) }
+pub fn new_xml_maps_xml_name_output() -> XmlMapsXmlNameOutput { XmlMapsXmlNameOutput(None) }
 
-fn zero_XmlMapsXmlNameOutput() -> XmlMapsXmlNameOutput { XmlMapsXmlNameOutput(Map.deterministic()) }
+fn zero_XmlMapsXmlNameOutput() -> XmlMapsXmlNameOutput { XmlMapsXmlNameOutput(None) }
 
 /// A XmlNamespaceNested with its required members, the others unset.
-pub fn new_xml_namespace_nested() -> XmlNamespaceNested { XmlNamespaceNested(None, List.new()) }
+pub fn new_xml_namespace_nested() -> XmlNamespaceNested { XmlNamespaceNested(None, None) }
 
-fn zero_XmlNamespaceNested() -> XmlNamespaceNested { XmlNamespaceNested(None, List.new()) }
+fn zero_XmlNamespaceNested() -> XmlNamespaceNested { XmlNamespaceNested(None, None) }
 
 /// A XmlNamespacesOutput with its required members, the others unset.
 pub fn new_xml_namespaces_output() -> XmlNamespacesOutput { XmlNamespacesOutput(None) }
@@ -349,6 +349,7 @@ fn qs_CStringList(inout f: List[(String, String)], prefix: String, v: List[Strin
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_GreetingStruct(inout f: List[(String, String)], prefix: String, v: GreetingStruct) {
@@ -366,6 +367,7 @@ fn qs_CGreetingList(inout f: List[(String, String)], prefix: String, v: List[Gre
         let x = v[i].copy()
         qs_GreetingStruct(inout f, codec.index(base.copy(), i + 1), x)
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_CListWithXmlName(inout f: List[(String, String)], prefix: String, v: List[String], flat: bool) {
@@ -374,29 +376,48 @@ fn qs_CListWithXmlName(inout f: List[(String, String)], prefix: String, v: List[
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_NestedStructWithList(inout f: List[(String, String)], prefix: String, v: NestedStructWithList) {
-    if v.list_arg.len() > 0 {
-        qs_CStringList(inout f, codec.key(prefix.copy(), "ListArg"), v.list_arg, false)
+    match v.list_arg {
+        Some(x) => {
+            qs_CStringList(inout f, codec.key(prefix.copy(), "ListArg"), x, false)
+        }
+        None => {}
     }
 }
 
 fn qs_QueryListsInput(inout f: List[(String, String)], prefix: String, v: QueryListsInput) {
-    if v.list_arg.len() > 0 {
-        qs_CStringList(inout f, codec.key(prefix.copy(), "ListArg"), v.list_arg, false)
+    match v.list_arg {
+        Some(x) => {
+            qs_CStringList(inout f, codec.key(prefix.copy(), "ListArg"), x, false)
+        }
+        None => {}
     }
-    if v.complex_list_arg.len() > 0 {
-        qs_CGreetingList(inout f, codec.key(prefix.copy(), "ComplexListArg"), v.complex_list_arg, false)
+    match v.complex_list_arg {
+        Some(x) => {
+            qs_CGreetingList(inout f, codec.key(prefix.copy(), "ComplexListArg"), x, false)
+        }
+        None => {}
     }
-    if v.flattened_list_arg.len() > 0 {
-        qs_CStringList(inout f, codec.key(prefix.copy(), "FlattenedListArg"), v.flattened_list_arg, true)
+    match v.flattened_list_arg {
+        Some(x) => {
+            qs_CStringList(inout f, codec.key(prefix.copy(), "FlattenedListArg"), x, true)
+        }
+        None => {}
     }
-    if v.list_arg_with_xml_name_member.len() > 0 {
-        qs_CListWithXmlName(inout f, codec.key(prefix.copy(), "ListArgWithXmlNameMember"), v.list_arg_with_xml_name_member, false)
+    match v.list_arg_with_xml_name_member {
+        Some(x) => {
+            qs_CListWithXmlName(inout f, codec.key(prefix.copy(), "ListArgWithXmlNameMember"), x, false)
+        }
+        None => {}
     }
-    if v.flattened_list_arg_with_xml_name.len() > 0 {
-        qs_CListWithXmlName(inout f, codec.key(prefix.copy(), "Hi"), v.flattened_list_arg_with_xml_name, true)
+    match v.flattened_list_arg_with_xml_name {
+        Some(x) => {
+            qs_CListWithXmlName(inout f, codec.key(prefix.copy(), "Hi"), x, true)
+        }
+        None => {}
     }
     match v.nested_with_list {
         Some(x) => {
@@ -451,32 +472,56 @@ fn qs_CMapOfLists(inout f: List[(String, String)], prefix: String, v: Map[String
 }
 
 fn qs_NestedStructWithMap(inout f: List[(String, String)], prefix: String, v: NestedStructWithMap) {
-    if v.map_arg.len() > 0 {
-        qs_CStringMap(inout f, codec.key(prefix.copy(), "MapArg"), v.map_arg, false)
+    match v.map_arg {
+        Some(x) => {
+            qs_CStringMap(inout f, codec.key(prefix.copy(), "MapArg"), x, false)
+        }
+        None => {}
     }
 }
 
 fn qs_QueryMapsInput(inout f: List[(String, String)], prefix: String, v: QueryMapsInput) {
-    if v.map_arg.len() > 0 {
-        qs_CStringMap(inout f, codec.key(prefix.copy(), "MapArg"), v.map_arg, false)
+    match v.map_arg {
+        Some(x) => {
+            qs_CStringMap(inout f, codec.key(prefix.copy(), "MapArg"), x, false)
+        }
+        None => {}
     }
-    if v.renamed_map_arg.len() > 0 {
-        qs_CStringMap(inout f, codec.key(prefix.copy(), "Foo"), v.renamed_map_arg, false)
+    match v.renamed_map_arg {
+        Some(x) => {
+            qs_CStringMap(inout f, codec.key(prefix.copy(), "Foo"), x, false)
+        }
+        None => {}
     }
-    if v.complex_map_arg.len() > 0 {
-        qs_CComplexMap(inout f, codec.key(prefix.copy(), "ComplexMapArg"), v.complex_map_arg, false)
+    match v.complex_map_arg {
+        Some(x) => {
+            qs_CComplexMap(inout f, codec.key(prefix.copy(), "ComplexMapArg"), x, false)
+        }
+        None => {}
     }
-    if v.map_with_xml_member_name.len() > 0 {
-        qs_CMapWithXmlName(inout f, codec.key(prefix.copy(), "MapWithXmlMemberName"), v.map_with_xml_member_name, false)
+    match v.map_with_xml_member_name {
+        Some(x) => {
+            qs_CMapWithXmlName(inout f, codec.key(prefix.copy(), "MapWithXmlMemberName"), x, false)
+        }
+        None => {}
     }
-    if v.flattened_map.len() > 0 {
-        qs_CStringMap(inout f, codec.key(prefix.copy(), "FlattenedMap"), v.flattened_map, true)
+    match v.flattened_map {
+        Some(x) => {
+            qs_CStringMap(inout f, codec.key(prefix.copy(), "FlattenedMap"), x, true)
+        }
+        None => {}
     }
-    if v.flattened_map_with_xml_name.len() > 0 {
-        qs_CMapWithXmlName(inout f, codec.key(prefix.copy(), "Hi"), v.flattened_map_with_xml_name, true)
+    match v.flattened_map_with_xml_name {
+        Some(x) => {
+            qs_CMapWithXmlName(inout f, codec.key(prefix.copy(), "Hi"), x, true)
+        }
+        None => {}
     }
-    if v.map_of_lists.len() > 0 {
-        qs_CMapOfLists(inout f, codec.key(prefix.copy(), "MapOfLists"), v.map_of_lists, false)
+    match v.map_of_lists {
+        Some(x) => {
+            qs_CMapOfLists(inout f, codec.key(prefix.copy(), "MapOfLists"), x, false)
+        }
+        None => {}
     }
     match v.nested_struct_with_map {
         Some(x) => {
@@ -595,7 +640,7 @@ fn xd_CFooEnumMap(d: xml.Doc, id: u32, name: str, flat: bool) -> Map[String, Str
 
 fn xd_FlattenedXmlMapOutput(d: xml.Doc, id: u32) -> FlattenedXmlMapOutput {
     FlattenedXmlMapOutput(
-        xd_CFooEnumMap(d, id, "myMap", true)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CFooEnumMap(d, id, "myMap", true)) } else { None }
     )
 }
 
@@ -618,7 +663,7 @@ fn xd_CFlattenedXmlMapWithXmlNameOutputMap(d: xml.Doc, id: u32, name: str, flat:
 
 fn xd_FlattenedXmlMapWithXmlNameOutput(d: xml.Doc, id: u32) -> FlattenedXmlMapWithXmlNameOutput {
     FlattenedXmlMapWithXmlNameOutput(
-        xd_CFlattenedXmlMapWithXmlNameOutputMap(d, id, "KVP", true)
+        if codec.x_child(d, id, "KVP").is_some() { Some(xd_CFlattenedXmlMapWithXmlNameOutputMap(d, id, "KVP", true)) } else { None }
     )
 }
 
@@ -641,7 +686,7 @@ fn xd_CFlattenedXmlMapWithXmlNamespaceOutputMap(d: xml.Doc, id: u32, name: str, 
 
 fn xd_FlattenedXmlMapWithXmlNamespaceOutput(d: xml.Doc, id: u32) -> FlattenedXmlMapWithXmlNamespaceOutput {
     FlattenedXmlMapWithXmlNamespaceOutput(
-        xd_CFlattenedXmlMapWithXmlNamespaceOutputMap(d, id, "KVP", true)
+        if codec.x_child(d, id, "KVP").is_some() { Some(xd_CFlattenedXmlMapWithXmlNamespaceOutputMap(d, id, "KVP", true)) } else { None }
     )
 }
 
@@ -893,20 +938,20 @@ fn xd_CStructureList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Structu
 
 fn xd_XmlListsOutput(d: xml.Doc, id: u32) -> XmlListsOutput {
     XmlListsOutput(
-        xd_CStringList(d, id, "stringList", false),
-        xd_CStringSet(d, id, "stringSet", false),
-        xd_CIntegerList(d, id, "integerList", false),
-        xd_CBooleanList(d, id, "booleanList", false),
-        xd_CTimestampList(d, id, "timestampList", false),
-        xd_CFooEnumList(d, id, "enumList", false),
-        xd_CIntegerEnumList(d, id, "intEnumList", false),
-        xd_CNestedStringList(d, id, "nestedStringList", false),
-        xd_CRenamedListMembers(d, id, "renamed", false),
-        xd_CRenamedListMembers(d, id, "flattenedList", true),
-        xd_CRenamedListMembers(d, id, "customName", true),
-        xd_CListWithMemberNamespace(d, id, "flattenedListWithMemberNamespace", true),
-        xd_CListWithNamespace(d, id, "flattenedListWithNamespace", true),
-        xd_CStructureList(d, id, "myStructureList", false)
+        if codec.x_child(d, id, "stringList").is_some() { Some(xd_CStringList(d, id, "stringList", false)) } else { None },
+        if codec.x_child(d, id, "stringSet").is_some() { Some(xd_CStringSet(d, id, "stringSet", false)) } else { None },
+        if codec.x_child(d, id, "integerList").is_some() { Some(xd_CIntegerList(d, id, "integerList", false)) } else { None },
+        if codec.x_child(d, id, "booleanList").is_some() { Some(xd_CBooleanList(d, id, "booleanList", false)) } else { None },
+        if codec.x_child(d, id, "timestampList").is_some() { Some(xd_CTimestampList(d, id, "timestampList", false)) } else { None },
+        if codec.x_child(d, id, "enumList").is_some() { Some(xd_CFooEnumList(d, id, "enumList", false)) } else { None },
+        if codec.x_child(d, id, "intEnumList").is_some() { Some(xd_CIntegerEnumList(d, id, "intEnumList", false)) } else { None },
+        if codec.x_child(d, id, "nestedStringList").is_some() { Some(xd_CNestedStringList(d, id, "nestedStringList", false)) } else { None },
+        if codec.x_child(d, id, "renamed").is_some() { Some(xd_CRenamedListMembers(d, id, "renamed", false)) } else { None },
+        if codec.x_child(d, id, "flattenedList").is_some() { Some(xd_CRenamedListMembers(d, id, "flattenedList", true)) } else { None },
+        if codec.x_child(d, id, "customName").is_some() { Some(xd_CRenamedListMembers(d, id, "customName", true)) } else { None },
+        if codec.x_child(d, id, "flattenedListWithMemberNamespace").is_some() { Some(xd_CListWithMemberNamespace(d, id, "flattenedListWithMemberNamespace", true)) } else { None },
+        if codec.x_child(d, id, "flattenedListWithNamespace").is_some() { Some(xd_CListWithNamespace(d, id, "flattenedListWithNamespace", true)) } else { None },
+        if codec.x_child(d, id, "myStructureList").is_some() { Some(xd_CStructureList(d, id, "myStructureList", false)) } else { None }
     )
 }
 
@@ -929,7 +974,7 @@ fn xd_CXmlMapsOutputMap(d: xml.Doc, id: u32, name: str, flat: bool) -> Map[Strin
 
 fn xd_XmlMapsOutput(d: xml.Doc, id: u32) -> XmlMapsOutput {
     XmlMapsOutput(
-        xd_CXmlMapsOutputMap(d, id, "myMap", false)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CXmlMapsOutputMap(d, id, "myMap", false)) } else { None }
     )
 }
 
@@ -952,9 +997,9 @@ fn xd_XmlEnumsOutput(d: xml.Doc, id: u32) -> XmlEnumsOutput {
         match codec.x_child(d, id, "fooEnum1") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "fooEnum2") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "fooEnum3") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CFooEnumList(d, id, "fooEnumList", false),
-        xd_CFooEnumSet(d, id, "fooEnumSet", false),
-        xd_CFooEnumMap(d, id, "fooEnumMap", false)
+        if codec.x_child(d, id, "fooEnumList").is_some() { Some(xd_CFooEnumList(d, id, "fooEnumList", false)) } else { None },
+        if codec.x_child(d, id, "fooEnumSet").is_some() { Some(xd_CFooEnumSet(d, id, "fooEnumSet", false)) } else { None },
+        if codec.x_child(d, id, "fooEnumMap").is_some() { Some(xd_CFooEnumMap(d, id, "fooEnumMap", false)) } else { None }
     )
 }
 
@@ -994,9 +1039,9 @@ fn xd_XmlIntEnumsOutput(d: xml.Doc, id: u32) -> XmlIntEnumsOutput {
         match codec.x_child(d, id, "intEnum1") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "intEnum2") { Some(n) => Some(codec.x_i32(d, n)), None => None },
         match codec.x_child(d, id, "intEnum3") { Some(n) => Some(codec.x_i32(d, n)), None => None },
-        xd_CIntegerEnumList(d, id, "intEnumList", false),
-        xd_CIntegerEnumSet(d, id, "intEnumSet", false),
-        xd_CIntegerEnumMap(d, id, "intEnumMap", false)
+        if codec.x_child(d, id, "intEnumList").is_some() { Some(xd_CIntegerEnumList(d, id, "intEnumList", false)) } else { None },
+        if codec.x_child(d, id, "intEnumSet").is_some() { Some(xd_CIntegerEnumSet(d, id, "intEnumSet", false)) } else { None },
+        if codec.x_child(d, id, "intEnumMap").is_some() { Some(xd_CIntegerEnumMap(d, id, "intEnumMap", false)) } else { None }
     )
 }
 
@@ -1019,7 +1064,7 @@ fn xd_CXmlMapsXmlNameOutputMap(d: xml.Doc, id: u32, name: str, flat: bool) -> Ma
 
 fn xd_XmlMapsXmlNameOutput(d: xml.Doc, id: u32) -> XmlMapsXmlNameOutput {
     XmlMapsXmlNameOutput(
-        xd_CXmlMapsXmlNameOutputMap(d, id, "myMap", false)
+        if codec.x_child(d, id, "myMap").is_some() { Some(xd_CXmlMapsXmlNameOutputMap(d, id, "myMap", false)) } else { None }
     )
 }
 
@@ -1040,7 +1085,7 @@ fn xd_CXmlNamespacedList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Str
 fn xd_XmlNamespaceNested(d: xml.Doc, id: u32) -> XmlNamespaceNested {
     XmlNamespaceNested(
         match codec.x_child(d, id, "foo") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CXmlNamespacedList(d, id, "values", false)
+        if codec.x_child(d, id, "values").is_some() { Some(xd_CXmlNamespacedList(d, id, "values", false)) } else { None }
     )
 }
 

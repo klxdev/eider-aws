@@ -66,12 +66,20 @@ fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.
     let mut g = dynamodb.new_get_item_input(table)
     g.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
     let out = dynamodb.get_item(db, g)?
-    Ok(out.item.get(String.from("visits")))
+    // item is None when there is no such key
+    match out.item {
+        Some(item) => Ok(item.get(String.from("visits")))
+        None => Ok(None)
+    }
 }
 ```
 
-- **Optional members** are `Option`s, lists and maps are empty when absent, unions are enums
-  named `<Union>_<Member>` (with `<Union>_Unknown(name)` for members added after the model).
+- **Optional members** are `Option`s, lists and maps included: `None` is left out of a request,
+  `Some` of an empty one is sent, and a response tells the two apart. Required members are plain
+  values, and so are most members the model gives a `@default` (an absent one reads as the
+  default, e.g. `status_code` of a Lambda invocation).
+- **Unions** are enums named `<Union>_<Member>` (with `<Union>_Unknown(name)` for members added
+  after the model).
 - **Errors** are `client.Error` (eider-smithy's `smithy.client.Error`):
   `ServiceError(code, message, status, request_id, body)` for an error AWS sent, or
   `Transport`, `Auth`, `Endpoint`, `Decode`, `Invalid`, `Waiter`.

@@ -41,39 +41,39 @@ pub type CreateCustomKeyStoreRequest = { custom_key_store_name: String, cloud_hs
 pub type CreateCustomKeyStoreResponse = { custom_key_store_id: Option[String] }
 
 /// Use this structure to allow cryptographic operations in the grant only when the operation request meets the specified constraints.
-pub type GrantConstraints = { encryption_context_subset: Map[String, String], encryption_context_equals: Map[String, String], source_arn: Option[String] }
+pub type GrantConstraints = { encryption_context_subset: Option[Map[String, String]], encryption_context_equals: Option[Map[String, String]], source_arn: Option[String] }
 
-pub type CreateGrantRequest = { key_id: String, grantee_principal: Option[String], retiring_principal: Option[String], operations: List[String], constraints: Option[GrantConstraints], grant_tokens: List[String], name: Option[String], dry_run: Option[bool], grantee_service_principal: Option[String], retiring_service_principal: Option[String] }
+pub type CreateGrantRequest = { key_id: String, grantee_principal: Option[String], retiring_principal: Option[String], operations: List[String], constraints: Option[GrantConstraints], grant_tokens: Option[List[String]], name: Option[String], dry_run: Option[bool], grantee_service_principal: Option[String], retiring_service_principal: Option[String] }
 
 pub type CreateGrantResponse = { grant_token: Option[String], grant_id: Option[String] }
 
 /// A key-value pair.
 pub type Tag = { tag_key: String, tag_value: String }
 
-pub type CreateKeyRequest = { policy: Option[String], description: Option[String], key_usage: Option[String], customer_master_key_spec: Option[String], key_spec: Option[String], origin: Option[String], custom_key_store_id: Option[String], bypass_policy_lockout_safety_check: Option[bool], tags: List[Tag], multi_region: Option[bool], xks_key_id: Option[String] }
+pub type CreateKeyRequest = { policy: Option[String], description: Option[String], key_usage: Option[String], customer_master_key_spec: Option[String], key_spec: Option[String], origin: Option[String], custom_key_store_id: Option[String], bypass_policy_lockout_safety_check: Option[bool], tags: Option[List[Tag]], multi_region: Option[bool], xks_key_id: Option[String] }
 
 /// Describes the primary or replica key in a multi-Region key.
 pub type MultiRegionKey = { arn: Option[String], region: Option[String] }
 
 /// Describes the configuration of this multi-Region key.
-pub type MultiRegionConfiguration = { multi_region_key_type: Option[String], primary_key: Option[MultiRegionKey], replica_keys: List[MultiRegionKey] }
+pub type MultiRegionConfiguration = { multi_region_key_type: Option[String], primary_key: Option[MultiRegionKey], replica_keys: Option[List[MultiRegionKey]] }
 
 /// Information about the external key that is associated with a KMS key in an external key store.
 pub type XksKeyConfigurationType = { id: Option[String] }
 
 /// Contains metadata about a KMS key.
-pub type KeyMetadata = { aws_account_id: Option[String], key_id: String, arn: Option[String], creation_date: Option[time.Timestamp], enabled: Option[bool], description: Option[String], key_usage: Option[String], key_state: Option[String], deletion_date: Option[time.Timestamp], valid_to: Option[time.Timestamp], origin: Option[String], custom_key_store_id: Option[String], cloud_hsm_cluster_id: Option[String], expiration_model: Option[String], key_manager: Option[String], customer_master_key_spec: Option[String], key_spec: Option[String], encryption_algorithms: List[String], signing_algorithms: List[String], key_agreement_algorithms: List[String], encapsulation_algorithms: List[String], multi_region: Option[bool], multi_region_configuration: Option[MultiRegionConfiguration], pending_deletion_window_in_days: Option[i32], mac_algorithms: List[String], xks_key_configuration: Option[XksKeyConfigurationType], current_key_material_id: Option[String] }
+pub type KeyMetadata = { aws_account_id: Option[String], key_id: String, arn: Option[String], creation_date: Option[time.Timestamp], enabled: bool, description: Option[String], key_usage: Option[String], key_state: Option[String], deletion_date: Option[time.Timestamp], valid_to: Option[time.Timestamp], origin: Option[String], custom_key_store_id: Option[String], cloud_hsm_cluster_id: Option[String], expiration_model: Option[String], key_manager: Option[String], customer_master_key_spec: Option[String], key_spec: Option[String], encryption_algorithms: Option[List[String]], signing_algorithms: Option[List[String]], key_agreement_algorithms: Option[List[String]], encapsulation_algorithms: Option[List[String]], multi_region: Option[bool], multi_region_configuration: Option[MultiRegionConfiguration], pending_deletion_window_in_days: Option[i32], mac_algorithms: Option[List[String]], xks_key_configuration: Option[XksKeyConfigurationType], current_key_material_id: Option[String] }
 
 pub type CreateKeyResponse = { key_metadata: Option[KeyMetadata] }
 
-pub type DecapsulateRequest = { key_id: String, shared_secret_ciphertext_blob: List[u8], encapsulation_algorithm: String, grant_tokens: List[String], dry_run: Option[bool] }
+pub type DecapsulateRequest = { key_id: String, shared_secret_ciphertext_blob: List[u8], encapsulation_algorithm: String, grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
 pub type DecapsulateResponse = { key_id: Option[String], shared_secret: Option[List[u8]], encapsulation_algorithm: Option[String] }
 
 /// Contains information about the party that receives the response from the API operation.
 pub type RecipientInfo = { key_encryption_algorithm: Option[String], attestation_document: Option[List[u8]] }
 
-pub type DecryptRequest = { ciphertext_blob: Option[List[u8]], encryption_context: Map[String, String], grant_tokens: List[String], key_id: Option[String], encryption_algorithm: Option[String], recipient: Option[RecipientInfo], dry_run: Option[bool], dry_run_modifiers: List[String] }
+pub type DecryptRequest = { ciphertext_blob: Option[List[u8]], encryption_context: Option[Map[String, String]], grant_tokens: Option[List[String]], key_id: Option[String], encryption_algorithm: Option[String], recipient: Option[RecipientInfo], dry_run: Option[bool], dry_run_modifiers: Option[List[String]] }
 
 pub type DecryptResponse = { key_id: Option[String], plaintext: Option[List[u8]], encryption_algorithm: Option[String], ciphertext_for_recipient: Option[List[u8]], key_material_id: Option[String] }
 
@@ -87,7 +87,7 @@ pub type DeleteImportedKeyMaterialRequest = { key_id: String, key_material_id: O
 
 pub type DeleteImportedKeyMaterialResponse = { key_id: Option[String], key_material_id: Option[String] }
 
-pub type DeriveSharedSecretRequest = { key_id: String, key_agreement_algorithm: String, public_key: List[u8], grant_tokens: List[String], dry_run: Option[bool], recipient: Option[RecipientInfo] }
+pub type DeriveSharedSecretRequest = { key_id: String, key_agreement_algorithm: String, public_key: List[u8], grant_tokens: Option[List[String]], dry_run: Option[bool], recipient: Option[RecipientInfo] }
 
 pub type DeriveSharedSecretResponse = { key_id: Option[String], shared_secret: Option[List[u8]], ciphertext_for_recipient: Option[List[u8]], key_agreement_algorithm: Option[String], key_origin: Option[String] }
 
@@ -99,9 +99,9 @@ pub type XksProxyConfigurationType = { connectivity: Option[String], access_key_
 /// Contains information about each custom key store in the custom key store list.
 pub type CustomKeyStoresListEntry = { custom_key_store_id: Option[String], custom_key_store_name: Option[String], cloud_hsm_cluster_id: Option[String], trust_anchor_certificate: Option[String], connection_state: Option[String], connection_error_code: Option[String], creation_date: Option[time.Timestamp], custom_key_store_type: Option[String], xks_proxy_configuration: Option[XksProxyConfigurationType] }
 
-pub type DescribeCustomKeyStoresResponse = { custom_key_stores: List[CustomKeyStoresListEntry], next_marker: Option[String], truncated: Option[bool] }
+pub type DescribeCustomKeyStoresResponse = { custom_key_stores: Option[List[CustomKeyStoresListEntry]], next_marker: Option[String], truncated: bool }
 
-pub type DescribeKeyRequest = { key_id: String, grant_tokens: List[String] }
+pub type DescribeKeyRequest = { key_id: String, grant_tokens: Option[List[String]] }
 
 pub type DescribeKeyResponse = { key_metadata: Option[KeyMetadata] }
 
@@ -117,31 +117,31 @@ pub type EnableKeyRequest = { key_id: String }
 
 pub type EnableKeyRotationRequest = { key_id: String, rotation_period_in_days: Option[i32] }
 
-pub type EncapsulateRequest = { key_id: String, encapsulation_algorithm: String, grant_tokens: List[String], dry_run: Option[bool] }
+pub type EncapsulateRequest = { key_id: String, encapsulation_algorithm: String, grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
 pub type EncapsulateResponse = { key_id: Option[String], shared_secret: Option[List[u8]], shared_secret_ciphertext_blob: Option[List[u8]], encapsulation_algorithm: Option[String] }
 
-pub type EncryptRequest = { key_id: String, plaintext: List[u8], encryption_context: Map[String, String], grant_tokens: List[String], encryption_algorithm: Option[String], dry_run: Option[bool] }
+pub type EncryptRequest = { key_id: String, plaintext: List[u8], encryption_context: Option[Map[String, String]], grant_tokens: Option[List[String]], encryption_algorithm: Option[String], dry_run: Option[bool] }
 
 pub type EncryptResponse = { ciphertext_blob: Option[List[u8]], key_id: Option[String], encryption_algorithm: Option[String] }
 
-pub type GenerateDataKeyRequest = { key_id: String, encryption_context: Map[String, String], number_of_bytes: Option[i32], key_spec: Option[String], grant_tokens: List[String], recipient: Option[RecipientInfo], dry_run: Option[bool] }
+pub type GenerateDataKeyRequest = { key_id: String, encryption_context: Option[Map[String, String]], number_of_bytes: Option[i32], key_spec: Option[String], grant_tokens: Option[List[String]], recipient: Option[RecipientInfo], dry_run: Option[bool] }
 
 pub type GenerateDataKeyResponse = { ciphertext_blob: Option[List[u8]], plaintext: Option[List[u8]], key_id: Option[String], ciphertext_for_recipient: Option[List[u8]], key_material_id: Option[String] }
 
-pub type GenerateDataKeyPairRequest = { encryption_context: Map[String, String], key_id: String, key_pair_spec: String, grant_tokens: List[String], recipient: Option[RecipientInfo], dry_run: Option[bool] }
+pub type GenerateDataKeyPairRequest = { encryption_context: Option[Map[String, String]], key_id: String, key_pair_spec: String, grant_tokens: Option[List[String]], recipient: Option[RecipientInfo], dry_run: Option[bool] }
 
 pub type GenerateDataKeyPairResponse = { private_key_ciphertext_blob: Option[List[u8]], private_key_plaintext: Option[List[u8]], public_key: Option[List[u8]], key_id: Option[String], key_pair_spec: Option[String], ciphertext_for_recipient: Option[List[u8]], key_material_id: Option[String] }
 
-pub type GenerateDataKeyPairWithoutPlaintextRequest = { encryption_context: Map[String, String], key_id: String, key_pair_spec: String, grant_tokens: List[String], dry_run: Option[bool] }
+pub type GenerateDataKeyPairWithoutPlaintextRequest = { encryption_context: Option[Map[String, String]], key_id: String, key_pair_spec: String, grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
 pub type GenerateDataKeyPairWithoutPlaintextResponse = { private_key_ciphertext_blob: Option[List[u8]], public_key: Option[List[u8]], key_id: Option[String], key_pair_spec: Option[String], key_material_id: Option[String] }
 
-pub type GenerateDataKeyWithoutPlaintextRequest = { key_id: String, encryption_context: Map[String, String], key_spec: Option[String], number_of_bytes: Option[i32], grant_tokens: List[String], dry_run: Option[bool] }
+pub type GenerateDataKeyWithoutPlaintextRequest = { key_id: String, encryption_context: Option[Map[String, String]], key_spec: Option[String], number_of_bytes: Option[i32], grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
 pub type GenerateDataKeyWithoutPlaintextResponse = { ciphertext_blob: Option[List[u8]], key_id: Option[String], key_material_id: Option[String] }
 
-pub type GenerateMacRequest = { message: List[u8], key_id: String, mac_algorithm: String, grant_tokens: List[String], dry_run: Option[bool] }
+pub type GenerateMacRequest = { message: List[u8], key_id: String, mac_algorithm: String, grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
 pub type GenerateMacResponse = { mac: Option[List[u8]], mac_algorithm: Option[String], key_id: Option[String] }
 
@@ -162,15 +162,15 @@ pub type GetKeyPolicyResponse = { policy: Option[String], policy_name: Option[St
 
 pub type GetKeyRotationStatusRequest = { key_id: String }
 
-pub type GetKeyRotationStatusResponse = { key_rotation_enabled: Option[bool], key_id: Option[String], rotation_period_in_days: Option[i32], next_rotation_date: Option[time.Timestamp], on_demand_rotation_start_date: Option[time.Timestamp] }
+pub type GetKeyRotationStatusResponse = { key_rotation_enabled: bool, key_id: Option[String], rotation_period_in_days: Option[i32], next_rotation_date: Option[time.Timestamp], on_demand_rotation_start_date: Option[time.Timestamp] }
 
 pub type GetParametersForImportRequest = { key_id: String, wrapping_algorithm: String, wrapping_key_spec: String }
 
 pub type GetParametersForImportResponse = { key_id: Option[String], import_token: Option[List[u8]], public_key: Option[List[u8]], parameters_valid_to: Option[time.Timestamp] }
 
-pub type GetPublicKeyRequest = { key_id: String, grant_tokens: List[String] }
+pub type GetPublicKeyRequest = { key_id: String, grant_tokens: Option[List[String]] }
 
-pub type GetPublicKeyResponse = { key_id: Option[String], public_key: Option[List[u8]], customer_master_key_spec: Option[String], key_spec: Option[String], key_usage: Option[String], encryption_algorithms: List[String], signing_algorithms: List[String], key_agreement_algorithms: List[String], encapsulation_algorithms: List[String] }
+pub type GetPublicKeyResponse = { key_id: Option[String], public_key: Option[List[u8]], customer_master_key_spec: Option[String], key_spec: Option[String], key_usage: Option[String], encryption_algorithms: Option[List[String]], signing_algorithms: Option[List[String]], key_agreement_algorithms: Option[List[String]], encapsulation_algorithms: Option[List[String]] }
 
 pub type ImportKeyMaterialRequest = { key_id: String, import_token: List[u8], encrypted_key_material: List[u8], valid_to: Option[time.Timestamp], expiration_model: Option[String], import_type: Option[String], key_material_description: Option[String], key_material_id: Option[String] }
 
@@ -181,48 +181,48 @@ pub type ListAliasesRequest = { key_id: Option[String], limit: Option[i32], mark
 /// Contains information about an alias.
 pub type AliasListEntry = { alias_name: Option[String], alias_arn: Option[String], target_key_id: Option[String], creation_date: Option[time.Timestamp], last_updated_date: Option[time.Timestamp] }
 
-pub type ListAliasesResponse = { aliases: List[AliasListEntry], next_marker: Option[String], truncated: Option[bool] }
+pub type ListAliasesResponse = { aliases: Option[List[AliasListEntry]], next_marker: Option[String], truncated: bool }
 
 pub type ListGrantsRequest = { limit: Option[i32], marker: Option[String], key_id: String, grant_id: Option[String], grantee_principal: Option[String], grantee_service_principal: Option[String] }
 
 /// Contains information about a grant.
-pub type GrantListEntry = { key_id: Option[String], grant_id: Option[String], name: Option[String], creation_date: Option[time.Timestamp], grantee_principal: Option[String], retiring_principal: Option[String], issuing_account: Option[String], operations: List[String], constraints: Option[GrantConstraints], grantee_service_principal: Option[String], retiring_service_principal: Option[String] }
+pub type GrantListEntry = { key_id: Option[String], grant_id: Option[String], name: Option[String], creation_date: Option[time.Timestamp], grantee_principal: Option[String], retiring_principal: Option[String], issuing_account: Option[String], operations: Option[List[String]], constraints: Option[GrantConstraints], grantee_service_principal: Option[String], retiring_service_principal: Option[String] }
 
-pub type ListGrantsResponse = { grants: List[GrantListEntry], next_marker: Option[String], truncated: Option[bool] }
+pub type ListGrantsResponse = { grants: Option[List[GrantListEntry]], next_marker: Option[String], truncated: bool }
 
 pub type ListKeyPoliciesRequest = { key_id: String, limit: Option[i32], marker: Option[String] }
 
-pub type ListKeyPoliciesResponse = { policy_names: List[String], next_marker: Option[String], truncated: Option[bool] }
+pub type ListKeyPoliciesResponse = { policy_names: Option[List[String]], next_marker: Option[String], truncated: bool }
 
 pub type ListKeyRotationsRequest = { key_id: String, include_key_material: Option[String], limit: Option[i32], marker: Option[String] }
 
 /// Each entry contains information about one of the key materials associated with a KMS key.
 pub type RotationsListEntry = { key_id: Option[String], key_material_id: Option[String], key_material_description: Option[String], import_state: Option[String], key_material_state: Option[String], expiration_model: Option[String], valid_to: Option[time.Timestamp], rotation_date: Option[time.Timestamp], rotation_type: Option[String] }
 
-pub type ListKeyRotationsResponse = { rotations: List[RotationsListEntry], next_marker: Option[String], truncated: Option[bool] }
+pub type ListKeyRotationsResponse = { rotations: Option[List[RotationsListEntry]], next_marker: Option[String], truncated: bool }
 
-pub type ListKeysRequest = { limit: Option[i32], marker: Option[String], resource_owners: List[String] }
+pub type ListKeysRequest = { limit: Option[i32], marker: Option[String], resource_owners: Option[List[String]] }
 
 /// Contains information about each entry in the key list.
 pub type KeyListEntry = { key_id: Option[String], key_arn: Option[String] }
 
-pub type ListKeysResponse = { keys: List[KeyListEntry], next_marker: Option[String], truncated: Option[bool] }
+pub type ListKeysResponse = { keys: Option[List[KeyListEntry]], next_marker: Option[String], truncated: bool }
 
 pub type ListResourceTagsRequest = { key_id: String, limit: Option[i32], marker: Option[String] }
 
-pub type ListResourceTagsResponse = { tags: List[Tag], next_marker: Option[String], truncated: Option[bool] }
+pub type ListResourceTagsResponse = { tags: Option[List[Tag]], next_marker: Option[String], truncated: bool }
 
 pub type ListRetirableGrantsRequest = { limit: Option[i32], marker: Option[String], retiring_principal: Option[String], retiring_service_principal: Option[String] }
 
 pub type PutKeyPolicyRequest = { key_id: String, policy_name: Option[String], policy: String, bypass_policy_lockout_safety_check: Option[bool] }
 
-pub type ReEncryptRequest = { ciphertext_blob: Option[List[u8]], source_encryption_context: Map[String, String], source_key_id: Option[String], destination_key_id: String, destination_encryption_context: Map[String, String], source_encryption_algorithm: Option[String], destination_encryption_algorithm: Option[String], grant_tokens: List[String], dry_run: Option[bool], dry_run_modifiers: List[String] }
+pub type ReEncryptRequest = { ciphertext_blob: Option[List[u8]], source_encryption_context: Option[Map[String, String]], source_key_id: Option[String], destination_key_id: String, destination_encryption_context: Option[Map[String, String]], source_encryption_algorithm: Option[String], destination_encryption_algorithm: Option[String], grant_tokens: Option[List[String]], dry_run: Option[bool], dry_run_modifiers: Option[List[String]] }
 
 pub type ReEncryptResponse = { ciphertext_blob: Option[List[u8]], source_key_id: Option[String], key_id: Option[String], source_encryption_algorithm: Option[String], destination_encryption_algorithm: Option[String], source_key_material_id: Option[String], destination_key_material_id: Option[String] }
 
-pub type ReplicateKeyRequest = { key_id: String, replica_region: String, policy: Option[String], bypass_policy_lockout_safety_check: Option[bool], description: Option[String], tags: List[Tag] }
+pub type ReplicateKeyRequest = { key_id: String, replica_region: String, policy: Option[String], bypass_policy_lockout_safety_check: Option[bool], description: Option[String], tags: Option[List[Tag]] }
 
-pub type ReplicateKeyResponse = { replica_key_metadata: Option[KeyMetadata], replica_policy: Option[String], replica_tags: List[Tag] }
+pub type ReplicateKeyResponse = { replica_key_metadata: Option[KeyMetadata], replica_policy: Option[String], replica_tags: Option[List[Tag]] }
 
 pub type RetireGrantRequest = { grant_token: Option[String], key_id: Option[String], grant_id: Option[String], dry_run: Option[bool] }
 
@@ -236,7 +236,7 @@ pub type ScheduleKeyDeletionRequest = { key_id: String, pending_window_in_days: 
 
 pub type ScheduleKeyDeletionResponse = { key_id: Option[String], deletion_date: Option[time.Timestamp], key_state: Option[String], pending_window_in_days: Option[i32] }
 
-pub type SignRequest = { key_id: String, message: List[u8], message_type: Option[String], grant_tokens: List[String], signing_algorithm: String, dry_run: Option[bool] }
+pub type SignRequest = { key_id: String, message: List[u8], message_type: Option[String], grant_tokens: Option[List[String]], signing_algorithm: String, dry_run: Option[bool] }
 
 pub type SignResponse = { key_id: Option[String], signature: Option[List[u8]], signing_algorithm: Option[String] }
 
@@ -254,13 +254,13 @@ pub type UpdateKeyDescriptionRequest = { key_id: String, description: String }
 
 pub type UpdatePrimaryRegionRequest = { key_id: String, primary_region: String }
 
-pub type VerifyRequest = { key_id: String, message: List[u8], message_type: Option[String], signature: List[u8], signing_algorithm: String, grant_tokens: List[String], dry_run: Option[bool] }
+pub type VerifyRequest = { key_id: String, message: List[u8], message_type: Option[String], signature: List[u8], signing_algorithm: String, grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
-pub type VerifyResponse = { key_id: Option[String], signature_valid: Option[bool], signing_algorithm: Option[String] }
+pub type VerifyResponse = { key_id: Option[String], signature_valid: bool, signing_algorithm: Option[String] }
 
-pub type VerifyMacRequest = { message: List[u8], key_id: String, mac_algorithm: String, mac: List[u8], grant_tokens: List[String], dry_run: Option[bool] }
+pub type VerifyMacRequest = { message: List[u8], key_id: String, mac_algorithm: String, mac: List[u8], grant_tokens: Option[List[String]], dry_run: Option[bool] }
 
-pub type VerifyMacResponse = { key_id: Option[String], mac_valid: Option[bool], mac_algorithm: Option[String] }
+pub type VerifyMacResponse = { key_id: Option[String], mac_valid: bool, mac_algorithm: Option[String] }
 
 /// A CancelKeyDeletionRequest with its required members, the others unset.
 pub fn new_cancel_key_deletion_request(key_id: String) -> CancelKeyDeletionRequest { CancelKeyDeletionRequest(key_id) }
@@ -303,14 +303,14 @@ pub fn new_create_custom_key_store_response() -> CreateCustomKeyStoreResponse { 
 fn zero_CreateCustomKeyStoreResponse() -> CreateCustomKeyStoreResponse { CreateCustomKeyStoreResponse(None) }
 
 /// A GrantConstraints with its required members, the others unset.
-pub fn new_grant_constraints() -> GrantConstraints { GrantConstraints(Map.deterministic(), Map.deterministic(), None) }
+pub fn new_grant_constraints() -> GrantConstraints { GrantConstraints(None, None, None) }
 
-fn zero_GrantConstraints() -> GrantConstraints { GrantConstraints(Map.deterministic(), Map.deterministic(), None) }
+fn zero_GrantConstraints() -> GrantConstraints { GrantConstraints(None, None, None) }
 
 /// A CreateGrantRequest with its required members, the others unset.
-pub fn new_create_grant_request(key_id: String) -> CreateGrantRequest { CreateGrantRequest(key_id, None, None, List.new(), None, List.new(), None, None, None, None) }
+pub fn new_create_grant_request(key_id: String) -> CreateGrantRequest { CreateGrantRequest(key_id, None, None, List.new(), None, None, None, None, None, None) }
 
-fn zero_CreateGrantRequest() -> CreateGrantRequest { CreateGrantRequest(String.from(""), None, None, List.new(), None, List.new(), None, None, None, None) }
+fn zero_CreateGrantRequest() -> CreateGrantRequest { CreateGrantRequest(String.from(""), None, None, List.new(), None, None, None, None, None, None) }
 
 /// A CreateGrantResponse with its required members, the others unset.
 pub fn new_create_grant_response() -> CreateGrantResponse { CreateGrantResponse(None, None) }
@@ -323,9 +323,9 @@ pub fn new_tag(tag_key: String, tag_value: String) -> Tag { Tag(tag_key, tag_val
 fn zero_Tag() -> Tag { Tag(String.from(""), String.from("")) }
 
 /// A CreateKeyRequest with its required members, the others unset.
-pub fn new_create_key_request() -> CreateKeyRequest { CreateKeyRequest(None, None, None, None, None, None, None, None, List.new(), None, None) }
+pub fn new_create_key_request() -> CreateKeyRequest { CreateKeyRequest(None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_CreateKeyRequest() -> CreateKeyRequest { CreateKeyRequest(None, None, None, None, None, None, None, None, List.new(), None, None) }
+fn zero_CreateKeyRequest() -> CreateKeyRequest { CreateKeyRequest(None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A MultiRegionKey with its required members, the others unset.
 pub fn new_multi_region_key() -> MultiRegionKey { MultiRegionKey(None, None) }
@@ -333,9 +333,9 @@ pub fn new_multi_region_key() -> MultiRegionKey { MultiRegionKey(None, None) }
 fn zero_MultiRegionKey() -> MultiRegionKey { MultiRegionKey(None, None) }
 
 /// A MultiRegionConfiguration with its required members, the others unset.
-pub fn new_multi_region_configuration() -> MultiRegionConfiguration { MultiRegionConfiguration(None, None, List.new()) }
+pub fn new_multi_region_configuration() -> MultiRegionConfiguration { MultiRegionConfiguration(None, None, None) }
 
-fn zero_MultiRegionConfiguration() -> MultiRegionConfiguration { MultiRegionConfiguration(None, None, List.new()) }
+fn zero_MultiRegionConfiguration() -> MultiRegionConfiguration { MultiRegionConfiguration(None, None, None) }
 
 /// A XksKeyConfigurationType with its required members, the others unset.
 pub fn new_xks_key_configuration_type() -> XksKeyConfigurationType { XksKeyConfigurationType(None) }
@@ -343,9 +343,9 @@ pub fn new_xks_key_configuration_type() -> XksKeyConfigurationType { XksKeyConfi
 fn zero_XksKeyConfigurationType() -> XksKeyConfigurationType { XksKeyConfigurationType(None) }
 
 /// A KeyMetadata with its required members, the others unset.
-pub fn new_key_metadata(key_id: String) -> KeyMetadata { KeyMetadata(None, key_id, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, None, None, List.new(), None, None) }
+pub fn new_key_metadata(key_id: String) -> KeyMetadata { KeyMetadata(None, key_id, None, None, false, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_KeyMetadata() -> KeyMetadata { KeyMetadata(None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, None, None, List.new(), None, None) }
+fn zero_KeyMetadata() -> KeyMetadata { KeyMetadata(None, String.from(""), None, None, false, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A CreateKeyResponse with its required members, the others unset.
 pub fn new_create_key_response() -> CreateKeyResponse { CreateKeyResponse(None) }
@@ -353,9 +353,9 @@ pub fn new_create_key_response() -> CreateKeyResponse { CreateKeyResponse(None) 
 fn zero_CreateKeyResponse() -> CreateKeyResponse { CreateKeyResponse(None) }
 
 /// A DecapsulateRequest with its required members, the others unset.
-pub fn new_decapsulate_request(key_id: String, shared_secret_ciphertext_blob: List[u8], encapsulation_algorithm: String) -> DecapsulateRequest { DecapsulateRequest(key_id, shared_secret_ciphertext_blob, encapsulation_algorithm, List.new(), None) }
+pub fn new_decapsulate_request(key_id: String, shared_secret_ciphertext_blob: List[u8], encapsulation_algorithm: String) -> DecapsulateRequest { DecapsulateRequest(key_id, shared_secret_ciphertext_blob, encapsulation_algorithm, None, None) }
 
-fn zero_DecapsulateRequest() -> DecapsulateRequest { DecapsulateRequest(String.from(""), List.new(), String.from(""), List.new(), None) }
+fn zero_DecapsulateRequest() -> DecapsulateRequest { DecapsulateRequest(String.from(""), List.new(), String.from(""), None, None) }
 
 /// A DecapsulateResponse with its required members, the others unset.
 pub fn new_decapsulate_response() -> DecapsulateResponse { DecapsulateResponse(None, None, None) }
@@ -368,9 +368,9 @@ pub fn new_recipient_info() -> RecipientInfo { RecipientInfo(None, None) }
 fn zero_RecipientInfo() -> RecipientInfo { RecipientInfo(None, None) }
 
 /// A DecryptRequest with its required members, the others unset.
-pub fn new_decrypt_request() -> DecryptRequest { DecryptRequest(None, Map.deterministic(), List.new(), None, None, None, None, List.new()) }
+pub fn new_decrypt_request() -> DecryptRequest { DecryptRequest(None, None, None, None, None, None, None, None) }
 
-fn zero_DecryptRequest() -> DecryptRequest { DecryptRequest(None, Map.deterministic(), List.new(), None, None, None, None, List.new()) }
+fn zero_DecryptRequest() -> DecryptRequest { DecryptRequest(None, None, None, None, None, None, None, None) }
 
 /// A DecryptResponse with its required members, the others unset.
 pub fn new_decrypt_response() -> DecryptResponse { DecryptResponse(None, None, None, None, None) }
@@ -403,9 +403,9 @@ pub fn new_delete_imported_key_material_response() -> DeleteImportedKeyMaterialR
 fn zero_DeleteImportedKeyMaterialResponse() -> DeleteImportedKeyMaterialResponse { DeleteImportedKeyMaterialResponse(None, None) }
 
 /// A DeriveSharedSecretRequest with its required members, the others unset.
-pub fn new_derive_shared_secret_request(key_id: String, key_agreement_algorithm: String, public_key: List[u8]) -> DeriveSharedSecretRequest { DeriveSharedSecretRequest(key_id, key_agreement_algorithm, public_key, List.new(), None, None) }
+pub fn new_derive_shared_secret_request(key_id: String, key_agreement_algorithm: String, public_key: List[u8]) -> DeriveSharedSecretRequest { DeriveSharedSecretRequest(key_id, key_agreement_algorithm, public_key, None, None, None) }
 
-fn zero_DeriveSharedSecretRequest() -> DeriveSharedSecretRequest { DeriveSharedSecretRequest(String.from(""), String.from(""), List.new(), List.new(), None, None) }
+fn zero_DeriveSharedSecretRequest() -> DeriveSharedSecretRequest { DeriveSharedSecretRequest(String.from(""), String.from(""), List.new(), None, None, None) }
 
 /// A DeriveSharedSecretResponse with its required members, the others unset.
 pub fn new_derive_shared_secret_response() -> DeriveSharedSecretResponse { DeriveSharedSecretResponse(None, None, None, None, None) }
@@ -428,14 +428,14 @@ pub fn new_custom_key_stores_list_entry() -> CustomKeyStoresListEntry { CustomKe
 fn zero_CustomKeyStoresListEntry() -> CustomKeyStoresListEntry { CustomKeyStoresListEntry(None, None, None, None, None, None, None, None, None) }
 
 /// A DescribeCustomKeyStoresResponse with its required members, the others unset.
-pub fn new_describe_custom_key_stores_response() -> DescribeCustomKeyStoresResponse { DescribeCustomKeyStoresResponse(List.new(), None, None) }
+pub fn new_describe_custom_key_stores_response() -> DescribeCustomKeyStoresResponse { DescribeCustomKeyStoresResponse(None, None, false) }
 
-fn zero_DescribeCustomKeyStoresResponse() -> DescribeCustomKeyStoresResponse { DescribeCustomKeyStoresResponse(List.new(), None, None) }
+fn zero_DescribeCustomKeyStoresResponse() -> DescribeCustomKeyStoresResponse { DescribeCustomKeyStoresResponse(None, None, false) }
 
 /// A DescribeKeyRequest with its required members, the others unset.
-pub fn new_describe_key_request(key_id: String) -> DescribeKeyRequest { DescribeKeyRequest(key_id, List.new()) }
+pub fn new_describe_key_request(key_id: String) -> DescribeKeyRequest { DescribeKeyRequest(key_id, None) }
 
-fn zero_DescribeKeyRequest() -> DescribeKeyRequest { DescribeKeyRequest(String.from(""), List.new()) }
+fn zero_DescribeKeyRequest() -> DescribeKeyRequest { DescribeKeyRequest(String.from(""), None) }
 
 /// A DescribeKeyResponse with its required members, the others unset.
 pub fn new_describe_key_response() -> DescribeKeyResponse { DescribeKeyResponse(None) }
@@ -473,9 +473,9 @@ pub fn new_enable_key_rotation_request(key_id: String) -> EnableKeyRotationReque
 fn zero_EnableKeyRotationRequest() -> EnableKeyRotationRequest { EnableKeyRotationRequest(String.from(""), None) }
 
 /// A EncapsulateRequest with its required members, the others unset.
-pub fn new_encapsulate_request(key_id: String, encapsulation_algorithm: String) -> EncapsulateRequest { EncapsulateRequest(key_id, encapsulation_algorithm, List.new(), None) }
+pub fn new_encapsulate_request(key_id: String, encapsulation_algorithm: String) -> EncapsulateRequest { EncapsulateRequest(key_id, encapsulation_algorithm, None, None) }
 
-fn zero_EncapsulateRequest() -> EncapsulateRequest { EncapsulateRequest(String.from(""), String.from(""), List.new(), None) }
+fn zero_EncapsulateRequest() -> EncapsulateRequest { EncapsulateRequest(String.from(""), String.from(""), None, None) }
 
 /// A EncapsulateResponse with its required members, the others unset.
 pub fn new_encapsulate_response() -> EncapsulateResponse { EncapsulateResponse(None, None, None, None) }
@@ -483,9 +483,9 @@ pub fn new_encapsulate_response() -> EncapsulateResponse { EncapsulateResponse(N
 fn zero_EncapsulateResponse() -> EncapsulateResponse { EncapsulateResponse(None, None, None, None) }
 
 /// A EncryptRequest with its required members, the others unset.
-pub fn new_encrypt_request(key_id: String, plaintext: List[u8]) -> EncryptRequest { EncryptRequest(key_id, plaintext, Map.deterministic(), List.new(), None, None) }
+pub fn new_encrypt_request(key_id: String, plaintext: List[u8]) -> EncryptRequest { EncryptRequest(key_id, plaintext, None, None, None, None) }
 
-fn zero_EncryptRequest() -> EncryptRequest { EncryptRequest(String.from(""), List.new(), Map.deterministic(), List.new(), None, None) }
+fn zero_EncryptRequest() -> EncryptRequest { EncryptRequest(String.from(""), List.new(), None, None, None, None) }
 
 /// A EncryptResponse with its required members, the others unset.
 pub fn new_encrypt_response() -> EncryptResponse { EncryptResponse(None, None, None) }
@@ -493,9 +493,9 @@ pub fn new_encrypt_response() -> EncryptResponse { EncryptResponse(None, None, N
 fn zero_EncryptResponse() -> EncryptResponse { EncryptResponse(None, None, None) }
 
 /// A GenerateDataKeyRequest with its required members, the others unset.
-pub fn new_generate_data_key_request(key_id: String) -> GenerateDataKeyRequest { GenerateDataKeyRequest(key_id, Map.deterministic(), None, None, List.new(), None, None) }
+pub fn new_generate_data_key_request(key_id: String) -> GenerateDataKeyRequest { GenerateDataKeyRequest(key_id, None, None, None, None, None, None) }
 
-fn zero_GenerateDataKeyRequest() -> GenerateDataKeyRequest { GenerateDataKeyRequest(String.from(""), Map.deterministic(), None, None, List.new(), None, None) }
+fn zero_GenerateDataKeyRequest() -> GenerateDataKeyRequest { GenerateDataKeyRequest(String.from(""), None, None, None, None, None, None) }
 
 /// A GenerateDataKeyResponse with its required members, the others unset.
 pub fn new_generate_data_key_response() -> GenerateDataKeyResponse { GenerateDataKeyResponse(None, None, None, None, None) }
@@ -503,9 +503,9 @@ pub fn new_generate_data_key_response() -> GenerateDataKeyResponse { GenerateDat
 fn zero_GenerateDataKeyResponse() -> GenerateDataKeyResponse { GenerateDataKeyResponse(None, None, None, None, None) }
 
 /// A GenerateDataKeyPairRequest with its required members, the others unset.
-pub fn new_generate_data_key_pair_request(key_id: String, key_pair_spec: String) -> GenerateDataKeyPairRequest { GenerateDataKeyPairRequest(Map.deterministic(), key_id, key_pair_spec, List.new(), None, None) }
+pub fn new_generate_data_key_pair_request(key_id: String, key_pair_spec: String) -> GenerateDataKeyPairRequest { GenerateDataKeyPairRequest(None, key_id, key_pair_spec, None, None, None) }
 
-fn zero_GenerateDataKeyPairRequest() -> GenerateDataKeyPairRequest { GenerateDataKeyPairRequest(Map.deterministic(), String.from(""), String.from(""), List.new(), None, None) }
+fn zero_GenerateDataKeyPairRequest() -> GenerateDataKeyPairRequest { GenerateDataKeyPairRequest(None, String.from(""), String.from(""), None, None, None) }
 
 /// A GenerateDataKeyPairResponse with its required members, the others unset.
 pub fn new_generate_data_key_pair_response() -> GenerateDataKeyPairResponse { GenerateDataKeyPairResponse(None, None, None, None, None, None, None) }
@@ -513,9 +513,9 @@ pub fn new_generate_data_key_pair_response() -> GenerateDataKeyPairResponse { Ge
 fn zero_GenerateDataKeyPairResponse() -> GenerateDataKeyPairResponse { GenerateDataKeyPairResponse(None, None, None, None, None, None, None) }
 
 /// A GenerateDataKeyPairWithoutPlaintextRequest with its required members, the others unset.
-pub fn new_generate_data_key_pair_without_plaintext_request(key_id: String, key_pair_spec: String) -> GenerateDataKeyPairWithoutPlaintextRequest { GenerateDataKeyPairWithoutPlaintextRequest(Map.deterministic(), key_id, key_pair_spec, List.new(), None) }
+pub fn new_generate_data_key_pair_without_plaintext_request(key_id: String, key_pair_spec: String) -> GenerateDataKeyPairWithoutPlaintextRequest { GenerateDataKeyPairWithoutPlaintextRequest(None, key_id, key_pair_spec, None, None) }
 
-fn zero_GenerateDataKeyPairWithoutPlaintextRequest() -> GenerateDataKeyPairWithoutPlaintextRequest { GenerateDataKeyPairWithoutPlaintextRequest(Map.deterministic(), String.from(""), String.from(""), List.new(), None) }
+fn zero_GenerateDataKeyPairWithoutPlaintextRequest() -> GenerateDataKeyPairWithoutPlaintextRequest { GenerateDataKeyPairWithoutPlaintextRequest(None, String.from(""), String.from(""), None, None) }
 
 /// A GenerateDataKeyPairWithoutPlaintextResponse with its required members, the others unset.
 pub fn new_generate_data_key_pair_without_plaintext_response() -> GenerateDataKeyPairWithoutPlaintextResponse { GenerateDataKeyPairWithoutPlaintextResponse(None, None, None, None, None) }
@@ -523,9 +523,9 @@ pub fn new_generate_data_key_pair_without_plaintext_response() -> GenerateDataKe
 fn zero_GenerateDataKeyPairWithoutPlaintextResponse() -> GenerateDataKeyPairWithoutPlaintextResponse { GenerateDataKeyPairWithoutPlaintextResponse(None, None, None, None, None) }
 
 /// A GenerateDataKeyWithoutPlaintextRequest with its required members, the others unset.
-pub fn new_generate_data_key_without_plaintext_request(key_id: String) -> GenerateDataKeyWithoutPlaintextRequest { GenerateDataKeyWithoutPlaintextRequest(key_id, Map.deterministic(), None, None, List.new(), None) }
+pub fn new_generate_data_key_without_plaintext_request(key_id: String) -> GenerateDataKeyWithoutPlaintextRequest { GenerateDataKeyWithoutPlaintextRequest(key_id, None, None, None, None, None) }
 
-fn zero_GenerateDataKeyWithoutPlaintextRequest() -> GenerateDataKeyWithoutPlaintextRequest { GenerateDataKeyWithoutPlaintextRequest(String.from(""), Map.deterministic(), None, None, List.new(), None) }
+fn zero_GenerateDataKeyWithoutPlaintextRequest() -> GenerateDataKeyWithoutPlaintextRequest { GenerateDataKeyWithoutPlaintextRequest(String.from(""), None, None, None, None, None) }
 
 /// A GenerateDataKeyWithoutPlaintextResponse with its required members, the others unset.
 pub fn new_generate_data_key_without_plaintext_response() -> GenerateDataKeyWithoutPlaintextResponse { GenerateDataKeyWithoutPlaintextResponse(None, None, None) }
@@ -533,9 +533,9 @@ pub fn new_generate_data_key_without_plaintext_response() -> GenerateDataKeyWith
 fn zero_GenerateDataKeyWithoutPlaintextResponse() -> GenerateDataKeyWithoutPlaintextResponse { GenerateDataKeyWithoutPlaintextResponse(None, None, None) }
 
 /// A GenerateMacRequest with its required members, the others unset.
-pub fn new_generate_mac_request(message: List[u8], key_id: String, mac_algorithm: String) -> GenerateMacRequest { GenerateMacRequest(message, key_id, mac_algorithm, List.new(), None) }
+pub fn new_generate_mac_request(message: List[u8], key_id: String, mac_algorithm: String) -> GenerateMacRequest { GenerateMacRequest(message, key_id, mac_algorithm, None, None) }
 
-fn zero_GenerateMacRequest() -> GenerateMacRequest { GenerateMacRequest(List.new(), String.from(""), String.from(""), List.new(), None) }
+fn zero_GenerateMacRequest() -> GenerateMacRequest { GenerateMacRequest(List.new(), String.from(""), String.from(""), None, None) }
 
 /// A GenerateMacResponse with its required members, the others unset.
 pub fn new_generate_mac_response() -> GenerateMacResponse { GenerateMacResponse(None, None, None) }
@@ -583,9 +583,9 @@ pub fn new_get_key_rotation_status_request(key_id: String) -> GetKeyRotationStat
 fn zero_GetKeyRotationStatusRequest() -> GetKeyRotationStatusRequest { GetKeyRotationStatusRequest(String.from("")) }
 
 /// A GetKeyRotationStatusResponse with its required members, the others unset.
-pub fn new_get_key_rotation_status_response() -> GetKeyRotationStatusResponse { GetKeyRotationStatusResponse(None, None, None, None, None) }
+pub fn new_get_key_rotation_status_response() -> GetKeyRotationStatusResponse { GetKeyRotationStatusResponse(false, None, None, None, None) }
 
-fn zero_GetKeyRotationStatusResponse() -> GetKeyRotationStatusResponse { GetKeyRotationStatusResponse(None, None, None, None, None) }
+fn zero_GetKeyRotationStatusResponse() -> GetKeyRotationStatusResponse { GetKeyRotationStatusResponse(false, None, None, None, None) }
 
 /// A GetParametersForImportRequest with its required members, the others unset.
 pub fn new_get_parameters_for_import_request(key_id: String, wrapping_algorithm: String, wrapping_key_spec: String) -> GetParametersForImportRequest { GetParametersForImportRequest(key_id, wrapping_algorithm, wrapping_key_spec) }
@@ -598,14 +598,14 @@ pub fn new_get_parameters_for_import_response() -> GetParametersForImportRespons
 fn zero_GetParametersForImportResponse() -> GetParametersForImportResponse { GetParametersForImportResponse(None, None, None, None) }
 
 /// A GetPublicKeyRequest with its required members, the others unset.
-pub fn new_get_public_key_request(key_id: String) -> GetPublicKeyRequest { GetPublicKeyRequest(key_id, List.new()) }
+pub fn new_get_public_key_request(key_id: String) -> GetPublicKeyRequest { GetPublicKeyRequest(key_id, None) }
 
-fn zero_GetPublicKeyRequest() -> GetPublicKeyRequest { GetPublicKeyRequest(String.from(""), List.new()) }
+fn zero_GetPublicKeyRequest() -> GetPublicKeyRequest { GetPublicKeyRequest(String.from(""), None) }
 
 /// A GetPublicKeyResponse with its required members, the others unset.
-pub fn new_get_public_key_response() -> GetPublicKeyResponse { GetPublicKeyResponse(None, None, None, None, None, List.new(), List.new(), List.new(), List.new()) }
+pub fn new_get_public_key_response() -> GetPublicKeyResponse { GetPublicKeyResponse(None, None, None, None, None, None, None, None, None) }
 
-fn zero_GetPublicKeyResponse() -> GetPublicKeyResponse { GetPublicKeyResponse(None, None, None, None, None, List.new(), List.new(), List.new(), List.new()) }
+fn zero_GetPublicKeyResponse() -> GetPublicKeyResponse { GetPublicKeyResponse(None, None, None, None, None, None, None, None, None) }
 
 /// A ImportKeyMaterialRequest with its required members, the others unset.
 pub fn new_import_key_material_request(key_id: String, import_token: List[u8], encrypted_key_material: List[u8]) -> ImportKeyMaterialRequest { ImportKeyMaterialRequest(key_id, import_token, encrypted_key_material, None, None, None, None, None) }
@@ -628,9 +628,9 @@ pub fn new_alias_list_entry() -> AliasListEntry { AliasListEntry(None, None, Non
 fn zero_AliasListEntry() -> AliasListEntry { AliasListEntry(None, None, None, None, None) }
 
 /// A ListAliasesResponse with its required members, the others unset.
-pub fn new_list_aliases_response() -> ListAliasesResponse { ListAliasesResponse(List.new(), None, None) }
+pub fn new_list_aliases_response() -> ListAliasesResponse { ListAliasesResponse(None, None, false) }
 
-fn zero_ListAliasesResponse() -> ListAliasesResponse { ListAliasesResponse(List.new(), None, None) }
+fn zero_ListAliasesResponse() -> ListAliasesResponse { ListAliasesResponse(None, None, false) }
 
 /// A ListGrantsRequest with its required members, the others unset.
 pub fn new_list_grants_request(key_id: String) -> ListGrantsRequest { ListGrantsRequest(None, None, key_id, None, None, None) }
@@ -638,14 +638,14 @@ pub fn new_list_grants_request(key_id: String) -> ListGrantsRequest { ListGrants
 fn zero_ListGrantsRequest() -> ListGrantsRequest { ListGrantsRequest(None, None, String.from(""), None, None, None) }
 
 /// A GrantListEntry with its required members, the others unset.
-pub fn new_grant_list_entry() -> GrantListEntry { GrantListEntry(None, None, None, None, None, None, None, List.new(), None, None, None) }
+pub fn new_grant_list_entry() -> GrantListEntry { GrantListEntry(None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_GrantListEntry() -> GrantListEntry { GrantListEntry(None, None, None, None, None, None, None, List.new(), None, None, None) }
+fn zero_GrantListEntry() -> GrantListEntry { GrantListEntry(None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListGrantsResponse with its required members, the others unset.
-pub fn new_list_grants_response() -> ListGrantsResponse { ListGrantsResponse(List.new(), None, None) }
+pub fn new_list_grants_response() -> ListGrantsResponse { ListGrantsResponse(None, None, false) }
 
-fn zero_ListGrantsResponse() -> ListGrantsResponse { ListGrantsResponse(List.new(), None, None) }
+fn zero_ListGrantsResponse() -> ListGrantsResponse { ListGrantsResponse(None, None, false) }
 
 /// A ListKeyPoliciesRequest with its required members, the others unset.
 pub fn new_list_key_policies_request(key_id: String) -> ListKeyPoliciesRequest { ListKeyPoliciesRequest(key_id, None, None) }
@@ -653,9 +653,9 @@ pub fn new_list_key_policies_request(key_id: String) -> ListKeyPoliciesRequest {
 fn zero_ListKeyPoliciesRequest() -> ListKeyPoliciesRequest { ListKeyPoliciesRequest(String.from(""), None, None) }
 
 /// A ListKeyPoliciesResponse with its required members, the others unset.
-pub fn new_list_key_policies_response() -> ListKeyPoliciesResponse { ListKeyPoliciesResponse(List.new(), None, None) }
+pub fn new_list_key_policies_response() -> ListKeyPoliciesResponse { ListKeyPoliciesResponse(None, None, false) }
 
-fn zero_ListKeyPoliciesResponse() -> ListKeyPoliciesResponse { ListKeyPoliciesResponse(List.new(), None, None) }
+fn zero_ListKeyPoliciesResponse() -> ListKeyPoliciesResponse { ListKeyPoliciesResponse(None, None, false) }
 
 /// A ListKeyRotationsRequest with its required members, the others unset.
 pub fn new_list_key_rotations_request(key_id: String) -> ListKeyRotationsRequest { ListKeyRotationsRequest(key_id, None, None, None) }
@@ -668,14 +668,14 @@ pub fn new_rotations_list_entry() -> RotationsListEntry { RotationsListEntry(Non
 fn zero_RotationsListEntry() -> RotationsListEntry { RotationsListEntry(None, None, None, None, None, None, None, None, None) }
 
 /// A ListKeyRotationsResponse with its required members, the others unset.
-pub fn new_list_key_rotations_response() -> ListKeyRotationsResponse { ListKeyRotationsResponse(List.new(), None, None) }
+pub fn new_list_key_rotations_response() -> ListKeyRotationsResponse { ListKeyRotationsResponse(None, None, false) }
 
-fn zero_ListKeyRotationsResponse() -> ListKeyRotationsResponse { ListKeyRotationsResponse(List.new(), None, None) }
+fn zero_ListKeyRotationsResponse() -> ListKeyRotationsResponse { ListKeyRotationsResponse(None, None, false) }
 
 /// A ListKeysRequest with its required members, the others unset.
-pub fn new_list_keys_request() -> ListKeysRequest { ListKeysRequest(None, None, List.new()) }
+pub fn new_list_keys_request() -> ListKeysRequest { ListKeysRequest(None, None, None) }
 
-fn zero_ListKeysRequest() -> ListKeysRequest { ListKeysRequest(None, None, List.new()) }
+fn zero_ListKeysRequest() -> ListKeysRequest { ListKeysRequest(None, None, None) }
 
 /// A KeyListEntry with its required members, the others unset.
 pub fn new_key_list_entry() -> KeyListEntry { KeyListEntry(None, None) }
@@ -683,9 +683,9 @@ pub fn new_key_list_entry() -> KeyListEntry { KeyListEntry(None, None) }
 fn zero_KeyListEntry() -> KeyListEntry { KeyListEntry(None, None) }
 
 /// A ListKeysResponse with its required members, the others unset.
-pub fn new_list_keys_response() -> ListKeysResponse { ListKeysResponse(List.new(), None, None) }
+pub fn new_list_keys_response() -> ListKeysResponse { ListKeysResponse(None, None, false) }
 
-fn zero_ListKeysResponse() -> ListKeysResponse { ListKeysResponse(List.new(), None, None) }
+fn zero_ListKeysResponse() -> ListKeysResponse { ListKeysResponse(None, None, false) }
 
 /// A ListResourceTagsRequest with its required members, the others unset.
 pub fn new_list_resource_tags_request(key_id: String) -> ListResourceTagsRequest { ListResourceTagsRequest(key_id, None, None) }
@@ -693,9 +693,9 @@ pub fn new_list_resource_tags_request(key_id: String) -> ListResourceTagsRequest
 fn zero_ListResourceTagsRequest() -> ListResourceTagsRequest { ListResourceTagsRequest(String.from(""), None, None) }
 
 /// A ListResourceTagsResponse with its required members, the others unset.
-pub fn new_list_resource_tags_response() -> ListResourceTagsResponse { ListResourceTagsResponse(List.new(), None, None) }
+pub fn new_list_resource_tags_response() -> ListResourceTagsResponse { ListResourceTagsResponse(None, None, false) }
 
-fn zero_ListResourceTagsResponse() -> ListResourceTagsResponse { ListResourceTagsResponse(List.new(), None, None) }
+fn zero_ListResourceTagsResponse() -> ListResourceTagsResponse { ListResourceTagsResponse(None, None, false) }
 
 /// A ListRetirableGrantsRequest with its required members, the others unset.
 pub fn new_list_retirable_grants_request() -> ListRetirableGrantsRequest { ListRetirableGrantsRequest(None, None, None, None) }
@@ -708,9 +708,9 @@ pub fn new_put_key_policy_request(key_id: String, policy: String) -> PutKeyPolic
 fn zero_PutKeyPolicyRequest() -> PutKeyPolicyRequest { PutKeyPolicyRequest(String.from(""), None, String.from(""), None) }
 
 /// A ReEncryptRequest with its required members, the others unset.
-pub fn new_re_encrypt_request(destination_key_id: String) -> ReEncryptRequest { ReEncryptRequest(None, Map.deterministic(), None, destination_key_id, Map.deterministic(), None, None, List.new(), None, List.new()) }
+pub fn new_re_encrypt_request(destination_key_id: String) -> ReEncryptRequest { ReEncryptRequest(None, None, None, destination_key_id, None, None, None, None, None, None) }
 
-fn zero_ReEncryptRequest() -> ReEncryptRequest { ReEncryptRequest(None, Map.deterministic(), None, String.from(""), Map.deterministic(), None, None, List.new(), None, List.new()) }
+fn zero_ReEncryptRequest() -> ReEncryptRequest { ReEncryptRequest(None, None, None, String.from(""), None, None, None, None, None, None) }
 
 /// A ReEncryptResponse with its required members, the others unset.
 pub fn new_re_encrypt_response() -> ReEncryptResponse { ReEncryptResponse(None, None, None, None, None, None, None) }
@@ -718,14 +718,14 @@ pub fn new_re_encrypt_response() -> ReEncryptResponse { ReEncryptResponse(None, 
 fn zero_ReEncryptResponse() -> ReEncryptResponse { ReEncryptResponse(None, None, None, None, None, None, None) }
 
 /// A ReplicateKeyRequest with its required members, the others unset.
-pub fn new_replicate_key_request(key_id: String, replica_region: String) -> ReplicateKeyRequest { ReplicateKeyRequest(key_id, replica_region, None, None, None, List.new()) }
+pub fn new_replicate_key_request(key_id: String, replica_region: String) -> ReplicateKeyRequest { ReplicateKeyRequest(key_id, replica_region, None, None, None, None) }
 
-fn zero_ReplicateKeyRequest() -> ReplicateKeyRequest { ReplicateKeyRequest(String.from(""), String.from(""), None, None, None, List.new()) }
+fn zero_ReplicateKeyRequest() -> ReplicateKeyRequest { ReplicateKeyRequest(String.from(""), String.from(""), None, None, None, None) }
 
 /// A ReplicateKeyResponse with its required members, the others unset.
-pub fn new_replicate_key_response() -> ReplicateKeyResponse { ReplicateKeyResponse(None, None, List.new()) }
+pub fn new_replicate_key_response() -> ReplicateKeyResponse { ReplicateKeyResponse(None, None, None) }
 
-fn zero_ReplicateKeyResponse() -> ReplicateKeyResponse { ReplicateKeyResponse(None, None, List.new()) }
+fn zero_ReplicateKeyResponse() -> ReplicateKeyResponse { ReplicateKeyResponse(None, None, None) }
 
 /// A RetireGrantRequest with its required members, the others unset.
 pub fn new_retire_grant_request() -> RetireGrantRequest { RetireGrantRequest(None, None, None, None) }
@@ -758,9 +758,9 @@ pub fn new_schedule_key_deletion_response() -> ScheduleKeyDeletionResponse { Sch
 fn zero_ScheduleKeyDeletionResponse() -> ScheduleKeyDeletionResponse { ScheduleKeyDeletionResponse(None, None, None, None) }
 
 /// A SignRequest with its required members, the others unset.
-pub fn new_sign_request(key_id: String, message: List[u8], signing_algorithm: String) -> SignRequest { SignRequest(key_id, message, None, List.new(), signing_algorithm, None) }
+pub fn new_sign_request(key_id: String, message: List[u8], signing_algorithm: String) -> SignRequest { SignRequest(key_id, message, None, None, signing_algorithm, None) }
 
-fn zero_SignRequest() -> SignRequest { SignRequest(String.from(""), List.new(), None, List.new(), String.from(""), None) }
+fn zero_SignRequest() -> SignRequest { SignRequest(String.from(""), List.new(), None, None, String.from(""), None) }
 
 /// A SignResponse with its required members, the others unset.
 pub fn new_sign_response() -> SignResponse { SignResponse(None, None, None) }
@@ -803,24 +803,24 @@ pub fn new_update_primary_region_request(key_id: String, primary_region: String)
 fn zero_UpdatePrimaryRegionRequest() -> UpdatePrimaryRegionRequest { UpdatePrimaryRegionRequest(String.from(""), String.from("")) }
 
 /// A VerifyRequest with its required members, the others unset.
-pub fn new_verify_request(key_id: String, message: List[u8], signature: List[u8], signing_algorithm: String) -> VerifyRequest { VerifyRequest(key_id, message, None, signature, signing_algorithm, List.new(), None) }
+pub fn new_verify_request(key_id: String, message: List[u8], signature: List[u8], signing_algorithm: String) -> VerifyRequest { VerifyRequest(key_id, message, None, signature, signing_algorithm, None, None) }
 
-fn zero_VerifyRequest() -> VerifyRequest { VerifyRequest(String.from(""), List.new(), None, List.new(), String.from(""), List.new(), None) }
+fn zero_VerifyRequest() -> VerifyRequest { VerifyRequest(String.from(""), List.new(), None, List.new(), String.from(""), None, None) }
 
 /// A VerifyResponse with its required members, the others unset.
-pub fn new_verify_response() -> VerifyResponse { VerifyResponse(None, None, None) }
+pub fn new_verify_response() -> VerifyResponse { VerifyResponse(None, false, None) }
 
-fn zero_VerifyResponse() -> VerifyResponse { VerifyResponse(None, None, None) }
+fn zero_VerifyResponse() -> VerifyResponse { VerifyResponse(None, false, None) }
 
 /// A VerifyMacRequest with its required members, the others unset.
-pub fn new_verify_mac_request(message: List[u8], key_id: String, mac_algorithm: String, mac: List[u8]) -> VerifyMacRequest { VerifyMacRequest(message, key_id, mac_algorithm, mac, List.new(), None) }
+pub fn new_verify_mac_request(message: List[u8], key_id: String, mac_algorithm: String, mac: List[u8]) -> VerifyMacRequest { VerifyMacRequest(message, key_id, mac_algorithm, mac, None, None) }
 
-fn zero_VerifyMacRequest() -> VerifyMacRequest { VerifyMacRequest(List.new(), String.from(""), String.from(""), List.new(), List.new(), None) }
+fn zero_VerifyMacRequest() -> VerifyMacRequest { VerifyMacRequest(List.new(), String.from(""), String.from(""), List.new(), None, None) }
 
 /// A VerifyMacResponse with its required members, the others unset.
-pub fn new_verify_mac_response() -> VerifyMacResponse { VerifyMacResponse(None, None, None) }
+pub fn new_verify_mac_response() -> VerifyMacResponse { VerifyMacResponse(None, false, None) }
 
-fn zero_VerifyMacResponse() -> VerifyMacResponse { VerifyMacResponse(None, None, None) }
+fn zero_VerifyMacResponse() -> VerifyMacResponse { VerifyMacResponse(None, false, None) }
 
 fn js_CancelKeyDeletionRequest(inout w: json.Writer, v: CancelKeyDeletionRequest) {
     w.begin_object()
@@ -989,13 +989,19 @@ fn jd_CEncryptionContextType(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_GrantConstraints(inout w: json.Writer, v: GrantConstraints) {
     w.begin_object()
-    if v.encryption_context_subset.len() > 0 {
-        w.key(sys.lit("EncryptionContextSubset"))
-        js_CEncryptionContextType(inout w, v.encryption_context_subset)
+    match v.encryption_context_subset {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContextSubset"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
-    if v.encryption_context_equals.len() > 0 {
-        w.key(sys.lit("EncryptionContextEquals"))
-        js_CEncryptionContextType(inout w, v.encryption_context_equals)
+    match v.encryption_context_equals {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContextEquals"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     match v.source_arn {
         Some(x) => {
@@ -1009,8 +1015,8 @@ fn js_GrantConstraints(inout w: json.Writer, v: GrantConstraints) {
 
 fn jd_GrantConstraints(d: json.Doc, id: u32) -> GrantConstraints {
     GrantConstraints(
-        match codec.member(d, id, "EncryptionContextSubset") { Some(n) => jd_CEncryptionContextType(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "EncryptionContextEquals") { Some(n) => jd_CEncryptionContextType(d, n), None => Map.deterministic() },
+        match codec.member(d, id, "EncryptionContextSubset") { Some(n) => Some(jd_CEncryptionContextType(d, n)), None => None },
+        match codec.member(d, id, "EncryptionContextEquals") { Some(n) => Some(jd_CEncryptionContextType(d, n)), None => None },
         match codec.member(d, id, "SourceArn") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -1050,9 +1056,12 @@ fn js_CreateGrantRequest(inout w: json.Writer, v: CreateGrantRequest) {
         }
         None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.name {
         Some(x) => {
@@ -1183,9 +1192,12 @@ fn js_CreateKeyRequest(inout w: json.Writer, v: CreateKeyRequest) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTagList(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTagList(inout w, x)
+        }
+        None => {}
     }
     match v.multi_region {
         Some(x) => {
@@ -1260,7 +1272,7 @@ fn jd_MultiRegionConfiguration(d: json.Doc, id: u32) -> MultiRegionConfiguration
     MultiRegionConfiguration(
         match codec.member(d, id, "MultiRegionKeyType") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "PrimaryKey") { Some(n) => Some(jd_MultiRegionKey(d, n)), None => None },
-        match codec.member(d, id, "ReplicaKeys") { Some(n) => jd_CMultiRegionKeyList(d, n), None => List.new() }
+        match codec.member(d, id, "ReplicaKeys") { Some(n) => Some(jd_CMultiRegionKeyList(d, n)), None => None }
     )
 }
 
@@ -1285,7 +1297,7 @@ fn jd_KeyMetadata(d: json.Doc, id: u32) -> KeyMetadata {
         match codec.member(d, id, "KeyId") { Some(n) => codec.j_string(d, n), None => String.from("") },
         match codec.member(d, id, "Arn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "CreationDate") { Some(n) => Some(codec.j_ts(d, n)), None => None },
-        match codec.member(d, id, "Enabled") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "Enabled") { Some(n) => codec.j_bool(d, n), None => false },
         match codec.member(d, id, "Description") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "KeyUsage") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "KeyState") { Some(n) => Some(codec.j_string(d, n)), None => None },
@@ -1298,14 +1310,14 @@ fn jd_KeyMetadata(d: json.Doc, id: u32) -> KeyMetadata {
         match codec.member(d, id, "KeyManager") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "CustomerMasterKeySpec") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "KeySpec") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "EncryptionAlgorithms") { Some(n) => jd_CEncryptionAlgorithmSpecList(d, n), None => List.new() },
-        match codec.member(d, id, "SigningAlgorithms") { Some(n) => jd_CSigningAlgorithmSpecList(d, n), None => List.new() },
-        match codec.member(d, id, "KeyAgreementAlgorithms") { Some(n) => jd_CKeyAgreementAlgorithmSpecList(d, n), None => List.new() },
-        match codec.member(d, id, "EncapsulationAlgorithms") { Some(n) => jd_CEncapsulationAlgorithmSpecList(d, n), None => List.new() },
+        match codec.member(d, id, "EncryptionAlgorithms") { Some(n) => Some(jd_CEncryptionAlgorithmSpecList(d, n)), None => None },
+        match codec.member(d, id, "SigningAlgorithms") { Some(n) => Some(jd_CSigningAlgorithmSpecList(d, n)), None => None },
+        match codec.member(d, id, "KeyAgreementAlgorithms") { Some(n) => Some(jd_CKeyAgreementAlgorithmSpecList(d, n)), None => None },
+        match codec.member(d, id, "EncapsulationAlgorithms") { Some(n) => Some(jd_CEncapsulationAlgorithmSpecList(d, n)), None => None },
         match codec.member(d, id, "MultiRegion") { Some(n) => Some(codec.j_bool(d, n)), None => None },
         match codec.member(d, id, "MultiRegionConfiguration") { Some(n) => Some(jd_MultiRegionConfiguration(d, n)), None => None },
         match codec.member(d, id, "PendingDeletionWindowInDays") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "MacAlgorithms") { Some(n) => jd_CMacAlgorithmSpecList(d, n), None => List.new() },
+        match codec.member(d, id, "MacAlgorithms") { Some(n) => Some(jd_CMacAlgorithmSpecList(d, n)), None => None },
         match codec.member(d, id, "XksKeyConfiguration") { Some(n) => Some(jd_XksKeyConfigurationType(d, n)), None => None },
         match codec.member(d, id, "CurrentKeyMaterialId") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
@@ -1325,9 +1337,12 @@ fn js_DecapsulateRequest(inout w: json.Writer, v: DecapsulateRequest) {
     w.string(codec.blob_text(v.shared_secret_ciphertext_blob.copy()).bytes())
     w.key(sys.lit("EncapsulationAlgorithm"))
     w.string(v.encapsulation_algorithm.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -1383,13 +1398,19 @@ fn js_DecryptRequest(inout w: json.Writer, v: DecryptRequest) {
         }
         None => {}
     }
-    if v.encryption_context.len() > 0 {
-        w.key(sys.lit("EncryptionContext"))
-        js_CEncryptionContextType(inout w, v.encryption_context)
+    match v.encryption_context {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.key_id {
         Some(x) => {
@@ -1419,9 +1440,12 @@ fn js_DecryptRequest(inout w: json.Writer, v: DecryptRequest) {
         }
         None => {}
     }
-    if v.dry_run_modifiers.len() > 0 {
-        w.key(sys.lit("DryRunModifiers"))
-        js_CDryRunModifierList(inout w, v.dry_run_modifiers)
+    match v.dry_run_modifiers {
+        Some(x) => {
+            w.key(sys.lit("DryRunModifiers"))
+            js_CDryRunModifierList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -1485,9 +1509,12 @@ fn js_DeriveSharedSecretRequest(inout w: json.Writer, v: DeriveSharedSecretReque
     w.string(v.key_agreement_algorithm.bytes())
     w.key(sys.lit("PublicKey"))
     w.string(codec.blob_text(v.public_key.copy()).bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -1585,9 +1612,9 @@ fn jd_CCustomKeyStoresList(d: json.Doc, id: u32) -> List[CustomKeyStoresListEntr
 
 fn jd_DescribeCustomKeyStoresResponse(d: json.Doc, id: u32) -> DescribeCustomKeyStoresResponse {
     DescribeCustomKeyStoresResponse(
-        match codec.member(d, id, "CustomKeyStores") { Some(n) => jd_CCustomKeyStoresList(d, n), None => List.new() },
+        match codec.member(d, id, "CustomKeyStores") { Some(n) => Some(jd_CCustomKeyStoresList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -1595,9 +1622,12 @@ fn js_DescribeKeyRequest(inout w: json.Writer, v: DescribeKeyRequest) {
     w.begin_object()
     w.key(sys.lit("KeyId"))
     w.string(v.key_id.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -1662,9 +1692,12 @@ fn js_EncapsulateRequest(inout w: json.Writer, v: EncapsulateRequest) {
     w.string(v.key_id.bytes())
     w.key(sys.lit("EncapsulationAlgorithm"))
     w.string(v.encapsulation_algorithm.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -1691,13 +1724,19 @@ fn js_EncryptRequest(inout w: json.Writer, v: EncryptRequest) {
     w.string(v.key_id.bytes())
     w.key(sys.lit("Plaintext"))
     w.string(codec.blob_text(v.plaintext.copy()).bytes())
-    if v.encryption_context.len() > 0 {
-        w.key(sys.lit("EncryptionContext"))
-        js_CEncryptionContextType(inout w, v.encryption_context)
+    match v.encryption_context {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.encryption_algorithm {
         Some(x) => {
@@ -1728,9 +1767,12 @@ fn js_GenerateDataKeyRequest(inout w: json.Writer, v: GenerateDataKeyRequest) {
     w.begin_object()
     w.key(sys.lit("KeyId"))
     w.string(v.key_id.bytes())
-    if v.encryption_context.len() > 0 {
-        w.key(sys.lit("EncryptionContext"))
-        js_CEncryptionContextType(inout w, v.encryption_context)
+    match v.encryption_context {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     match v.number_of_bytes {
         Some(x) => {
@@ -1746,9 +1788,12 @@ fn js_GenerateDataKeyRequest(inout w: json.Writer, v: GenerateDataKeyRequest) {
         }
         None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.recipient {
         Some(x) => {
@@ -1779,17 +1824,23 @@ fn jd_GenerateDataKeyResponse(d: json.Doc, id: u32) -> GenerateDataKeyResponse {
 
 fn js_GenerateDataKeyPairRequest(inout w: json.Writer, v: GenerateDataKeyPairRequest) {
     w.begin_object()
-    if v.encryption_context.len() > 0 {
-        w.key(sys.lit("EncryptionContext"))
-        js_CEncryptionContextType(inout w, v.encryption_context)
+    match v.encryption_context {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     w.key(sys.lit("KeyId"))
     w.string(v.key_id.bytes())
     w.key(sys.lit("KeyPairSpec"))
     w.string(v.key_pair_spec.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.recipient {
         Some(x) => {
@@ -1822,17 +1873,23 @@ fn jd_GenerateDataKeyPairResponse(d: json.Doc, id: u32) -> GenerateDataKeyPairRe
 
 fn js_GenerateDataKeyPairWithoutPlaintextRequest(inout w: json.Writer, v: GenerateDataKeyPairWithoutPlaintextRequest) {
     w.begin_object()
-    if v.encryption_context.len() > 0 {
-        w.key(sys.lit("EncryptionContext"))
-        js_CEncryptionContextType(inout w, v.encryption_context)
+    match v.encryption_context {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     w.key(sys.lit("KeyId"))
     w.string(v.key_id.bytes())
     w.key(sys.lit("KeyPairSpec"))
     w.string(v.key_pair_spec.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -1858,9 +1915,12 @@ fn js_GenerateDataKeyWithoutPlaintextRequest(inout w: json.Writer, v: GenerateDa
     w.begin_object()
     w.key(sys.lit("KeyId"))
     w.string(v.key_id.bytes())
-    if v.encryption_context.len() > 0 {
-        w.key(sys.lit("EncryptionContext"))
-        js_CEncryptionContextType(inout w, v.encryption_context)
+    match v.encryption_context {
+        Some(x) => {
+            w.key(sys.lit("EncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     match v.key_spec {
         Some(x) => {
@@ -1876,9 +1936,12 @@ fn js_GenerateDataKeyWithoutPlaintextRequest(inout w: json.Writer, v: GenerateDa
         }
         None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -1906,9 +1969,12 @@ fn js_GenerateMacRequest(inout w: json.Writer, v: GenerateMacRequest) {
     w.string(v.key_id.bytes())
     w.key(sys.lit("MacAlgorithm"))
     w.string(v.mac_algorithm.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -2016,7 +2082,7 @@ fn js_GetKeyRotationStatusRequest(inout w: json.Writer, v: GetKeyRotationStatusR
 
 fn jd_GetKeyRotationStatusResponse(d: json.Doc, id: u32) -> GetKeyRotationStatusResponse {
     GetKeyRotationStatusResponse(
-        match codec.member(d, id, "KeyRotationEnabled") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "KeyRotationEnabled") { Some(n) => codec.j_bool(d, n), None => false },
         match codec.member(d, id, "KeyId") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RotationPeriodInDays") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "NextRotationDate") { Some(n) => Some(codec.j_ts(d, n)), None => None },
@@ -2048,9 +2114,12 @@ fn js_GetPublicKeyRequest(inout w: json.Writer, v: GetPublicKeyRequest) {
     w.begin_object()
     w.key(sys.lit("KeyId"))
     w.string(v.key_id.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2062,10 +2131,10 @@ fn jd_GetPublicKeyResponse(d: json.Doc, id: u32) -> GetPublicKeyResponse {
         match codec.member(d, id, "CustomerMasterKeySpec") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "KeySpec") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "KeyUsage") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "EncryptionAlgorithms") { Some(n) => jd_CEncryptionAlgorithmSpecList(d, n), None => List.new() },
-        match codec.member(d, id, "SigningAlgorithms") { Some(n) => jd_CSigningAlgorithmSpecList(d, n), None => List.new() },
-        match codec.member(d, id, "KeyAgreementAlgorithms") { Some(n) => jd_CKeyAgreementAlgorithmSpecList(d, n), None => List.new() },
-        match codec.member(d, id, "EncapsulationAlgorithms") { Some(n) => jd_CEncapsulationAlgorithmSpecList(d, n), None => List.new() }
+        match codec.member(d, id, "EncryptionAlgorithms") { Some(n) => Some(jd_CEncryptionAlgorithmSpecList(d, n)), None => None },
+        match codec.member(d, id, "SigningAlgorithms") { Some(n) => Some(jd_CSigningAlgorithmSpecList(d, n)), None => None },
+        match codec.member(d, id, "KeyAgreementAlgorithms") { Some(n) => Some(jd_CKeyAgreementAlgorithmSpecList(d, n)), None => None },
+        match codec.member(d, id, "EncapsulationAlgorithms") { Some(n) => Some(jd_CEncapsulationAlgorithmSpecList(d, n)), None => None }
     )
 }
 
@@ -2169,9 +2238,9 @@ fn jd_CAliasList(d: json.Doc, id: u32) -> List[AliasListEntry] {
 
 fn jd_ListAliasesResponse(d: json.Doc, id: u32) -> ListAliasesResponse {
     ListAliasesResponse(
-        match codec.member(d, id, "Aliases") { Some(n) => jd_CAliasList(d, n), None => List.new() },
+        match codec.member(d, id, "Aliases") { Some(n) => Some(jd_CAliasList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -2226,7 +2295,7 @@ fn jd_GrantListEntry(d: json.Doc, id: u32) -> GrantListEntry {
         match codec.member(d, id, "GranteePrincipal") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RetiringPrincipal") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "IssuingAccount") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Operations") { Some(n) => jd_CGrantOperationList(d, n), None => List.new() },
+        match codec.member(d, id, "Operations") { Some(n) => Some(jd_CGrantOperationList(d, n)), None => None },
         match codec.member(d, id, "Constraints") { Some(n) => Some(jd_GrantConstraints(d, n)), None => None },
         match codec.member(d, id, "GranteeServicePrincipal") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RetiringServicePrincipal") { Some(n) => Some(codec.j_string(d, n)), None => None }
@@ -2244,9 +2313,9 @@ fn jd_CGrantList(d: json.Doc, id: u32) -> List[GrantListEntry] {
 
 fn jd_ListGrantsResponse(d: json.Doc, id: u32) -> ListGrantsResponse {
     ListGrantsResponse(
-        match codec.member(d, id, "Grants") { Some(n) => jd_CGrantList(d, n), None => List.new() },
+        match codec.member(d, id, "Grants") { Some(n) => Some(jd_CGrantList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -2282,9 +2351,9 @@ fn jd_CPolicyNameList(d: json.Doc, id: u32) -> List[String] {
 
 fn jd_ListKeyPoliciesResponse(d: json.Doc, id: u32) -> ListKeyPoliciesResponse {
     ListKeyPoliciesResponse(
-        match codec.member(d, id, "PolicyNames") { Some(n) => jd_CPolicyNameList(d, n), None => List.new() },
+        match codec.member(d, id, "PolicyNames") { Some(n) => Some(jd_CPolicyNameList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -2341,9 +2410,9 @@ fn jd_CRotationsList(d: json.Doc, id: u32) -> List[RotationsListEntry] {
 
 fn jd_ListKeyRotationsResponse(d: json.Doc, id: u32) -> ListKeyRotationsResponse {
     ListKeyRotationsResponse(
-        match codec.member(d, id, "Rotations") { Some(n) => jd_CRotationsList(d, n), None => List.new() },
+        match codec.member(d, id, "Rotations") { Some(n) => Some(jd_CRotationsList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -2371,9 +2440,12 @@ fn js_ListKeysRequest(inout w: json.Writer, v: ListKeysRequest) {
         }
         None => {}
     }
-    if v.resource_owners.len() > 0 {
-        w.key(sys.lit("ResourceOwners"))
-        js_CResourceOwnersList(inout w, v.resource_owners)
+    match v.resource_owners {
+        Some(x) => {
+            w.key(sys.lit("ResourceOwners"))
+            js_CResourceOwnersList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2396,9 +2468,9 @@ fn jd_CKeyList(d: json.Doc, id: u32) -> List[KeyListEntry] {
 
 fn jd_ListKeysResponse(d: json.Doc, id: u32) -> ListKeysResponse {
     ListKeysResponse(
-        match codec.member(d, id, "Keys") { Some(n) => jd_CKeyList(d, n), None => List.new() },
+        match codec.member(d, id, "Keys") { Some(n) => Some(jd_CKeyList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -2425,9 +2497,9 @@ fn js_ListResourceTagsRequest(inout w: json.Writer, v: ListResourceTagsRequest) 
 
 fn jd_ListResourceTagsResponse(d: json.Doc, id: u32) -> ListResourceTagsResponse {
     ListResourceTagsResponse(
-        match codec.member(d, id, "Tags") { Some(n) => jd_CTagList(d, n), None => List.new() },
+        match codec.member(d, id, "Tags") { Some(n) => Some(jd_CTagList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Truncated") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Truncated") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -2496,9 +2568,12 @@ fn js_ReEncryptRequest(inout w: json.Writer, v: ReEncryptRequest) {
         }
         None => {}
     }
-    if v.source_encryption_context.len() > 0 {
-        w.key(sys.lit("SourceEncryptionContext"))
-        js_CEncryptionContextType(inout w, v.source_encryption_context)
+    match v.source_encryption_context {
+        Some(x) => {
+            w.key(sys.lit("SourceEncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     match v.source_key_id {
         Some(x) => {
@@ -2509,9 +2584,12 @@ fn js_ReEncryptRequest(inout w: json.Writer, v: ReEncryptRequest) {
     }
     w.key(sys.lit("DestinationKeyId"))
     w.string(v.destination_key_id.bytes())
-    if v.destination_encryption_context.len() > 0 {
-        w.key(sys.lit("DestinationEncryptionContext"))
-        js_CEncryptionContextType(inout w, v.destination_encryption_context)
+    match v.destination_encryption_context {
+        Some(x) => {
+            w.key(sys.lit("DestinationEncryptionContext"))
+            js_CEncryptionContextType(inout w, x)
+        }
+        None => {}
     }
     match v.source_encryption_algorithm {
         Some(x) => {
@@ -2527,9 +2605,12 @@ fn js_ReEncryptRequest(inout w: json.Writer, v: ReEncryptRequest) {
         }
         None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -2538,9 +2619,12 @@ fn js_ReEncryptRequest(inout w: json.Writer, v: ReEncryptRequest) {
         }
         None => {}
     }
-    if v.dry_run_modifiers.len() > 0 {
-        w.key(sys.lit("DryRunModifiers"))
-        js_CDryRunModifierList(inout w, v.dry_run_modifiers)
+    match v.dry_run_modifiers {
+        Some(x) => {
+            w.key(sys.lit("DryRunModifiers"))
+            js_CDryRunModifierList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2584,9 +2668,12 @@ fn js_ReplicateKeyRequest(inout w: json.Writer, v: ReplicateKeyRequest) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTagList(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTagList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2595,7 +2682,7 @@ fn jd_ReplicateKeyResponse(d: json.Doc, id: u32) -> ReplicateKeyResponse {
     ReplicateKeyResponse(
         match codec.member(d, id, "ReplicaKeyMetadata") { Some(n) => Some(jd_KeyMetadata(d, n)), None => None },
         match codec.member(d, id, "ReplicaPolicy") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "ReplicaTags") { Some(n) => jd_CTagList(d, n), None => List.new() }
+        match codec.member(d, id, "ReplicaTags") { Some(n) => Some(jd_CTagList(d, n)), None => None }
     )
 }
 
@@ -2697,9 +2784,12 @@ fn js_SignRequest(inout w: json.Writer, v: SignRequest) {
         }
         None => {}
     }
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     w.key(sys.lit("SigningAlgorithm"))
     w.string(v.signing_algorithm.bytes())
@@ -2867,9 +2957,12 @@ fn js_VerifyRequest(inout w: json.Writer, v: VerifyRequest) {
     w.string(codec.blob_text(v.signature.copy()).bytes())
     w.key(sys.lit("SigningAlgorithm"))
     w.string(v.signing_algorithm.bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -2884,7 +2977,7 @@ fn js_VerifyRequest(inout w: json.Writer, v: VerifyRequest) {
 fn jd_VerifyResponse(d: json.Doc, id: u32) -> VerifyResponse {
     VerifyResponse(
         match codec.member(d, id, "KeyId") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "SignatureValid") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "SignatureValid") { Some(n) => codec.j_bool(d, n), None => false },
         match codec.member(d, id, "SigningAlgorithm") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2899,9 +2992,12 @@ fn js_VerifyMacRequest(inout w: json.Writer, v: VerifyMacRequest) {
     w.string(v.mac_algorithm.bytes())
     w.key(sys.lit("Mac"))
     w.string(codec.blob_text(v.mac.copy()).bytes())
-    if v.grant_tokens.len() > 0 {
-        w.key(sys.lit("GrantTokens"))
-        js_CGrantTokenList(inout w, v.grant_tokens)
+    match v.grant_tokens {
+        Some(x) => {
+            w.key(sys.lit("GrantTokens"))
+            js_CGrantTokenList(inout w, x)
+        }
+        None => {}
     }
     match v.dry_run {
         Some(x) => {
@@ -2916,7 +3012,7 @@ fn js_VerifyMacRequest(inout w: json.Writer, v: VerifyMacRequest) {
 fn jd_VerifyMacResponse(d: json.Doc, id: u32) -> VerifyMacResponse {
     VerifyMacResponse(
         match codec.member(d, id, "KeyId") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "MacValid") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "MacValid") { Some(n) => codec.j_bool(d, n), None => false },
         match codec.member(d, id, "MacAlgorithm") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -3133,7 +3229,7 @@ pub fn describe_custom_key_stores_pages(c: Client, input: DescribeCustomKeyStore
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3480,7 +3576,7 @@ pub fn list_aliases_pages(c: Client, input: ListAliasesRequest, max_pages: usize
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3519,7 +3615,7 @@ pub fn list_grants_pages(c: Client, input: ListGrantsRequest, max_pages: usize) 
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3558,7 +3654,7 @@ pub fn list_key_policies_pages(c: Client, input: ListKeyPoliciesRequest, max_pag
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3597,7 +3693,7 @@ pub fn list_key_rotations_pages(c: Client, input: ListKeyRotationsRequest, max_p
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3636,7 +3732,7 @@ pub fn list_keys_pages(c: Client, input: ListKeysRequest, max_pages: usize) -> R
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3675,7 +3771,7 @@ pub fn list_resource_tags_pages(c: Client, input: ListResourceTagsRequest, max_p
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -3714,7 +3810,7 @@ pub fn list_retirable_grants_pages(c: Client, input: ListRetirableGrantsRequest,
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}

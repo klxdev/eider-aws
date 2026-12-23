@@ -8,6 +8,7 @@ import aws.client as runtime
 import aws.transport
 import aws.tests.protocol.check
 import aws.tests.protocol.json10 as svc
+import smithy.codec
 fn send_0(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     let mut f = check.found()
     check.method(inout f, o, "POST")
@@ -583,6 +584,20 @@ fn response_32() uses net, io, clock, threads, fs {
     }
 }
 
+fn send_33(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.0")
+    check.body_json(inout f, o, sys.lit("{{\n    \"defaults\": {{\n        \"defaultString\": \"hi\",\n        \"defaultBoolean\": true,\n        \"defaultList\": [],\n        \"defaultDocumentMap\": {{}},\n        \"defaultDocumentString\": \"hi\",\n        \"defaultDocumentBoolean\": true,\n        \"defaultDocumentList\": [],\n        \"defaultTimestamp\": 0,\n        \"defaultBlob\": \"YWJj\",\n        \"defaultByte\": 1,\n        \"defaultShort\": 1,\n        \"defaultInteger\": 10,\n        \"defaultLong\": 100,\n        \"defaultFloat\": 1.0,\n        \"defaultDouble\": 1.0,\n        \"defaultMap\": {{}},\n        \"defaultEnum\": \"FOO\",\n        \"defaultIntEnum\": 1,\n        \"emptyString\": \"\",\n        \"falseBoolean\": false,\n        \"emptyBlob\": \"\",\n        \"zeroByte\": 0,\n        \"zeroShort\": 0,\n        \"zeroInteger\": 0,\n        \"zeroLong\": 0,\n        \"zeroFloat\": 0.0,\n        \"zeroDouble\": 0.0\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_33() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_33)).unwrap()
+    check.report("AwsJson10ClientPopulatesDefaultValuesInInput", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0)), None, None, None)))
+}
+
 fn send_34(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     let mut f = check.found()
     check.method(inout f, o, "POST")
@@ -614,7 +629,7 @@ fn send_35(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_35() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_35)).unwrap()
-    check.report("AwsJson10ClientUsesExplicitlyProvidedMemberValuesOverDefaults", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(Some(String.from("bye")), Some(true), List[String.from("a")], Some(String.from("{{\"name\":\"Jack\"}}")), Some(String.from("\"bye\"")), Some(String.from("true")), Some(String.from("[\"b\"]")), Some(String.from("\"notNull\"")), Some(time.timestamp(1, 0)), Some(sys.lit("hi")), Some(2), Some(2), Some(20), Some(200), Some(2.0), Some(2.0), map_3(), Some(String.from("BAR")), Some(2), Some(String.from("foo")), Some(true), Some(sys.lit("hi")), Some(1), Some(1), Some(1), Some(1), Some(1.0), Some(1.0))), None, None, None)))
+    check.report("AwsJson10ClientUsesExplicitlyProvidedMemberValuesOverDefaults", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(String.from("bye"), true, List[String.from("a")], String.from("{{\"name\":\"Jack\"}}"), String.from("\"bye\""), String.from("true"), String.from("[\"b\"]"), Some(String.from("\"notNull\"")), time.timestamp(1, 0), sys.lit("hi"), 2, 2, 20, 200, 2.0, 2.0, map_3(), String.from("BAR"), 2, String.from("foo"), true, sys.lit("hi"), 1, 1, 1, 1, 1.0, 1.0)), None, None, None)))
 }
 
 fn send_36(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -645,6 +660,53 @@ fn request_37() uses net, io, clock, threads, fs {
     check.report("AwsJson10ClientIgnoresNonTopLevelDefaultsOnMembersWithClientOptional", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, Some(svc.ClientOptionalDefaults(None)), None, None)))
 }
 
+fn respond_38(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{}}"))
+}
+
+fn response_38() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_38)).unwrap()
+    match svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, None, None, None)) {
+        Ok(v) => { let w = svc.OperationWithDefaultsOutput(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.timestamp(0, 0), sys.lit("abc"), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, sys.lit(""), 0, 0, 0, 0, 0.0, 0.0)
+            if v == w { print("ok   AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse") } else {
+                let mut d = String.from("FAIL AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: the output differs in")
+                if v.default_string != w.default_string { d.push_str(" defaultString") }
+                if v.default_boolean != w.default_boolean { d.push_str(" defaultBoolean") }
+                if v.default_list != w.default_list { d.push_str(" defaultList") }
+                if v.default_document_map != w.default_document_map { d.push_str(" defaultDocumentMap") }
+                if v.default_document_string != w.default_document_string { d.push_str(" defaultDocumentString") }
+                if v.default_document_boolean != w.default_document_boolean { d.push_str(" defaultDocumentBoolean") }
+                if v.default_document_list != w.default_document_list { d.push_str(" defaultDocumentList") }
+                if v.default_null_document != w.default_null_document { d.push_str(" defaultNullDocument") }
+                if v.default_timestamp != w.default_timestamp { d.push_str(" defaultTimestamp") }
+                if v.default_blob != w.default_blob { d.push_str(" defaultBlob") }
+                if v.default_byte != w.default_byte { d.push_str(" defaultByte") }
+                if v.default_short != w.default_short { d.push_str(" defaultShort") }
+                if v.default_integer != w.default_integer { d.push_str(" defaultInteger") }
+                if v.default_long != w.default_long { d.push_str(" defaultLong") }
+                if v.default_float != w.default_float { d.push_str(" defaultFloat") }
+                if v.default_double != w.default_double { d.push_str(" defaultDouble") }
+                if v.default_map != w.default_map { d.push_str(" defaultMap") }
+                if v.default_enum != w.default_enum { d.push_str(" defaultEnum") }
+                if v.default_int_enum != w.default_int_enum { d.push_str(" defaultIntEnum") }
+                if v.empty_string != w.empty_string { d.push_str(" emptyString") }
+                if v.false_boolean != w.false_boolean { d.push_str(" falseBoolean") }
+                if v.empty_blob != w.empty_blob { d.push_str(" emptyBlob") }
+                if v.zero_byte != w.zero_byte { d.push_str(" zeroByte") }
+                if v.zero_short != w.zero_short { d.push_str(" zeroShort") }
+                if v.zero_integer != w.zero_integer { d.push_str(" zeroInteger") }
+                if v.zero_long != w.zero_long { d.push_str(" zeroLong") }
+                if v.zero_float != w.zero_float { d.push_str(" zeroFloat") }
+                if v.zero_double != w.zero_double { d.push_str(" zeroDouble") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: {t}")
+        }
+    }
+}
+
 fn map_4() -> Map[String, String] {
     let mut m: Map[String, String] = Map.deterministic()
     m.insert(String.from("name"), String.from("Jack"))
@@ -658,7 +720,7 @@ fn respond_39(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_39() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_39)).unwrap()
     match svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, None, None, None)) {
-        Ok(v) => { let w = svc.OperationWithDefaultsOutput(Some(String.from("bye")), Some(false), List[String.from("a")], Some(String.from("{{\"name\":\"Jack\"}}")), Some(String.from("\"bye\"")), Some(String.from("false")), Some(String.from("[\"b\"]")), Some(String.from("\"notNull\"")), Some(time.timestamp(2, 0)), Some(sys.lit("hi")), Some(2), Some(2), Some(20), Some(200), Some(2.0), Some(2.0), map_4(), Some(String.from("BAR")), Some(2), Some(String.from("foo")), Some(true), Some(sys.lit("hi")), Some(1), Some(1), Some(1), Some(1), Some(1.0), Some(1.0))
+        Ok(v) => { let w = svc.OperationWithDefaultsOutput(String.from("bye"), false, List[String.from("a")], String.from("{{\"name\":\"Jack\"}}"), String.from("\"bye\""), String.from("false"), String.from("[\"b\"]"), Some(String.from("\"notNull\"")), time.timestamp(2, 0), sys.lit("hi"), 2, 2, 20, 200, 2.0, 2.0, map_4(), String.from("BAR"), 2, String.from("foo"), true, sys.lit("hi"), 1, 1, 1, 1, 1.0, 1.0)
             if v == w { print("ok   AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse") } else {
                 let mut d = String.from("FAIL AwsJson10ClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse: the output differs in")
                 if v.default_string != w.default_string { d.push_str(" defaultString") }
@@ -698,6 +760,58 @@ fn response_39() uses net, io, clock, threads, fs {
     }
 }
 
+fn map_5() -> Map[String, svc.Dialog] {
+    let mut m: Map[String, svc.Dialog] = Map.deterministic()
+    m.insert(String.from("emptyDialog"), svc.Dialog(None, String.from("hi"), None))
+    m.insert(String.from("nonEmptyDialog"), svc.Dialog(None, String.from("konnichiwa"), Some(svc.Farewell(String.from("sayonara")))))
+    m.insert(String.from("partialEmptyDialog"), svc.Dialog(Some(String.from("en")), String.from("hi"), Some(svc.Farewell(String.from("bye")))))
+    m
+}
+
+fn send_40(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-amz-json-1.0")
+    check.body_json(inout f, o, sys.lit("{{\n    \"topLevel\": {{\n        \"dialog\": {{\n            \"language\": \"en\",\n            \"greeting\": \"hi\"\n        }},\n        \"dialogList\": [\n            {{\n                \"greeting\": \"hi\"\n            }},\n            {{\n                \"greeting\": \"hi\",\n                \"farewell\": {{\n                    \"phrase\": \"bye\"\n                }}\n            }},\n            {{\n                \"language\": \"it\",\n                \"greeting\": \"ciao\",\n                \"farewell\": {{\n                    \"phrase\": \"arrivederci\"\n                }}\n            }}\n        ],\n        \"dialogMap\": {{\n            \"emptyDialog\": {{\n                \"greeting\": \"hi\"\n            }},\n            \"partialEmptyDialog\": {{\n                \"language\": \"en\",\n                \"greeting\": \"hi\",\n                \"farewell\": {{\n                    \"phrase\": \"bye\"\n                }}\n            }},\n            \"nonEmptyDialog\": {{\n                \"greeting\": \"konnichiwa\",\n                \"farewell\": {{\n                    \"phrase\": \"sayonara\"\n                }}\n            }}\n        }}\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_40() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_40)).unwrap()
+    check.report("AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing", svc.operation_with_nested_structure(c, svc.OperationWithNestedStructureInput(svc.TopLevel(svc.Dialog(Some(String.from("en")), String.from("hi"), None), List[svc.Dialog(None, String.from("hi"), None), svc.Dialog(None, String.from("hi"), Some(svc.Farewell(String.from("bye")))), svc.Dialog(Some(String.from("it")), String.from("ciao"), Some(svc.Farewell(String.from("arrivederci"))))], map_5()))))
+}
+
+fn map_6() -> Map[String, svc.Dialog] {
+    let mut m: Map[String, svc.Dialog] = Map.deterministic()
+    m.insert(String.from("emptyDialog"), svc.Dialog(None, String.from("hi"), None))
+    m.insert(String.from("nonEmptyDialog"), svc.Dialog(None, String.from("konnichiwa"), Some(svc.Farewell(String.from("sayonara")))))
+    m.insert(String.from("partialEmptyDialog"), svc.Dialog(Some(String.from("en")), String.from("hi"), Some(svc.Farewell(String.from("bye")))))
+    m
+}
+
+fn respond_41(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{\n    \"dialog\": {{\n        \"language\": \"en\"\n    }},\n    \"dialogList\": [\n        {{\n        }},\n        {{\n            \"farewell\": {{}}\n        }},\n        {{\n            \"language\": \"it\",\n            \"greeting\": \"ciao\",\n            \"farewell\": {{\n                \"phrase\": \"arrivederci\"\n            }}\n        }}\n    ],\n    \"dialogMap\": {{\n        \"emptyDialog\": {{\n        }},\n        \"partialEmptyDialog\": {{\n            \"language\": \"en\",\n            \"farewell\": {{}}\n        }},\n        \"nonEmptyDialog\": {{\n            \"greeting\": \"konnichiwa\",\n            \"farewell\": {{\n                \"phrase\": \"sayonara\"\n            }}\n        }}\n    }}\n}}"))
+}
+
+fn response_41() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_41)).unwrap()
+    match svc.operation_with_nested_structure(c, svc.OperationWithNestedStructureInput(svc.TopLevel(svc.Dialog(None, String.from("hi"), None), List.new(), Map.deterministic()))) {
+        Ok(v) => { let w = svc.OperationWithNestedStructureOutput(svc.Dialog(Some(String.from("en")), String.from("hi"), None), List[svc.Dialog(None, String.from("hi"), None), svc.Dialog(None, String.from("hi"), Some(svc.Farewell(String.from("bye")))), svc.Dialog(Some(String.from("it")), String.from("ciao"), Some(svc.Farewell(String.from("arrivederci"))))], map_6())
+            if v == w { print("ok   AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody") } else {
+                let mut d = String.from("FAIL AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: the output differs in")
+                if v.dialog != w.dialog { d.push_str(" dialog") }
+                if v.dialog_list != w.dialog_list { d.push_str(" dialogList") }
+                if v.dialog_map != w.dialog_map { d.push_str(" dialogMap") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: {t}")
+        }
+    }
+}
+
 fn respond_42(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{}}"))
 }
@@ -725,6 +839,39 @@ fn response_42() uses net, io, clock, threads, fs {
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL AwsJson10ClientErrorCorrectsWhenServerFailsToSerializeRequiredValues: {t}")
+        }
+    }
+}
+
+fn respond_43(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/x-amz-json-1.0")], sys.lit("{{}}"))
+}
+
+fn response_43() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_43)).unwrap()
+    match svc.operation_with_required_members_with_defaults(c) {
+        Ok(v) => { let w = svc.OperationWithRequiredMembersWithDefaultsOutput(String.from("hi"), true, List.new(), time.timestamp(1, 0), sys.lit("blob"), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1)
+            if v == w { print("ok   AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues") } else {
+                let mut d = String.from("FAIL AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: the output differs in")
+                if v.required_string != w.required_string { d.push_str(" requiredString") }
+                if v.required_boolean != w.required_boolean { d.push_str(" requiredBoolean") }
+                if v.required_list != w.required_list { d.push_str(" requiredList") }
+                if v.required_timestamp != w.required_timestamp { d.push_str(" requiredTimestamp") }
+                if v.required_blob != w.required_blob { d.push_str(" requiredBlob") }
+                if v.required_byte != w.required_byte { d.push_str(" requiredByte") }
+                if v.required_short != w.required_short { d.push_str(" requiredShort") }
+                if v.required_integer != w.required_integer { d.push_str(" requiredInteger") }
+                if v.required_long != w.required_long { d.push_str(" requiredLong") }
+                if v.required_float != w.required_float { d.push_str(" requiredFloat") }
+                if v.required_double != w.required_double { d.push_str(" requiredDouble") }
+                if v.required_map != w.required_map { d.push_str(" requiredMap") }
+                if v.required_enum != w.required_enum { d.push_str(" requiredEnum") }
+                if v.required_int_enum != w.required_int_enum { d.push_str(" requiredIntEnum") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: {t}")
         }
     }
 }
@@ -1128,17 +1275,17 @@ fn main() uses net, io, clock, threads, fs {
     response_30()
     request_31()
     response_32()
-    print("skip AwsJson10ClientPopulatesDefaultValuesInInput: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    request_33()
     request_34()
     request_35()
     request_36()
     request_37()
-    print("skip AwsJson10ClientPopulatesDefaultsValuesWhenMissingInResponse: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    response_38()
     response_39()
-    print("skip AwsJson10ClientPopulatesNestedDefaultValuesWhenMissing: @default values are not filled in (members with a default are Option; eider-smithy#5)")
-    print("skip AwsJson10ClientPopulatesNestedDefaultsWhenMissingInResponseBody: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    request_40()
+    response_41()
     response_42()
-    print("skip AwsJson10ClientErrorCorrectsWithDefaultValuesWhenServerFailsToSerializeRequiredValues: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    response_43()
     request_44()
     request_45()
     request_46()

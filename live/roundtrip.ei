@@ -35,7 +35,9 @@ fn main() uses io, fs, net, clock, threads {
     let mut p = s3.new_put_object_request(name.copy(), String.from("dir/a file+ü.txt"))
     p.body = Some(body.bytes())
     p.content_type = Some(String.from("text/plain"))
-    p.metadata.insert(String.from("purpose"), String.from("eider-test"))
+    let mut tags: Map[String, String] = Map.new()
+    tags.insert(String.from("purpose"), String.from("eider-test"))
+    p.metadata = Some(tags)
     match s3.put_object(s, p) {
         Ok(o) => {
             let et = o.e_tag.unwrap_or(String.from("?"))
@@ -47,22 +49,24 @@ fn main() uses io, fs, net, clock, threads {
         Ok(o) => {
             let n = o.content_length.unwrap_or(-1)
             let ct = o.content_type.unwrap_or(String.from("?"))
-            let meta = match o.metadata.get(String.from("purpose")) { Some(v) => v, None => String.from("(none)") }
+            let metadata = o.metadata.copy().unwrap_or(Map.new())
+            let meta = match metadata.get(String.from("purpose")) { Some(v) => v, None => String.from("(none)") }
             print("ok    s3 head ({n} bytes, {ct}, purpose={meta})")
         }
         Err(e) => fail("s3 head", e)
     }
     match s3.list_objects_v2(s, s3.new_list_objects_v2_request(name.copy())) {
         Ok(o) => {
-            let n = o.contents.len()
-            let k = match o.contents.len() { 0 => String.from("-"), _ => o.contents[0].key.copy().unwrap_or(String.from("?")) }
+            let contents = o.contents.copy().unwrap_or(List.new())
+            let n = contents.len()
+            let k = match n { 0 => String.from("-"), _ => contents[0].key.copy().unwrap_or(String.from("?")) }
             print("ok    s3 list ({n}: {k})")
         }
         Err(e) => fail("s3 list", e)
     }
     match s3.get_object(s, s3.new_get_object_request(name.copy(), String.from("dir/a file+ü.txt"))) {
         Ok(o) => {
-            let b = txt(o.body.unwrap_or(List.new()))
+            let b = txt(o.body.copy())
             let same = b == body
             print("ok    s3 get (same body {same})")
         }
@@ -101,8 +105,9 @@ fn main() uses io, fs, net, clock, threads {
             r.wait_time_seconds = Some(5)
             match sqs.receive_message(q, r) {
                 Ok(m) => {
-                    let n = m.messages.len()
-                    let b = match n { 0 => String.from("-"), _ => m.messages[0].body.copy().unwrap_or(String.from("?")) }
+                    let messages = m.messages.copy().unwrap_or(List.new())
+                    let n = messages.len()
+                    let b = match n { 0 => String.from("-"), _ => messages[0].body.copy().unwrap_or(String.from("?")) }
                     print("ok    sqs receive ({n}: {b})")
                 }
                 Err(e) => fail("sqs receive", e)
@@ -170,7 +175,7 @@ fn main() uses io, fs, net, clock, threads {
     pp.type_ = Some(String.from("String"))
     match ssm.put_parameter(pm, pp) {
         Ok(o) => {
-            let v = o.version.unwrap_or(-1)
+            let v = o.version
             print("ok    ssm put (version {v})")
         }
         Err(e) => fail("ssm put", e)
@@ -212,7 +217,7 @@ fn main() uses io, fs, net, clock, threads {
     let mut got: usize = 0
     for _i in 0..10 {
         match logs.get_log_events(lg, ge.copy()) {
-            Ok(o) => { got = o.events.len() }
+            Ok(o) => { got = o.events.copy().unwrap_or(List.new()).len() }
             Err(e) => { fail("logs get events", e); break }
         }
         if got >= 2 { break }
@@ -234,7 +239,7 @@ fn main() uses io, fs, net, clock, threads {
     pr.entries = List[en]
     match eventbridge.put_events(eb, pr) {
         Ok(o) => {
-            let f = o.failed_entry_count.unwrap_or(-1)
+            let f = o.failed_entry_count
             print("ok    eventbridge put events (failed {f})")
         }
         Err(e) => fail("eventbridge put events", e)

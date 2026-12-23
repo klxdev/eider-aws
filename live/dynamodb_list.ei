@@ -13,9 +13,10 @@ fn main() uses io, fs, net, clock, threads {
     }
     match dynamodb.list_tables(db, dynamodb.new_list_tables_input()) {
         Ok(out) => {
-            let n = out.table_names.len()
+            let names = out.table_names.copy().unwrap_or(List.new())
+            let n = names.len()
             print("tables {n}")
-            for t in out.table_names { print("  {t}") }
+            for t in names { print("  {t}") }
         }
         Err(e) => {
             let m = client.error_text(e)

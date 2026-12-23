@@ -35,9 +35,9 @@ pub type FractionalSecondsOutput = { datetime: Option[time.Timestamp] }
 
 pub type GreetingWithErrorsOutput = { greeting: Option[String] }
 
-pub type JsonEnumsInputOutput = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: List[String], foo_enum_set: List[String], foo_enum_map: Map[String, String] }
+pub type JsonEnumsInputOutput = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: Option[List[String]], foo_enum_set: Option[List[String]], foo_enum_map: Option[Map[String, String]] }
 
-pub type JsonIntEnumsInputOutput = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: List[i32], int_enum_set: List[i32], int_enum_map: Map[String, i32] }
+pub type JsonIntEnumsInputOutput = { int_enum1: Option[i32], int_enum2: Option[i32], int_enum3: Option[i32], int_enum_list: Option[List[i32]], int_enum_set: Option[List[i32]], int_enum_map: Option[Map[String, i32]] }
 
 pub type GreetingStruct = { hi: Option[String] }
 
@@ -53,7 +53,7 @@ pub type SimpleStruct = { value: Option[String] }
 
 pub type StructWithJsonName = { value: Option[String] }
 
-pub type KitchenSink = { blob: Option[List[u8]], boolean: Option[bool], double: Option[f64], empty_struct: Option[EmptyStruct], float: Option[f64], httpdate_timestamp: Option[time.Timestamp], integer: Option[i32], iso8601_timestamp: Option[time.Timestamp], json_value: Option[String], list_of_lists: List[List[String]], list_of_maps_of_strings: List[Map[String, String]], list_of_strings: List[String], list_of_structs: List[SimpleStruct], long: Option[i64], map_of_lists_of_strings: Map[String, List[String]], map_of_maps: Map[String, Map[String, String]], map_of_strings: Map[String, String], map_of_structs: Map[String, SimpleStruct], recursive_list: List[KitchenSink], recursive_map: Map[String, KitchenSink], recursive_struct: List[KitchenSink], simple_struct: Option[SimpleStruct], string: Option[String], struct_with_json_name: Option[StructWithJsonName], timestamp: Option[time.Timestamp], unix_timestamp: Option[time.Timestamp] }
+pub type KitchenSink = { blob: Option[List[u8]], boolean: Option[bool], double: Option[f64], empty_struct: Option[EmptyStruct], float: Option[f64], httpdate_timestamp: Option[time.Timestamp], integer: Option[i32], iso8601_timestamp: Option[time.Timestamp], json_value: Option[String], list_of_lists: Option[List[List[String]]], list_of_maps_of_strings: Option[List[Map[String, String]]], list_of_strings: Option[List[String]], list_of_structs: Option[List[SimpleStruct]], long: Option[i64], map_of_lists_of_strings: Option[Map[String, List[String]]], map_of_maps: Option[Map[String, Map[String, String]]], map_of_strings: Option[Map[String, String]], map_of_structs: Option[Map[String, SimpleStruct]], recursive_list: Option[List[KitchenSink]], recursive_map: Option[Map[String, KitchenSink]], recursive_struct: List[KitchenSink], simple_struct: Option[SimpleStruct], string: Option[String], struct_with_json_name: Option[StructWithJsonName], timestamp: Option[time.Timestamp], unix_timestamp: Option[time.Timestamp] }
 
 pub type NullOperationInputOutput = { string: Option[String] }
 
@@ -67,7 +67,7 @@ pub type PutWithContentEncodingInput = { encoding: Option[String], data: Option[
 
 pub type SimpleScalarPropertiesInputOutput = { float_value: Option[f64], double_value: Option[f64] }
 
-pub type SparseNullsOperationInputOutput = { sparse_string_list: List[String], sparse_string_map: Map[String, String] }
+pub type SparseNullsOperationInputOutput = { sparse_string_list: Option[List[Option[String]]], sparse_string_map: Option[Map[String, Option[String]]] }
 
 /// A ContentTypeParametersInput with its required members, the others unset.
 pub fn new_content_type_parameters_input() -> ContentTypeParametersInput { ContentTypeParametersInput(None) }
@@ -100,14 +100,14 @@ pub fn new_greeting_with_errors_output() -> GreetingWithErrorsOutput { GreetingW
 fn zero_GreetingWithErrorsOutput() -> GreetingWithErrorsOutput { GreetingWithErrorsOutput(None) }
 
 /// A JsonEnumsInputOutput with its required members, the others unset.
-pub fn new_json_enums_input_output() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_json_enums_input_output() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, None, None, None) }
 
-fn zero_JsonEnumsInputOutput() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_JsonEnumsInputOutput() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, None, None, None) }
 
 /// A JsonIntEnumsInputOutput with its required members, the others unset.
-pub fn new_json_int_enums_input_output() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_json_int_enums_input_output() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, None, None, None) }
 
-fn zero_JsonIntEnumsInputOutput() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_JsonIntEnumsInputOutput() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, None, None, None) }
 
 /// A GreetingStruct with its required members, the others unset.
 pub fn new_greeting_struct() -> GreetingStruct { GreetingStruct(None) }
@@ -135,9 +135,9 @@ pub fn new_struct_with_json_name() -> StructWithJsonName { StructWithJsonName(No
 fn zero_StructWithJsonName() -> StructWithJsonName { StructWithJsonName(None) }
 
 /// A KitchenSink with its required members, the others unset.
-pub fn new_kitchen_sink() -> KitchenSink { KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None) }
+pub fn new_kitchen_sink() -> KitchenSink { KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None) }
 
-fn zero_KitchenSink() -> KitchenSink { KitchenSink(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), None, Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), List.new(), Map.deterministic(), List.new(), None, None, None, None, None) }
+fn zero_KitchenSink() -> KitchenSink { KitchenSink(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None) }
 
 /// A NullOperationInputOutput with its required members, the others unset.
 pub fn new_null_operation_input_output() -> NullOperationInputOutput { NullOperationInputOutput(None) }
@@ -170,9 +170,9 @@ pub fn new_simple_scalar_properties_input_output() -> SimpleScalarPropertiesInpu
 fn zero_SimpleScalarPropertiesInputOutput() -> SimpleScalarPropertiesInputOutput { SimpleScalarPropertiesInputOutput(None, None) }
 
 /// A SparseNullsOperationInputOutput with its required members, the others unset.
-pub fn new_sparse_nulls_operation_input_output() -> SparseNullsOperationInputOutput { SparseNullsOperationInputOutput(List.new(), Map.deterministic()) }
+pub fn new_sparse_nulls_operation_input_output() -> SparseNullsOperationInputOutput { SparseNullsOperationInputOutput(None, None) }
 
-fn zero_SparseNullsOperationInputOutput() -> SparseNullsOperationInputOutput { SparseNullsOperationInputOutput(List.new(), Map.deterministic()) }
+fn zero_SparseNullsOperationInputOutput() -> SparseNullsOperationInputOutput { SparseNullsOperationInputOutput(None, None) }
 
 fn js_ContentTypeParametersInput(inout w: json.Writer, v: ContentTypeParametersInput) {
     w.begin_object()
@@ -295,17 +295,26 @@ fn js_JsonEnumsInputOutput(inout w: json.Writer, v: JsonEnumsInputOutput) {
         }
         None => {}
     }
-    if v.foo_enum_list.len() > 0 {
-        w.key(sys.lit("fooEnumList"))
-        js_CFooEnumList(inout w, v.foo_enum_list)
+    match v.foo_enum_list {
+        Some(x) => {
+            w.key(sys.lit("fooEnumList"))
+            js_CFooEnumList(inout w, x)
+        }
+        None => {}
     }
-    if v.foo_enum_set.len() > 0 {
-        w.key(sys.lit("fooEnumSet"))
-        js_CFooEnumSet(inout w, v.foo_enum_set)
+    match v.foo_enum_set {
+        Some(x) => {
+            w.key(sys.lit("fooEnumSet"))
+            js_CFooEnumSet(inout w, x)
+        }
+        None => {}
     }
-    if v.foo_enum_map.len() > 0 {
-        w.key(sys.lit("fooEnumMap"))
-        js_CFooEnumMap(inout w, v.foo_enum_map)
+    match v.foo_enum_map {
+        Some(x) => {
+            w.key(sys.lit("fooEnumMap"))
+            js_CFooEnumMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -315,9 +324,9 @@ fn jd_JsonEnumsInputOutput(d: json.Doc, id: u32) -> JsonEnumsInputOutput {
         match codec.member(d, id, "fooEnum1") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "fooEnum2") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "fooEnum3") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "fooEnumList") { Some(n) => jd_CFooEnumList(d, n), None => List.new() },
-        match codec.member(d, id, "fooEnumSet") { Some(n) => jd_CFooEnumSet(d, n), None => List.new() },
-        match codec.member(d, id, "fooEnumMap") { Some(n) => jd_CFooEnumMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "fooEnumList") { Some(n) => Some(jd_CFooEnumList(d, n)), None => None },
+        match codec.member(d, id, "fooEnumSet") { Some(n) => Some(jd_CFooEnumSet(d, n)), None => None },
+        match codec.member(d, id, "fooEnumMap") { Some(n) => Some(jd_CFooEnumMap(d, n)), None => None }
     )
 }
 
@@ -399,17 +408,26 @@ fn js_JsonIntEnumsInputOutput(inout w: json.Writer, v: JsonIntEnumsInputOutput) 
         }
         None => {}
     }
-    if v.int_enum_list.len() > 0 {
-        w.key(sys.lit("intEnumList"))
-        js_CIntegerEnumList(inout w, v.int_enum_list)
+    match v.int_enum_list {
+        Some(x) => {
+            w.key(sys.lit("intEnumList"))
+            js_CIntegerEnumList(inout w, x)
+        }
+        None => {}
     }
-    if v.int_enum_set.len() > 0 {
-        w.key(sys.lit("intEnumSet"))
-        js_CIntegerEnumSet(inout w, v.int_enum_set)
+    match v.int_enum_set {
+        Some(x) => {
+            w.key(sys.lit("intEnumSet"))
+            js_CIntegerEnumSet(inout w, x)
+        }
+        None => {}
     }
-    if v.int_enum_map.len() > 0 {
-        w.key(sys.lit("intEnumMap"))
-        js_CIntegerEnumMap(inout w, v.int_enum_map)
+    match v.int_enum_map {
+        Some(x) => {
+            w.key(sys.lit("intEnumMap"))
+            js_CIntegerEnumMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -419,9 +437,9 @@ fn jd_JsonIntEnumsInputOutput(d: json.Doc, id: u32) -> JsonIntEnumsInputOutput {
         match codec.member(d, id, "intEnum1") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "intEnum2") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "intEnum3") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "intEnumList") { Some(n) => jd_CIntegerEnumList(d, n), None => List.new() },
-        match codec.member(d, id, "intEnumSet") { Some(n) => jd_CIntegerEnumSet(d, n), None => List.new() },
-        match codec.member(d, id, "intEnumMap") { Some(n) => jd_CIntegerEnumMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "intEnumList") { Some(n) => Some(jd_CIntegerEnumList(d, n)), None => None },
+        match codec.member(d, id, "intEnumSet") { Some(n) => Some(jd_CIntegerEnumSet(d, n)), None => None },
+        match codec.member(d, id, "intEnumMap") { Some(n) => Some(jd_CIntegerEnumMap(d, n)), None => None }
     )
 }
 
@@ -891,21 +909,33 @@ fn js_KitchenSink(inout w: json.Writer, v: KitchenSink) {
         }
         None => {}
     }
-    if v.list_of_lists.len() > 0 {
-        w.key(sys.lit("ListOfLists"))
-        js_CListOfListOfStrings(inout w, v.list_of_lists)
+    match v.list_of_lists {
+        Some(x) => {
+            w.key(sys.lit("ListOfLists"))
+            js_CListOfListOfStrings(inout w, x)
+        }
+        None => {}
     }
-    if v.list_of_maps_of_strings.len() > 0 {
-        w.key(sys.lit("ListOfMapsOfStrings"))
-        js_CListOfMapsOfStrings(inout w, v.list_of_maps_of_strings)
+    match v.list_of_maps_of_strings {
+        Some(x) => {
+            w.key(sys.lit("ListOfMapsOfStrings"))
+            js_CListOfMapsOfStrings(inout w, x)
+        }
+        None => {}
     }
-    if v.list_of_strings.len() > 0 {
-        w.key(sys.lit("ListOfStrings"))
-        js_CListOfStrings(inout w, v.list_of_strings)
+    match v.list_of_strings {
+        Some(x) => {
+            w.key(sys.lit("ListOfStrings"))
+            js_CListOfStrings(inout w, x)
+        }
+        None => {}
     }
-    if v.list_of_structs.len() > 0 {
-        w.key(sys.lit("ListOfStructs"))
-        js_CListOfStructs(inout w, v.list_of_structs)
+    match v.list_of_structs {
+        Some(x) => {
+            w.key(sys.lit("ListOfStructs"))
+            js_CListOfStructs(inout w, x)
+        }
+        None => {}
     }
     match v.long {
         Some(x) => {
@@ -914,29 +944,47 @@ fn js_KitchenSink(inout w: json.Writer, v: KitchenSink) {
         }
         None => {}
     }
-    if v.map_of_lists_of_strings.len() > 0 {
-        w.key(sys.lit("MapOfListsOfStrings"))
-        js_CMapOfListsOfStrings(inout w, v.map_of_lists_of_strings)
+    match v.map_of_lists_of_strings {
+        Some(x) => {
+            w.key(sys.lit("MapOfListsOfStrings"))
+            js_CMapOfListsOfStrings(inout w, x)
+        }
+        None => {}
     }
-    if v.map_of_maps.len() > 0 {
-        w.key(sys.lit("MapOfMaps"))
-        js_CMapOfMapOfStrings(inout w, v.map_of_maps)
+    match v.map_of_maps {
+        Some(x) => {
+            w.key(sys.lit("MapOfMaps"))
+            js_CMapOfMapOfStrings(inout w, x)
+        }
+        None => {}
     }
-    if v.map_of_strings.len() > 0 {
-        w.key(sys.lit("MapOfStrings"))
-        js_CMapOfStrings(inout w, v.map_of_strings)
+    match v.map_of_strings {
+        Some(x) => {
+            w.key(sys.lit("MapOfStrings"))
+            js_CMapOfStrings(inout w, x)
+        }
+        None => {}
     }
-    if v.map_of_structs.len() > 0 {
-        w.key(sys.lit("MapOfStructs"))
-        js_CMapOfStructs(inout w, v.map_of_structs)
+    match v.map_of_structs {
+        Some(x) => {
+            w.key(sys.lit("MapOfStructs"))
+            js_CMapOfStructs(inout w, x)
+        }
+        None => {}
     }
-    if v.recursive_list.len() > 0 {
-        w.key(sys.lit("RecursiveList"))
-        js_CListOfKitchenSinks(inout w, v.recursive_list)
+    match v.recursive_list {
+        Some(x) => {
+            w.key(sys.lit("RecursiveList"))
+            js_CListOfKitchenSinks(inout w, x)
+        }
+        None => {}
     }
-    if v.recursive_map.len() > 0 {
-        w.key(sys.lit("RecursiveMap"))
-        js_CMapOfKitchenSinks(inout w, v.recursive_map)
+    match v.recursive_map {
+        Some(x) => {
+            w.key(sys.lit("RecursiveMap"))
+            js_CMapOfKitchenSinks(inout w, x)
+        }
+        None => {}
     }
     for x in v.recursive_struct {
         w.key(sys.lit("RecursiveStruct"))
@@ -991,17 +1039,17 @@ fn jd_KitchenSink(d: json.Doc, id: u32) -> KitchenSink {
         match codec.member(d, id, "Integer") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "Iso8601Timestamp") { Some(n) => Some(codec.j_ts(d, n)), None => None },
         match codec.member(d, id, "JsonValue") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "ListOfLists") { Some(n) => jd_CListOfListOfStrings(d, n), None => List.new() },
-        match codec.member(d, id, "ListOfMapsOfStrings") { Some(n) => jd_CListOfMapsOfStrings(d, n), None => List.new() },
-        match codec.member(d, id, "ListOfStrings") { Some(n) => jd_CListOfStrings(d, n), None => List.new() },
-        match codec.member(d, id, "ListOfStructs") { Some(n) => jd_CListOfStructs(d, n), None => List.new() },
+        match codec.member(d, id, "ListOfLists") { Some(n) => Some(jd_CListOfListOfStrings(d, n)), None => None },
+        match codec.member(d, id, "ListOfMapsOfStrings") { Some(n) => Some(jd_CListOfMapsOfStrings(d, n)), None => None },
+        match codec.member(d, id, "ListOfStrings") { Some(n) => Some(jd_CListOfStrings(d, n)), None => None },
+        match codec.member(d, id, "ListOfStructs") { Some(n) => Some(jd_CListOfStructs(d, n)), None => None },
         match codec.member(d, id, "Long") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "MapOfListsOfStrings") { Some(n) => jd_CMapOfListsOfStrings(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "MapOfMaps") { Some(n) => jd_CMapOfMapOfStrings(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "MapOfStrings") { Some(n) => jd_CMapOfStrings(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "MapOfStructs") { Some(n) => jd_CMapOfStructs(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "RecursiveList") { Some(n) => jd_CListOfKitchenSinks(d, n), None => List.new() },
-        match codec.member(d, id, "RecursiveMap") { Some(n) => jd_CMapOfKitchenSinks(d, n), None => Map.deterministic() },
+        match codec.member(d, id, "MapOfListsOfStrings") { Some(n) => Some(jd_CMapOfListsOfStrings(d, n)), None => None },
+        match codec.member(d, id, "MapOfMaps") { Some(n) => Some(jd_CMapOfMapOfStrings(d, n)), None => None },
+        match codec.member(d, id, "MapOfStrings") { Some(n) => Some(jd_CMapOfStrings(d, n)), None => None },
+        match codec.member(d, id, "MapOfStructs") { Some(n) => Some(jd_CMapOfStructs(d, n)), None => None },
+        match codec.member(d, id, "RecursiveList") { Some(n) => Some(jd_CListOfKitchenSinks(d, n)), None => None },
+        match codec.member(d, id, "RecursiveMap") { Some(n) => Some(jd_CMapOfKitchenSinks(d, n)), None => None },
         match codec.member(d, id, "RecursiveStruct") { Some(n) => List[jd_KitchenSink(d, n)], None => List.new() },
         match codec.member(d, id, "SimpleStruct") { Some(n) => Some(jd_SimpleStruct(d, n)), None => None },
         match codec.member(d, id, "String") { Some(n) => Some(codec.j_string(d, n)), None => None },
@@ -1110,61 +1158,75 @@ fn jd_SimpleScalarPropertiesInputOutput(d: json.Doc, id: u32) -> SimpleScalarPro
     )
 }
 
-fn js_CSparseStringList(inout w: json.Writer, v: List[String]) {
+fn js_CSparseStringList(inout w: json.Writer, v: List[Option[String]]) {
     w.begin_array()
     for x in v {
-        w.string(x.bytes())
+        match x {
+            Some(y) => {
+                w.string(y.bytes())
+            }
+            None => w.null_value()
+        }
     }
     w.end_array()
 }
 
-fn jd_CSparseStringList(d: json.Doc, id: u32) -> List[String] {
-    let mut out: List[String] = List.new()
+fn jd_CSparseStringList(d: json.Doc, id: u32) -> List[Option[String]] {
+    let mut out: List[Option[String]] = List.new()
     for i in 0..json.len(d, id) {
         let n = json.at(d, id, i).unwrap()
-        if !json.is_null(d, n) { out.push(codec.j_string(d, n)) }
+        if json.is_null(d, n) { out.push(None) } else { out.push(Some(codec.j_string(d, n))) }
     }
     out
 }
 
-fn js_CSparseStringMap(inout w: json.Writer, v: Map[String, String]) {
+fn js_CSparseStringMap(inout w: json.Writer, v: Map[String, Option[String]]) {
     w.begin_object()
     for (k, x) in v.entries() {
         w.key(k.bytes())
-        w.string(x.bytes())
+        match x {
+            Some(y) => {
+                w.string(y.bytes())
+            }
+            None => w.null_value()
+        }
     }
     w.end_object()
 }
 
-fn jd_CSparseStringMap(d: json.Doc, id: u32) -> Map[String, String] {
-    let mut out: Map[String, String] = Map.deterministic()
+fn jd_CSparseStringMap(d: json.Doc, id: u32) -> Map[String, Option[String]] {
+    let mut out: Map[String, Option[String]] = Map.deterministic()
     for i in 0..json.len(d, id) {
         let n = json.val_at(d, id, i).unwrap()
-        if !json.is_null(d, n) {
-            let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
-            out.insert(k, codec.j_string(d, n))
-        }
+        let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
+        if json.is_null(d, n) { out.insert(k, None) } else { out.insert(k, Some(codec.j_string(d, n))) }
     }
     out
 }
 
 fn js_SparseNullsOperationInputOutput(inout w: json.Writer, v: SparseNullsOperationInputOutput) {
     w.begin_object()
-    if v.sparse_string_list.len() > 0 {
-        w.key(sys.lit("sparseStringList"))
-        js_CSparseStringList(inout w, v.sparse_string_list)
+    match v.sparse_string_list {
+        Some(x) => {
+            w.key(sys.lit("sparseStringList"))
+            js_CSparseStringList(inout w, x)
+        }
+        None => {}
     }
-    if v.sparse_string_map.len() > 0 {
-        w.key(sys.lit("sparseStringMap"))
-        js_CSparseStringMap(inout w, v.sparse_string_map)
+    match v.sparse_string_map {
+        Some(x) => {
+            w.key(sys.lit("sparseStringMap"))
+            js_CSparseStringMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_SparseNullsOperationInputOutput(d: json.Doc, id: u32) -> SparseNullsOperationInputOutput {
     SparseNullsOperationInputOutput(
-        match codec.member(d, id, "sparseStringList") { Some(n) => jd_CSparseStringList(d, n), None => List.new() },
-        match codec.member(d, id, "sparseStringMap") { Some(n) => jd_CSparseStringMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "sparseStringList") { Some(n) => Some(jd_CSparseStringList(d, n)), None => None },
+        match codec.member(d, id, "sparseStringMap") { Some(n) => Some(jd_CSparseStringMap(d, n)), None => None }
     )
 }
 

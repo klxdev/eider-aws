@@ -29,7 +29,7 @@ pub type AddPermissionInput = { topic_arn: String, label: String, aws_account_id
 pub type CheckIfPhoneNumberIsOptedOutInput = { phone_number: String }
 
 /// The response from the CheckIfPhoneNumberIsOptedOut action.
-pub type CheckIfPhoneNumberIsOptedOutResponse = { is_opted_out: Option[bool] }
+pub type CheckIfPhoneNumberIsOptedOutResponse = { is_opted_out: bool }
 
 /// Input for ConfirmSubscription action.
 pub type ConfirmSubscriptionInput = { topic_arn: String, token: String, authenticate_on_unsubscribe: Option[String] }
@@ -44,7 +44,7 @@ pub type CreatePlatformApplicationInput = { name: String, platform: String, attr
 pub type CreatePlatformApplicationResponse = { platform_application_arn: Option[String] }
 
 /// Input for CreatePlatformEndpoint action.
-pub type CreatePlatformEndpointInput = { platform_application_arn: String, token: String, custom_user_data: Option[String], attributes: Map[String, String] }
+pub type CreatePlatformEndpointInput = { platform_application_arn: String, token: String, custom_user_data: Option[String], attributes: Option[Map[String, String]] }
 
 /// Response from CreateEndpoint action.
 pub type CreateEndpointResponse = { endpoint_arn: Option[String] }
@@ -57,7 +57,7 @@ pub type CreateSMSSandboxPhoneNumberResult = { unused_: bool }
 pub type Tag = { key: String, value: String }
 
 /// Input for CreateTopic action.
-pub type CreateTopicInput = { name: String, attributes: Map[String, String], tags: List[Tag], data_protection_policy: Option[String] }
+pub type CreateTopicInput = { name: String, attributes: Option[Map[String, String]], tags: Option[List[Tag]], data_protection_policy: Option[String] }
 
 /// Response from CreateTopic action.
 pub type CreateTopicResponse = { topic_arn: Option[String] }
@@ -82,19 +82,19 @@ pub type GetDataProtectionPolicyResponse = { data_protection_policy: Option[Stri
 pub type GetEndpointAttributesInput = { endpoint_arn: String }
 
 /// Response from GetEndpointAttributes of the EndpointArn.
-pub type GetEndpointAttributesResponse = { attributes: Map[String, String] }
+pub type GetEndpointAttributesResponse = { attributes: Option[Map[String, String]] }
 
 /// Input for GetPlatformApplicationAttributes action.
 pub type GetPlatformApplicationAttributesInput = { platform_application_arn: String }
 
 /// Response for GetPlatformApplicationAttributes action.
-pub type GetPlatformApplicationAttributesResponse = { attributes: Map[String, String] }
+pub type GetPlatformApplicationAttributesResponse = { attributes: Option[Map[String, String]] }
 
 /// The input for the GetSMSAttributes request.
-pub type GetSMSAttributesInput = { attributes: List[String] }
+pub type GetSMSAttributesInput = { attributes: Option[List[String]] }
 
 /// The response from the GetSMSAttributes request.
-pub type GetSMSAttributesResponse = { attributes: Map[String, String] }
+pub type GetSMSAttributesResponse = { attributes: Option[Map[String, String]] }
 
 pub type GetSMSSandboxAccountStatusInput = { unused_: bool }
 
@@ -104,44 +104,44 @@ pub type GetSMSSandboxAccountStatusResult = { is_in_sandbox: bool }
 pub type GetSubscriptionAttributesInput = { subscription_arn: String }
 
 /// Response for GetSubscriptionAttributes action.
-pub type GetSubscriptionAttributesResponse = { attributes: Map[String, String] }
+pub type GetSubscriptionAttributesResponse = { attributes: Option[Map[String, String]] }
 
 /// Input for GetTopicAttributes action.
 pub type GetTopicAttributesInput = { topic_arn: String }
 
 /// Response for GetTopicAttributes action.
-pub type GetTopicAttributesResponse = { attributes: Map[String, String] }
+pub type GetTopicAttributesResponse = { attributes: Option[Map[String, String]] }
 
 /// Input for ListEndpointsByPlatformApplication action.
 pub type ListEndpointsByPlatformApplicationInput = { platform_application_arn: String, next_token: Option[String] }
 
 /// The endpoint for mobile app and device.
-pub type Endpoint = { endpoint_arn: Option[String], attributes: Map[String, String] }
+pub type Endpoint = { endpoint_arn: Option[String], attributes: Option[Map[String, String]] }
 
 /// Response for ListEndpointsByPlatformApplication action.
-pub type ListEndpointsByPlatformApplicationResponse = { endpoints: List[Endpoint], next_token: Option[String] }
+pub type ListEndpointsByPlatformApplicationResponse = { endpoints: Option[List[Endpoint]], next_token: Option[String] }
 
 pub type ListOriginationNumbersRequest = { next_token: Option[String], max_results: Option[i32] }
 
 /// A list of phone numbers and their metadata.
-pub type PhoneNumberInformation = { created_at: Option[time.Timestamp], phone_number: Option[String], status: Option[String], iso2_country_code: Option[String], route_type: Option[String], number_capabilities: List[String] }
+pub type PhoneNumberInformation = { created_at: Option[time.Timestamp], phone_number: Option[String], status: Option[String], iso2_country_code: Option[String], route_type: Option[String], number_capabilities: Option[List[String]] }
 
-pub type ListOriginationNumbersResult = { next_token: Option[String], phone_numbers: List[PhoneNumberInformation] }
+pub type ListOriginationNumbersResult = { next_token: Option[String], phone_numbers: Option[List[PhoneNumberInformation]] }
 
 /// The input for the ListPhoneNumbersOptedOut action.
 pub type ListPhoneNumbersOptedOutInput = { next_token: Option[String] }
 
 /// The response from the ListPhoneNumbersOptedOut action.
-pub type ListPhoneNumbersOptedOutResponse = { phone_numbers: List[String], next_token: Option[String] }
+pub type ListPhoneNumbersOptedOutResponse = { phone_numbers: Option[List[String]], next_token: Option[String] }
 
 /// Input for ListPlatformApplications action.
 pub type ListPlatformApplicationsInput = { next_token: Option[String] }
 
 /// Platform application object.
-pub type PlatformApplication = { platform_application_arn: Option[String], attributes: Map[String, String] }
+pub type PlatformApplication = { platform_application_arn: Option[String], attributes: Option[Map[String, String]] }
 
 /// Response for ListPlatformApplications action.
-pub type ListPlatformApplicationsResponse = { platform_applications: List[PlatformApplication], next_token: Option[String] }
+pub type ListPlatformApplicationsResponse = { platform_applications: Option[List[PlatformApplication]], next_token: Option[String] }
 
 pub type ListSMSSandboxPhoneNumbersInput = { next_token: Option[String], max_results: Option[i32] }
 
@@ -157,17 +157,17 @@ pub type ListSubscriptionsInput = { next_token: Option[String] }
 pub type Subscription = { subscription_arn: Option[String], owner: Option[String], protocol: Option[String], endpoint: Option[String], topic_arn: Option[String] }
 
 /// Response for ListSubscriptions action
-pub type ListSubscriptionsResponse = { subscriptions: List[Subscription], next_token: Option[String] }
+pub type ListSubscriptionsResponse = { subscriptions: Option[List[Subscription]], next_token: Option[String] }
 
 /// Input for ListSubscriptionsByTopic action.
 pub type ListSubscriptionsByTopicInput = { topic_arn: String, next_token: Option[String] }
 
 /// Response for ListSubscriptionsByTopic action.
-pub type ListSubscriptionsByTopicResponse = { subscriptions: List[Subscription], next_token: Option[String] }
+pub type ListSubscriptionsByTopicResponse = { subscriptions: Option[List[Subscription]], next_token: Option[String] }
 
 pub type ListTagsForResourceRequest = { resource_arn: String }
 
-pub type ListTagsForResourceResponse = { tags: List[Tag] }
+pub type ListTagsForResourceResponse = { tags: Option[List[Tag]] }
 
 pub type ListTopicsInput = { next_token: Option[String] }
 
@@ -175,7 +175,7 @@ pub type ListTopicsInput = { next_token: Option[String] }
 pub type Topic = { topic_arn: Option[String] }
 
 /// Response for ListTopics action.
-pub type ListTopicsResponse = { topics: List[Topic], next_token: Option[String] }
+pub type ListTopicsResponse = { topics: Option[List[Topic]], next_token: Option[String] }
 
 /// Input for the OptInPhoneNumber action.
 pub type OptInPhoneNumberInput = { phone_number: String }
@@ -187,13 +187,13 @@ pub type OptInPhoneNumberResponse = { unused_: bool }
 pub type MessageAttributeValue = { data_type: String, string_value: Option[String], binary_value: Option[List[u8]] }
 
 /// Input for Publish action.
-pub type PublishInput = { topic_arn: Option[String], target_arn: Option[String], phone_number: Option[String], message: String, subject: Option[String], message_structure: Option[String], message_attributes: Map[String, MessageAttributeValue], message_deduplication_id: Option[String], message_group_id: Option[String] }
+pub type PublishInput = { topic_arn: Option[String], target_arn: Option[String], phone_number: Option[String], message: String, subject: Option[String], message_structure: Option[String], message_attributes: Option[Map[String, MessageAttributeValue]], message_deduplication_id: Option[String], message_group_id: Option[String] }
 
 /// Response for Publish action.
 pub type PublishResponse = { message_id: Option[String], sequence_number: Option[String] }
 
 /// Contains the details of a single Amazon SNS message along with an Id that identifies a message within the batch.
-pub type PublishBatchRequestEntry = { id: String, message: String, subject: Option[String], message_structure: Option[String], message_attributes: Map[String, MessageAttributeValue], message_deduplication_id: Option[String], message_group_id: Option[String] }
+pub type PublishBatchRequestEntry = { id: String, message: String, subject: Option[String], message_structure: Option[String], message_attributes: Option[Map[String, MessageAttributeValue]], message_deduplication_id: Option[String], message_group_id: Option[String] }
 
 pub type PublishBatchInput = { topic_arn: String, publish_batch_request_entries: List[PublishBatchRequestEntry] }
 
@@ -203,7 +203,7 @@ pub type PublishBatchResultEntry = { id: Option[String], message_id: Option[Stri
 /// Gives a detailed description of failed messages in the batch.
 pub type BatchResultErrorEntry = { id: String, code: String, message: Option[String], sender_fault: bool }
 
-pub type PublishBatchResponse = { successful: List[PublishBatchResultEntry], failed: List[BatchResultErrorEntry] }
+pub type PublishBatchResponse = { successful: Option[List[PublishBatchResultEntry]], failed: Option[List[BatchResultErrorEntry]] }
 
 pub type PutDataProtectionPolicyInput = { resource_arn: String, data_protection_policy: String }
 
@@ -229,7 +229,7 @@ pub type SetSubscriptionAttributesInput = { subscription_arn: String, attribute_
 pub type SetTopicAttributesInput = { topic_arn: String, attribute_name: String, attribute_value: Option[String] }
 
 /// Input for Subscribe action.
-pub type SubscribeInput = { topic_arn: String, protocol: String, endpoint: Option[String], attributes: Map[String, String], return_subscription_arn: Option[bool] }
+pub type SubscribeInput = { topic_arn: String, protocol: String, endpoint: Option[String], attributes: Option[Map[String, String]], return_subscription_arn: Option[bool] }
 
 /// Response for Subscribe action.
 pub type SubscribeResponse = { subscription_arn: Option[String] }
@@ -261,9 +261,9 @@ pub fn new_check_if_phone_number_is_opted_out_input(phone_number: String) -> Che
 fn zero_CheckIfPhoneNumberIsOptedOutInput() -> CheckIfPhoneNumberIsOptedOutInput { CheckIfPhoneNumberIsOptedOutInput(String.from("")) }
 
 /// A CheckIfPhoneNumberIsOptedOutResponse with its required members, the others unset.
-pub fn new_check_if_phone_number_is_opted_out_response() -> CheckIfPhoneNumberIsOptedOutResponse { CheckIfPhoneNumberIsOptedOutResponse(None) }
+pub fn new_check_if_phone_number_is_opted_out_response() -> CheckIfPhoneNumberIsOptedOutResponse { CheckIfPhoneNumberIsOptedOutResponse(false) }
 
-fn zero_CheckIfPhoneNumberIsOptedOutResponse() -> CheckIfPhoneNumberIsOptedOutResponse { CheckIfPhoneNumberIsOptedOutResponse(None) }
+fn zero_CheckIfPhoneNumberIsOptedOutResponse() -> CheckIfPhoneNumberIsOptedOutResponse { CheckIfPhoneNumberIsOptedOutResponse(false) }
 
 /// A ConfirmSubscriptionInput with its required members, the others unset.
 pub fn new_confirm_subscription_input(topic_arn: String, token: String) -> ConfirmSubscriptionInput { ConfirmSubscriptionInput(topic_arn, token, None) }
@@ -286,9 +286,9 @@ pub fn new_create_platform_application_response() -> CreatePlatformApplicationRe
 fn zero_CreatePlatformApplicationResponse() -> CreatePlatformApplicationResponse { CreatePlatformApplicationResponse(None) }
 
 /// A CreatePlatformEndpointInput with its required members, the others unset.
-pub fn new_create_platform_endpoint_input(platform_application_arn: String, token: String) -> CreatePlatformEndpointInput { CreatePlatformEndpointInput(platform_application_arn, token, None, Map.deterministic()) }
+pub fn new_create_platform_endpoint_input(platform_application_arn: String, token: String) -> CreatePlatformEndpointInput { CreatePlatformEndpointInput(platform_application_arn, token, None, None) }
 
-fn zero_CreatePlatformEndpointInput() -> CreatePlatformEndpointInput { CreatePlatformEndpointInput(String.from(""), String.from(""), None, Map.deterministic()) }
+fn zero_CreatePlatformEndpointInput() -> CreatePlatformEndpointInput { CreatePlatformEndpointInput(String.from(""), String.from(""), None, None) }
 
 /// A CreateEndpointResponse with its required members, the others unset.
 pub fn new_create_endpoint_response() -> CreateEndpointResponse { CreateEndpointResponse(None) }
@@ -311,9 +311,9 @@ pub fn new_tag(key: String, value: String) -> Tag { Tag(key, value) }
 fn zero_Tag() -> Tag { Tag(String.from(""), String.from("")) }
 
 /// A CreateTopicInput with its required members, the others unset.
-pub fn new_create_topic_input(name: String) -> CreateTopicInput { CreateTopicInput(name, Map.deterministic(), List.new(), None) }
+pub fn new_create_topic_input(name: String) -> CreateTopicInput { CreateTopicInput(name, None, None, None) }
 
-fn zero_CreateTopicInput() -> CreateTopicInput { CreateTopicInput(String.from(""), Map.deterministic(), List.new(), None) }
+fn zero_CreateTopicInput() -> CreateTopicInput { CreateTopicInput(String.from(""), None, None, None) }
 
 /// A CreateTopicResponse with its required members, the others unset.
 pub fn new_create_topic_response() -> CreateTopicResponse { CreateTopicResponse(None) }
@@ -361,9 +361,9 @@ pub fn new_get_endpoint_attributes_input(endpoint_arn: String) -> GetEndpointAtt
 fn zero_GetEndpointAttributesInput() -> GetEndpointAttributesInput { GetEndpointAttributesInput(String.from("")) }
 
 /// A GetEndpointAttributesResponse with its required members, the others unset.
-pub fn new_get_endpoint_attributes_response() -> GetEndpointAttributesResponse { GetEndpointAttributesResponse(Map.deterministic()) }
+pub fn new_get_endpoint_attributes_response() -> GetEndpointAttributesResponse { GetEndpointAttributesResponse(None) }
 
-fn zero_GetEndpointAttributesResponse() -> GetEndpointAttributesResponse { GetEndpointAttributesResponse(Map.deterministic()) }
+fn zero_GetEndpointAttributesResponse() -> GetEndpointAttributesResponse { GetEndpointAttributesResponse(None) }
 
 /// A GetPlatformApplicationAttributesInput with its required members, the others unset.
 pub fn new_get_platform_application_attributes_input(platform_application_arn: String) -> GetPlatformApplicationAttributesInput { GetPlatformApplicationAttributesInput(platform_application_arn) }
@@ -371,19 +371,19 @@ pub fn new_get_platform_application_attributes_input(platform_application_arn: S
 fn zero_GetPlatformApplicationAttributesInput() -> GetPlatformApplicationAttributesInput { GetPlatformApplicationAttributesInput(String.from("")) }
 
 /// A GetPlatformApplicationAttributesResponse with its required members, the others unset.
-pub fn new_get_platform_application_attributes_response() -> GetPlatformApplicationAttributesResponse { GetPlatformApplicationAttributesResponse(Map.deterministic()) }
+pub fn new_get_platform_application_attributes_response() -> GetPlatformApplicationAttributesResponse { GetPlatformApplicationAttributesResponse(None) }
 
-fn zero_GetPlatformApplicationAttributesResponse() -> GetPlatformApplicationAttributesResponse { GetPlatformApplicationAttributesResponse(Map.deterministic()) }
+fn zero_GetPlatformApplicationAttributesResponse() -> GetPlatformApplicationAttributesResponse { GetPlatformApplicationAttributesResponse(None) }
 
 /// A GetSMSAttributesInput with its required members, the others unset.
-pub fn new_get_sms_attributes_input() -> GetSMSAttributesInput { GetSMSAttributesInput(List.new()) }
+pub fn new_get_sms_attributes_input() -> GetSMSAttributesInput { GetSMSAttributesInput(None) }
 
-fn zero_GetSMSAttributesInput() -> GetSMSAttributesInput { GetSMSAttributesInput(List.new()) }
+fn zero_GetSMSAttributesInput() -> GetSMSAttributesInput { GetSMSAttributesInput(None) }
 
 /// A GetSMSAttributesResponse with its required members, the others unset.
-pub fn new_get_sms_attributes_response() -> GetSMSAttributesResponse { GetSMSAttributesResponse(Map.deterministic()) }
+pub fn new_get_sms_attributes_response() -> GetSMSAttributesResponse { GetSMSAttributesResponse(None) }
 
-fn zero_GetSMSAttributesResponse() -> GetSMSAttributesResponse { GetSMSAttributesResponse(Map.deterministic()) }
+fn zero_GetSMSAttributesResponse() -> GetSMSAttributesResponse { GetSMSAttributesResponse(None) }
 
 /// A GetSMSSandboxAccountStatusInput with its required members, the others unset.
 pub fn new_get_sms_sandbox_account_status_input() -> GetSMSSandboxAccountStatusInput { GetSMSSandboxAccountStatusInput(false) }
@@ -391,7 +391,7 @@ pub fn new_get_sms_sandbox_account_status_input() -> GetSMSSandboxAccountStatusI
 fn zero_GetSMSSandboxAccountStatusInput() -> GetSMSSandboxAccountStatusInput { GetSMSSandboxAccountStatusInput(false) }
 
 /// A GetSMSSandboxAccountStatusResult with its required members, the others unset.
-pub fn new_get_sms_sandbox_account_status_result(is_in_sandbox: bool) -> GetSMSSandboxAccountStatusResult { GetSMSSandboxAccountStatusResult(is_in_sandbox) }
+pub fn new_get_sms_sandbox_account_status_result() -> GetSMSSandboxAccountStatusResult { GetSMSSandboxAccountStatusResult(false) }
 
 fn zero_GetSMSSandboxAccountStatusResult() -> GetSMSSandboxAccountStatusResult { GetSMSSandboxAccountStatusResult(false) }
 
@@ -401,9 +401,9 @@ pub fn new_get_subscription_attributes_input(subscription_arn: String) -> GetSub
 fn zero_GetSubscriptionAttributesInput() -> GetSubscriptionAttributesInput { GetSubscriptionAttributesInput(String.from("")) }
 
 /// A GetSubscriptionAttributesResponse with its required members, the others unset.
-pub fn new_get_subscription_attributes_response() -> GetSubscriptionAttributesResponse { GetSubscriptionAttributesResponse(Map.deterministic()) }
+pub fn new_get_subscription_attributes_response() -> GetSubscriptionAttributesResponse { GetSubscriptionAttributesResponse(None) }
 
-fn zero_GetSubscriptionAttributesResponse() -> GetSubscriptionAttributesResponse { GetSubscriptionAttributesResponse(Map.deterministic()) }
+fn zero_GetSubscriptionAttributesResponse() -> GetSubscriptionAttributesResponse { GetSubscriptionAttributesResponse(None) }
 
 /// A GetTopicAttributesInput with its required members, the others unset.
 pub fn new_get_topic_attributes_input(topic_arn: String) -> GetTopicAttributesInput { GetTopicAttributesInput(topic_arn) }
@@ -411,9 +411,9 @@ pub fn new_get_topic_attributes_input(topic_arn: String) -> GetTopicAttributesIn
 fn zero_GetTopicAttributesInput() -> GetTopicAttributesInput { GetTopicAttributesInput(String.from("")) }
 
 /// A GetTopicAttributesResponse with its required members, the others unset.
-pub fn new_get_topic_attributes_response() -> GetTopicAttributesResponse { GetTopicAttributesResponse(Map.deterministic()) }
+pub fn new_get_topic_attributes_response() -> GetTopicAttributesResponse { GetTopicAttributesResponse(None) }
 
-fn zero_GetTopicAttributesResponse() -> GetTopicAttributesResponse { GetTopicAttributesResponse(Map.deterministic()) }
+fn zero_GetTopicAttributesResponse() -> GetTopicAttributesResponse { GetTopicAttributesResponse(None) }
 
 /// A ListEndpointsByPlatformApplicationInput with its required members, the others unset.
 pub fn new_list_endpoints_by_platform_application_input(platform_application_arn: String) -> ListEndpointsByPlatformApplicationInput { ListEndpointsByPlatformApplicationInput(platform_application_arn, None) }
@@ -421,14 +421,14 @@ pub fn new_list_endpoints_by_platform_application_input(platform_application_arn
 fn zero_ListEndpointsByPlatformApplicationInput() -> ListEndpointsByPlatformApplicationInput { ListEndpointsByPlatformApplicationInput(String.from(""), None) }
 
 /// A Endpoint with its required members, the others unset.
-pub fn new_endpoint() -> Endpoint { Endpoint(None, Map.deterministic()) }
+pub fn new_endpoint() -> Endpoint { Endpoint(None, None) }
 
-fn zero_Endpoint() -> Endpoint { Endpoint(None, Map.deterministic()) }
+fn zero_Endpoint() -> Endpoint { Endpoint(None, None) }
 
 /// A ListEndpointsByPlatformApplicationResponse with its required members, the others unset.
-pub fn new_list_endpoints_by_platform_application_response() -> ListEndpointsByPlatformApplicationResponse { ListEndpointsByPlatformApplicationResponse(List.new(), None) }
+pub fn new_list_endpoints_by_platform_application_response() -> ListEndpointsByPlatformApplicationResponse { ListEndpointsByPlatformApplicationResponse(None, None) }
 
-fn zero_ListEndpointsByPlatformApplicationResponse() -> ListEndpointsByPlatformApplicationResponse { ListEndpointsByPlatformApplicationResponse(List.new(), None) }
+fn zero_ListEndpointsByPlatformApplicationResponse() -> ListEndpointsByPlatformApplicationResponse { ListEndpointsByPlatformApplicationResponse(None, None) }
 
 /// A ListOriginationNumbersRequest with its required members, the others unset.
 pub fn new_list_origination_numbers_request() -> ListOriginationNumbersRequest { ListOriginationNumbersRequest(None, None) }
@@ -436,14 +436,14 @@ pub fn new_list_origination_numbers_request() -> ListOriginationNumbersRequest {
 fn zero_ListOriginationNumbersRequest() -> ListOriginationNumbersRequest { ListOriginationNumbersRequest(None, None) }
 
 /// A PhoneNumberInformation with its required members, the others unset.
-pub fn new_phone_number_information() -> PhoneNumberInformation { PhoneNumberInformation(None, None, None, None, None, List.new()) }
+pub fn new_phone_number_information() -> PhoneNumberInformation { PhoneNumberInformation(None, None, None, None, None, None) }
 
-fn zero_PhoneNumberInformation() -> PhoneNumberInformation { PhoneNumberInformation(None, None, None, None, None, List.new()) }
+fn zero_PhoneNumberInformation() -> PhoneNumberInformation { PhoneNumberInformation(None, None, None, None, None, None) }
 
 /// A ListOriginationNumbersResult with its required members, the others unset.
-pub fn new_list_origination_numbers_result() -> ListOriginationNumbersResult { ListOriginationNumbersResult(None, List.new()) }
+pub fn new_list_origination_numbers_result() -> ListOriginationNumbersResult { ListOriginationNumbersResult(None, None) }
 
-fn zero_ListOriginationNumbersResult() -> ListOriginationNumbersResult { ListOriginationNumbersResult(None, List.new()) }
+fn zero_ListOriginationNumbersResult() -> ListOriginationNumbersResult { ListOriginationNumbersResult(None, None) }
 
 /// A ListPhoneNumbersOptedOutInput with its required members, the others unset.
 pub fn new_list_phone_numbers_opted_out_input() -> ListPhoneNumbersOptedOutInput { ListPhoneNumbersOptedOutInput(None) }
@@ -451,9 +451,9 @@ pub fn new_list_phone_numbers_opted_out_input() -> ListPhoneNumbersOptedOutInput
 fn zero_ListPhoneNumbersOptedOutInput() -> ListPhoneNumbersOptedOutInput { ListPhoneNumbersOptedOutInput(None) }
 
 /// A ListPhoneNumbersOptedOutResponse with its required members, the others unset.
-pub fn new_list_phone_numbers_opted_out_response() -> ListPhoneNumbersOptedOutResponse { ListPhoneNumbersOptedOutResponse(List.new(), None) }
+pub fn new_list_phone_numbers_opted_out_response() -> ListPhoneNumbersOptedOutResponse { ListPhoneNumbersOptedOutResponse(None, None) }
 
-fn zero_ListPhoneNumbersOptedOutResponse() -> ListPhoneNumbersOptedOutResponse { ListPhoneNumbersOptedOutResponse(List.new(), None) }
+fn zero_ListPhoneNumbersOptedOutResponse() -> ListPhoneNumbersOptedOutResponse { ListPhoneNumbersOptedOutResponse(None, None) }
 
 /// A ListPlatformApplicationsInput with its required members, the others unset.
 pub fn new_list_platform_applications_input() -> ListPlatformApplicationsInput { ListPlatformApplicationsInput(None) }
@@ -461,14 +461,14 @@ pub fn new_list_platform_applications_input() -> ListPlatformApplicationsInput {
 fn zero_ListPlatformApplicationsInput() -> ListPlatformApplicationsInput { ListPlatformApplicationsInput(None) }
 
 /// A PlatformApplication with its required members, the others unset.
-pub fn new_platform_application() -> PlatformApplication { PlatformApplication(None, Map.deterministic()) }
+pub fn new_platform_application() -> PlatformApplication { PlatformApplication(None, None) }
 
-fn zero_PlatformApplication() -> PlatformApplication { PlatformApplication(None, Map.deterministic()) }
+fn zero_PlatformApplication() -> PlatformApplication { PlatformApplication(None, None) }
 
 /// A ListPlatformApplicationsResponse with its required members, the others unset.
-pub fn new_list_platform_applications_response() -> ListPlatformApplicationsResponse { ListPlatformApplicationsResponse(List.new(), None) }
+pub fn new_list_platform_applications_response() -> ListPlatformApplicationsResponse { ListPlatformApplicationsResponse(None, None) }
 
-fn zero_ListPlatformApplicationsResponse() -> ListPlatformApplicationsResponse { ListPlatformApplicationsResponse(List.new(), None) }
+fn zero_ListPlatformApplicationsResponse() -> ListPlatformApplicationsResponse { ListPlatformApplicationsResponse(None, None) }
 
 /// A ListSMSSandboxPhoneNumbersInput with its required members, the others unset.
 pub fn new_list_sms_sandbox_phone_numbers_input() -> ListSMSSandboxPhoneNumbersInput { ListSMSSandboxPhoneNumbersInput(None, None) }
@@ -496,9 +496,9 @@ pub fn new_subscription() -> Subscription { Subscription(None, None, None, None,
 fn zero_Subscription() -> Subscription { Subscription(None, None, None, None, None) }
 
 /// A ListSubscriptionsResponse with its required members, the others unset.
-pub fn new_list_subscriptions_response() -> ListSubscriptionsResponse { ListSubscriptionsResponse(List.new(), None) }
+pub fn new_list_subscriptions_response() -> ListSubscriptionsResponse { ListSubscriptionsResponse(None, None) }
 
-fn zero_ListSubscriptionsResponse() -> ListSubscriptionsResponse { ListSubscriptionsResponse(List.new(), None) }
+fn zero_ListSubscriptionsResponse() -> ListSubscriptionsResponse { ListSubscriptionsResponse(None, None) }
 
 /// A ListSubscriptionsByTopicInput with its required members, the others unset.
 pub fn new_list_subscriptions_by_topic_input(topic_arn: String) -> ListSubscriptionsByTopicInput { ListSubscriptionsByTopicInput(topic_arn, None) }
@@ -506,9 +506,9 @@ pub fn new_list_subscriptions_by_topic_input(topic_arn: String) -> ListSubscript
 fn zero_ListSubscriptionsByTopicInput() -> ListSubscriptionsByTopicInput { ListSubscriptionsByTopicInput(String.from(""), None) }
 
 /// A ListSubscriptionsByTopicResponse with its required members, the others unset.
-pub fn new_list_subscriptions_by_topic_response() -> ListSubscriptionsByTopicResponse { ListSubscriptionsByTopicResponse(List.new(), None) }
+pub fn new_list_subscriptions_by_topic_response() -> ListSubscriptionsByTopicResponse { ListSubscriptionsByTopicResponse(None, None) }
 
-fn zero_ListSubscriptionsByTopicResponse() -> ListSubscriptionsByTopicResponse { ListSubscriptionsByTopicResponse(List.new(), None) }
+fn zero_ListSubscriptionsByTopicResponse() -> ListSubscriptionsByTopicResponse { ListSubscriptionsByTopicResponse(None, None) }
 
 /// A ListTagsForResourceRequest with its required members, the others unset.
 pub fn new_list_tags_for_resource_request(resource_arn: String) -> ListTagsForResourceRequest { ListTagsForResourceRequest(resource_arn) }
@@ -516,9 +516,9 @@ pub fn new_list_tags_for_resource_request(resource_arn: String) -> ListTagsForRe
 fn zero_ListTagsForResourceRequest() -> ListTagsForResourceRequest { ListTagsForResourceRequest(String.from("")) }
 
 /// A ListTagsForResourceResponse with its required members, the others unset.
-pub fn new_list_tags_for_resource_response() -> ListTagsForResourceResponse { ListTagsForResourceResponse(List.new()) }
+pub fn new_list_tags_for_resource_response() -> ListTagsForResourceResponse { ListTagsForResourceResponse(None) }
 
-fn zero_ListTagsForResourceResponse() -> ListTagsForResourceResponse { ListTagsForResourceResponse(List.new()) }
+fn zero_ListTagsForResourceResponse() -> ListTagsForResourceResponse { ListTagsForResourceResponse(None) }
 
 /// A ListTopicsInput with its required members, the others unset.
 pub fn new_list_topics_input() -> ListTopicsInput { ListTopicsInput(None) }
@@ -531,9 +531,9 @@ pub fn new_topic() -> Topic { Topic(None) }
 fn zero_Topic() -> Topic { Topic(None) }
 
 /// A ListTopicsResponse with its required members, the others unset.
-pub fn new_list_topics_response() -> ListTopicsResponse { ListTopicsResponse(List.new(), None) }
+pub fn new_list_topics_response() -> ListTopicsResponse { ListTopicsResponse(None, None) }
 
-fn zero_ListTopicsResponse() -> ListTopicsResponse { ListTopicsResponse(List.new(), None) }
+fn zero_ListTopicsResponse() -> ListTopicsResponse { ListTopicsResponse(None, None) }
 
 /// A OptInPhoneNumberInput with its required members, the others unset.
 pub fn new_opt_in_phone_number_input(phone_number: String) -> OptInPhoneNumberInput { OptInPhoneNumberInput(phone_number) }
@@ -551,9 +551,9 @@ pub fn new_message_attribute_value(data_type: String) -> MessageAttributeValue {
 fn zero_MessageAttributeValue() -> MessageAttributeValue { MessageAttributeValue(String.from(""), None, None) }
 
 /// A PublishInput with its required members, the others unset.
-pub fn new_publish_input(message: String) -> PublishInput { PublishInput(None, None, None, message, None, None, Map.deterministic(), None, None) }
+pub fn new_publish_input(message: String) -> PublishInput { PublishInput(None, None, None, message, None, None, None, None, None) }
 
-fn zero_PublishInput() -> PublishInput { PublishInput(None, None, None, String.from(""), None, None, Map.deterministic(), None, None) }
+fn zero_PublishInput() -> PublishInput { PublishInput(None, None, None, String.from(""), None, None, None, None, None) }
 
 /// A PublishResponse with its required members, the others unset.
 pub fn new_publish_response() -> PublishResponse { PublishResponse(None, None) }
@@ -561,9 +561,9 @@ pub fn new_publish_response() -> PublishResponse { PublishResponse(None, None) }
 fn zero_PublishResponse() -> PublishResponse { PublishResponse(None, None) }
 
 /// A PublishBatchRequestEntry with its required members, the others unset.
-pub fn new_publish_batch_request_entry(id: String, message: String) -> PublishBatchRequestEntry { PublishBatchRequestEntry(id, message, None, None, Map.deterministic(), None, None) }
+pub fn new_publish_batch_request_entry(id: String, message: String) -> PublishBatchRequestEntry { PublishBatchRequestEntry(id, message, None, None, None, None, None) }
 
-fn zero_PublishBatchRequestEntry() -> PublishBatchRequestEntry { PublishBatchRequestEntry(String.from(""), String.from(""), None, None, Map.deterministic(), None, None) }
+fn zero_PublishBatchRequestEntry() -> PublishBatchRequestEntry { PublishBatchRequestEntry(String.from(""), String.from(""), None, None, None, None, None) }
 
 /// A PublishBatchInput with its required members, the others unset.
 pub fn new_publish_batch_input(topic_arn: String) -> PublishBatchInput { PublishBatchInput(topic_arn, List.new()) }
@@ -576,14 +576,14 @@ pub fn new_publish_batch_result_entry() -> PublishBatchResultEntry { PublishBatc
 fn zero_PublishBatchResultEntry() -> PublishBatchResultEntry { PublishBatchResultEntry(None, None, None) }
 
 /// A BatchResultErrorEntry with its required members, the others unset.
-pub fn new_batch_result_error_entry(id: String, code: String, sender_fault: bool) -> BatchResultErrorEntry { BatchResultErrorEntry(id, code, None, sender_fault) }
+pub fn new_batch_result_error_entry(id: String, code: String) -> BatchResultErrorEntry { BatchResultErrorEntry(id, code, None, false) }
 
 fn zero_BatchResultErrorEntry() -> BatchResultErrorEntry { BatchResultErrorEntry(String.from(""), String.from(""), None, false) }
 
 /// A PublishBatchResponse with its required members, the others unset.
-pub fn new_publish_batch_response() -> PublishBatchResponse { PublishBatchResponse(List.new(), List.new()) }
+pub fn new_publish_batch_response() -> PublishBatchResponse { PublishBatchResponse(None, None) }
 
-fn zero_PublishBatchResponse() -> PublishBatchResponse { PublishBatchResponse(List.new(), List.new()) }
+fn zero_PublishBatchResponse() -> PublishBatchResponse { PublishBatchResponse(None, None) }
 
 /// A PutDataProtectionPolicyInput with its required members, the others unset.
 pub fn new_put_data_protection_policy_input(resource_arn: String, data_protection_policy: String) -> PutDataProtectionPolicyInput { PutDataProtectionPolicyInput(resource_arn, data_protection_policy) }
@@ -626,9 +626,9 @@ pub fn new_set_topic_attributes_input(topic_arn: String, attribute_name: String)
 fn zero_SetTopicAttributesInput() -> SetTopicAttributesInput { SetTopicAttributesInput(String.from(""), String.from(""), None) }
 
 /// A SubscribeInput with its required members, the others unset.
-pub fn new_subscribe_input(topic_arn: String, protocol: String) -> SubscribeInput { SubscribeInput(topic_arn, protocol, None, Map.deterministic(), None) }
+pub fn new_subscribe_input(topic_arn: String, protocol: String) -> SubscribeInput { SubscribeInput(topic_arn, protocol, None, None, None) }
 
-fn zero_SubscribeInput() -> SubscribeInput { SubscribeInput(String.from(""), String.from(""), None, Map.deterministic(), None) }
+fn zero_SubscribeInput() -> SubscribeInput { SubscribeInput(String.from(""), String.from(""), None, None, None) }
 
 /// A SubscribeResponse with its required members, the others unset.
 pub fn new_subscribe_response() -> SubscribeResponse { SubscribeResponse(None) }
@@ -676,6 +676,7 @@ fn qs_CDelegatesList(inout f: List[(String, String)], prefix: String, v: List[St
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_CActionsList(inout f: List[(String, String)], prefix: String, v: List[String], flat: bool) {
@@ -684,6 +685,7 @@ fn qs_CActionsList(inout f: List[(String, String)], prefix: String, v: List[Stri
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_AddPermissionInput(inout f: List[(String, String)], prefix: String, v: AddPermissionInput) {
@@ -740,8 +742,11 @@ fn qs_CreatePlatformEndpointInput(inout f: List[(String, String)], prefix: Strin
         }
         None => {}
     }
-    if v.attributes.len() > 0 {
-        qs_CMapStringToString(inout f, codec.key(prefix.copy(), "Attributes"), v.attributes, false)
+    match v.attributes {
+        Some(x) => {
+            qs_CMapStringToString(inout f, codec.key(prefix.copy(), "Attributes"), x, false)
+        }
+        None => {}
     }
 }
 
@@ -777,15 +782,22 @@ fn qs_CTagList(inout f: List[(String, String)], prefix: String, v: List[Tag], fl
         let x = v[i].copy()
         qs_Tag(inout f, codec.index(base.copy(), i + 1), x)
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_CreateTopicInput(inout f: List[(String, String)], prefix: String, v: CreateTopicInput) {
     f.push((codec.key(prefix.copy(), "Name"), v.name.copy()))
-    if v.attributes.len() > 0 {
-        qs_CTopicAttributesMap(inout f, codec.key(prefix.copy(), "Attributes"), v.attributes, false)
+    match v.attributes {
+        Some(x) => {
+            qs_CTopicAttributesMap(inout f, codec.key(prefix.copy(), "Attributes"), x, false)
+        }
+        None => {}
     }
-    if v.tags.len() > 0 {
-        qs_CTagList(inout f, codec.key(prefix.copy(), "Tags"), v.tags, false)
+    match v.tags {
+        Some(x) => {
+            qs_CTagList(inout f, codec.key(prefix.copy(), "Tags"), x, false)
+        }
+        None => {}
     }
     match v.data_protection_policy {
         Some(x) => {
@@ -829,11 +841,15 @@ fn qs_CListString(inout f: List[(String, String)], prefix: String, v: List[Strin
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_GetSMSAttributesInput(inout f: List[(String, String)], prefix: String, v: GetSMSAttributesInput) {
-    if v.attributes.len() > 0 {
-        qs_CListString(inout f, codec.key(prefix.copy(), "attributes"), v.attributes, false)
+    match v.attributes {
+        Some(x) => {
+            qs_CListString(inout f, codec.key(prefix.copy(), "attributes"), x, false)
+        }
+        None => {}
     }
 }
 
@@ -1012,8 +1028,11 @@ fn qs_PublishInput(inout f: List[(String, String)], prefix: String, v: PublishIn
         }
         None => {}
     }
-    if v.message_attributes.len() > 0 {
-        qs_CMessageAttributeMap(inout f, codec.key(prefix.copy(), "MessageAttributes"), v.message_attributes, false)
+    match v.message_attributes {
+        Some(x) => {
+            qs_CMessageAttributeMap(inout f, codec.key(prefix.copy(), "MessageAttributes"), x, false)
+        }
+        None => {}
     }
     match v.message_deduplication_id {
         Some(x) => {
@@ -1044,8 +1063,11 @@ fn qs_PublishBatchRequestEntry(inout f: List[(String, String)], prefix: String, 
         }
         None => {}
     }
-    if v.message_attributes.len() > 0 {
-        qs_CMessageAttributeMap(inout f, codec.key(prefix.copy(), "MessageAttributes"), v.message_attributes, false)
+    match v.message_attributes {
+        Some(x) => {
+            qs_CMessageAttributeMap(inout f, codec.key(prefix.copy(), "MessageAttributes"), x, false)
+        }
+        None => {}
     }
     match v.message_deduplication_id {
         Some(x) => {
@@ -1067,6 +1089,7 @@ fn qs_CPublishBatchRequestEntryList(inout f: List[(String, String)], prefix: Str
         let x = v[i].copy()
         qs_PublishBatchRequestEntry(inout f, codec.index(base.copy(), i + 1), x)
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_PublishBatchInput(inout f: List[(String, String)], prefix: String, v: PublishBatchInput) {
@@ -1137,8 +1160,11 @@ fn qs_SubscribeInput(inout f: List[(String, String)], prefix: String, v: Subscri
         }
         None => {}
     }
-    if v.attributes.len() > 0 {
-        qs_CSubscriptionAttributesMap(inout f, codec.key(prefix.copy(), "Attributes"), v.attributes, false)
+    match v.attributes {
+        Some(x) => {
+            qs_CSubscriptionAttributesMap(inout f, codec.key(prefix.copy(), "Attributes"), x, false)
+        }
+        None => {}
     }
     match v.return_subscription_arn {
         Some(x) => {
@@ -1165,6 +1191,7 @@ fn qs_CTagKeyList(inout f: List[(String, String)], prefix: String, v: List[Strin
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_UntagResourceRequest(inout f: List[(String, String)], prefix: String, v: UntagResourceRequest) {
@@ -1181,7 +1208,7 @@ fn qs_VerifySMSSandboxPhoneNumberInput(inout f: List[(String, String)], prefix: 
 
 fn xd_CheckIfPhoneNumberIsOptedOutResponse(d: xml.Doc, id: u32) -> CheckIfPhoneNumberIsOptedOutResponse {
     CheckIfPhoneNumberIsOptedOutResponse(
-        match codec.x_child(d, id, "isOptedOut") { Some(n) => Some(codec.x_bool(d, n)), None => None }
+        match codec.x_child(d, id, "isOptedOut") { Some(n) => codec.x_bool(d, n), None => false }
     )
 }
 
@@ -1284,19 +1311,19 @@ fn xd_GetDataProtectionPolicyResponse(d: xml.Doc, id: u32) -> GetDataProtectionP
 
 fn xd_GetEndpointAttributesResponse(d: xml.Doc, id: u32) -> GetEndpointAttributesResponse {
     GetEndpointAttributesResponse(
-        xd_CMapStringToString(d, id, "Attributes", false)
+        if codec.x_child(d, id, "Attributes").is_some() { Some(xd_CMapStringToString(d, id, "Attributes", false)) } else { None }
     )
 }
 
 fn xd_GetPlatformApplicationAttributesResponse(d: xml.Doc, id: u32) -> GetPlatformApplicationAttributesResponse {
     GetPlatformApplicationAttributesResponse(
-        xd_CMapStringToString(d, id, "Attributes", false)
+        if codec.x_child(d, id, "Attributes").is_some() { Some(xd_CMapStringToString(d, id, "Attributes", false)) } else { None }
     )
 }
 
 fn xd_GetSMSAttributesResponse(d: xml.Doc, id: u32) -> GetSMSAttributesResponse {
     GetSMSAttributesResponse(
-        xd_CMapStringToString(d, id, "attributes", false)
+        if codec.x_child(d, id, "attributes").is_some() { Some(xd_CMapStringToString(d, id, "attributes", false)) } else { None }
     )
 }
 
@@ -1325,20 +1352,20 @@ fn xd_CSubscriptionAttributesMap(d: xml.Doc, id: u32, name: str, flat: bool) -> 
 
 fn xd_GetSubscriptionAttributesResponse(d: xml.Doc, id: u32) -> GetSubscriptionAttributesResponse {
     GetSubscriptionAttributesResponse(
-        xd_CSubscriptionAttributesMap(d, id, "Attributes", false)
+        if codec.x_child(d, id, "Attributes").is_some() { Some(xd_CSubscriptionAttributesMap(d, id, "Attributes", false)) } else { None }
     )
 }
 
 fn xd_GetTopicAttributesResponse(d: xml.Doc, id: u32) -> GetTopicAttributesResponse {
     GetTopicAttributesResponse(
-        xd_CTopicAttributesMap(d, id, "Attributes", false)
+        if codec.x_child(d, id, "Attributes").is_some() { Some(xd_CTopicAttributesMap(d, id, "Attributes", false)) } else { None }
     )
 }
 
 fn xd_Endpoint(d: xml.Doc, id: u32) -> Endpoint {
     Endpoint(
         match codec.x_child(d, id, "EndpointArn") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CMapStringToString(d, id, "Attributes", false)
+        if codec.x_child(d, id, "Attributes").is_some() { Some(xd_CMapStringToString(d, id, "Attributes", false)) } else { None }
     )
 }
 
@@ -1358,7 +1385,7 @@ fn xd_CListOfEndpoints(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Endpo
 
 fn xd_ListEndpointsByPlatformApplicationResponse(d: xml.Doc, id: u32) -> ListEndpointsByPlatformApplicationResponse {
     ListEndpointsByPlatformApplicationResponse(
-        xd_CListOfEndpoints(d, id, "Endpoints", false),
+        if codec.x_child(d, id, "Endpoints").is_some() { Some(xd_CListOfEndpoints(d, id, "Endpoints", false)) } else { None },
         match codec.x_child(d, id, "NextToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
@@ -1384,7 +1411,7 @@ fn xd_PhoneNumberInformation(d: xml.Doc, id: u32) -> PhoneNumberInformation {
         match codec.x_child(d, id, "Status") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "Iso2CountryCode") { Some(n) => Some(codec.x_string(d, n)), None => None },
         match codec.x_child(d, id, "RouteType") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CNumberCapabilityList(d, id, "NumberCapabilities", false)
+        if codec.x_child(d, id, "NumberCapabilities").is_some() { Some(xd_CNumberCapabilityList(d, id, "NumberCapabilities", false)) } else { None }
     )
 }
 
@@ -1405,7 +1432,7 @@ fn xd_CPhoneNumberInformationList(d: xml.Doc, id: u32, name: str, flat: bool) ->
 fn xd_ListOriginationNumbersResult(d: xml.Doc, id: u32) -> ListOriginationNumbersResult {
     ListOriginationNumbersResult(
         match codec.x_child(d, id, "NextToken") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CPhoneNumberInformationList(d, id, "PhoneNumbers", false)
+        if codec.x_child(d, id, "PhoneNumbers").is_some() { Some(xd_CPhoneNumberInformationList(d, id, "PhoneNumbers", false)) } else { None }
     )
 }
 
@@ -1425,7 +1452,7 @@ fn xd_CPhoneNumberList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Strin
 
 fn xd_ListPhoneNumbersOptedOutResponse(d: xml.Doc, id: u32) -> ListPhoneNumbersOptedOutResponse {
     ListPhoneNumbersOptedOutResponse(
-        xd_CPhoneNumberList(d, id, "phoneNumbers", false),
+        if codec.x_child(d, id, "phoneNumbers").is_some() { Some(xd_CPhoneNumberList(d, id, "phoneNumbers", false)) } else { None },
         match codec.x_child(d, id, "nextToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
@@ -1433,7 +1460,7 @@ fn xd_ListPhoneNumbersOptedOutResponse(d: xml.Doc, id: u32) -> ListPhoneNumbersO
 fn xd_PlatformApplication(d: xml.Doc, id: u32) -> PlatformApplication {
     PlatformApplication(
         match codec.x_child(d, id, "PlatformApplicationArn") { Some(n) => Some(codec.x_string(d, n)), None => None },
-        xd_CMapStringToString(d, id, "Attributes", false)
+        if codec.x_child(d, id, "Attributes").is_some() { Some(xd_CMapStringToString(d, id, "Attributes", false)) } else { None }
     )
 }
 
@@ -1453,7 +1480,7 @@ fn xd_CListOfPlatformApplications(d: xml.Doc, id: u32, name: str, flat: bool) ->
 
 fn xd_ListPlatformApplicationsResponse(d: xml.Doc, id: u32) -> ListPlatformApplicationsResponse {
     ListPlatformApplicationsResponse(
-        xd_CListOfPlatformApplications(d, id, "PlatformApplications", false),
+        if codec.x_child(d, id, "PlatformApplications").is_some() { Some(xd_CListOfPlatformApplications(d, id, "PlatformApplications", false)) } else { None },
         match codec.x_child(d, id, "NextToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
@@ -1512,21 +1539,21 @@ fn xd_CSubscriptionsList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Sub
 
 fn xd_ListSubscriptionsResponse(d: xml.Doc, id: u32) -> ListSubscriptionsResponse {
     ListSubscriptionsResponse(
-        xd_CSubscriptionsList(d, id, "Subscriptions", false),
+        if codec.x_child(d, id, "Subscriptions").is_some() { Some(xd_CSubscriptionsList(d, id, "Subscriptions", false)) } else { None },
         match codec.x_child(d, id, "NextToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
 
 fn xd_ListSubscriptionsByTopicResponse(d: xml.Doc, id: u32) -> ListSubscriptionsByTopicResponse {
     ListSubscriptionsByTopicResponse(
-        xd_CSubscriptionsList(d, id, "Subscriptions", false),
+        if codec.x_child(d, id, "Subscriptions").is_some() { Some(xd_CSubscriptionsList(d, id, "Subscriptions", false)) } else { None },
         match codec.x_child(d, id, "NextToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
 
 fn xd_ListTagsForResourceResponse(d: xml.Doc, id: u32) -> ListTagsForResourceResponse {
     ListTagsForResourceResponse(
-        xd_CTagList(d, id, "Tags", false)
+        if codec.x_child(d, id, "Tags").is_some() { Some(xd_CTagList(d, id, "Tags", false)) } else { None }
     )
 }
 
@@ -1552,7 +1579,7 @@ fn xd_CTopicsList(d: xml.Doc, id: u32, name: str, flat: bool) -> List[Topic] {
 
 fn xd_ListTopicsResponse(d: xml.Doc, id: u32) -> ListTopicsResponse {
     ListTopicsResponse(
-        xd_CTopicsList(d, id, "Topics", false),
+        if codec.x_child(d, id, "Topics").is_some() { Some(xd_CTopicsList(d, id, "Topics", false)) } else { None },
         match codec.x_child(d, id, "NextToken") { Some(n) => Some(codec.x_string(d, n)), None => None }
     )
 }
@@ -1617,8 +1644,8 @@ fn xd_CBatchResultErrorEntryList(d: xml.Doc, id: u32, name: str, flat: bool) -> 
 
 fn xd_PublishBatchResponse(d: xml.Doc, id: u32) -> PublishBatchResponse {
     PublishBatchResponse(
-        xd_CPublishBatchResultEntryList(d, id, "Successful", false),
-        xd_CBatchResultErrorEntryList(d, id, "Failed", false)
+        if codec.x_child(d, id, "Successful").is_some() { Some(xd_CPublishBatchResultEntryList(d, id, "Successful", false)) } else { None },
+        if codec.x_child(d, id, "Failed").is_some() { Some(xd_CBatchResultErrorEntryList(d, id, "Failed", false)) } else { None }
     )
 }
 
@@ -2018,7 +2045,7 @@ pub fn list_endpoints_by_platform_application_pages(c: Client, input: ListEndpoi
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2061,7 +2088,7 @@ pub fn list_origination_numbers_pages(c: Client, input: ListOriginationNumbersRe
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2104,7 +2131,7 @@ pub fn list_phone_numbers_opted_out_pages(c: Client, input: ListPhoneNumbersOpte
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2147,7 +2174,7 @@ pub fn list_platform_applications_pages(c: Client, input: ListPlatformApplicatio
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2190,7 +2217,7 @@ pub fn list_sms_sandbox_phone_numbers_pages(c: Client, input: ListSMSSandboxPhon
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2233,7 +2260,7 @@ pub fn list_subscriptions_pages(c: Client, input: ListSubscriptionsInput, max_pa
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2276,7 +2303,7 @@ pub fn list_subscriptions_by_topic_pages(c: Client, input: ListSubscriptionsByTo
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -2339,7 +2366,7 @@ pub fn list_topics_pages(c: Client, input: ListTopicsInput, max_pages: usize) ->
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.next_token {
                     Some(prev) => { if prev == t { break } }
                     None => {}

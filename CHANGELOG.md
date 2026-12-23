@@ -7,6 +7,10 @@ with (`eider` in eider.toml), the PATCH its own.
 
 Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).
 
+- Generated types: optional lists and maps are `Option`s (an empty one can be sent, and is told
+  apart from an absent one), members with a `@default` are filled in, and `@sparse` collections
+  of the JSON protocols hold `Option`s. Smithy's protocol test cases for these, left out before,
+  now pass.
 - Built on [eider-smithy](https://github.com/klxdev/eider-smithy): `aws.xml`, `aws.codec` and
   `aws.endpoints` moved there (`smithy.xml`, `smithy.codec`, `smithy.rules`), and
   `client.Error`, `client.Request` and `client.Response` are its `smithy.client` types (the

@@ -48,7 +48,7 @@ ok   RestJsonHttpPayloadTraitsWithMediaTypeWithBlob
 ok   RestJsonHttpPayloadTraitsWithMediaTypeWithBlob
 ok   RestJsonHttpPayloadWithStructure
 ok   RestJsonHttpPayloadWithStructure
-skip RestJsonHttpPayloadWithStructureAndEmptyResponseBody: a null member
+ok   RestJsonHttpPayloadWithStructureAndEmptyResponseBody
 ok   RestJsonHttpPayloadWithUnion
 ok   RestJsonHttpPayloadWithUnsetUnion
 ok   RestJsonHttpPayloadWithUnion
@@ -100,9 +100,9 @@ ok   RestJsonJsonEnums
 ok   RestJsonJsonIntEnums
 ok   RestJsonJsonIntEnums
 ok   RestJsonLists
-skip RestJsonListsEmpty: collections are plain values, so an empty one is never sent (eider-smithy#5)
+ok   RestJsonListsEmpty
 ok   RestJsonLists
-skip RestJsonListsEmpty: collections are plain values, so an empty one is never sent (eider-smithy#5)
+ok   RestJsonListsEmpty
 ok   RestJsonJsonMaps
 ok   RestJsonSerializesZeroValuesInMaps
 ok   RestJsonSerializesDenseSetMap
@@ -152,19 +152,19 @@ ok   RestJsonNoInputAndNoOutput
 ok   RestJsonNoInputAndOutput
 ok   RestJsonNoInputAndOutputWithJson
 ok   RestJsonNoInputAndOutputNoPayload
-skip RestJsonNullAndEmptyHeaders: a null member
-skip RestJsonOmitsNullQuery: a null member
+ok   RestJsonNullAndEmptyHeaders
+ok   RestJsonOmitsNullQuery
 ok   RestJsonSerializesEmptyQueryValue
 ok   RestJsonOmitsEmptyListQueryValues
-skip RestJsonClientPopulatesDefaultValuesInInput: @default values are not filled in (members with a default are Option; eider-smithy#5)
+ok   RestJsonClientPopulatesDefaultValuesInInput
 ok   RestJsonClientSkipsTopLevelDefaultValuesInInput
 ok   RestJsonClientUsesExplicitlyProvidedMemberValuesOverDefaults
 ok   RestJsonClientUsesExplicitlyProvidedValuesInTopLevel
 ok   RestJsonClientIgnoresNonTopLevelDefaultsOnMembersWithClientOptional
-skip RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse: @default values are not filled in (members with a default are Option; eider-smithy#5)
+ok   RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse
 ok   RestJsonClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse
-skip RestJsonClientPopulatesNestedDefaultValuesWhenMissing: @default values are not filled in (members with a default are Option; eider-smithy#5)
-skip RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody: @default values are not filled in (members with a default are Option; eider-smithy#5)
+ok   RestJsonClientPopulatesNestedDefaultValuesWhenMissing
+ok   RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody
 ok   RestJsonInputUnionWithUnitMember
 ok   RestJsonOutputUnionWithUnitMember
 ok   PostUnionWithJsonNameRequest1
@@ -182,7 +182,7 @@ ok   RestJsonQueryPrecedence
 ok   RestJsonRecursiveShapes
 ok   RestJsonRecursiveShapes
 ok   RestJsonSimpleScalarProperties
-skip RestJsonDoesntSerializeNullStructureValues: a null member
+ok   RestJsonDoesntSerializeNullStructureValues
 skip RestJsonSupportsNaNFloatInputs: NaN (never equal to itself)
 ok   RestJsonSupportsInfinityFloatInputs
 ok   RestJsonSupportsNegativeInfinityFloatInputs
@@ -191,18 +191,18 @@ ok   RestJsonDoesntDeserializeNullStructureValues
 skip RestJsonSupportsNaNFloatInputs: NaN (never equal to itself)
 ok   RestJsonSupportsInfinityFloatInputs
 ok   RestJsonSupportsNegativeInfinityFloatInputs
-skip RestJsonSparseListsSerializeNull: a null value
-skip RestJsonSparseListsSerializeNull: a null value
+ok   RestJsonSparseListsSerializeNull
+ok   RestJsonSparseListsSerializeNull
 ok   RestJsonSparseJsonMaps
-skip RestJsonSerializesSparseNullMapValues: a null value
+ok   RestJsonSerializesSparseNullMapValues
 ok   RestJsonSerializesZeroValuesInSparseMaps
 ok   RestJsonSerializesSparseSetMap
-skip RestJsonSerializesSparseSetMapAndRetainsNull: a null value
+ok   RestJsonSerializesSparseSetMapAndRetainsNull
 ok   RestJsonSparseJsonMaps
-skip RestJsonDeserializesSparseNullMapValues: a null value
+ok   RestJsonDeserializesSparseNullMapValues
 ok   RestJsonDeserializesZeroValuesInSparseMaps
 ok   RestJsonDeserializesSparseSetMap
-skip RestJsonDeserializesSparseSetMapAndRetainsNull: a null value
+ok   RestJsonDeserializesSparseSetMapAndRetainsNull
 ok   RestJsonStreamingTraitsWithBlob
 ok   RestJsonStreamingTraitsWithNoBlobBody
 ok   RestJsonStreamingTraitsWithBlob

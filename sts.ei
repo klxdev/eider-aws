@@ -32,7 +32,7 @@ pub type Tag = { key: String, value: String }
 /// Contains information about the provided context.
 pub type ProvidedContext = { provider_arn: Option[String], context_assertion: Option[String] }
 
-pub type AssumeRoleRequest = { role_arn: String, role_session_name: String, policy_arns: List[PolicyDescriptorType], policy: Option[String], duration_seconds: Option[i32], tags: List[Tag], transitive_tag_keys: List[String], external_id: Option[String], serial_number: Option[String], token_code: Option[String], source_identity: Option[String], provided_contexts: List[ProvidedContext], minimum_session_token_size: Option[i32] }
+pub type AssumeRoleRequest = { role_arn: String, role_session_name: String, policy_arns: Option[List[PolicyDescriptorType]], policy: Option[String], duration_seconds: Option[i32], tags: Option[List[Tag]], transitive_tag_keys: Option[List[String]], external_id: Option[String], serial_number: Option[String], token_code: Option[String], source_identity: Option[String], provided_contexts: Option[List[ProvidedContext]], minimum_session_token_size: Option[i32] }
 
 /// Amazon Web Services credentials for API authentication.
 pub type Credentials = { access_key_id: String, secret_access_key: String, session_token: String, expiration: time.Timestamp }
@@ -43,13 +43,13 @@ pub type AssumedRoleUser = { assumed_role_id: String, arn: String }
 /// Contains the response to a successful AssumeRole request, including temporary Amazon Web Services credentials that can be used to make Amazon Web Services requests.
 pub type AssumeRoleResponse = { credentials: Option[Credentials], assumed_role_user: Option[AssumedRoleUser], packed_policy_size: Option[i32], source_identity: Option[String], session_token_utilization: Option[i32], session_token_size: Option[i32] }
 
-pub type AssumeRoleWithSAMLRequest = { role_arn: String, principal_arn: String, saml_assertion: String, policy_arns: List[PolicyDescriptorType], policy: Option[String], duration_seconds: Option[i32], minimum_session_token_size: Option[i32] }
+pub type AssumeRoleWithSAMLRequest = { role_arn: String, principal_arn: String, saml_assertion: String, policy_arns: Option[List[PolicyDescriptorType]], policy: Option[String], duration_seconds: Option[i32], minimum_session_token_size: Option[i32] }
 
 /// The session's aws:OriginIdentity/Subject, aws:OriginIdentity/SubjectType, aws:OriginIdentity/Issuer and aws:OriginIdentity/FederatedProviderArn keys.
 pub type OriginIdentity = { subject: Option[String], subject_type: Option[String], issuer: Option[String], federated_provider_arn: Option[String] }
 
 /// The session's aws:TransactionContext/IdentityProvider/* keys.
-pub type TransactionContext = { identity_provider: Map[String, String] }
+pub type TransactionContext = { identity_provider: Option[Map[String, String]] }
 
 /// The trusted identity propagation context that Amazon Web Services STS set in a session from the identity provider's token.
 pub type TrustedIdentityPropagationContext = { origin_identity: Option[OriginIdentity], transaction_context: Option[TransactionContext] }
@@ -57,7 +57,7 @@ pub type TrustedIdentityPropagationContext = { origin_identity: Option[OriginIde
 /// Contains the response to a successful AssumeRoleWithSAML request, including temporary Amazon Web Services credentials that can be used to make Amazon Web Services requests.
 pub type AssumeRoleWithSAMLResponse = { credentials: Option[Credentials], assumed_role_user: Option[AssumedRoleUser], packed_policy_size: Option[i32], subject: Option[String], subject_type: Option[String], issuer: Option[String], audience: Option[String], name_qualifier: Option[String], source_identity: Option[String], session_token_utilization: Option[i32], session_token_size: Option[i32], trusted_identity_propagation_context: Option[TrustedIdentityPropagationContext] }
 
-pub type AssumeRoleWithWebIdentityRequest = { role_arn: String, role_session_name: Option[String], web_identity_token: String, provider_id: Option[String], policy_arns: List[PolicyDescriptorType], policy: Option[String], duration_seconds: Option[i32], minimum_session_token_size: Option[i32] }
+pub type AssumeRoleWithWebIdentityRequest = { role_arn: String, role_session_name: Option[String], web_identity_token: String, provider_id: Option[String], policy_arns: Option[List[PolicyDescriptorType]], policy: Option[String], duration_seconds: Option[i32], minimum_session_token_size: Option[i32] }
 
 /// Contains the response to a successful AssumeRoleWithWebIdentity request, including temporary Amazon Web Services credentials that can be used to make Amazon Web Services requests.
 pub type AssumeRoleWithWebIdentityResponse = { credentials: Option[Credentials], subject_from_web_identity_token: Option[String], assumed_role_user: Option[AssumedRoleUser], packed_policy_size: Option[i32], provider: Option[String], audience: Option[String], source_identity: Option[String], session_token_utilization: Option[i32], session_token_size: Option[i32], trusted_identity_propagation_context: Option[TrustedIdentityPropagationContext] }
@@ -89,7 +89,7 @@ pub type GetDelegatedAccessTokenRequest = { trade_in_token: String }
 
 pub type GetDelegatedAccessTokenResponse = { credentials: Option[Credentials], packed_policy_size: Option[i32], assumed_principal: Option[String] }
 
-pub type GetFederationTokenRequest = { name: String, policy: Option[String], policy_arns: List[PolicyDescriptorType], duration_seconds: Option[i32], tags: List[Tag], minimum_session_token_size: Option[i32] }
+pub type GetFederationTokenRequest = { name: String, policy: Option[String], policy_arns: Option[List[PolicyDescriptorType]], duration_seconds: Option[i32], tags: Option[List[Tag]], minimum_session_token_size: Option[i32] }
 
 /// Identifiers for the federated user that is associated with the credentials.
 pub type FederatedUser = { federated_user_id: String, arn: String }
@@ -116,9 +116,9 @@ pub type GetTrustBundlesRequest = { provider_arn: String }
 pub type TrustBundleEntry = { trust_domain: String, bundle: String }
 
 /// Contains the response to a successful GetTrustBundles request.
-pub type GetTrustBundlesResponse = { trust_bundles: List[TrustBundleEntry] }
+pub type GetTrustBundlesResponse = { trust_bundles: Option[List[TrustBundleEntry]] }
 
-pub type GetWebIdentityTokenRequest = { audience: List[String], duration_seconds: Option[i32], signing_algorithm: String, scope: Option[String], subject_mode: Option[String], tags: List[Tag], token_type: Option[String] }
+pub type GetWebIdentityTokenRequest = { audience: List[String], duration_seconds: Option[i32], signing_algorithm: String, scope: Option[String], subject_mode: Option[String], tags: Option[List[Tag]], token_type: Option[String] }
 
 pub type GetWebIdentityTokenResponse = { web_identity_token: Option[String], expiration: Option[time.Timestamp] }
 
@@ -143,9 +143,9 @@ pub fn new_provided_context() -> ProvidedContext { ProvidedContext(None, None) }
 fn zero_ProvidedContext() -> ProvidedContext { ProvidedContext(None, None) }
 
 /// A AssumeRoleRequest with its required members, the others unset.
-pub fn new_assume_role_request(role_arn: String, role_session_name: String) -> AssumeRoleRequest { AssumeRoleRequest(role_arn, role_session_name, List.new(), None, None, List.new(), List.new(), None, None, None, None, List.new(), None) }
+pub fn new_assume_role_request(role_arn: String, role_session_name: String) -> AssumeRoleRequest { AssumeRoleRequest(role_arn, role_session_name, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_AssumeRoleRequest() -> AssumeRoleRequest { AssumeRoleRequest(String.from(""), String.from(""), List.new(), None, None, List.new(), List.new(), None, None, None, None, List.new(), None) }
+fn zero_AssumeRoleRequest() -> AssumeRoleRequest { AssumeRoleRequest(String.from(""), String.from(""), None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A Credentials with its required members, the others unset.
 pub fn new_credentials(access_key_id: String, secret_access_key: String, session_token: String, expiration: time.Timestamp) -> Credentials { Credentials(access_key_id, secret_access_key, session_token, expiration) }
@@ -163,9 +163,9 @@ pub fn new_assume_role_response() -> AssumeRoleResponse { AssumeRoleResponse(Non
 fn zero_AssumeRoleResponse() -> AssumeRoleResponse { AssumeRoleResponse(None, None, None, None, None, None) }
 
 /// A AssumeRoleWithSAMLRequest with its required members, the others unset.
-pub fn new_assume_role_with_saml_request(role_arn: String, principal_arn: String, saml_assertion: String) -> AssumeRoleWithSAMLRequest { AssumeRoleWithSAMLRequest(role_arn, principal_arn, saml_assertion, List.new(), None, None, None) }
+pub fn new_assume_role_with_saml_request(role_arn: String, principal_arn: String, saml_assertion: String) -> AssumeRoleWithSAMLRequest { AssumeRoleWithSAMLRequest(role_arn, principal_arn, saml_assertion, None, None, None, None) }
 
-fn zero_AssumeRoleWithSAMLRequest() -> AssumeRoleWithSAMLRequest { AssumeRoleWithSAMLRequest(String.from(""), String.from(""), String.from(""), List.new(), None, None, None) }
+fn zero_AssumeRoleWithSAMLRequest() -> AssumeRoleWithSAMLRequest { AssumeRoleWithSAMLRequest(String.from(""), String.from(""), String.from(""), None, None, None, None) }
 
 /// A OriginIdentity with its required members, the others unset.
 pub fn new_origin_identity() -> OriginIdentity { OriginIdentity(None, None, None, None) }
@@ -173,9 +173,9 @@ pub fn new_origin_identity() -> OriginIdentity { OriginIdentity(None, None, None
 fn zero_OriginIdentity() -> OriginIdentity { OriginIdentity(None, None, None, None) }
 
 /// A TransactionContext with its required members, the others unset.
-pub fn new_transaction_context() -> TransactionContext { TransactionContext(Map.deterministic()) }
+pub fn new_transaction_context() -> TransactionContext { TransactionContext(None) }
 
-fn zero_TransactionContext() -> TransactionContext { TransactionContext(Map.deterministic()) }
+fn zero_TransactionContext() -> TransactionContext { TransactionContext(None) }
 
 /// A TrustedIdentityPropagationContext with its required members, the others unset.
 pub fn new_trusted_identity_propagation_context() -> TrustedIdentityPropagationContext { TrustedIdentityPropagationContext(None, None) }
@@ -188,9 +188,9 @@ pub fn new_assume_role_with_saml_response() -> AssumeRoleWithSAMLResponse { Assu
 fn zero_AssumeRoleWithSAMLResponse() -> AssumeRoleWithSAMLResponse { AssumeRoleWithSAMLResponse(None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A AssumeRoleWithWebIdentityRequest with its required members, the others unset.
-pub fn new_assume_role_with_web_identity_request(role_arn: String, web_identity_token: String) -> AssumeRoleWithWebIdentityRequest { AssumeRoleWithWebIdentityRequest(role_arn, None, web_identity_token, None, List.new(), None, None, None) }
+pub fn new_assume_role_with_web_identity_request(role_arn: String, web_identity_token: String) -> AssumeRoleWithWebIdentityRequest { AssumeRoleWithWebIdentityRequest(role_arn, None, web_identity_token, None, None, None, None, None) }
 
-fn zero_AssumeRoleWithWebIdentityRequest() -> AssumeRoleWithWebIdentityRequest { AssumeRoleWithWebIdentityRequest(String.from(""), None, String.from(""), None, List.new(), None, None, None) }
+fn zero_AssumeRoleWithWebIdentityRequest() -> AssumeRoleWithWebIdentityRequest { AssumeRoleWithWebIdentityRequest(String.from(""), None, String.from(""), None, None, None, None, None) }
 
 /// A AssumeRoleWithWebIdentityResponse with its required members, the others unset.
 pub fn new_assume_role_with_web_identity_response() -> AssumeRoleWithWebIdentityResponse { AssumeRoleWithWebIdentityResponse(None, None, None, None, None, None, None, None, None, None) }
@@ -258,9 +258,9 @@ pub fn new_get_delegated_access_token_response() -> GetDelegatedAccessTokenRespo
 fn zero_GetDelegatedAccessTokenResponse() -> GetDelegatedAccessTokenResponse { GetDelegatedAccessTokenResponse(None, None, None) }
 
 /// A GetFederationTokenRequest with its required members, the others unset.
-pub fn new_get_federation_token_request(name: String) -> GetFederationTokenRequest { GetFederationTokenRequest(name, None, List.new(), None, List.new(), None) }
+pub fn new_get_federation_token_request(name: String) -> GetFederationTokenRequest { GetFederationTokenRequest(name, None, None, None, None, None) }
 
-fn zero_GetFederationTokenRequest() -> GetFederationTokenRequest { GetFederationTokenRequest(String.from(""), None, List.new(), None, List.new(), None) }
+fn zero_GetFederationTokenRequest() -> GetFederationTokenRequest { GetFederationTokenRequest(String.from(""), None, None, None, None, None) }
 
 /// A FederatedUser with its required members, the others unset.
 pub fn new_federated_user(federated_user_id: String, arn: String) -> FederatedUser { FederatedUser(federated_user_id, arn) }
@@ -308,14 +308,14 @@ pub fn new_trust_bundle_entry(trust_domain: String, bundle: String) -> TrustBund
 fn zero_TrustBundleEntry() -> TrustBundleEntry { TrustBundleEntry(String.from(""), String.from("")) }
 
 /// A GetTrustBundlesResponse with its required members, the others unset.
-pub fn new_get_trust_bundles_response() -> GetTrustBundlesResponse { GetTrustBundlesResponse(List.new()) }
+pub fn new_get_trust_bundles_response() -> GetTrustBundlesResponse { GetTrustBundlesResponse(None) }
 
-fn zero_GetTrustBundlesResponse() -> GetTrustBundlesResponse { GetTrustBundlesResponse(List.new()) }
+fn zero_GetTrustBundlesResponse() -> GetTrustBundlesResponse { GetTrustBundlesResponse(None) }
 
 /// A GetWebIdentityTokenRequest with its required members, the others unset.
-pub fn new_get_web_identity_token_request(signing_algorithm: String) -> GetWebIdentityTokenRequest { GetWebIdentityTokenRequest(List.new(), None, signing_algorithm, None, None, List.new(), None) }
+pub fn new_get_web_identity_token_request(signing_algorithm: String) -> GetWebIdentityTokenRequest { GetWebIdentityTokenRequest(List.new(), None, signing_algorithm, None, None, None, None) }
 
-fn zero_GetWebIdentityTokenRequest() -> GetWebIdentityTokenRequest { GetWebIdentityTokenRequest(List.new(), None, String.from(""), None, None, List.new(), None) }
+fn zero_GetWebIdentityTokenRequest() -> GetWebIdentityTokenRequest { GetWebIdentityTokenRequest(List.new(), None, String.from(""), None, None, None, None) }
 
 /// A GetWebIdentityTokenResponse with its required members, the others unset.
 pub fn new_get_web_identity_token_response() -> GetWebIdentityTokenResponse { GetWebIdentityTokenResponse(None, None) }
@@ -347,6 +347,7 @@ fn qs_CpolicyDescriptorListType(inout f: List[(String, String)], prefix: String,
         let x = v[i].copy()
         qs_PolicyDescriptorType(inout f, codec.index(base.copy(), i + 1), x)
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_Tag(inout f: List[(String, String)], prefix: String, v: Tag) {
@@ -360,6 +361,7 @@ fn qs_CtagListType(inout f: List[(String, String)], prefix: String, v: List[Tag]
         let x = v[i].copy()
         qs_Tag(inout f, codec.index(base.copy(), i + 1), x)
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_CtagKeyListType(inout f: List[(String, String)], prefix: String, v: List[String], flat: bool) {
@@ -368,6 +370,7 @@ fn qs_CtagKeyListType(inout f: List[(String, String)], prefix: String, v: List[S
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_ProvidedContext(inout f: List[(String, String)], prefix: String, v: ProvidedContext) {
@@ -391,13 +394,17 @@ fn qs_CProvidedContextsListType(inout f: List[(String, String)], prefix: String,
         let x = v[i].copy()
         qs_ProvidedContext(inout f, codec.index(base.copy(), i + 1), x)
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_AssumeRoleRequest(inout f: List[(String, String)], prefix: String, v: AssumeRoleRequest) {
     f.push((codec.key(prefix.copy(), "RoleArn"), v.role_arn.copy()))
     f.push((codec.key(prefix.copy(), "RoleSessionName"), v.role_session_name.copy()))
-    if v.policy_arns.len() > 0 {
-        qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), v.policy_arns, false)
+    match v.policy_arns {
+        Some(x) => {
+            qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), x, false)
+        }
+        None => {}
     }
     match v.policy {
         Some(x) => {
@@ -411,11 +418,17 @@ fn qs_AssumeRoleRequest(inout f: List[(String, String)], prefix: String, v: Assu
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        qs_CtagListType(inout f, codec.key(prefix.copy(), "Tags"), v.tags, false)
+    match v.tags {
+        Some(x) => {
+            qs_CtagListType(inout f, codec.key(prefix.copy(), "Tags"), x, false)
+        }
+        None => {}
     }
-    if v.transitive_tag_keys.len() > 0 {
-        qs_CtagKeyListType(inout f, codec.key(prefix.copy(), "TransitiveTagKeys"), v.transitive_tag_keys, false)
+    match v.transitive_tag_keys {
+        Some(x) => {
+            qs_CtagKeyListType(inout f, codec.key(prefix.copy(), "TransitiveTagKeys"), x, false)
+        }
+        None => {}
     }
     match v.external_id {
         Some(x) => {
@@ -441,8 +454,11 @@ fn qs_AssumeRoleRequest(inout f: List[(String, String)], prefix: String, v: Assu
         }
         None => {}
     }
-    if v.provided_contexts.len() > 0 {
-        qs_CProvidedContextsListType(inout f, codec.key(prefix.copy(), "ProvidedContexts"), v.provided_contexts, false)
+    match v.provided_contexts {
+        Some(x) => {
+            qs_CProvidedContextsListType(inout f, codec.key(prefix.copy(), "ProvidedContexts"), x, false)
+        }
+        None => {}
     }
     match v.minimum_session_token_size {
         Some(x) => {
@@ -456,8 +472,11 @@ fn qs_AssumeRoleWithSAMLRequest(inout f: List[(String, String)], prefix: String,
     f.push((codec.key(prefix.copy(), "RoleArn"), v.role_arn.copy()))
     f.push((codec.key(prefix.copy(), "PrincipalArn"), v.principal_arn.copy()))
     f.push((codec.key(prefix.copy(), "SAMLAssertion"), v.saml_assertion.copy()))
-    if v.policy_arns.len() > 0 {
-        qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), v.policy_arns, false)
+    match v.policy_arns {
+        Some(x) => {
+            qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), x, false)
+        }
+        None => {}
     }
     match v.policy {
         Some(x) => {
@@ -494,8 +513,11 @@ fn qs_AssumeRoleWithWebIdentityRequest(inout f: List[(String, String)], prefix: 
         }
         None => {}
     }
-    if v.policy_arns.len() > 0 {
-        qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), v.policy_arns, false)
+    match v.policy_arns {
+        Some(x) => {
+            qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), x, false)
+        }
+        None => {}
     }
     match v.policy {
         Some(x) => {
@@ -567,8 +589,11 @@ fn qs_GetFederationTokenRequest(inout f: List[(String, String)], prefix: String,
         }
         None => {}
     }
-    if v.policy_arns.len() > 0 {
-        qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), v.policy_arns, false)
+    match v.policy_arns {
+        Some(x) => {
+            qs_CpolicyDescriptorListType(inout f, codec.key(prefix.copy(), "PolicyArns"), x, false)
+        }
+        None => {}
     }
     match v.duration_seconds {
         Some(x) => {
@@ -576,8 +601,11 @@ fn qs_GetFederationTokenRequest(inout f: List[(String, String)], prefix: String,
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        qs_CtagListType(inout f, codec.key(prefix.copy(), "Tags"), v.tags, false)
+    match v.tags {
+        Some(x) => {
+            qs_CtagListType(inout f, codec.key(prefix.copy(), "Tags"), x, false)
+        }
+        None => {}
     }
     match v.minimum_session_token_size {
         Some(x) => {
@@ -651,6 +679,7 @@ fn qs_CwebIdentityTokenAudienceListType(inout f: List[(String, String)], prefix:
         let x = v[i].copy()
         f.push((codec.index(base.copy(), i + 1), x.copy()))
     }
+    if v.len() == 0 { f.push((prefix.copy(), String.from(""))) }
 }
 
 fn qs_GetWebIdentityTokenRequest(inout f: List[(String, String)], prefix: String, v: GetWebIdentityTokenRequest) {
@@ -676,8 +705,11 @@ fn qs_GetWebIdentityTokenRequest(inout f: List[(String, String)], prefix: String
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        qs_CtagListType(inout f, codec.key(prefix.copy(), "Tags"), v.tags, false)
+    match v.tags {
+        Some(x) => {
+            qs_CtagListType(inout f, codec.key(prefix.copy(), "Tags"), x, false)
+        }
+        None => {}
     }
     match v.token_type {
         Some(x) => {
@@ -777,7 +809,7 @@ fn xd_CtransactionContextIdentityProviderMapType(d: xml.Doc, id: u32, name: str,
 
 fn xd_TransactionContext(d: xml.Doc, id: u32) -> TransactionContext {
     TransactionContext(
-        xd_CtransactionContextIdentityProviderMapType(d, id, "IdentityProvider", false)
+        if codec.x_child(d, id, "IdentityProvider").is_some() { Some(xd_CtransactionContextIdentityProviderMapType(d, id, "IdentityProvider", false)) } else { None }
     )
 }
 
@@ -933,7 +965,7 @@ fn xd_CtrustBundleListType(d: xml.Doc, id: u32, name: str, flat: bool) -> List[T
 
 fn xd_GetTrustBundlesResponse(d: xml.Doc, id: u32) -> GetTrustBundlesResponse {
     GetTrustBundlesResponse(
-        xd_CtrustBundleListType(d, id, "TrustBundles", false)
+        if codec.x_child(d, id, "TrustBundles").is_some() { Some(xd_CtrustBundleListType(d, id, "TrustBundles", false)) } else { None }
     )
 }
 

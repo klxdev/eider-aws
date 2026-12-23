@@ -36,7 +36,7 @@ pub type CancelDurableExecutionJobRequest = { function_name: String, job_id: Str
 pub type CancelDurableExecutionJobResponse = { job_id: String, job_status: String, job_type: String }
 
 /// An object that contains error information.
-pub type ErrorObject = { error_message: Option[String], error_type: Option[String], error_data: Option[String], stack_trace: List[String] }
+pub type ErrorObject = { error_message: Option[String], error_type: Option[String], error_data: Option[String], stack_trace: Option[List[String]] }
 
 /// Configuration options for a durable execution context.
 pub type ContextOptions = { replay_children: Option[bool] }
@@ -48,7 +48,7 @@ pub type StepOptions = { next_attempt_delay_seconds: Option[i32] }
 pub type WaitOptions = { wait_seconds: Option[i32] }
 
 /// Configuration options for callback operations in durable executions, including timeout settings and retry behavior.
-pub type CallbackOptions = { timeout_seconds: Option[i32], heartbeat_timeout_seconds: Option[i32] }
+pub type CallbackOptions = { timeout_seconds: i32, heartbeat_timeout_seconds: i32 }
 
 /// Configuration options for chained function invocations in durable executions, including retry settings and timeout configuration.
 pub type ChainedInvokeOptions = { function_name: String, tenant_id: Option[String], client_context: Option[String], x_amzn_trace_id: Option[String] }
@@ -56,7 +56,7 @@ pub type ChainedInvokeOptions = { function_name: String, tenant_id: Option[Strin
 /// An update to be applied to an operation during checkpointing.
 pub type OperationUpdate = { id: String, parent_id: Option[String], name: Option[String], type_: String, sub_type: Option[String], action: String, payload: Option[String], error: Option[ErrorObject], context_options: Option[ContextOptions], step_options: Option[StepOptions], wait_options: Option[WaitOptions], callback_options: Option[CallbackOptions], chained_invoke_options: Option[ChainedInvokeOptions] }
 
-pub type CheckpointDurableExecutionRequest = { durable_execution_arn: String, checkpoint_token: String, updates: List[OperationUpdate], client_token: Option[String] }
+pub type CheckpointDurableExecutionRequest = { durable_execution_arn: String, checkpoint_token: String, updates: Option[List[OperationUpdate]], client_token: Option[String] }
 
 /// Details about a durable execution.
 pub type ExecutionDetails = { input_payload: Option[String] }
@@ -65,7 +65,7 @@ pub type ExecutionDetails = { input_payload: Option[String] }
 pub type ContextDetails = { replay_children: Option[bool], result: Option[String], error: Option[ErrorObject] }
 
 /// Details about a step operation.
-pub type StepDetails = { attempt: Option[i32], next_attempt_timestamp: Option[time.Timestamp], result: Option[String], error: Option[ErrorObject] }
+pub type StepDetails = { attempt: i32, next_attempt_timestamp: Option[time.Timestamp], result: Option[String], error: Option[ErrorObject] }
 
 /// Details about a wait operation.
 pub type WaitDetails = { scheduled_end_timestamp: Option[time.Timestamp] }
@@ -80,13 +80,13 @@ pub type ChainedInvokeDetails = { result: Option[String], error: Option[ErrorObj
 pub type Operation = { id: String, parent_id: Option[String], name: Option[String], type_: String, sub_type: Option[String], start_timestamp: time.Timestamp, end_timestamp: Option[time.Timestamp], status: String, execution_details: Option[ExecutionDetails], context_details: Option[ContextDetails], step_details: Option[StepDetails], wait_details: Option[WaitDetails], callback_details: Option[CallbackDetails], chained_invoke_details: Option[ChainedInvokeDetails] }
 
 /// Contains operations that have been updated since the last checkpoint, such as completed asynchronous work like timers or callbacks.
-pub type CheckpointUpdatedExecutionState = { operations: List[Operation], next_marker: Option[String] }
+pub type CheckpointUpdatedExecutionState = { operations: Option[List[Operation]], next_marker: Option[String] }
 
 /// The response from the CheckpointDurableExecution operation.
 pub type CheckpointDurableExecutionResponse = { checkpoint_token: Option[String], new_execution_state: CheckpointUpdatedExecutionState }
 
 /// The traffic-shifting configuration of a Lambda function alias.
-pub type AliasRoutingConfiguration = { additional_version_weights: Map[String, f64] }
+pub type AliasRoutingConfiguration = { additional_version_weights: Option[Map[String, f64]] }
 
 pub type CreateAliasRequest = { function_name: String, name: String, function_version: String, description: Option[String], routing_config: Option[AliasRoutingConfiguration] }
 
@@ -100,16 +100,16 @@ pub type CapacityProviderVpcConfig = { subnet_ids: List[String], security_group_
 pub type CapacityProviderPermissionsConfig = { capacity_provider_operator_role_arn: String }
 
 /// Specifications that define the characteristics and constraints for compute instances used by the capacity provider.
-pub type InstanceRequirements = { architectures: List[String], allowed_instance_types: List[String], excluded_instance_types: List[String] }
+pub type InstanceRequirements = { architectures: Option[List[String]], allowed_instance_types: Option[List[String]], excluded_instance_types: Option[List[String]] }
 
 /// A scaling policy for the capacity provider that automatically adjusts capacity to maintain a target value for a specific metric.
 pub type TargetTrackingScalingPolicy = { predefined_metric_type: String, target_value: f64 }
 
 /// Configuration that defines how the capacity provider scales compute instances based on demand and policies.
-pub type CapacityProviderScalingConfig = { max_v_cpu_count: Option[i32], scaling_mode: Option[String], scaling_policies: List[TargetTrackingScalingPolicy] }
+pub type CapacityProviderScalingConfig = { max_v_cpu_count: Option[i32], scaling_mode: Option[String], scaling_policies: Option[List[TargetTrackingScalingPolicy]] }
 
 /// Configuration for tag propagation to managed resources launched by the capacity provider.
-pub type PropagateTags = { mode: Option[String], explicit_tags: Map[String, String] }
+pub type PropagateTags = { mode: Option[String], explicit_tags: Option[Map[String, String]] }
 
 /// The capacity provider's Amazon CloudWatch Logs configuration settings.
 pub type CapacityProviderLoggingConfig = { system_log_level: Option[String], log_group: Option[String] }
@@ -117,7 +117,7 @@ pub type CapacityProviderLoggingConfig = { system_log_level: Option[String], log
 /// Configuration that specifies the telemetry collection for the capacity provider.
 pub type CapacityProviderTelemetryConfig = { logging_config: Option[CapacityProviderLoggingConfig] }
 
-pub type CreateCapacityProviderRequest = { capacity_provider_name: String, vpc_config: CapacityProviderVpcConfig, permissions_config: CapacityProviderPermissionsConfig, instance_requirements: Option[InstanceRequirements], capacity_provider_scaling_config: Option[CapacityProviderScalingConfig], kms_key_arn: Option[String], tags: Map[String, String], propagate_tags: Option[PropagateTags], telemetry_config: Option[CapacityProviderTelemetryConfig] }
+pub type CreateCapacityProviderRequest = { capacity_provider_name: String, vpc_config: CapacityProviderVpcConfig, permissions_config: CapacityProviderPermissionsConfig, instance_requirements: Option[InstanceRequirements], capacity_provider_scaling_config: Option[CapacityProviderScalingConfig], kms_key_arn: Option[String], tags: Option[Map[String, String]], propagate_tags: Option[PropagateTags], telemetry_config: Option[CapacityProviderTelemetryConfig] }
 
 /// A capacity provider manages compute resources for Lambda functions.
 pub type CapacityProvider = { capacity_provider_arn: String, state: String, vpc_config: CapacityProviderVpcConfig, permissions_config: CapacityProviderPermissionsConfig, instance_requirements: Option[InstanceRequirements], capacity_provider_scaling_config: Option[CapacityProviderScalingConfig], kms_key_arn: Option[String], last_modified: Option[String], propagate_tags: Option[PropagateTags], telemetry_config: Option[CapacityProviderTelemetryConfig] }
@@ -130,7 +130,7 @@ pub type AllowedPublishers = { signing_profile_version_arns: List[String] }
 /// Code signing configuration policies specify the validation failure action for signature mismatch or expiry.
 pub type CodeSigningPolicies = { untrusted_artifact_on_deployment: Option[String] }
 
-pub type CreateCodeSigningConfigRequest = { description: Option[String], allowed_publishers: AllowedPublishers, code_signing_policies: Option[CodeSigningPolicies], tags: Map[String, String] }
+pub type CreateCodeSigningConfigRequest = { description: Option[String], allowed_publishers: AllowedPublishers, code_signing_policies: Option[CodeSigningPolicies], tags: Option[Map[String, String]] }
 
 /// Details about a Code signing configuration.
 pub type CodeSigningConfig = { code_signing_config_id: String, code_signing_config_arn: String, description: Option[String], allowed_publishers: AllowedPublishers, code_signing_policies: CodeSigningPolicies, last_modified: String }
@@ -141,10 +141,10 @@ pub type CreateCodeSigningConfigResponse = { code_signing_config: CodeSigningCon
 pub type Filter = { pattern: Option[String] }
 
 /// An object that contains the filters for an event source.
-pub type FilterCriteria = { filters: List[Filter] }
+pub type FilterCriteria = { filters: Option[List[Filter]] }
 
 /// The metrics configuration for your event source.
-pub type EventSourceMappingMetricsConfig = { metrics: List[String] }
+pub type EventSourceMappingMetricsConfig = { metrics: Option[List[String]] }
 
 /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source.
 pub type EventSourceMappingLoggingConfig = { system_log_level: Option[String] }
@@ -165,7 +165,7 @@ pub type DestinationConfig = { on_success: Option[OnSuccess], on_failure: Option
 pub type SourceAccessConfiguration = { type_: Option[String], uri: Option[String] }
 
 /// The self-managed Apache Kafka cluster for your event source.
-pub type SelfManagedEventSource = { endpoints: Map[String, List[String]] }
+pub type SelfManagedEventSource = { endpoints: Option[Map[String, List[String]]] }
 
 /// Specific access configuration settings that tell Lambda how to authenticate with your schema registry.
 pub type KafkaSchemaRegistryAccessConfig = { type_: Option[String], uri: Option[String] }
@@ -174,7 +174,7 @@ pub type KafkaSchemaRegistryAccessConfig = { type_: Option[String], uri: Option[
 pub type KafkaSchemaValidationConfig = { attribute: Option[String] }
 
 /// Specific configuration settings for a Kafka schema registry.
-pub type KafkaSchemaRegistryConfig = { schema_registry_uri: Option[String], event_record_format: Option[String], access_configs: List[KafkaSchemaRegistryAccessConfig], schema_validation_configs: List[KafkaSchemaValidationConfig] }
+pub type KafkaSchemaRegistryConfig = { schema_registry_uri: Option[String], event_record_format: Option[String], access_configs: Option[List[KafkaSchemaRegistryAccessConfig]], schema_validation_configs: Option[List[KafkaSchemaValidationConfig]] }
 
 /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
 pub type AmazonManagedKafkaEventSourceConfig = { consumer_group_id: Option[String], schema_registry_config: Option[KafkaSchemaRegistryConfig] }
@@ -188,25 +188,25 @@ pub type DocumentDBEventSourceConfig = { database_name: Option[String], collecti
 /// The provisioned mode configuration for the event source.
 pub type ProvisionedPollerConfig = { minimum_pollers: Option[i32], maximum_pollers: Option[i32], poller_group_name: Option[String] }
 
-pub type CreateEventSourceMappingRequest = { event_source_arn: Option[String], function_name: String, enabled: Option[bool], batch_size: Option[i32], filter_criteria: Option[FilterCriteria], kms_key_arn: Option[String], metrics_config: Option[EventSourceMappingMetricsConfig], logging_config: Option[EventSourceMappingLoggingConfig], scaling_config: Option[ScalingConfig], maximum_batching_window_in_seconds: Option[i32], parallelization_factor: Option[i32], starting_position: Option[String], starting_position_timestamp: Option[time.Timestamp], destination_config: Option[DestinationConfig], maximum_record_age_in_seconds: Option[i32], bisect_batch_on_function_error: Option[bool], maximum_retry_attempts: Option[i32], tags: Map[String, String], tumbling_window_in_seconds: Option[i32], topics: List[String], queues: List[String], source_access_configurations: List[SourceAccessConfiguration], self_managed_event_source: Option[SelfManagedEventSource], function_response_types: List[String], amazon_managed_kafka_event_source_config: Option[AmazonManagedKafkaEventSourceConfig], self_managed_kafka_event_source_config: Option[SelfManagedKafkaEventSourceConfig], document_db_event_source_config: Option[DocumentDBEventSourceConfig], provisioned_poller_config: Option[ProvisionedPollerConfig] }
+pub type CreateEventSourceMappingRequest = { event_source_arn: Option[String], function_name: String, enabled: Option[bool], batch_size: Option[i32], filter_criteria: Option[FilterCriteria], kms_key_arn: Option[String], metrics_config: Option[EventSourceMappingMetricsConfig], logging_config: Option[EventSourceMappingLoggingConfig], scaling_config: Option[ScalingConfig], maximum_batching_window_in_seconds: Option[i32], parallelization_factor: Option[i32], starting_position: Option[String], starting_position_timestamp: Option[time.Timestamp], destination_config: Option[DestinationConfig], maximum_record_age_in_seconds: Option[i32], bisect_batch_on_function_error: Option[bool], maximum_retry_attempts: Option[i32], tags: Option[Map[String, String]], tumbling_window_in_seconds: Option[i32], topics: Option[List[String]], queues: Option[List[String]], source_access_configurations: Option[List[SourceAccessConfiguration]], self_managed_event_source: Option[SelfManagedEventSource], function_response_types: Option[List[String]], amazon_managed_kafka_event_source_config: Option[AmazonManagedKafkaEventSourceConfig], self_managed_kafka_event_source_config: Option[SelfManagedKafkaEventSourceConfig], document_db_event_source_config: Option[DocumentDBEventSourceConfig], provisioned_poller_config: Option[ProvisionedPollerConfig] }
 
 /// An object that contains details about an error related to filter criteria encryption.
 pub type FilterCriteriaError = { error_code: Option[String], message: Option[String] }
 
 /// A mapping between an Amazon Web Services resource and a Lambda function.
-pub type EventSourceMappingConfiguration = { uuid: Option[String], starting_position: Option[String], starting_position_timestamp: Option[time.Timestamp], batch_size: Option[i32], maximum_batching_window_in_seconds: Option[i32], parallelization_factor: Option[i32], event_source_arn: Option[String], filter_criteria: Option[FilterCriteria], filter_criteria_error: Option[FilterCriteriaError], kms_key_arn: Option[String], metrics_config: Option[EventSourceMappingMetricsConfig], logging_config: Option[EventSourceMappingLoggingConfig], scaling_config: Option[ScalingConfig], function_arn: Option[String], last_modified: Option[time.Timestamp], last_processing_result: Option[String], state: Option[String], state_transition_reason: Option[String], destination_config: Option[DestinationConfig], topics: List[String], queues: List[String], source_access_configurations: List[SourceAccessConfiguration], self_managed_event_source: Option[SelfManagedEventSource], maximum_record_age_in_seconds: Option[i32], bisect_batch_on_function_error: Option[bool], maximum_retry_attempts: Option[i32], tumbling_window_in_seconds: Option[i32], function_response_types: List[String], amazon_managed_kafka_event_source_config: Option[AmazonManagedKafkaEventSourceConfig], self_managed_kafka_event_source_config: Option[SelfManagedKafkaEventSourceConfig], document_db_event_source_config: Option[DocumentDBEventSourceConfig], event_source_mapping_arn: Option[String], provisioned_poller_config: Option[ProvisionedPollerConfig] }
+pub type EventSourceMappingConfiguration = { uuid: Option[String], starting_position: Option[String], starting_position_timestamp: Option[time.Timestamp], batch_size: Option[i32], maximum_batching_window_in_seconds: Option[i32], parallelization_factor: Option[i32], event_source_arn: Option[String], filter_criteria: Option[FilterCriteria], filter_criteria_error: Option[FilterCriteriaError], kms_key_arn: Option[String], metrics_config: Option[EventSourceMappingMetricsConfig], logging_config: Option[EventSourceMappingLoggingConfig], scaling_config: Option[ScalingConfig], function_arn: Option[String], last_modified: Option[time.Timestamp], last_processing_result: Option[String], state: Option[String], state_transition_reason: Option[String], destination_config: Option[DestinationConfig], topics: Option[List[String]], queues: Option[List[String]], source_access_configurations: Option[List[SourceAccessConfiguration]], self_managed_event_source: Option[SelfManagedEventSource], maximum_record_age_in_seconds: Option[i32], bisect_batch_on_function_error: Option[bool], maximum_retry_attempts: Option[i32], tumbling_window_in_seconds: Option[i32], function_response_types: Option[List[String]], amazon_managed_kafka_event_source_config: Option[AmazonManagedKafkaEventSourceConfig], self_managed_kafka_event_source_config: Option[SelfManagedKafkaEventSourceConfig], document_db_event_source_config: Option[DocumentDBEventSourceConfig], event_source_mapping_arn: Option[String], provisioned_poller_config: Option[ProvisionedPollerConfig] }
 
 /// The code for the Lambda function.
 pub type FunctionCode = { zip_file: Option[List[u8]], s3_bucket: Option[String], s3_key: Option[String], s3_object_version: Option[String], s3_object_storage_mode: Option[String], image_uri: Option[String], source_kms_key_arn: Option[String] }
 
 /// The VPC security groups and subnets that are attached to a Lambda function.
-pub type VpcConfig = { subnet_ids: List[String], security_group_ids: List[String], ipv6_allowed_for_dual_stack: Option[bool] }
+pub type VpcConfig = { subnet_ids: Option[List[String]], security_group_ids: Option[List[String]], ipv6_allowed_for_dual_stack: Option[bool] }
 
 /// The dead-letter queue for failed asynchronous invocations.
 pub type DeadLetterConfig = { target_arn: Option[String] }
 
 /// A function's environment variable settings.
-pub type Environment = { variables: Map[String, String] }
+pub type Environment = { variables: Option[Map[String, String]] }
 
 /// The function's X-Ray tracing configuration.
 pub type TracingConfig = { mode: Option[String] }
@@ -218,7 +218,7 @@ pub type S3FilesConfig = { direct_s3_read: Option[String] }
 pub type FileSystemConfig = { arn: String, local_mount_path: String, s3_files_config: Option[S3FilesConfig] }
 
 /// Configuration values that override the container image Dockerfile settings.
-pub type ImageConfig = { entry_point: List[String], command: List[String], working_directory: Option[String] }
+pub type ImageConfig = { entry_point: Option[List[String]], command: Option[List[String]], working_directory: Option[String] }
 
 /// The size of the function's /tmp directory in MB.
 pub type EphemeralStorage = { size: i32 }
@@ -247,22 +247,22 @@ pub type FunctionRuntimeConfig = { runtime_arn: String, runtime_alias: String }
 /// The accelerator resource settings for a Lambda execution environment, including the amount of accelerator memory to allocate.
 pub type AcceleratorConfig = { accelerator_memory_size: i32 }
 
-pub type CreateFunctionRequest = { function_name: String, runtime: Option[String], role: String, handler: Option[String], code: FunctionCode, description: Option[String], timeout: Option[i32], memory_size: Option[i32], publish: Option[bool], publish_to: Option[String], vpc_config: Option[VpcConfig], package_type: Option[String], dead_letter_config: Option[DeadLetterConfig], environment: Option[Environment], kms_key_arn: Option[String], tracing_config: Option[TracingConfig], tags: Map[String, String], layers: List[String], file_system_configs: List[FileSystemConfig], code_signing_config_arn: Option[String], image_config: Option[ImageConfig], architectures: List[String], ephemeral_storage: Option[EphemeralStorage], snap_start: Option[SnapStart], logging_config: Option[LoggingConfig], tenancy_config: Option[TenancyConfig], capacity_provider_config: Option[CapacityProviderConfig], durable_config: Option[DurableConfig], runtime_config: Option[FunctionRuntimeConfig], accelerator_config: Option[AcceleratorConfig] }
+pub type CreateFunctionRequest = { function_name: String, runtime: Option[String], role: String, handler: Option[String], code: FunctionCode, description: Option[String], timeout: Option[i32], memory_size: Option[i32], publish: Option[bool], publish_to: Option[String], vpc_config: Option[VpcConfig], package_type: Option[String], dead_letter_config: Option[DeadLetterConfig], environment: Option[Environment], kms_key_arn: Option[String], tracing_config: Option[TracingConfig], tags: Option[Map[String, String]], layers: Option[List[String]], file_system_configs: Option[List[FileSystemConfig]], code_signing_config_arn: Option[String], image_config: Option[ImageConfig], architectures: Option[List[String]], ephemeral_storage: Option[EphemeralStorage], snap_start: Option[SnapStart], logging_config: Option[LoggingConfig], tenancy_config: Option[TenancyConfig], capacity_provider_config: Option[CapacityProviderConfig], durable_config: Option[DurableConfig], runtime_config: Option[FunctionRuntimeConfig], accelerator_config: Option[AcceleratorConfig] }
 
 /// The VPC security groups and subnets that are attached to a Lambda function.
-pub type VpcConfigResponse = { subnet_ids: List[String], security_group_ids: List[String], vpc_id: Option[String], ipv6_allowed_for_dual_stack: Option[bool] }
+pub type VpcConfigResponse = { subnet_ids: Option[List[String]], security_group_ids: Option[List[String]], vpc_id: Option[String], ipv6_allowed_for_dual_stack: Option[bool] }
 
 /// Error messages for environment variables that couldn't be applied.
 pub type EnvironmentError = { error_code: Option[String], message: Option[String] }
 
 /// The results of an operation to update or read environment variables.
-pub type EnvironmentResponse = { variables: Map[String, String], error: Option[EnvironmentError] }
+pub type EnvironmentResponse = { variables: Option[Map[String, String]], error: Option[EnvironmentError] }
 
 /// The function's X-Ray tracing configuration.
 pub type TracingConfigResponse = { mode: Option[String] }
 
 /// An Lambda layer.
-pub type Layer = { arn: Option[String], code_size: Option[i64], signing_profile_version_arn: Option[String], signing_job_arn: Option[String] }
+pub type Layer = { arn: Option[String], code_size: i64, signing_profile_version_arn: Option[String], signing_job_arn: Option[String] }
 
 /// Error response to GetFunctionConfiguration.
 pub type ImageConfigError = { error_code: Option[String], message: Option[String] }
@@ -280,16 +280,16 @@ pub type RuntimeVersionError = { error_code: Option[String], message: Option[Str
 pub type RuntimeVersionConfig = { runtime_version_arn: Option[String], error: Option[RuntimeVersionError] }
 
 /// Details about a function's configuration.
-pub type FunctionConfiguration = { function_name: Option[String], function_arn: Option[String], runtime: Option[String], role: Option[String], handler: Option[String], code_size: Option[i64], description: Option[String], timeout: Option[i32], memory_size: Option[i32], last_modified: Option[String], code_sha256: Option[String], version: Option[String], vpc_config: Option[VpcConfigResponse], dead_letter_config: Option[DeadLetterConfig], environment: Option[EnvironmentResponse], kms_key_arn: Option[String], tracing_config: Option[TracingConfigResponse], master_arn: Option[String], revision_id: Option[String], layers: List[Layer], state: Option[String], state_reason: Option[String], state_reason_code: Option[String], last_update_status: Option[String], last_update_status_reason: Option[String], last_update_status_reason_code: Option[String], file_system_configs: List[FileSystemConfig], signing_profile_version_arn: Option[String], signing_job_arn: Option[String], package_type: Option[String], image_config_response: Option[ImageConfigResponse], architectures: List[String], ephemeral_storage: Option[EphemeralStorage], snap_start: Option[SnapStartResponse], runtime_version_config: Option[RuntimeVersionConfig], logging_config: Option[LoggingConfig], tenancy_config: Option[TenancyConfig], capacity_provider_config: Option[CapacityProviderConfig], config_sha256: Option[String], durable_config: Option[DurableConfig], runtime_config: Option[FunctionRuntimeConfig], accelerator_config: Option[AcceleratorConfig] }
+pub type FunctionConfiguration = { function_name: Option[String], function_arn: Option[String], runtime: Option[String], role: Option[String], handler: Option[String], code_size: i64, description: Option[String], timeout: Option[i32], memory_size: Option[i32], last_modified: Option[String], code_sha256: Option[String], version: Option[String], vpc_config: Option[VpcConfigResponse], dead_letter_config: Option[DeadLetterConfig], environment: Option[EnvironmentResponse], kms_key_arn: Option[String], tracing_config: Option[TracingConfigResponse], master_arn: Option[String], revision_id: Option[String], layers: Option[List[Layer]], state: Option[String], state_reason: Option[String], state_reason_code: Option[String], last_update_status: Option[String], last_update_status_reason: Option[String], last_update_status_reason_code: Option[String], file_system_configs: Option[List[FileSystemConfig]], signing_profile_version_arn: Option[String], signing_job_arn: Option[String], package_type: Option[String], image_config_response: Option[ImageConfigResponse], architectures: Option[List[String]], ephemeral_storage: Option[EphemeralStorage], snap_start: Option[SnapStartResponse], runtime_version_config: Option[RuntimeVersionConfig], logging_config: Option[LoggingConfig], tenancy_config: Option[TenancyConfig], capacity_provider_config: Option[CapacityProviderConfig], config_sha256: Option[String], durable_config: Option[DurableConfig], runtime_config: Option[FunctionRuntimeConfig], accelerator_config: Option[AcceleratorConfig] }
 
 /// The cross-origin resource sharing (CORS) settings for your Lambda function URL.
-pub type Cors = { allow_credentials: Option[bool], allow_headers: List[String], allow_methods: List[String], allow_origins: List[String], expose_headers: List[String], max_age: Option[i32] }
+pub type Cors = { allow_credentials: Option[bool], allow_headers: Option[List[String]], allow_methods: Option[List[String]], allow_origins: Option[List[String]], expose_headers: Option[List[String]], max_age: Option[i32] }
 
 pub type CreateFunctionUrlConfigRequest = { function_name: String, qualifier: Option[String], auth_type: String, cors: Option[Cors], invoke_mode: Option[String] }
 
 pub type CreateFunctionUrlConfigResponse = { function_url: String, function_arn: String, auth_type: String, cors: Option[Cors], creation_time: String, invoke_mode: Option[String] }
 
-pub type CreateLayerRequest = { layer_name: String, description: Option[String], tags: Map[String, String] }
+pub type CreateLayerRequest = { layer_name: String, description: Option[String], tags: Option[Map[String, String]] }
 
 pub type CreateLayerResponse = { layer_name: Option[String], layer_arn: Option[String], description: Option[String], state: Option[String], last_modified: Option[String], state_reason: Option[String], state_reason_code: Option[String], last_update_status: Option[String], last_update_status_reason: Option[String], last_update_status_reason_code: Option[String] }
 
@@ -311,7 +311,7 @@ pub type DeleteEventSourceMappingRequest = { uuid: String }
 
 pub type DeleteFunctionRequest = { function_name: String, qualifier: Option[String] }
 
-pub type DeleteFunctionResponse = { status_code: Option[i32] }
+pub type DeleteFunctionResponse = { status_code: i32 }
 
 pub type DeleteFunctionCodeSigningConfigRequest = { function_name: String }
 
@@ -334,10 +334,10 @@ pub type DeleteResourcePolicyRequest = { resource_arn: String, revision_id: Opti
 pub type GetAccountSettingsRequest = { unused_: bool }
 
 /// Limits that are related to concurrency and storage.
-pub type AccountLimit = { total_code_size: Option[i64], code_size_unzipped: Option[i64], code_size_zipped: Option[i64], concurrent_executions: Option[i32], unreserved_concurrent_executions: Option[i32] }
+pub type AccountLimit = { total_code_size: i64, code_size_unzipped: i64, code_size_zipped: i64, concurrent_executions: i32, unreserved_concurrent_executions: Option[i32] }
 
 /// The number of functions and amount of storage in use.
-pub type AccountUsage = { total_code_size: Option[i64], function_count: Option[i64] }
+pub type AccountUsage = { total_code_size: i64, function_count: i64 }
 
 pub type GetAccountSettingsResponse = { account_limit: Option[AccountLimit], account_usage: Option[AccountUsage] }
 
@@ -410,7 +410,7 @@ pub type WaitCancelledDetails = { error: Option[EventError] }
 pub type StepStartedDetails = { unused_: bool }
 
 /// Information about retry attempts for an operation.
-pub type RetryDetails = { current_attempt: Option[i32], next_attempt_delay_seconds: Option[i32] }
+pub type RetryDetails = { current_attempt: i32, next_attempt_delay_seconds: Option[i32] }
 
 /// Details about a step that succeeded.
 pub type StepSucceededDetails = { result: EventResult, retry_details: RetryDetails }
@@ -461,7 +461,7 @@ pub type EventResumeReason = { payload: Option[String], truncated: Option[bool] 
 pub type ExecutionResumedDetails = { resume_request_timestamp: time.Timestamp, reason: Option[EventResumeReason] }
 
 /// An event that occurred during the execution of a durable function.
-pub type Event = { event_type: Option[String], sub_type: Option[String], event_id: Option[i32], id: Option[String], name: Option[String], event_timestamp: Option[time.Timestamp], parent_id: Option[String], execution_started_details: Option[ExecutionStartedDetails], execution_succeeded_details: Option[ExecutionSucceededDetails], execution_failed_details: Option[ExecutionFailedDetails], execution_timed_out_details: Option[ExecutionTimedOutDetails], execution_stopped_details: Option[ExecutionStoppedDetails], context_started_details: Option[ContextStartedDetails], context_succeeded_details: Option[ContextSucceededDetails], context_failed_details: Option[ContextFailedDetails], wait_started_details: Option[WaitStartedDetails], wait_succeeded_details: Option[WaitSucceededDetails], wait_cancelled_details: Option[WaitCancelledDetails], step_started_details: Option[StepStartedDetails], step_succeeded_details: Option[StepSucceededDetails], step_failed_details: Option[StepFailedDetails], chained_invoke_started_details: Option[ChainedInvokeStartedDetails], chained_invoke_succeeded_details: Option[ChainedInvokeSucceededDetails], chained_invoke_failed_details: Option[ChainedInvokeFailedDetails], chained_invoke_timed_out_details: Option[ChainedInvokeTimedOutDetails], chained_invoke_stopped_details: Option[ChainedInvokeStoppedDetails], callback_started_details: Option[CallbackStartedDetails], callback_succeeded_details: Option[CallbackSucceededDetails], callback_failed_details: Option[CallbackFailedDetails], callback_timed_out_details: Option[CallbackTimedOutDetails], invocation_completed_details: Option[InvocationCompletedDetails], execution_paused_details: Option[ExecutionPausedDetails], execution_resumed_details: Option[ExecutionResumedDetails] }
+pub type Event = { event_type: Option[String], sub_type: Option[String], event_id: i32, id: Option[String], name: Option[String], event_timestamp: Option[time.Timestamp], parent_id: Option[String], execution_started_details: Option[ExecutionStartedDetails], execution_succeeded_details: Option[ExecutionSucceededDetails], execution_failed_details: Option[ExecutionFailedDetails], execution_timed_out_details: Option[ExecutionTimedOutDetails], execution_stopped_details: Option[ExecutionStoppedDetails], context_started_details: Option[ContextStartedDetails], context_succeeded_details: Option[ContextSucceededDetails], context_failed_details: Option[ContextFailedDetails], wait_started_details: Option[WaitStartedDetails], wait_succeeded_details: Option[WaitSucceededDetails], wait_cancelled_details: Option[WaitCancelledDetails], step_started_details: Option[StepStartedDetails], step_succeeded_details: Option[StepSucceededDetails], step_failed_details: Option[StepFailedDetails], chained_invoke_started_details: Option[ChainedInvokeStartedDetails], chained_invoke_succeeded_details: Option[ChainedInvokeSucceededDetails], chained_invoke_failed_details: Option[ChainedInvokeFailedDetails], chained_invoke_timed_out_details: Option[ChainedInvokeTimedOutDetails], chained_invoke_stopped_details: Option[ChainedInvokeStoppedDetails], callback_started_details: Option[CallbackStartedDetails], callback_succeeded_details: Option[CallbackSucceededDetails], callback_failed_details: Option[CallbackFailedDetails], callback_timed_out_details: Option[CallbackTimedOutDetails], invocation_completed_details: Option[InvocationCompletedDetails], execution_paused_details: Option[ExecutionPausedDetails], execution_resumed_details: Option[ExecutionResumedDetails] }
 
 /// The response from the GetDurableExecutionHistory operation, containing the execution history and events.
 pub type GetDurableExecutionHistoryResponse = { events: List[Event], next_marker: Option[String] }
@@ -469,7 +469,7 @@ pub type GetDurableExecutionHistoryResponse = { events: List[Event], next_marker
 pub type GetDurableExecutionJobRequest = { function_name: String, job_id: String }
 
 /// The filters and progress of a job that StopDurableExecutionsByFunction started.
-pub type StopDurableExecutionsByFunctionDetails = { qualifier: Option[String], execution_statuses: List[String], started_before: Option[time.Timestamp], dry_run: Option[bool], approximate_executions_to_stop_count: Option[i64], stopped_execution_count: Option[i64], stop_reason: Option[String] }
+pub type StopDurableExecutionsByFunctionDetails = { qualifier: Option[String], execution_statuses: Option[List[String]], started_before: Option[time.Timestamp], dry_run: bool, approximate_executions_to_stop_count: i64, stopped_execution_count: i64, stop_reason: Option[String] }
 
 pub type GetDurableExecutionJobResponse = { job_id: String, job_status: String, job_type: String, start_timestamp: time.Timestamp, end_timestamp: Option[time.Timestamp], failure_reason: Option[String], stop_durable_executions_by_function_details: Option[StopDurableExecutionsByFunctionDetails] }
 
@@ -496,7 +496,7 @@ pub type TagsError = { error_code: String, message: String }
 
 pub type Concurrency = { reserved_concurrent_executions: Option[i32] }
 
-pub type GetFunctionResponse = { configuration: Option[FunctionConfiguration], code: Option[FunctionCodeLocation], tags: Map[String, String], tags_error: Option[TagsError], concurrency: Option[Concurrency] }
+pub type GetFunctionResponse = { configuration: Option[FunctionConfiguration], code: Option[FunctionCodeLocation], tags: Option[Map[String, String]], tags_error: Option[TagsError], concurrency: Option[Concurrency] }
 
 pub type GetFunctionCodeSigningConfigRequest = { function_name: String }
 
@@ -534,9 +534,9 @@ pub type GetLayerResponse = { layer_name: Option[String], layer_arn: Option[Stri
 pub type GetLayerVersionRequest = { layer_name: String, version_number: i64 }
 
 /// Details about a version of an Lambda layer.
-pub type LayerVersionContentOutput = { location: Option[String], code_sha256: Option[String], code_size: Option[i64], signing_profile_version_arn: Option[String], signing_job_arn: Option[String], resolved_s3_object: Option[ResolvedS3Object] }
+pub type LayerVersionContentOutput = { location: Option[String], code_sha256: Option[String], code_size: i64, signing_profile_version_arn: Option[String], signing_job_arn: Option[String], resolved_s3_object: Option[ResolvedS3Object] }
 
-pub type GetLayerVersionResponse = { content: Option[LayerVersionContentOutput], layer_arn: Option[String], layer_version_arn: Option[String], description: Option[String], created_date: Option[String], version: Option[i64], compatible_architectures: List[String], compatible_runtimes: List[String], license_info: Option[String] }
+pub type GetLayerVersionResponse = { content: Option[LayerVersionContentOutput], layer_arn: Option[String], layer_version_arn: Option[String], description: Option[String], created_date: Option[String], version: i64, compatible_architectures: Option[List[String]], compatible_runtimes: Option[List[String]], license_info: Option[String] }
 
 pub type GetLayerVersionByArnRequest = { arn: String }
 
@@ -562,16 +562,16 @@ pub type GetRuntimeManagementConfigResponse = { update_runtime_on: Option[String
 
 pub type InvocationRequest = { function_name: String, invocation_type: Option[String], log_type: Option[String], client_context: Option[String], durable_execution_name: Option[String], payload: Option[List[u8]], qualifier: Option[String], tenant_id: Option[String] }
 
-pub type InvocationResponse = { status_code: Option[i32], function_error: Option[String], log_result: Option[String], payload: Option[List[u8]], executed_version: Option[String], durable_execution_arn: Option[String] }
+pub type InvocationResponse = { status_code: i32, function_error: Option[String], log_result: Option[String], payload: Option[List[u8]], executed_version: Option[String], durable_execution_arn: Option[String] }
 
 pub type InvokeAsyncRequest = { function_name: String, invoke_args: List[u8] }
 
 /// A success response (202 Accepted) indicates that the request is queued for invocation.
-pub type InvokeAsyncResponse = { status: Option[i32] }
+pub type InvokeAsyncResponse = { status: i32 }
 
 pub type ListAliasesRequest = { function_name: String, function_version: Option[String], marker: Option[String], max_items: Option[i32] }
 
-pub type ListAliasesResponse = { next_marker: Option[String], aliases: List[AliasConfiguration] }
+pub type ListAliasesResponse = { next_marker: Option[String], aliases: Option[List[AliasConfiguration]] }
 
 pub type ListCapacityProvidersRequest = { state: Option[String], marker: Option[String], max_items: Option[i32] }
 
@@ -579,30 +579,30 @@ pub type ListCapacityProvidersResponse = { capacity_providers: List[CapacityProv
 
 pub type ListCodeSigningConfigsRequest = { marker: Option[String], max_items: Option[i32] }
 
-pub type ListCodeSigningConfigsResponse = { next_marker: Option[String], code_signing_configs: List[CodeSigningConfig] }
+pub type ListCodeSigningConfigsResponse = { next_marker: Option[String], code_signing_configs: Option[List[CodeSigningConfig]] }
 
-pub type ListDurableExecutionJobsRequest = { function_name: String, qualifier: Option[String], job_statuses: List[String], job_type: Option[String], dry_run: Option[bool], marker: Option[String], max_items: Option[i32] }
+pub type ListDurableExecutionJobsRequest = { function_name: String, qualifier: Option[String], job_statuses: Option[List[String]], job_type: Option[String], dry_run: Option[bool], marker: Option[String], max_items: Option[i32] }
 
 /// A summary of a job, including its ID, status, type, start and end times, function version, and whether it's a dry run.
-pub type DurableExecutionJob = { job_id: String, job_status: String, job_type: String, start_timestamp: time.Timestamp, end_timestamp: Option[time.Timestamp], qualifier: Option[String], dry_run: Option[bool] }
+pub type DurableExecutionJob = { job_id: String, job_status: String, job_type: String, start_timestamp: time.Timestamp, end_timestamp: Option[time.Timestamp], qualifier: Option[String], dry_run: bool }
 
 pub type ListDurableExecutionJobsResponse = { jobs: List[DurableExecutionJob], next_marker: Option[String] }
 
-pub type ListDurableExecutionsByFunctionRequest = { function_name: String, qualifier: Option[String], durable_execution_name: Option[String], statuses: List[String], started_after: Option[time.Timestamp], started_before: Option[time.Timestamp], reverse_order: Option[bool], marker: Option[String], max_items: Option[i32] }
+pub type ListDurableExecutionsByFunctionRequest = { function_name: String, qualifier: Option[String], durable_execution_name: Option[String], statuses: Option[List[String]], started_after: Option[time.Timestamp], started_before: Option[time.Timestamp], reverse_order: Option[bool], marker: Option[String], max_items: Option[i32] }
 
 /// Information about a durable execution.
 pub type Execution = { durable_execution_arn: String, durable_execution_name: String, function_arn: String, status: String, start_timestamp: time.Timestamp, end_timestamp: Option[time.Timestamp], kms_key_arn: Option[String] }
 
 /// The response from the ListDurableExecutionsByFunction operation, containing a list of durable executions and pagination information.
-pub type ListDurableExecutionsByFunctionResponse = { durable_executions: List[Execution], next_marker: Option[String] }
+pub type ListDurableExecutionsByFunctionResponse = { durable_executions: Option[List[Execution]], next_marker: Option[String] }
 
 pub type ListEventSourceMappingsRequest = { event_source_arn: Option[String], function_name: Option[String], marker: Option[String], max_items: Option[i32] }
 
-pub type ListEventSourceMappingsResponse = { next_marker: Option[String], event_source_mappings: List[EventSourceMappingConfiguration] }
+pub type ListEventSourceMappingsResponse = { next_marker: Option[String], event_source_mappings: Option[List[EventSourceMappingConfiguration]] }
 
 pub type ListFunctionEventInvokeConfigsRequest = { function_name: String, marker: Option[String], max_items: Option[i32] }
 
-pub type ListFunctionEventInvokeConfigsResponse = { function_event_invoke_configs: List[FunctionEventInvokeConfig], next_marker: Option[String] }
+pub type ListFunctionEventInvokeConfigsResponse = { function_event_invoke_configs: Option[List[FunctionEventInvokeConfig]], next_marker: Option[String] }
 
 pub type ListFunctionUrlConfigsRequest = { function_name: String, marker: Option[String], max_items: Option[i32] }
 
@@ -621,40 +621,40 @@ pub type ListFunctionVersionsByCapacityProviderResponse = { capacity_provider_ar
 pub type ListFunctionsRequest = { master_region: Option[String], function_version: Option[String], marker: Option[String], max_items: Option[i32] }
 
 /// A list of Lambda functions.
-pub type ListFunctionsResponse = { next_marker: Option[String], functions: List[FunctionConfiguration] }
+pub type ListFunctionsResponse = { next_marker: Option[String], functions: Option[List[FunctionConfiguration]] }
 
 pub type ListFunctionsByCodeSigningConfigRequest = { code_signing_config_arn: String, marker: Option[String], max_items: Option[i32] }
 
-pub type ListFunctionsByCodeSigningConfigResponse = { next_marker: Option[String], function_arns: List[String] }
+pub type ListFunctionsByCodeSigningConfigResponse = { next_marker: Option[String], function_arns: Option[List[String]] }
 
 pub type ListLayerVersionsRequest = { compatible_architecture: Option[String], compatible_runtime: Option[String], layer_name: String, marker: Option[String], max_items: Option[i32] }
 
 /// Details about a version of an Lambda layer.
-pub type LayerVersionsListItem = { layer_version_arn: Option[String], version: Option[i64], description: Option[String], created_date: Option[String], compatible_architectures: List[String], compatible_runtimes: List[String], license_info: Option[String] }
+pub type LayerVersionsListItem = { layer_version_arn: Option[String], version: i64, description: Option[String], created_date: Option[String], compatible_architectures: Option[List[String]], compatible_runtimes: Option[List[String]], license_info: Option[String] }
 
-pub type ListLayerVersionsResponse = { next_marker: Option[String], layer_versions: List[LayerVersionsListItem] }
+pub type ListLayerVersionsResponse = { next_marker: Option[String], layer_versions: Option[List[LayerVersionsListItem]] }
 
-pub type ListLayersRequest = { compatible_architecture: Option[String], compatible_runtime: Option[String], marker: Option[String], max_items: Option[i32], states: List[String] }
+pub type ListLayersRequest = { compatible_architecture: Option[String], compatible_runtime: Option[String], marker: Option[String], max_items: Option[i32], states: Option[List[String]] }
 
 /// Details about an Lambda layer.
 pub type LayersListItem = { layer_name: Option[String], layer_arn: Option[String], description: Option[String], state: Option[String], latest_matching_version: Option[LayerVersionsListItem] }
 
-pub type ListLayersResponse = { next_marker: Option[String], layers: List[LayersListItem] }
+pub type ListLayersResponse = { next_marker: Option[String], layers: Option[List[LayersListItem]] }
 
 pub type ListProvisionedConcurrencyConfigsRequest = { function_name: String, marker: Option[String], max_items: Option[i32] }
 
 /// Details about the provisioned concurrency configuration for a function alias or version.
 pub type ProvisionedConcurrencyConfigListItem = { function_arn: Option[String], requested_provisioned_concurrent_executions: Option[i32], available_provisioned_concurrent_executions: Option[i32], allocated_provisioned_concurrent_executions: Option[i32], status: Option[String], status_reason: Option[String], last_modified: Option[String] }
 
-pub type ListProvisionedConcurrencyConfigsResponse = { provisioned_concurrency_configs: List[ProvisionedConcurrencyConfigListItem], next_marker: Option[String] }
+pub type ListProvisionedConcurrencyConfigsResponse = { provisioned_concurrency_configs: Option[List[ProvisionedConcurrencyConfigListItem]], next_marker: Option[String] }
 
 pub type ListTagsRequest = { resource: String }
 
-pub type ListTagsResponse = { tags: Map[String, String] }
+pub type ListTagsResponse = { tags: Option[Map[String, String]] }
 
 pub type ListVersionsByFunctionRequest = { function_name: String, marker: Option[String], max_items: Option[i32] }
 
-pub type ListVersionsByFunctionResponse = { next_marker: Option[String], versions: List[FunctionConfiguration] }
+pub type ListVersionsByFunctionResponse = { next_marker: Option[String], versions: Option[List[FunctionConfiguration]] }
 
 pub type PauseDurableExecutionRequest = { durable_execution_arn: String, client_token: Option[String], reason: Option[String], execution_timeout_paused: Option[bool] }
 
@@ -663,9 +663,9 @@ pub type PauseDurableExecutionResponse = { unused_: bool }
 /// A ZIP archive that contains the contents of an Lambda layer.
 pub type LayerVersionContentInput = { s3_bucket: Option[String], s3_key: Option[String], s3_object_version: Option[String], s3_object_storage_mode: Option[String], zip_file: Option[List[u8]] }
 
-pub type PublishLayerVersionRequest = { layer_name: String, description: Option[String], content: LayerVersionContentInput, compatible_architectures: List[String], compatible_runtimes: List[String], license_info: Option[String] }
+pub type PublishLayerVersionRequest = { layer_name: String, description: Option[String], content: LayerVersionContentInput, compatible_architectures: Option[List[String]], compatible_runtimes: Option[List[String]], license_info: Option[String] }
 
-pub type PublishLayerVersionResponse = { content: Option[LayerVersionContentOutput], layer_arn: Option[String], layer_version_arn: Option[String], description: Option[String], created_date: Option[String], version: Option[i64], compatible_architectures: List[String], compatible_runtimes: List[String], license_info: Option[String] }
+pub type PublishLayerVersionResponse = { content: Option[LayerVersionContentOutput], layer_arn: Option[String], layer_version_arn: Option[String], description: Option[String], created_date: Option[String], version: i64, compatible_architectures: Option[List[String]], compatible_runtimes: Option[List[String]], license_info: Option[String] }
 
 pub type PublishVersionRequest = { function_name: String, code_sha256: Option[String], description: Option[String], revision_id: Option[String], publish_to: Option[String] }
 
@@ -739,11 +739,11 @@ pub type UpdateCodeSigningConfigRequest = { code_signing_config_arn: String, des
 
 pub type UpdateCodeSigningConfigResponse = { code_signing_config: CodeSigningConfig }
 
-pub type UpdateEventSourceMappingRequest = { uuid: String, function_name: Option[String], enabled: Option[bool], batch_size: Option[i32], filter_criteria: Option[FilterCriteria], kms_key_arn: Option[String], metrics_config: Option[EventSourceMappingMetricsConfig], logging_config: Option[EventSourceMappingLoggingConfig], scaling_config: Option[ScalingConfig], maximum_batching_window_in_seconds: Option[i32], parallelization_factor: Option[i32], destination_config: Option[DestinationConfig], maximum_record_age_in_seconds: Option[i32], bisect_batch_on_function_error: Option[bool], maximum_retry_attempts: Option[i32], tumbling_window_in_seconds: Option[i32], source_access_configurations: List[SourceAccessConfiguration], function_response_types: List[String], amazon_managed_kafka_event_source_config: Option[AmazonManagedKafkaEventSourceConfig], self_managed_kafka_event_source_config: Option[SelfManagedKafkaEventSourceConfig], document_db_event_source_config: Option[DocumentDBEventSourceConfig], provisioned_poller_config: Option[ProvisionedPollerConfig] }
+pub type UpdateEventSourceMappingRequest = { uuid: String, function_name: Option[String], enabled: Option[bool], batch_size: Option[i32], filter_criteria: Option[FilterCriteria], kms_key_arn: Option[String], metrics_config: Option[EventSourceMappingMetricsConfig], logging_config: Option[EventSourceMappingLoggingConfig], scaling_config: Option[ScalingConfig], maximum_batching_window_in_seconds: Option[i32], parallelization_factor: Option[i32], destination_config: Option[DestinationConfig], maximum_record_age_in_seconds: Option[i32], bisect_batch_on_function_error: Option[bool], maximum_retry_attempts: Option[i32], tumbling_window_in_seconds: Option[i32], source_access_configurations: Option[List[SourceAccessConfiguration]], function_response_types: Option[List[String]], amazon_managed_kafka_event_source_config: Option[AmazonManagedKafkaEventSourceConfig], self_managed_kafka_event_source_config: Option[SelfManagedKafkaEventSourceConfig], document_db_event_source_config: Option[DocumentDBEventSourceConfig], provisioned_poller_config: Option[ProvisionedPollerConfig] }
 
-pub type UpdateFunctionCodeRequest = { function_name: String, zip_file: Option[List[u8]], s3_bucket: Option[String], s3_key: Option[String], s3_object_version: Option[String], s3_object_storage_mode: Option[String], image_uri: Option[String], architectures: List[String], publish: Option[bool], publish_to: Option[String], dry_run: Option[bool], revision_id: Option[String], source_kms_key_arn: Option[String] }
+pub type UpdateFunctionCodeRequest = { function_name: String, zip_file: Option[List[u8]], s3_bucket: Option[String], s3_key: Option[String], s3_object_version: Option[String], s3_object_storage_mode: Option[String], image_uri: Option[String], architectures: Option[List[String]], publish: Option[bool], publish_to: Option[String], dry_run: Option[bool], revision_id: Option[String], source_kms_key_arn: Option[String] }
 
-pub type UpdateFunctionConfigurationRequest = { function_name: String, role: Option[String], handler: Option[String], description: Option[String], timeout: Option[i32], memory_size: Option[i32], vpc_config: Option[VpcConfig], environment: Option[Environment], runtime: Option[String], dead_letter_config: Option[DeadLetterConfig], kms_key_arn: Option[String], tracing_config: Option[TracingConfig], revision_id: Option[String], layers: List[String], file_system_configs: List[FileSystemConfig], image_config: Option[ImageConfig], ephemeral_storage: Option[EphemeralStorage], snap_start: Option[SnapStart], logging_config: Option[LoggingConfig], capacity_provider_config: Option[CapacityProviderConfig], durable_config: Option[DurableConfig], runtime_config: Option[FunctionRuntimeConfig], accelerator_config: Option[AcceleratorConfig] }
+pub type UpdateFunctionConfigurationRequest = { function_name: String, role: Option[String], handler: Option[String], description: Option[String], timeout: Option[i32], memory_size: Option[i32], vpc_config: Option[VpcConfig], environment: Option[Environment], runtime: Option[String], dead_letter_config: Option[DeadLetterConfig], kms_key_arn: Option[String], tracing_config: Option[TracingConfig], revision_id: Option[String], layers: Option[List[String]], file_system_configs: Option[List[FileSystemConfig]], image_config: Option[ImageConfig], ephemeral_storage: Option[EphemeralStorage], snap_start: Option[SnapStart], logging_config: Option[LoggingConfig], capacity_provider_config: Option[CapacityProviderConfig], durable_config: Option[DurableConfig], runtime_config: Option[FunctionRuntimeConfig], accelerator_config: Option[AcceleratorConfig] }
 
 pub type UpdateFunctionEventInvokeConfigRequest = { function_name: String, qualifier: Option[String], maximum_retry_attempts: Option[i32], maximum_event_age_in_seconds: Option[i32], destination_config: Option[DestinationConfig] }
 
@@ -786,9 +786,9 @@ pub fn new_cancel_durable_execution_job_response(job_id: String, job_status: Str
 fn zero_CancelDurableExecutionJobResponse() -> CancelDurableExecutionJobResponse { CancelDurableExecutionJobResponse(String.from(""), String.from(""), String.from("")) }
 
 /// A ErrorObject with its required members, the others unset.
-pub fn new_error_object() -> ErrorObject { ErrorObject(None, None, None, List.new()) }
+pub fn new_error_object() -> ErrorObject { ErrorObject(None, None, None, None) }
 
-fn zero_ErrorObject() -> ErrorObject { ErrorObject(None, None, None, List.new()) }
+fn zero_ErrorObject() -> ErrorObject { ErrorObject(None, None, None, None) }
 
 /// A ContextOptions with its required members, the others unset.
 pub fn new_context_options() -> ContextOptions { ContextOptions(None) }
@@ -806,9 +806,9 @@ pub fn new_wait_options() -> WaitOptions { WaitOptions(None) }
 fn zero_WaitOptions() -> WaitOptions { WaitOptions(None) }
 
 /// A CallbackOptions with its required members, the others unset.
-pub fn new_callback_options() -> CallbackOptions { CallbackOptions(None, None) }
+pub fn new_callback_options() -> CallbackOptions { CallbackOptions(0, 0) }
 
-fn zero_CallbackOptions() -> CallbackOptions { CallbackOptions(None, None) }
+fn zero_CallbackOptions() -> CallbackOptions { CallbackOptions(0, 0) }
 
 /// A ChainedInvokeOptions with its required members, the others unset.
 pub fn new_chained_invoke_options(function_name: String) -> ChainedInvokeOptions { ChainedInvokeOptions(function_name, None, None, None) }
@@ -821,9 +821,9 @@ pub fn new_operation_update(id: String, type_: String, action: String) -> Operat
 fn zero_OperationUpdate() -> OperationUpdate { OperationUpdate(String.from(""), None, None, String.from(""), None, String.from(""), None, None, None, None, None, None, None) }
 
 /// A CheckpointDurableExecutionRequest with its required members, the others unset.
-pub fn new_checkpoint_durable_execution_request(durable_execution_arn: String, checkpoint_token: String) -> CheckpointDurableExecutionRequest { CheckpointDurableExecutionRequest(durable_execution_arn, checkpoint_token, List.new(), None) }
+pub fn new_checkpoint_durable_execution_request(durable_execution_arn: String, checkpoint_token: String) -> CheckpointDurableExecutionRequest { CheckpointDurableExecutionRequest(durable_execution_arn, checkpoint_token, None, None) }
 
-fn zero_CheckpointDurableExecutionRequest() -> CheckpointDurableExecutionRequest { CheckpointDurableExecutionRequest(String.from(""), String.from(""), List.new(), None) }
+fn zero_CheckpointDurableExecutionRequest() -> CheckpointDurableExecutionRequest { CheckpointDurableExecutionRequest(String.from(""), String.from(""), None, None) }
 
 /// A ExecutionDetails with its required members, the others unset.
 pub fn new_execution_details() -> ExecutionDetails { ExecutionDetails(None) }
@@ -836,9 +836,9 @@ pub fn new_context_details() -> ContextDetails { ContextDetails(None, None, None
 fn zero_ContextDetails() -> ContextDetails { ContextDetails(None, None, None) }
 
 /// A StepDetails with its required members, the others unset.
-pub fn new_step_details() -> StepDetails { StepDetails(None, None, None, None) }
+pub fn new_step_details() -> StepDetails { StepDetails(0, None, None, None) }
 
-fn zero_StepDetails() -> StepDetails { StepDetails(None, None, None, None) }
+fn zero_StepDetails() -> StepDetails { StepDetails(0, None, None, None) }
 
 /// A WaitDetails with its required members, the others unset.
 pub fn new_wait_details() -> WaitDetails { WaitDetails(None) }
@@ -861,9 +861,9 @@ pub fn new_operation(id: String, type_: String, start_timestamp: time.Timestamp,
 fn zero_Operation() -> Operation { Operation(String.from(""), None, None, String.from(""), None, time.unix(0), None, String.from(""), None, None, None, None, None, None) }
 
 /// A CheckpointUpdatedExecutionState with its required members, the others unset.
-pub fn new_checkpoint_updated_execution_state() -> CheckpointUpdatedExecutionState { CheckpointUpdatedExecutionState(List.new(), None) }
+pub fn new_checkpoint_updated_execution_state() -> CheckpointUpdatedExecutionState { CheckpointUpdatedExecutionState(None, None) }
 
-fn zero_CheckpointUpdatedExecutionState() -> CheckpointUpdatedExecutionState { CheckpointUpdatedExecutionState(List.new(), None) }
+fn zero_CheckpointUpdatedExecutionState() -> CheckpointUpdatedExecutionState { CheckpointUpdatedExecutionState(None, None) }
 
 /// A CheckpointDurableExecutionResponse with its required members, the others unset.
 pub fn new_checkpoint_durable_execution_response(new_execution_state: CheckpointUpdatedExecutionState) -> CheckpointDurableExecutionResponse { CheckpointDurableExecutionResponse(None, new_execution_state) }
@@ -871,9 +871,9 @@ pub fn new_checkpoint_durable_execution_response(new_execution_state: Checkpoint
 fn zero_CheckpointDurableExecutionResponse() -> CheckpointDurableExecutionResponse { CheckpointDurableExecutionResponse(None, zero_CheckpointUpdatedExecutionState()) }
 
 /// A AliasRoutingConfiguration with its required members, the others unset.
-pub fn new_alias_routing_configuration() -> AliasRoutingConfiguration { AliasRoutingConfiguration(Map.deterministic()) }
+pub fn new_alias_routing_configuration() -> AliasRoutingConfiguration { AliasRoutingConfiguration(None) }
 
-fn zero_AliasRoutingConfiguration() -> AliasRoutingConfiguration { AliasRoutingConfiguration(Map.deterministic()) }
+fn zero_AliasRoutingConfiguration() -> AliasRoutingConfiguration { AliasRoutingConfiguration(None) }
 
 /// A CreateAliasRequest with its required members, the others unset.
 pub fn new_create_alias_request(function_name: String, name: String, function_version: String) -> CreateAliasRequest { CreateAliasRequest(function_name, name, function_version, None, None) }
@@ -896,9 +896,9 @@ pub fn new_capacity_provider_permissions_config(capacity_provider_operator_role_
 fn zero_CapacityProviderPermissionsConfig() -> CapacityProviderPermissionsConfig { CapacityProviderPermissionsConfig(String.from("")) }
 
 /// A InstanceRequirements with its required members, the others unset.
-pub fn new_instance_requirements() -> InstanceRequirements { InstanceRequirements(List.new(), List.new(), List.new()) }
+pub fn new_instance_requirements() -> InstanceRequirements { InstanceRequirements(None, None, None) }
 
-fn zero_InstanceRequirements() -> InstanceRequirements { InstanceRequirements(List.new(), List.new(), List.new()) }
+fn zero_InstanceRequirements() -> InstanceRequirements { InstanceRequirements(None, None, None) }
 
 /// A TargetTrackingScalingPolicy with its required members, the others unset.
 pub fn new_target_tracking_scaling_policy(predefined_metric_type: String, target_value: f64) -> TargetTrackingScalingPolicy { TargetTrackingScalingPolicy(predefined_metric_type, target_value) }
@@ -906,14 +906,14 @@ pub fn new_target_tracking_scaling_policy(predefined_metric_type: String, target
 fn zero_TargetTrackingScalingPolicy() -> TargetTrackingScalingPolicy { TargetTrackingScalingPolicy(String.from(""), 0.0) }
 
 /// A CapacityProviderScalingConfig with its required members, the others unset.
-pub fn new_capacity_provider_scaling_config() -> CapacityProviderScalingConfig { CapacityProviderScalingConfig(None, None, List.new()) }
+pub fn new_capacity_provider_scaling_config() -> CapacityProviderScalingConfig { CapacityProviderScalingConfig(None, None, None) }
 
-fn zero_CapacityProviderScalingConfig() -> CapacityProviderScalingConfig { CapacityProviderScalingConfig(None, None, List.new()) }
+fn zero_CapacityProviderScalingConfig() -> CapacityProviderScalingConfig { CapacityProviderScalingConfig(None, None, None) }
 
 /// A PropagateTags with its required members, the others unset.
-pub fn new_propagate_tags() -> PropagateTags { PropagateTags(None, Map.deterministic()) }
+pub fn new_propagate_tags() -> PropagateTags { PropagateTags(None, None) }
 
-fn zero_PropagateTags() -> PropagateTags { PropagateTags(None, Map.deterministic()) }
+fn zero_PropagateTags() -> PropagateTags { PropagateTags(None, None) }
 
 /// A CapacityProviderLoggingConfig with its required members, the others unset.
 pub fn new_capacity_provider_logging_config() -> CapacityProviderLoggingConfig { CapacityProviderLoggingConfig(None, None) }
@@ -926,9 +926,9 @@ pub fn new_capacity_provider_telemetry_config() -> CapacityProviderTelemetryConf
 fn zero_CapacityProviderTelemetryConfig() -> CapacityProviderTelemetryConfig { CapacityProviderTelemetryConfig(None) }
 
 /// A CreateCapacityProviderRequest with its required members, the others unset.
-pub fn new_create_capacity_provider_request(capacity_provider_name: String, vpc_config: CapacityProviderVpcConfig, permissions_config: CapacityProviderPermissionsConfig) -> CreateCapacityProviderRequest { CreateCapacityProviderRequest(capacity_provider_name, vpc_config, permissions_config, None, None, None, Map.deterministic(), None, None) }
+pub fn new_create_capacity_provider_request(capacity_provider_name: String, vpc_config: CapacityProviderVpcConfig, permissions_config: CapacityProviderPermissionsConfig) -> CreateCapacityProviderRequest { CreateCapacityProviderRequest(capacity_provider_name, vpc_config, permissions_config, None, None, None, None, None, None) }
 
-fn zero_CreateCapacityProviderRequest() -> CreateCapacityProviderRequest { CreateCapacityProviderRequest(String.from(""), zero_CapacityProviderVpcConfig(), zero_CapacityProviderPermissionsConfig(), None, None, None, Map.deterministic(), None, None) }
+fn zero_CreateCapacityProviderRequest() -> CreateCapacityProviderRequest { CreateCapacityProviderRequest(String.from(""), zero_CapacityProviderVpcConfig(), zero_CapacityProviderPermissionsConfig(), None, None, None, None, None, None) }
 
 /// A CapacityProvider with its required members, the others unset.
 pub fn new_capacity_provider(capacity_provider_arn: String, state: String, vpc_config: CapacityProviderVpcConfig, permissions_config: CapacityProviderPermissionsConfig) -> CapacityProvider { CapacityProvider(capacity_provider_arn, state, vpc_config, permissions_config, None, None, None, None, None, None) }
@@ -951,9 +951,9 @@ pub fn new_code_signing_policies() -> CodeSigningPolicies { CodeSigningPolicies(
 fn zero_CodeSigningPolicies() -> CodeSigningPolicies { CodeSigningPolicies(None) }
 
 /// A CreateCodeSigningConfigRequest with its required members, the others unset.
-pub fn new_create_code_signing_config_request(allowed_publishers: AllowedPublishers) -> CreateCodeSigningConfigRequest { CreateCodeSigningConfigRequest(None, allowed_publishers, None, Map.deterministic()) }
+pub fn new_create_code_signing_config_request(allowed_publishers: AllowedPublishers) -> CreateCodeSigningConfigRequest { CreateCodeSigningConfigRequest(None, allowed_publishers, None, None) }
 
-fn zero_CreateCodeSigningConfigRequest() -> CreateCodeSigningConfigRequest { CreateCodeSigningConfigRequest(None, zero_AllowedPublishers(), None, Map.deterministic()) }
+fn zero_CreateCodeSigningConfigRequest() -> CreateCodeSigningConfigRequest { CreateCodeSigningConfigRequest(None, zero_AllowedPublishers(), None, None) }
 
 /// A CodeSigningConfig with its required members, the others unset.
 pub fn new_code_signing_config(code_signing_config_id: String, code_signing_config_arn: String, allowed_publishers: AllowedPublishers, code_signing_policies: CodeSigningPolicies, last_modified: String) -> CodeSigningConfig { CodeSigningConfig(code_signing_config_id, code_signing_config_arn, None, allowed_publishers, code_signing_policies, last_modified) }
@@ -971,14 +971,14 @@ pub fn new_filter() -> Filter { Filter(None) }
 fn zero_Filter() -> Filter { Filter(None) }
 
 /// A FilterCriteria with its required members, the others unset.
-pub fn new_filter_criteria() -> FilterCriteria { FilterCriteria(List.new()) }
+pub fn new_filter_criteria() -> FilterCriteria { FilterCriteria(None) }
 
-fn zero_FilterCriteria() -> FilterCriteria { FilterCriteria(List.new()) }
+fn zero_FilterCriteria() -> FilterCriteria { FilterCriteria(None) }
 
 /// A EventSourceMappingMetricsConfig with its required members, the others unset.
-pub fn new_event_source_mapping_metrics_config() -> EventSourceMappingMetricsConfig { EventSourceMappingMetricsConfig(List.new()) }
+pub fn new_event_source_mapping_metrics_config() -> EventSourceMappingMetricsConfig { EventSourceMappingMetricsConfig(None) }
 
-fn zero_EventSourceMappingMetricsConfig() -> EventSourceMappingMetricsConfig { EventSourceMappingMetricsConfig(List.new()) }
+fn zero_EventSourceMappingMetricsConfig() -> EventSourceMappingMetricsConfig { EventSourceMappingMetricsConfig(None) }
 
 /// A EventSourceMappingLoggingConfig with its required members, the others unset.
 pub fn new_event_source_mapping_logging_config() -> EventSourceMappingLoggingConfig { EventSourceMappingLoggingConfig(None) }
@@ -1011,9 +1011,9 @@ pub fn new_source_access_configuration() -> SourceAccessConfiguration { SourceAc
 fn zero_SourceAccessConfiguration() -> SourceAccessConfiguration { SourceAccessConfiguration(None, None) }
 
 /// A SelfManagedEventSource with its required members, the others unset.
-pub fn new_self_managed_event_source() -> SelfManagedEventSource { SelfManagedEventSource(Map.deterministic()) }
+pub fn new_self_managed_event_source() -> SelfManagedEventSource { SelfManagedEventSource(None) }
 
-fn zero_SelfManagedEventSource() -> SelfManagedEventSource { SelfManagedEventSource(Map.deterministic()) }
+fn zero_SelfManagedEventSource() -> SelfManagedEventSource { SelfManagedEventSource(None) }
 
 /// A KafkaSchemaRegistryAccessConfig with its required members, the others unset.
 pub fn new_kafka_schema_registry_access_config() -> KafkaSchemaRegistryAccessConfig { KafkaSchemaRegistryAccessConfig(None, None) }
@@ -1026,9 +1026,9 @@ pub fn new_kafka_schema_validation_config() -> KafkaSchemaValidationConfig { Kaf
 fn zero_KafkaSchemaValidationConfig() -> KafkaSchemaValidationConfig { KafkaSchemaValidationConfig(None) }
 
 /// A KafkaSchemaRegistryConfig with its required members, the others unset.
-pub fn new_kafka_schema_registry_config() -> KafkaSchemaRegistryConfig { KafkaSchemaRegistryConfig(None, None, List.new(), List.new()) }
+pub fn new_kafka_schema_registry_config() -> KafkaSchemaRegistryConfig { KafkaSchemaRegistryConfig(None, None, None, None) }
 
-fn zero_KafkaSchemaRegistryConfig() -> KafkaSchemaRegistryConfig { KafkaSchemaRegistryConfig(None, None, List.new(), List.new()) }
+fn zero_KafkaSchemaRegistryConfig() -> KafkaSchemaRegistryConfig { KafkaSchemaRegistryConfig(None, None, None, None) }
 
 /// A AmazonManagedKafkaEventSourceConfig with its required members, the others unset.
 pub fn new_amazon_managed_kafka_event_source_config() -> AmazonManagedKafkaEventSourceConfig { AmazonManagedKafkaEventSourceConfig(None, None) }
@@ -1051,9 +1051,9 @@ pub fn new_provisioned_poller_config() -> ProvisionedPollerConfig { ProvisionedP
 fn zero_ProvisionedPollerConfig() -> ProvisionedPollerConfig { ProvisionedPollerConfig(None, None, None) }
 
 /// A CreateEventSourceMappingRequest with its required members, the others unset.
-pub fn new_create_event_source_mapping_request(function_name: String) -> CreateEventSourceMappingRequest { CreateEventSourceMappingRequest(None, function_name, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, List.new(), List.new(), List.new(), None, List.new(), None, None, None, None) }
+pub fn new_create_event_source_mapping_request(function_name: String) -> CreateEventSourceMappingRequest { CreateEventSourceMappingRequest(None, function_name, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_CreateEventSourceMappingRequest() -> CreateEventSourceMappingRequest { CreateEventSourceMappingRequest(None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, List.new(), List.new(), List.new(), None, List.new(), None, None, None, None) }
+fn zero_CreateEventSourceMappingRequest() -> CreateEventSourceMappingRequest { CreateEventSourceMappingRequest(None, String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A FilterCriteriaError with its required members, the others unset.
 pub fn new_filter_criteria_error() -> FilterCriteriaError { FilterCriteriaError(None, None) }
@@ -1061,9 +1061,9 @@ pub fn new_filter_criteria_error() -> FilterCriteriaError { FilterCriteriaError(
 fn zero_FilterCriteriaError() -> FilterCriteriaError { FilterCriteriaError(None, None) }
 
 /// A EventSourceMappingConfiguration with its required members, the others unset.
-pub fn new_event_source_mapping_configuration() -> EventSourceMappingConfiguration { EventSourceMappingConfiguration(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), None, None, None, None, None, List.new(), None, None, None, None, None) }
+pub fn new_event_source_mapping_configuration() -> EventSourceMappingConfiguration { EventSourceMappingConfiguration(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_EventSourceMappingConfiguration() -> EventSourceMappingConfiguration { EventSourceMappingConfiguration(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), None, None, None, None, None, List.new(), None, None, None, None, None) }
+fn zero_EventSourceMappingConfiguration() -> EventSourceMappingConfiguration { EventSourceMappingConfiguration(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A FunctionCode with its required members, the others unset.
 pub fn new_function_code() -> FunctionCode { FunctionCode(None, None, None, None, None, None, None) }
@@ -1071,9 +1071,9 @@ pub fn new_function_code() -> FunctionCode { FunctionCode(None, None, None, None
 fn zero_FunctionCode() -> FunctionCode { FunctionCode(None, None, None, None, None, None, None) }
 
 /// A VpcConfig with its required members, the others unset.
-pub fn new_vpc_config() -> VpcConfig { VpcConfig(List.new(), List.new(), None) }
+pub fn new_vpc_config() -> VpcConfig { VpcConfig(None, None, None) }
 
-fn zero_VpcConfig() -> VpcConfig { VpcConfig(List.new(), List.new(), None) }
+fn zero_VpcConfig() -> VpcConfig { VpcConfig(None, None, None) }
 
 /// A DeadLetterConfig with its required members, the others unset.
 pub fn new_dead_letter_config() -> DeadLetterConfig { DeadLetterConfig(None) }
@@ -1081,9 +1081,9 @@ pub fn new_dead_letter_config() -> DeadLetterConfig { DeadLetterConfig(None) }
 fn zero_DeadLetterConfig() -> DeadLetterConfig { DeadLetterConfig(None) }
 
 /// A Environment with its required members, the others unset.
-pub fn new_environment() -> Environment { Environment(Map.deterministic()) }
+pub fn new_environment() -> Environment { Environment(None) }
 
-fn zero_Environment() -> Environment { Environment(Map.deterministic()) }
+fn zero_Environment() -> Environment { Environment(None) }
 
 /// A TracingConfig with its required members, the others unset.
 pub fn new_tracing_config() -> TracingConfig { TracingConfig(None) }
@@ -1101,9 +1101,9 @@ pub fn new_file_system_config(arn: String, local_mount_path: String) -> FileSyst
 fn zero_FileSystemConfig() -> FileSystemConfig { FileSystemConfig(String.from(""), String.from(""), None) }
 
 /// A ImageConfig with its required members, the others unset.
-pub fn new_image_config() -> ImageConfig { ImageConfig(List.new(), List.new(), None) }
+pub fn new_image_config() -> ImageConfig { ImageConfig(None, None, None) }
 
-fn zero_ImageConfig() -> ImageConfig { ImageConfig(List.new(), List.new(), None) }
+fn zero_ImageConfig() -> ImageConfig { ImageConfig(None, None, None) }
 
 /// A EphemeralStorage with its required members, the others unset.
 pub fn new_ephemeral_storage(size: i32) -> EphemeralStorage { EphemeralStorage(size) }
@@ -1151,14 +1151,14 @@ pub fn new_accelerator_config(accelerator_memory_size: i32) -> AcceleratorConfig
 fn zero_AcceleratorConfig() -> AcceleratorConfig { AcceleratorConfig(0) }
 
 /// A CreateFunctionRequest with its required members, the others unset.
-pub fn new_create_function_request(function_name: String, role: String, code: FunctionCode) -> CreateFunctionRequest { CreateFunctionRequest(function_name, None, role, None, code, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), List.new(), List.new(), None, None, List.new(), None, None, None, None, None, None, None, None) }
+pub fn new_create_function_request(function_name: String, role: String, code: FunctionCode) -> CreateFunctionRequest { CreateFunctionRequest(function_name, None, role, None, code, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_CreateFunctionRequest() -> CreateFunctionRequest { CreateFunctionRequest(String.from(""), None, String.from(""), None, zero_FunctionCode(), None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), List.new(), List.new(), None, None, List.new(), None, None, None, None, None, None, None, None) }
+fn zero_CreateFunctionRequest() -> CreateFunctionRequest { CreateFunctionRequest(String.from(""), None, String.from(""), None, zero_FunctionCode(), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A VpcConfigResponse with its required members, the others unset.
-pub fn new_vpc_config_response() -> VpcConfigResponse { VpcConfigResponse(List.new(), List.new(), None, None) }
+pub fn new_vpc_config_response() -> VpcConfigResponse { VpcConfigResponse(None, None, None, None) }
 
-fn zero_VpcConfigResponse() -> VpcConfigResponse { VpcConfigResponse(List.new(), List.new(), None, None) }
+fn zero_VpcConfigResponse() -> VpcConfigResponse { VpcConfigResponse(None, None, None, None) }
 
 /// A EnvironmentError with its required members, the others unset.
 pub fn new_environment_error() -> EnvironmentError { EnvironmentError(None, None) }
@@ -1166,9 +1166,9 @@ pub fn new_environment_error() -> EnvironmentError { EnvironmentError(None, None
 fn zero_EnvironmentError() -> EnvironmentError { EnvironmentError(None, None) }
 
 /// A EnvironmentResponse with its required members, the others unset.
-pub fn new_environment_response() -> EnvironmentResponse { EnvironmentResponse(Map.deterministic(), None) }
+pub fn new_environment_response() -> EnvironmentResponse { EnvironmentResponse(None, None) }
 
-fn zero_EnvironmentResponse() -> EnvironmentResponse { EnvironmentResponse(Map.deterministic(), None) }
+fn zero_EnvironmentResponse() -> EnvironmentResponse { EnvironmentResponse(None, None) }
 
 /// A TracingConfigResponse with its required members, the others unset.
 pub fn new_tracing_config_response() -> TracingConfigResponse { TracingConfigResponse(None) }
@@ -1176,9 +1176,9 @@ pub fn new_tracing_config_response() -> TracingConfigResponse { TracingConfigRes
 fn zero_TracingConfigResponse() -> TracingConfigResponse { TracingConfigResponse(None) }
 
 /// A Layer with its required members, the others unset.
-pub fn new_layer() -> Layer { Layer(None, None, None, None) }
+pub fn new_layer() -> Layer { Layer(None, 0, None, None) }
 
-fn zero_Layer() -> Layer { Layer(None, None, None, None) }
+fn zero_Layer() -> Layer { Layer(None, 0, None, None) }
 
 /// A ImageConfigError with its required members, the others unset.
 pub fn new_image_config_error() -> ImageConfigError { ImageConfigError(None, None) }
@@ -1206,14 +1206,14 @@ pub fn new_runtime_version_config() -> RuntimeVersionConfig { RuntimeVersionConf
 fn zero_RuntimeVersionConfig() -> RuntimeVersionConfig { RuntimeVersionConfig(None, None) }
 
 /// A FunctionConfiguration with its required members, the others unset.
-pub fn new_function_configuration() -> FunctionConfiguration { FunctionConfiguration(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None, None, List.new(), None, None, None, None, List.new(), None, None, None, None, None, None, None, None, None, None) }
+pub fn new_function_configuration() -> FunctionConfiguration { FunctionConfiguration(None, None, None, None, None, 0, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_FunctionConfiguration() -> FunctionConfiguration { FunctionConfiguration(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), None, None, None, None, None, None, List.new(), None, None, None, None, List.new(), None, None, None, None, None, None, None, None, None, None) }
+fn zero_FunctionConfiguration() -> FunctionConfiguration { FunctionConfiguration(None, None, None, None, None, 0, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A Cors with its required members, the others unset.
-pub fn new_cors() -> Cors { Cors(None, List.new(), List.new(), List.new(), List.new(), None) }
+pub fn new_cors() -> Cors { Cors(None, None, None, None, None, None) }
 
-fn zero_Cors() -> Cors { Cors(None, List.new(), List.new(), List.new(), List.new(), None) }
+fn zero_Cors() -> Cors { Cors(None, None, None, None, None, None) }
 
 /// A CreateFunctionUrlConfigRequest with its required members, the others unset.
 pub fn new_create_function_url_config_request(function_name: String, auth_type: String) -> CreateFunctionUrlConfigRequest { CreateFunctionUrlConfigRequest(function_name, None, auth_type, None, None) }
@@ -1226,9 +1226,9 @@ pub fn new_create_function_url_config_response(function_url: String, function_ar
 fn zero_CreateFunctionUrlConfigResponse() -> CreateFunctionUrlConfigResponse { CreateFunctionUrlConfigResponse(String.from(""), String.from(""), String.from(""), None, String.from(""), None) }
 
 /// A CreateLayerRequest with its required members, the others unset.
-pub fn new_create_layer_request(layer_name: String) -> CreateLayerRequest { CreateLayerRequest(layer_name, None, Map.deterministic()) }
+pub fn new_create_layer_request(layer_name: String) -> CreateLayerRequest { CreateLayerRequest(layer_name, None, None) }
 
-fn zero_CreateLayerRequest() -> CreateLayerRequest { CreateLayerRequest(String.from(""), None, Map.deterministic()) }
+fn zero_CreateLayerRequest() -> CreateLayerRequest { CreateLayerRequest(String.from(""), None, None) }
 
 /// A CreateLayerResponse with its required members, the others unset.
 pub fn new_create_layer_response() -> CreateLayerResponse { CreateLayerResponse(None, None, None, None, None, None, None, None, None, None) }
@@ -1281,9 +1281,9 @@ pub fn new_delete_function_request(function_name: String) -> DeleteFunctionReque
 fn zero_DeleteFunctionRequest() -> DeleteFunctionRequest { DeleteFunctionRequest(String.from(""), None) }
 
 /// A DeleteFunctionResponse with its required members, the others unset.
-pub fn new_delete_function_response() -> DeleteFunctionResponse { DeleteFunctionResponse(None) }
+pub fn new_delete_function_response() -> DeleteFunctionResponse { DeleteFunctionResponse(0) }
 
-fn zero_DeleteFunctionResponse() -> DeleteFunctionResponse { DeleteFunctionResponse(None) }
+fn zero_DeleteFunctionResponse() -> DeleteFunctionResponse { DeleteFunctionResponse(0) }
 
 /// A DeleteFunctionCodeSigningConfigRequest with its required members, the others unset.
 pub fn new_delete_function_code_signing_config_request(function_name: String) -> DeleteFunctionCodeSigningConfigRequest { DeleteFunctionCodeSigningConfigRequest(function_name) }
@@ -1336,14 +1336,14 @@ pub fn new_get_account_settings_request() -> GetAccountSettingsRequest { GetAcco
 fn zero_GetAccountSettingsRequest() -> GetAccountSettingsRequest { GetAccountSettingsRequest(false) }
 
 /// A AccountLimit with its required members, the others unset.
-pub fn new_account_limit() -> AccountLimit { AccountLimit(None, None, None, None, None) }
+pub fn new_account_limit() -> AccountLimit { AccountLimit(0, 0, 0, 0, None) }
 
-fn zero_AccountLimit() -> AccountLimit { AccountLimit(None, None, None, None, None) }
+fn zero_AccountLimit() -> AccountLimit { AccountLimit(0, 0, 0, 0, None) }
 
 /// A AccountUsage with its required members, the others unset.
-pub fn new_account_usage() -> AccountUsage { AccountUsage(None, None) }
+pub fn new_account_usage() -> AccountUsage { AccountUsage(0, 0) }
 
-fn zero_AccountUsage() -> AccountUsage { AccountUsage(None, None) }
+fn zero_AccountUsage() -> AccountUsage { AccountUsage(0, 0) }
 
 /// A GetAccountSettingsResponse with its required members, the others unset.
 pub fn new_get_account_settings_response() -> GetAccountSettingsResponse { GetAccountSettingsResponse(None, None) }
@@ -1476,9 +1476,9 @@ pub fn new_step_started_details() -> StepStartedDetails { StepStartedDetails(fal
 fn zero_StepStartedDetails() -> StepStartedDetails { StepStartedDetails(false) }
 
 /// A RetryDetails with its required members, the others unset.
-pub fn new_retry_details() -> RetryDetails { RetryDetails(None, None) }
+pub fn new_retry_details() -> RetryDetails { RetryDetails(0, None) }
 
-fn zero_RetryDetails() -> RetryDetails { RetryDetails(None, None) }
+fn zero_RetryDetails() -> RetryDetails { RetryDetails(0, None) }
 
 /// A StepSucceededDetails with its required members, the others unset.
 pub fn new_step_succeeded_details(result: EventResult, retry_details: RetryDetails) -> StepSucceededDetails { StepSucceededDetails(result, retry_details) }
@@ -1561,9 +1561,9 @@ pub fn new_execution_resumed_details(resume_request_timestamp: time.Timestamp) -
 fn zero_ExecutionResumedDetails() -> ExecutionResumedDetails { ExecutionResumedDetails(time.unix(0), None) }
 
 /// A Event with its required members, the others unset.
-pub fn new_event() -> Event { Event(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_event() -> Event { Event(None, None, 1, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_Event() -> Event { Event(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_Event() -> Event { Event(None, None, 1, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A GetDurableExecutionHistoryResponse with its required members, the others unset.
 pub fn new_get_durable_execution_history_response() -> GetDurableExecutionHistoryResponse { GetDurableExecutionHistoryResponse(List.new(), None) }
@@ -1576,9 +1576,9 @@ pub fn new_get_durable_execution_job_request(function_name: String, job_id: Stri
 fn zero_GetDurableExecutionJobRequest() -> GetDurableExecutionJobRequest { GetDurableExecutionJobRequest(String.from(""), String.from("")) }
 
 /// A StopDurableExecutionsByFunctionDetails with its required members, the others unset.
-pub fn new_stop_durable_executions_by_function_details() -> StopDurableExecutionsByFunctionDetails { StopDurableExecutionsByFunctionDetails(None, List.new(), None, None, None, None, None) }
+pub fn new_stop_durable_executions_by_function_details() -> StopDurableExecutionsByFunctionDetails { StopDurableExecutionsByFunctionDetails(None, None, None, false, 0, 0, None) }
 
-fn zero_StopDurableExecutionsByFunctionDetails() -> StopDurableExecutionsByFunctionDetails { StopDurableExecutionsByFunctionDetails(None, List.new(), None, None, None, None, None) }
+fn zero_StopDurableExecutionsByFunctionDetails() -> StopDurableExecutionsByFunctionDetails { StopDurableExecutionsByFunctionDetails(None, None, None, false, 0, 0, None) }
 
 /// A GetDurableExecutionJobResponse with its required members, the others unset.
 pub fn new_get_durable_execution_job_response(job_id: String, job_status: String, job_type: String, start_timestamp: time.Timestamp) -> GetDurableExecutionJobResponse { GetDurableExecutionJobResponse(job_id, job_status, job_type, start_timestamp, None, None, None) }
@@ -1631,9 +1631,9 @@ pub fn new_concurrency() -> Concurrency { Concurrency(None) }
 fn zero_Concurrency() -> Concurrency { Concurrency(None) }
 
 /// A GetFunctionResponse with its required members, the others unset.
-pub fn new_get_function_response() -> GetFunctionResponse { GetFunctionResponse(None, None, Map.deterministic(), None, None) }
+pub fn new_get_function_response() -> GetFunctionResponse { GetFunctionResponse(None, None, None, None, None) }
 
-fn zero_GetFunctionResponse() -> GetFunctionResponse { GetFunctionResponse(None, None, Map.deterministic(), None, None) }
+fn zero_GetFunctionResponse() -> GetFunctionResponse { GetFunctionResponse(None, None, None, None, None) }
 
 /// A GetFunctionCodeSigningConfigRequest with its required members, the others unset.
 pub fn new_get_function_code_signing_config_request(function_name: String) -> GetFunctionCodeSigningConfigRequest { GetFunctionCodeSigningConfigRequest(function_name) }
@@ -1721,14 +1721,14 @@ pub fn new_get_layer_version_request(layer_name: String, version_number: i64) ->
 fn zero_GetLayerVersionRequest() -> GetLayerVersionRequest { GetLayerVersionRequest(String.from(""), 0) }
 
 /// A LayerVersionContentOutput with its required members, the others unset.
-pub fn new_layer_version_content_output() -> LayerVersionContentOutput { LayerVersionContentOutput(None, None, None, None, None, None) }
+pub fn new_layer_version_content_output() -> LayerVersionContentOutput { LayerVersionContentOutput(None, None, 0, None, None, None) }
 
-fn zero_LayerVersionContentOutput() -> LayerVersionContentOutput { LayerVersionContentOutput(None, None, None, None, None, None) }
+fn zero_LayerVersionContentOutput() -> LayerVersionContentOutput { LayerVersionContentOutput(None, None, 0, None, None, None) }
 
 /// A GetLayerVersionResponse with its required members, the others unset.
-pub fn new_get_layer_version_response() -> GetLayerVersionResponse { GetLayerVersionResponse(None, None, None, None, None, None, List.new(), List.new(), None) }
+pub fn new_get_layer_version_response() -> GetLayerVersionResponse { GetLayerVersionResponse(None, None, None, None, None, 0, None, None, None) }
 
-fn zero_GetLayerVersionResponse() -> GetLayerVersionResponse { GetLayerVersionResponse(None, None, None, None, None, None, List.new(), List.new(), None) }
+fn zero_GetLayerVersionResponse() -> GetLayerVersionResponse { GetLayerVersionResponse(None, None, None, None, None, 0, None, None, None) }
 
 /// A GetLayerVersionByArnRequest with its required members, the others unset.
 pub fn new_get_layer_version_by_arn_request(arn: String) -> GetLayerVersionByArnRequest { GetLayerVersionByArnRequest(arn) }
@@ -1791,9 +1791,9 @@ pub fn new_invocation_request(function_name: String) -> InvocationRequest { Invo
 fn zero_InvocationRequest() -> InvocationRequest { InvocationRequest(String.from(""), None, None, None, None, None, None, None) }
 
 /// A InvocationResponse with its required members, the others unset.
-pub fn new_invocation_response() -> InvocationResponse { InvocationResponse(None, None, None, None, None, None) }
+pub fn new_invocation_response() -> InvocationResponse { InvocationResponse(0, None, None, None, None, None) }
 
-fn zero_InvocationResponse() -> InvocationResponse { InvocationResponse(None, None, None, None, None, None) }
+fn zero_InvocationResponse() -> InvocationResponse { InvocationResponse(0, None, None, None, None, None) }
 
 /// A InvokeAsyncRequest with its required members, the others unset.
 pub fn new_invoke_async_request(function_name: String, invoke_args: List[u8]) -> InvokeAsyncRequest { InvokeAsyncRequest(function_name, invoke_args) }
@@ -1801,9 +1801,9 @@ pub fn new_invoke_async_request(function_name: String, invoke_args: List[u8]) ->
 fn zero_InvokeAsyncRequest() -> InvokeAsyncRequest { InvokeAsyncRequest(String.from(""), List.new()) }
 
 /// A InvokeAsyncResponse with its required members, the others unset.
-pub fn new_invoke_async_response() -> InvokeAsyncResponse { InvokeAsyncResponse(None) }
+pub fn new_invoke_async_response() -> InvokeAsyncResponse { InvokeAsyncResponse(0) }
 
-fn zero_InvokeAsyncResponse() -> InvokeAsyncResponse { InvokeAsyncResponse(None) }
+fn zero_InvokeAsyncResponse() -> InvokeAsyncResponse { InvokeAsyncResponse(0) }
 
 /// A ListAliasesRequest with its required members, the others unset.
 pub fn new_list_aliases_request(function_name: String) -> ListAliasesRequest { ListAliasesRequest(function_name, None, None, None) }
@@ -1811,9 +1811,9 @@ pub fn new_list_aliases_request(function_name: String) -> ListAliasesRequest { L
 fn zero_ListAliasesRequest() -> ListAliasesRequest { ListAliasesRequest(String.from(""), None, None, None) }
 
 /// A ListAliasesResponse with its required members, the others unset.
-pub fn new_list_aliases_response() -> ListAliasesResponse { ListAliasesResponse(None, List.new()) }
+pub fn new_list_aliases_response() -> ListAliasesResponse { ListAliasesResponse(None, None) }
 
-fn zero_ListAliasesResponse() -> ListAliasesResponse { ListAliasesResponse(None, List.new()) }
+fn zero_ListAliasesResponse() -> ListAliasesResponse { ListAliasesResponse(None, None) }
 
 /// A ListCapacityProvidersRequest with its required members, the others unset.
 pub fn new_list_capacity_providers_request() -> ListCapacityProvidersRequest { ListCapacityProvidersRequest(None, None, None) }
@@ -1831,19 +1831,19 @@ pub fn new_list_code_signing_configs_request() -> ListCodeSigningConfigsRequest 
 fn zero_ListCodeSigningConfigsRequest() -> ListCodeSigningConfigsRequest { ListCodeSigningConfigsRequest(None, None) }
 
 /// A ListCodeSigningConfigsResponse with its required members, the others unset.
-pub fn new_list_code_signing_configs_response() -> ListCodeSigningConfigsResponse { ListCodeSigningConfigsResponse(None, List.new()) }
+pub fn new_list_code_signing_configs_response() -> ListCodeSigningConfigsResponse { ListCodeSigningConfigsResponse(None, None) }
 
-fn zero_ListCodeSigningConfigsResponse() -> ListCodeSigningConfigsResponse { ListCodeSigningConfigsResponse(None, List.new()) }
+fn zero_ListCodeSigningConfigsResponse() -> ListCodeSigningConfigsResponse { ListCodeSigningConfigsResponse(None, None) }
 
 /// A ListDurableExecutionJobsRequest with its required members, the others unset.
-pub fn new_list_durable_execution_jobs_request(function_name: String) -> ListDurableExecutionJobsRequest { ListDurableExecutionJobsRequest(function_name, None, List.new(), None, None, None, None) }
+pub fn new_list_durable_execution_jobs_request(function_name: String) -> ListDurableExecutionJobsRequest { ListDurableExecutionJobsRequest(function_name, None, None, None, None, None, None) }
 
-fn zero_ListDurableExecutionJobsRequest() -> ListDurableExecutionJobsRequest { ListDurableExecutionJobsRequest(String.from(""), None, List.new(), None, None, None, None) }
+fn zero_ListDurableExecutionJobsRequest() -> ListDurableExecutionJobsRequest { ListDurableExecutionJobsRequest(String.from(""), None, None, None, None, None, None) }
 
 /// A DurableExecutionJob with its required members, the others unset.
-pub fn new_durable_execution_job(job_id: String, job_status: String, job_type: String, start_timestamp: time.Timestamp) -> DurableExecutionJob { DurableExecutionJob(job_id, job_status, job_type, start_timestamp, None, None, None) }
+pub fn new_durable_execution_job(job_id: String, job_status: String, job_type: String, start_timestamp: time.Timestamp) -> DurableExecutionJob { DurableExecutionJob(job_id, job_status, job_type, start_timestamp, None, None, false) }
 
-fn zero_DurableExecutionJob() -> DurableExecutionJob { DurableExecutionJob(String.from(""), String.from(""), String.from(""), time.unix(0), None, None, None) }
+fn zero_DurableExecutionJob() -> DurableExecutionJob { DurableExecutionJob(String.from(""), String.from(""), String.from(""), time.unix(0), None, None, false) }
 
 /// A ListDurableExecutionJobsResponse with its required members, the others unset.
 pub fn new_list_durable_execution_jobs_response() -> ListDurableExecutionJobsResponse { ListDurableExecutionJobsResponse(List.new(), None) }
@@ -1851,9 +1851,9 @@ pub fn new_list_durable_execution_jobs_response() -> ListDurableExecutionJobsRes
 fn zero_ListDurableExecutionJobsResponse() -> ListDurableExecutionJobsResponse { ListDurableExecutionJobsResponse(List.new(), None) }
 
 /// A ListDurableExecutionsByFunctionRequest with its required members, the others unset.
-pub fn new_list_durable_executions_by_function_request(function_name: String) -> ListDurableExecutionsByFunctionRequest { ListDurableExecutionsByFunctionRequest(function_name, None, None, List.new(), None, None, None, None, None) }
+pub fn new_list_durable_executions_by_function_request(function_name: String) -> ListDurableExecutionsByFunctionRequest { ListDurableExecutionsByFunctionRequest(function_name, None, None, None, None, None, None, None, None) }
 
-fn zero_ListDurableExecutionsByFunctionRequest() -> ListDurableExecutionsByFunctionRequest { ListDurableExecutionsByFunctionRequest(String.from(""), None, None, List.new(), None, None, None, None, None) }
+fn zero_ListDurableExecutionsByFunctionRequest() -> ListDurableExecutionsByFunctionRequest { ListDurableExecutionsByFunctionRequest(String.from(""), None, None, None, None, None, None, None, None) }
 
 /// A Execution with its required members, the others unset.
 pub fn new_execution(durable_execution_arn: String, durable_execution_name: String, function_arn: String, status: String, start_timestamp: time.Timestamp) -> Execution { Execution(durable_execution_arn, durable_execution_name, function_arn, status, start_timestamp, None, None) }
@@ -1861,9 +1861,9 @@ pub fn new_execution(durable_execution_arn: String, durable_execution_name: Stri
 fn zero_Execution() -> Execution { Execution(String.from(""), String.from(""), String.from(""), String.from(""), time.unix(0), None, None) }
 
 /// A ListDurableExecutionsByFunctionResponse with its required members, the others unset.
-pub fn new_list_durable_executions_by_function_response() -> ListDurableExecutionsByFunctionResponse { ListDurableExecutionsByFunctionResponse(List.new(), None) }
+pub fn new_list_durable_executions_by_function_response() -> ListDurableExecutionsByFunctionResponse { ListDurableExecutionsByFunctionResponse(None, None) }
 
-fn zero_ListDurableExecutionsByFunctionResponse() -> ListDurableExecutionsByFunctionResponse { ListDurableExecutionsByFunctionResponse(List.new(), None) }
+fn zero_ListDurableExecutionsByFunctionResponse() -> ListDurableExecutionsByFunctionResponse { ListDurableExecutionsByFunctionResponse(None, None) }
 
 /// A ListEventSourceMappingsRequest with its required members, the others unset.
 pub fn new_list_event_source_mappings_request() -> ListEventSourceMappingsRequest { ListEventSourceMappingsRequest(None, None, None, None) }
@@ -1871,9 +1871,9 @@ pub fn new_list_event_source_mappings_request() -> ListEventSourceMappingsReques
 fn zero_ListEventSourceMappingsRequest() -> ListEventSourceMappingsRequest { ListEventSourceMappingsRequest(None, None, None, None) }
 
 /// A ListEventSourceMappingsResponse with its required members, the others unset.
-pub fn new_list_event_source_mappings_response() -> ListEventSourceMappingsResponse { ListEventSourceMappingsResponse(None, List.new()) }
+pub fn new_list_event_source_mappings_response() -> ListEventSourceMappingsResponse { ListEventSourceMappingsResponse(None, None) }
 
-fn zero_ListEventSourceMappingsResponse() -> ListEventSourceMappingsResponse { ListEventSourceMappingsResponse(None, List.new()) }
+fn zero_ListEventSourceMappingsResponse() -> ListEventSourceMappingsResponse { ListEventSourceMappingsResponse(None, None) }
 
 /// A ListFunctionEventInvokeConfigsRequest with its required members, the others unset.
 pub fn new_list_function_event_invoke_configs_request(function_name: String) -> ListFunctionEventInvokeConfigsRequest { ListFunctionEventInvokeConfigsRequest(function_name, None, None) }
@@ -1881,9 +1881,9 @@ pub fn new_list_function_event_invoke_configs_request(function_name: String) -> 
 fn zero_ListFunctionEventInvokeConfigsRequest() -> ListFunctionEventInvokeConfigsRequest { ListFunctionEventInvokeConfigsRequest(String.from(""), None, None) }
 
 /// A ListFunctionEventInvokeConfigsResponse with its required members, the others unset.
-pub fn new_list_function_event_invoke_configs_response() -> ListFunctionEventInvokeConfigsResponse { ListFunctionEventInvokeConfigsResponse(List.new(), None) }
+pub fn new_list_function_event_invoke_configs_response() -> ListFunctionEventInvokeConfigsResponse { ListFunctionEventInvokeConfigsResponse(None, None) }
 
-fn zero_ListFunctionEventInvokeConfigsResponse() -> ListFunctionEventInvokeConfigsResponse { ListFunctionEventInvokeConfigsResponse(List.new(), None) }
+fn zero_ListFunctionEventInvokeConfigsResponse() -> ListFunctionEventInvokeConfigsResponse { ListFunctionEventInvokeConfigsResponse(None, None) }
 
 /// A ListFunctionUrlConfigsRequest with its required members, the others unset.
 pub fn new_list_function_url_configs_request(function_name: String) -> ListFunctionUrlConfigsRequest { ListFunctionUrlConfigsRequest(function_name, None, None) }
@@ -1921,9 +1921,9 @@ pub fn new_list_functions_request() -> ListFunctionsRequest { ListFunctionsReque
 fn zero_ListFunctionsRequest() -> ListFunctionsRequest { ListFunctionsRequest(None, None, None, None) }
 
 /// A ListFunctionsResponse with its required members, the others unset.
-pub fn new_list_functions_response() -> ListFunctionsResponse { ListFunctionsResponse(None, List.new()) }
+pub fn new_list_functions_response() -> ListFunctionsResponse { ListFunctionsResponse(None, None) }
 
-fn zero_ListFunctionsResponse() -> ListFunctionsResponse { ListFunctionsResponse(None, List.new()) }
+fn zero_ListFunctionsResponse() -> ListFunctionsResponse { ListFunctionsResponse(None, None) }
 
 /// A ListFunctionsByCodeSigningConfigRequest with its required members, the others unset.
 pub fn new_list_functions_by_code_signing_config_request(code_signing_config_arn: String) -> ListFunctionsByCodeSigningConfigRequest { ListFunctionsByCodeSigningConfigRequest(code_signing_config_arn, None, None) }
@@ -1931,9 +1931,9 @@ pub fn new_list_functions_by_code_signing_config_request(code_signing_config_arn
 fn zero_ListFunctionsByCodeSigningConfigRequest() -> ListFunctionsByCodeSigningConfigRequest { ListFunctionsByCodeSigningConfigRequest(String.from(""), None, None) }
 
 /// A ListFunctionsByCodeSigningConfigResponse with its required members, the others unset.
-pub fn new_list_functions_by_code_signing_config_response() -> ListFunctionsByCodeSigningConfigResponse { ListFunctionsByCodeSigningConfigResponse(None, List.new()) }
+pub fn new_list_functions_by_code_signing_config_response() -> ListFunctionsByCodeSigningConfigResponse { ListFunctionsByCodeSigningConfigResponse(None, None) }
 
-fn zero_ListFunctionsByCodeSigningConfigResponse() -> ListFunctionsByCodeSigningConfigResponse { ListFunctionsByCodeSigningConfigResponse(None, List.new()) }
+fn zero_ListFunctionsByCodeSigningConfigResponse() -> ListFunctionsByCodeSigningConfigResponse { ListFunctionsByCodeSigningConfigResponse(None, None) }
 
 /// A ListLayerVersionsRequest with its required members, the others unset.
 pub fn new_list_layer_versions_request(layer_name: String) -> ListLayerVersionsRequest { ListLayerVersionsRequest(None, None, layer_name, None, None) }
@@ -1941,19 +1941,19 @@ pub fn new_list_layer_versions_request(layer_name: String) -> ListLayerVersionsR
 fn zero_ListLayerVersionsRequest() -> ListLayerVersionsRequest { ListLayerVersionsRequest(None, None, String.from(""), None, None) }
 
 /// A LayerVersionsListItem with its required members, the others unset.
-pub fn new_layer_versions_list_item() -> LayerVersionsListItem { LayerVersionsListItem(None, None, None, None, List.new(), List.new(), None) }
+pub fn new_layer_versions_list_item() -> LayerVersionsListItem { LayerVersionsListItem(None, 0, None, None, None, None, None) }
 
-fn zero_LayerVersionsListItem() -> LayerVersionsListItem { LayerVersionsListItem(None, None, None, None, List.new(), List.new(), None) }
+fn zero_LayerVersionsListItem() -> LayerVersionsListItem { LayerVersionsListItem(None, 0, None, None, None, None, None) }
 
 /// A ListLayerVersionsResponse with its required members, the others unset.
-pub fn new_list_layer_versions_response() -> ListLayerVersionsResponse { ListLayerVersionsResponse(None, List.new()) }
+pub fn new_list_layer_versions_response() -> ListLayerVersionsResponse { ListLayerVersionsResponse(None, None) }
 
-fn zero_ListLayerVersionsResponse() -> ListLayerVersionsResponse { ListLayerVersionsResponse(None, List.new()) }
+fn zero_ListLayerVersionsResponse() -> ListLayerVersionsResponse { ListLayerVersionsResponse(None, None) }
 
 /// A ListLayersRequest with its required members, the others unset.
-pub fn new_list_layers_request() -> ListLayersRequest { ListLayersRequest(None, None, None, None, List.new()) }
+pub fn new_list_layers_request() -> ListLayersRequest { ListLayersRequest(None, None, None, None, None) }
 
-fn zero_ListLayersRequest() -> ListLayersRequest { ListLayersRequest(None, None, None, None, List.new()) }
+fn zero_ListLayersRequest() -> ListLayersRequest { ListLayersRequest(None, None, None, None, None) }
 
 /// A LayersListItem with its required members, the others unset.
 pub fn new_layers_list_item() -> LayersListItem { LayersListItem(None, None, None, None, None) }
@@ -1961,9 +1961,9 @@ pub fn new_layers_list_item() -> LayersListItem { LayersListItem(None, None, Non
 fn zero_LayersListItem() -> LayersListItem { LayersListItem(None, None, None, None, None) }
 
 /// A ListLayersResponse with its required members, the others unset.
-pub fn new_list_layers_response() -> ListLayersResponse { ListLayersResponse(None, List.new()) }
+pub fn new_list_layers_response() -> ListLayersResponse { ListLayersResponse(None, None) }
 
-fn zero_ListLayersResponse() -> ListLayersResponse { ListLayersResponse(None, List.new()) }
+fn zero_ListLayersResponse() -> ListLayersResponse { ListLayersResponse(None, None) }
 
 /// A ListProvisionedConcurrencyConfigsRequest with its required members, the others unset.
 pub fn new_list_provisioned_concurrency_configs_request(function_name: String) -> ListProvisionedConcurrencyConfigsRequest { ListProvisionedConcurrencyConfigsRequest(function_name, None, None) }
@@ -1976,9 +1976,9 @@ pub fn new_provisioned_concurrency_config_list_item() -> ProvisionedConcurrencyC
 fn zero_ProvisionedConcurrencyConfigListItem() -> ProvisionedConcurrencyConfigListItem { ProvisionedConcurrencyConfigListItem(None, None, None, None, None, None, None) }
 
 /// A ListProvisionedConcurrencyConfigsResponse with its required members, the others unset.
-pub fn new_list_provisioned_concurrency_configs_response() -> ListProvisionedConcurrencyConfigsResponse { ListProvisionedConcurrencyConfigsResponse(List.new(), None) }
+pub fn new_list_provisioned_concurrency_configs_response() -> ListProvisionedConcurrencyConfigsResponse { ListProvisionedConcurrencyConfigsResponse(None, None) }
 
-fn zero_ListProvisionedConcurrencyConfigsResponse() -> ListProvisionedConcurrencyConfigsResponse { ListProvisionedConcurrencyConfigsResponse(List.new(), None) }
+fn zero_ListProvisionedConcurrencyConfigsResponse() -> ListProvisionedConcurrencyConfigsResponse { ListProvisionedConcurrencyConfigsResponse(None, None) }
 
 /// A ListTagsRequest with its required members, the others unset.
 pub fn new_list_tags_request(resource: String) -> ListTagsRequest { ListTagsRequest(resource) }
@@ -1986,9 +1986,9 @@ pub fn new_list_tags_request(resource: String) -> ListTagsRequest { ListTagsRequ
 fn zero_ListTagsRequest() -> ListTagsRequest { ListTagsRequest(String.from("")) }
 
 /// A ListTagsResponse with its required members, the others unset.
-pub fn new_list_tags_response() -> ListTagsResponse { ListTagsResponse(Map.deterministic()) }
+pub fn new_list_tags_response() -> ListTagsResponse { ListTagsResponse(None) }
 
-fn zero_ListTagsResponse() -> ListTagsResponse { ListTagsResponse(Map.deterministic()) }
+fn zero_ListTagsResponse() -> ListTagsResponse { ListTagsResponse(None) }
 
 /// A ListVersionsByFunctionRequest with its required members, the others unset.
 pub fn new_list_versions_by_function_request(function_name: String) -> ListVersionsByFunctionRequest { ListVersionsByFunctionRequest(function_name, None, None) }
@@ -1996,9 +1996,9 @@ pub fn new_list_versions_by_function_request(function_name: String) -> ListVersi
 fn zero_ListVersionsByFunctionRequest() -> ListVersionsByFunctionRequest { ListVersionsByFunctionRequest(String.from(""), None, None) }
 
 /// A ListVersionsByFunctionResponse with its required members, the others unset.
-pub fn new_list_versions_by_function_response() -> ListVersionsByFunctionResponse { ListVersionsByFunctionResponse(None, List.new()) }
+pub fn new_list_versions_by_function_response() -> ListVersionsByFunctionResponse { ListVersionsByFunctionResponse(None, None) }
 
-fn zero_ListVersionsByFunctionResponse() -> ListVersionsByFunctionResponse { ListVersionsByFunctionResponse(None, List.new()) }
+fn zero_ListVersionsByFunctionResponse() -> ListVersionsByFunctionResponse { ListVersionsByFunctionResponse(None, None) }
 
 /// A PauseDurableExecutionRequest with its required members, the others unset.
 pub fn new_pause_durable_execution_request(durable_execution_arn: String) -> PauseDurableExecutionRequest { PauseDurableExecutionRequest(durable_execution_arn, None, None, None) }
@@ -2016,14 +2016,14 @@ pub fn new_layer_version_content_input() -> LayerVersionContentInput { LayerVers
 fn zero_LayerVersionContentInput() -> LayerVersionContentInput { LayerVersionContentInput(None, None, None, None, None) }
 
 /// A PublishLayerVersionRequest with its required members, the others unset.
-pub fn new_publish_layer_version_request(layer_name: String, content: LayerVersionContentInput) -> PublishLayerVersionRequest { PublishLayerVersionRequest(layer_name, None, content, List.new(), List.new(), None) }
+pub fn new_publish_layer_version_request(layer_name: String, content: LayerVersionContentInput) -> PublishLayerVersionRequest { PublishLayerVersionRequest(layer_name, None, content, None, None, None) }
 
-fn zero_PublishLayerVersionRequest() -> PublishLayerVersionRequest { PublishLayerVersionRequest(String.from(""), None, zero_LayerVersionContentInput(), List.new(), List.new(), None) }
+fn zero_PublishLayerVersionRequest() -> PublishLayerVersionRequest { PublishLayerVersionRequest(String.from(""), None, zero_LayerVersionContentInput(), None, None, None) }
 
 /// A PublishLayerVersionResponse with its required members, the others unset.
-pub fn new_publish_layer_version_response() -> PublishLayerVersionResponse { PublishLayerVersionResponse(None, None, None, None, None, None, List.new(), List.new(), None) }
+pub fn new_publish_layer_version_response() -> PublishLayerVersionResponse { PublishLayerVersionResponse(None, None, None, None, None, 0, None, None, None) }
 
-fn zero_PublishLayerVersionResponse() -> PublishLayerVersionResponse { PublishLayerVersionResponse(None, None, None, None, None, None, List.new(), List.new(), None) }
+fn zero_PublishLayerVersionResponse() -> PublishLayerVersionResponse { PublishLayerVersionResponse(None, None, None, None, None, 0, None, None, None) }
 
 /// A PublishVersionRequest with its required members, the others unset.
 pub fn new_publish_version_request(function_name: String) -> PublishVersionRequest { PublishVersionRequest(function_name, None, None, None, None) }
@@ -2206,19 +2206,19 @@ pub fn new_update_code_signing_config_response(code_signing_config: CodeSigningC
 fn zero_UpdateCodeSigningConfigResponse() -> UpdateCodeSigningConfigResponse { UpdateCodeSigningConfigResponse(zero_CodeSigningConfig()) }
 
 /// A UpdateEventSourceMappingRequest with its required members, the others unset.
-pub fn new_update_event_source_mapping_request(uuid: String) -> UpdateEventSourceMappingRequest { UpdateEventSourceMappingRequest(uuid, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), None, None, None, None) }
+pub fn new_update_event_source_mapping_request(uuid: String) -> UpdateEventSourceMappingRequest { UpdateEventSourceMappingRequest(uuid, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_UpdateEventSourceMappingRequest() -> UpdateEventSourceMappingRequest { UpdateEventSourceMappingRequest(String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), None, None, None, None) }
+fn zero_UpdateEventSourceMappingRequest() -> UpdateEventSourceMappingRequest { UpdateEventSourceMappingRequest(String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A UpdateFunctionCodeRequest with its required members, the others unset.
-pub fn new_update_function_code_request(function_name: String) -> UpdateFunctionCodeRequest { UpdateFunctionCodeRequest(function_name, None, None, None, None, None, None, List.new(), None, None, None, None, None) }
+pub fn new_update_function_code_request(function_name: String) -> UpdateFunctionCodeRequest { UpdateFunctionCodeRequest(function_name, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_UpdateFunctionCodeRequest() -> UpdateFunctionCodeRequest { UpdateFunctionCodeRequest(String.from(""), None, None, None, None, None, None, List.new(), None, None, None, None, None) }
+fn zero_UpdateFunctionCodeRequest() -> UpdateFunctionCodeRequest { UpdateFunctionCodeRequest(String.from(""), None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A UpdateFunctionConfigurationRequest with its required members, the others unset.
-pub fn new_update_function_configuration_request(function_name: String) -> UpdateFunctionConfigurationRequest { UpdateFunctionConfigurationRequest(function_name, None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), None, None, None, None, None, None, None, None) }
+pub fn new_update_function_configuration_request(function_name: String) -> UpdateFunctionConfigurationRequest { UpdateFunctionConfigurationRequest(function_name, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_UpdateFunctionConfigurationRequest() -> UpdateFunctionConfigurationRequest { UpdateFunctionConfigurationRequest(String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, List.new(), List.new(), None, None, None, None, None, None, None, None) }
+fn zero_UpdateFunctionConfigurationRequest() -> UpdateFunctionConfigurationRequest { UpdateFunctionConfigurationRequest(String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A UpdateFunctionEventInvokeConfigRequest with its required members, the others unset.
 pub fn new_update_function_event_invoke_config_request(function_name: String) -> UpdateFunctionEventInvokeConfigRequest { UpdateFunctionEventInvokeConfigRequest(function_name, None, None, None, None) }
@@ -2389,9 +2389,12 @@ fn js_ErrorObject(inout w: json.Writer, v: ErrorObject) {
         }
         None => {}
     }
-    if v.stack_trace.len() > 0 {
-        w.key(sys.lit("StackTrace"))
-        js_CStackTraceEntries(inout w, v.stack_trace)
+    match v.stack_trace {
+        Some(x) => {
+            w.key(sys.lit("StackTrace"))
+            js_CStackTraceEntries(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2401,7 +2404,7 @@ fn jd_ErrorObject(d: json.Doc, id: u32) -> ErrorObject {
         match codec.member(d, id, "ErrorMessage") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "ErrorType") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "ErrorData") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "StackTrace") { Some(n) => jd_CStackTraceEntries(d, n), None => List.new() }
+        match codec.member(d, id, "StackTrace") { Some(n) => Some(jd_CStackTraceEntries(d, n)), None => None }
     )
 }
 
@@ -2443,20 +2446,10 @@ fn js_WaitOptions(inout w: json.Writer, v: WaitOptions) {
 
 fn js_CallbackOptions(inout w: json.Writer, v: CallbackOptions) {
     w.begin_object()
-    match v.timeout_seconds {
-        Some(x) => {
-            w.key(sys.lit("TimeoutSeconds"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.heartbeat_timeout_seconds {
-        Some(x) => {
-            w.key(sys.lit("HeartbeatTimeoutSeconds"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
+    w.key(sys.lit("TimeoutSeconds"))
+    w.int(v.timeout_seconds as i64)
+    w.key(sys.lit("HeartbeatTimeoutSeconds"))
+    w.int(v.heartbeat_timeout_seconds as i64)
     w.end_object()
 }
 
@@ -2581,9 +2574,12 @@ fn js_CheckpointDurableExecutionRequest(inout w: json.Writer, v: CheckpointDurab
     w.begin_object()
     w.key(sys.lit("CheckpointToken"))
     w.string(v.checkpoint_token.bytes())
-    if v.updates.len() > 0 {
-        w.key(sys.lit("Updates"))
-        js_COperationUpdates(inout w, v.updates)
+    match v.updates {
+        Some(x) => {
+            w.key(sys.lit("Updates"))
+            js_COperationUpdates(inout w, x)
+        }
+        None => {}
     }
     match v.client_token {
         Some(x) => {
@@ -2611,7 +2607,7 @@ fn jd_ContextDetails(d: json.Doc, id: u32) -> ContextDetails {
 
 fn jd_StepDetails(d: json.Doc, id: u32) -> StepDetails {
     StepDetails(
-        match codec.member(d, id, "Attempt") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "Attempt") { Some(n) => codec.j_i32(d, n), None => 0 },
         match codec.member(d, id, "NextAttemptTimestamp") { Some(n) => Some(codec.j_ts(d, n)), None => None },
         match codec.member(d, id, "Result") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Error") { Some(n) => Some(jd_ErrorObject(d, n)), None => None }
@@ -2669,7 +2665,7 @@ fn jd_COperations(d: json.Doc, id: u32) -> List[Operation] {
 
 fn jd_CheckpointUpdatedExecutionState(d: json.Doc, id: u32) -> CheckpointUpdatedExecutionState {
     CheckpointUpdatedExecutionState(
-        match codec.member(d, id, "Operations") { Some(n) => jd_COperations(d, n), None => List.new() },
+        match codec.member(d, id, "Operations") { Some(n) => Some(jd_COperations(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2704,16 +2700,19 @@ fn jd_CAdditionalVersionWeights(d: json.Doc, id: u32) -> Map[String, f64] {
 
 fn js_AliasRoutingConfiguration(inout w: json.Writer, v: AliasRoutingConfiguration) {
     w.begin_object()
-    if v.additional_version_weights.len() > 0 {
-        w.key(sys.lit("AdditionalVersionWeights"))
-        js_CAdditionalVersionWeights(inout w, v.additional_version_weights)
+    match v.additional_version_weights {
+        Some(x) => {
+            w.key(sys.lit("AdditionalVersionWeights"))
+            js_CAdditionalVersionWeights(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_AliasRoutingConfiguration(d: json.Doc, id: u32) -> AliasRoutingConfiguration {
     AliasRoutingConfiguration(
-        match codec.member(d, id, "AdditionalVersionWeights") { Some(n) => jd_CAdditionalVersionWeights(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "AdditionalVersionWeights") { Some(n) => Some(jd_CAdditionalVersionWeights(d, n)), None => None }
     )
 }
 
@@ -2850,26 +2849,35 @@ fn jd_CInstanceTypeSet(d: json.Doc, id: u32) -> List[String] {
 
 fn js_InstanceRequirements(inout w: json.Writer, v: InstanceRequirements) {
     w.begin_object()
-    if v.architectures.len() > 0 {
-        w.key(sys.lit("Architectures"))
-        js_CArchitecturesList(inout w, v.architectures)
+    match v.architectures {
+        Some(x) => {
+            w.key(sys.lit("Architectures"))
+            js_CArchitecturesList(inout w, x)
+        }
+        None => {}
     }
-    if v.allowed_instance_types.len() > 0 {
-        w.key(sys.lit("AllowedInstanceTypes"))
-        js_CInstanceTypeSet(inout w, v.allowed_instance_types)
+    match v.allowed_instance_types {
+        Some(x) => {
+            w.key(sys.lit("AllowedInstanceTypes"))
+            js_CInstanceTypeSet(inout w, x)
+        }
+        None => {}
     }
-    if v.excluded_instance_types.len() > 0 {
-        w.key(sys.lit("ExcludedInstanceTypes"))
-        js_CInstanceTypeSet(inout w, v.excluded_instance_types)
+    match v.excluded_instance_types {
+        Some(x) => {
+            w.key(sys.lit("ExcludedInstanceTypes"))
+            js_CInstanceTypeSet(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_InstanceRequirements(d: json.Doc, id: u32) -> InstanceRequirements {
     InstanceRequirements(
-        match codec.member(d, id, "Architectures") { Some(n) => jd_CArchitecturesList(d, n), None => List.new() },
-        match codec.member(d, id, "AllowedInstanceTypes") { Some(n) => jd_CInstanceTypeSet(d, n), None => List.new() },
-        match codec.member(d, id, "ExcludedInstanceTypes") { Some(n) => jd_CInstanceTypeSet(d, n), None => List.new() }
+        match codec.member(d, id, "Architectures") { Some(n) => Some(jd_CArchitecturesList(d, n)), None => None },
+        match codec.member(d, id, "AllowedInstanceTypes") { Some(n) => Some(jd_CInstanceTypeSet(d, n)), None => None },
+        match codec.member(d, id, "ExcludedInstanceTypes") { Some(n) => Some(jd_CInstanceTypeSet(d, n)), None => None }
     )
 }
 
@@ -2922,9 +2930,12 @@ fn js_CapacityProviderScalingConfig(inout w: json.Writer, v: CapacityProviderSca
         }
         None => {}
     }
-    if v.scaling_policies.len() > 0 {
-        w.key(sys.lit("ScalingPolicies"))
-        js_CCapacityProviderScalingPoliciesList(inout w, v.scaling_policies)
+    match v.scaling_policies {
+        Some(x) => {
+            w.key(sys.lit("ScalingPolicies"))
+            js_CCapacityProviderScalingPoliciesList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2933,7 +2944,7 @@ fn jd_CapacityProviderScalingConfig(d: json.Doc, id: u32) -> CapacityProviderSca
     CapacityProviderScalingConfig(
         match codec.member(d, id, "MaxVCpuCount") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "ScalingMode") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "ScalingPolicies") { Some(n) => jd_CCapacityProviderScalingPoliciesList(d, n), None => List.new() }
+        match codec.member(d, id, "ScalingPolicies") { Some(n) => Some(jd_CCapacityProviderScalingPoliciesList(d, n)), None => None }
     )
 }
 
@@ -2967,9 +2978,12 @@ fn js_PropagateTags(inout w: json.Writer, v: PropagateTags) {
         }
         None => {}
     }
-    if v.explicit_tags.len() > 0 {
-        w.key(sys.lit("ExplicitTags"))
-        js_CTags(inout w, v.explicit_tags)
+    match v.explicit_tags {
+        Some(x) => {
+            w.key(sys.lit("ExplicitTags"))
+            js_CTags(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2977,7 +2991,7 @@ fn js_PropagateTags(inout w: json.Writer, v: PropagateTags) {
 fn jd_PropagateTags(d: json.Doc, id: u32) -> PropagateTags {
     PropagateTags(
         match codec.member(d, id, "Mode") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "ExplicitTags") { Some(n) => jd_CTags(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "ExplicitTags") { Some(n) => Some(jd_CTags(d, n)), None => None }
     )
 }
 
@@ -3054,9 +3068,12 @@ fn js_CreateCapacityProviderRequest(inout w: json.Writer, v: CreateCapacityProvi
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTags(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTags(inout w, x)
+        }
+        None => {}
     }
     match v.propagate_tags {
         Some(x) => {
@@ -3162,9 +3179,12 @@ fn js_CreateCodeSigningConfigRequest(inout w: json.Writer, v: CreateCodeSigningC
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTags(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTags(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -3223,16 +3243,19 @@ fn jd_CFilterList(d: json.Doc, id: u32) -> List[Filter] {
 
 fn js_FilterCriteria(inout w: json.Writer, v: FilterCriteria) {
     w.begin_object()
-    if v.filters.len() > 0 {
-        w.key(sys.lit("Filters"))
-        js_CFilterList(inout w, v.filters)
+    match v.filters {
+        Some(x) => {
+            w.key(sys.lit("Filters"))
+            js_CFilterList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_FilterCriteria(d: json.Doc, id: u32) -> FilterCriteria {
     FilterCriteria(
-        match codec.member(d, id, "Filters") { Some(n) => jd_CFilterList(d, n), None => List.new() }
+        match codec.member(d, id, "Filters") { Some(n) => Some(jd_CFilterList(d, n)), None => None }
     )
 }
 
@@ -3255,16 +3278,19 @@ fn jd_CEventSourceMappingMetricList(d: json.Doc, id: u32) -> List[String] {
 
 fn js_EventSourceMappingMetricsConfig(inout w: json.Writer, v: EventSourceMappingMetricsConfig) {
     w.begin_object()
-    if v.metrics.len() > 0 {
-        w.key(sys.lit("Metrics"))
-        js_CEventSourceMappingMetricList(inout w, v.metrics)
+    match v.metrics {
+        Some(x) => {
+            w.key(sys.lit("Metrics"))
+            js_CEventSourceMappingMetricList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_EventSourceMappingMetricsConfig(d: json.Doc, id: u32) -> EventSourceMappingMetricsConfig {
     EventSourceMappingMetricsConfig(
-        match codec.member(d, id, "Metrics") { Some(n) => jd_CEventSourceMappingMetricList(d, n), None => List.new() }
+        match codec.member(d, id, "Metrics") { Some(n) => Some(jd_CEventSourceMappingMetricList(d, n)), None => None }
     )
 }
 
@@ -3483,16 +3509,19 @@ fn jd_CEndpoints(d: json.Doc, id: u32) -> Map[String, List[String]] {
 
 fn js_SelfManagedEventSource(inout w: json.Writer, v: SelfManagedEventSource) {
     w.begin_object()
-    if v.endpoints.len() > 0 {
-        w.key(sys.lit("Endpoints"))
-        js_CEndpoints(inout w, v.endpoints)
+    match v.endpoints {
+        Some(x) => {
+            w.key(sys.lit("Endpoints"))
+            js_CEndpoints(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_SelfManagedEventSource(d: json.Doc, id: u32) -> SelfManagedEventSource {
     SelfManagedEventSource(
-        match codec.member(d, id, "Endpoints") { Some(n) => jd_CEndpoints(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "Endpoints") { Some(n) => Some(jd_CEndpoints(d, n)), None => None }
     )
 }
 
@@ -3607,13 +3636,19 @@ fn js_KafkaSchemaRegistryConfig(inout w: json.Writer, v: KafkaSchemaRegistryConf
         }
         None => {}
     }
-    if v.access_configs.len() > 0 {
-        w.key(sys.lit("AccessConfigs"))
-        js_CKafkaSchemaRegistryAccessConfigList(inout w, v.access_configs)
+    match v.access_configs {
+        Some(x) => {
+            w.key(sys.lit("AccessConfigs"))
+            js_CKafkaSchemaRegistryAccessConfigList(inout w, x)
+        }
+        None => {}
     }
-    if v.schema_validation_configs.len() > 0 {
-        w.key(sys.lit("SchemaValidationConfigs"))
-        js_CKafkaSchemaValidationConfigList(inout w, v.schema_validation_configs)
+    match v.schema_validation_configs {
+        Some(x) => {
+            w.key(sys.lit("SchemaValidationConfigs"))
+            js_CKafkaSchemaValidationConfigList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -3622,8 +3657,8 @@ fn jd_KafkaSchemaRegistryConfig(d: json.Doc, id: u32) -> KafkaSchemaRegistryConf
     KafkaSchemaRegistryConfig(
         match codec.member(d, id, "SchemaRegistryURI") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EventRecordFormat") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "AccessConfigs") { Some(n) => jd_CKafkaSchemaRegistryAccessConfigList(d, n), None => List.new() },
-        match codec.member(d, id, "SchemaValidationConfigs") { Some(n) => jd_CKafkaSchemaValidationConfigList(d, n), None => List.new() }
+        match codec.member(d, id, "AccessConfigs") { Some(n) => Some(jd_CKafkaSchemaRegistryAccessConfigList(d, n)), None => None },
+        match codec.member(d, id, "SchemaValidationConfigs") { Some(n) => Some(jd_CKafkaSchemaValidationConfigList(d, n)), None => None }
     )
 }
 
@@ -3871,9 +3906,12 @@ fn js_CreateEventSourceMappingRequest(inout w: json.Writer, v: CreateEventSource
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTags(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTags(inout w, x)
+        }
+        None => {}
     }
     match v.tumbling_window_in_seconds {
         Some(x) => {
@@ -3882,17 +3920,26 @@ fn js_CreateEventSourceMappingRequest(inout w: json.Writer, v: CreateEventSource
         }
         None => {}
     }
-    if v.topics.len() > 0 {
-        w.key(sys.lit("Topics"))
-        js_CTopics(inout w, v.topics)
+    match v.topics {
+        Some(x) => {
+            w.key(sys.lit("Topics"))
+            js_CTopics(inout w, x)
+        }
+        None => {}
     }
-    if v.queues.len() > 0 {
-        w.key(sys.lit("Queues"))
-        js_CQueues(inout w, v.queues)
+    match v.queues {
+        Some(x) => {
+            w.key(sys.lit("Queues"))
+            js_CQueues(inout w, x)
+        }
+        None => {}
     }
-    if v.source_access_configurations.len() > 0 {
-        w.key(sys.lit("SourceAccessConfigurations"))
-        js_CSourceAccessConfigurations(inout w, v.source_access_configurations)
+    match v.source_access_configurations {
+        Some(x) => {
+            w.key(sys.lit("SourceAccessConfigurations"))
+            js_CSourceAccessConfigurations(inout w, x)
+        }
+        None => {}
     }
     match v.self_managed_event_source {
         Some(x) => {
@@ -3901,9 +3948,12 @@ fn js_CreateEventSourceMappingRequest(inout w: json.Writer, v: CreateEventSource
         }
         None => {}
     }
-    if v.function_response_types.len() > 0 {
-        w.key(sys.lit("FunctionResponseTypes"))
-        js_CFunctionResponseTypeList(inout w, v.function_response_types)
+    match v.function_response_types {
+        Some(x) => {
+            w.key(sys.lit("FunctionResponseTypes"))
+            js_CFunctionResponseTypeList(inout w, x)
+        }
+        None => {}
     }
     match v.amazon_managed_kafka_event_source_config {
         Some(x) => {
@@ -3964,15 +4014,15 @@ fn jd_EventSourceMappingConfiguration(d: json.Doc, id: u32) -> EventSourceMappin
         match codec.member(d, id, "State") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "StateTransitionReason") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "DestinationConfig") { Some(n) => Some(jd_DestinationConfig(d, n)), None => None },
-        match codec.member(d, id, "Topics") { Some(n) => jd_CTopics(d, n), None => List.new() },
-        match codec.member(d, id, "Queues") { Some(n) => jd_CQueues(d, n), None => List.new() },
-        match codec.member(d, id, "SourceAccessConfigurations") { Some(n) => jd_CSourceAccessConfigurations(d, n), None => List.new() },
+        match codec.member(d, id, "Topics") { Some(n) => Some(jd_CTopics(d, n)), None => None },
+        match codec.member(d, id, "Queues") { Some(n) => Some(jd_CQueues(d, n)), None => None },
+        match codec.member(d, id, "SourceAccessConfigurations") { Some(n) => Some(jd_CSourceAccessConfigurations(d, n)), None => None },
         match codec.member(d, id, "SelfManagedEventSource") { Some(n) => Some(jd_SelfManagedEventSource(d, n)), None => None },
         match codec.member(d, id, "MaximumRecordAgeInSeconds") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "BisectBatchOnFunctionError") { Some(n) => Some(codec.j_bool(d, n)), None => None },
         match codec.member(d, id, "MaximumRetryAttempts") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "TumblingWindowInSeconds") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "FunctionResponseTypes") { Some(n) => jd_CFunctionResponseTypeList(d, n), None => List.new() },
+        match codec.member(d, id, "FunctionResponseTypes") { Some(n) => Some(jd_CFunctionResponseTypeList(d, n)), None => None },
         match codec.member(d, id, "AmazonManagedKafkaEventSourceConfig") { Some(n) => Some(jd_AmazonManagedKafkaEventSourceConfig(d, n)), None => None },
         match codec.member(d, id, "SelfManagedKafkaEventSourceConfig") { Some(n) => Some(jd_SelfManagedKafkaEventSourceConfig(d, n)), None => None },
         match codec.member(d, id, "DocumentDBEventSourceConfig") { Some(n) => Some(jd_DocumentDBEventSourceConfig(d, n)), None => None },
@@ -4071,13 +4121,19 @@ fn jd_CSecurityGroupIds(d: json.Doc, id: u32) -> List[String] {
 
 fn js_VpcConfig(inout w: json.Writer, v: VpcConfig) {
     w.begin_object()
-    if v.subnet_ids.len() > 0 {
-        w.key(sys.lit("SubnetIds"))
-        js_CSubnetIds(inout w, v.subnet_ids)
+    match v.subnet_ids {
+        Some(x) => {
+            w.key(sys.lit("SubnetIds"))
+            js_CSubnetIds(inout w, x)
+        }
+        None => {}
     }
-    if v.security_group_ids.len() > 0 {
-        w.key(sys.lit("SecurityGroupIds"))
-        js_CSecurityGroupIds(inout w, v.security_group_ids)
+    match v.security_group_ids {
+        Some(x) => {
+            w.key(sys.lit("SecurityGroupIds"))
+            js_CSecurityGroupIds(inout w, x)
+        }
+        None => {}
     }
     match v.ipv6_allowed_for_dual_stack {
         Some(x) => {
@@ -4130,9 +4186,12 @@ fn jd_CEnvironmentVariables(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_Environment(inout w: json.Writer, v: Environment) {
     w.begin_object()
-    if v.variables.len() > 0 {
-        w.key(sys.lit("Variables"))
-        js_CEnvironmentVariables(inout w, v.variables)
+    match v.variables {
+        Some(x) => {
+            w.key(sys.lit("Variables"))
+            js_CEnvironmentVariables(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -4235,13 +4294,19 @@ fn jd_CStringList(d: json.Doc, id: u32) -> List[String] {
 
 fn js_ImageConfig(inout w: json.Writer, v: ImageConfig) {
     w.begin_object()
-    if v.entry_point.len() > 0 {
-        w.key(sys.lit("EntryPoint"))
-        js_CStringList(inout w, v.entry_point)
+    match v.entry_point {
+        Some(x) => {
+            w.key(sys.lit("EntryPoint"))
+            js_CStringList(inout w, x)
+        }
+        None => {}
     }
-    if v.command.len() > 0 {
-        w.key(sys.lit("Command"))
-        js_CStringList(inout w, v.command)
+    match v.command {
+        Some(x) => {
+            w.key(sys.lit("Command"))
+            js_CStringList(inout w, x)
+        }
+        None => {}
     }
     match v.working_directory {
         Some(x) => {
@@ -4255,8 +4320,8 @@ fn js_ImageConfig(inout w: json.Writer, v: ImageConfig) {
 
 fn jd_ImageConfig(d: json.Doc, id: u32) -> ImageConfig {
     ImageConfig(
-        match codec.member(d, id, "EntryPoint") { Some(n) => jd_CStringList(d, n), None => List.new() },
-        match codec.member(d, id, "Command") { Some(n) => jd_CStringList(d, n), None => List.new() },
+        match codec.member(d, id, "EntryPoint") { Some(n) => Some(jd_CStringList(d, n)), None => None },
+        match codec.member(d, id, "Command") { Some(n) => Some(jd_CStringList(d, n)), None => None },
         match codec.member(d, id, "WorkingDirectory") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -4545,17 +4610,26 @@ fn js_CreateFunctionRequest(inout w: json.Writer, v: CreateFunctionRequest) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTags(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTags(inout w, x)
+        }
+        None => {}
     }
-    if v.layers.len() > 0 {
-        w.key(sys.lit("Layers"))
-        js_CLayerList(inout w, v.layers)
+    match v.layers {
+        Some(x) => {
+            w.key(sys.lit("Layers"))
+            js_CLayerList(inout w, x)
+        }
+        None => {}
     }
-    if v.file_system_configs.len() > 0 {
-        w.key(sys.lit("FileSystemConfigs"))
-        js_CFileSystemConfigList(inout w, v.file_system_configs)
+    match v.file_system_configs {
+        Some(x) => {
+            w.key(sys.lit("FileSystemConfigs"))
+            js_CFileSystemConfigList(inout w, x)
+        }
+        None => {}
     }
     match v.code_signing_config_arn {
         Some(x) => {
@@ -4571,9 +4645,12 @@ fn js_CreateFunctionRequest(inout w: json.Writer, v: CreateFunctionRequest) {
         }
         None => {}
     }
-    if v.architectures.len() > 0 {
-        w.key(sys.lit("Architectures"))
-        js_CArchitecturesList(inout w, v.architectures)
+    match v.architectures {
+        Some(x) => {
+            w.key(sys.lit("Architectures"))
+            js_CArchitecturesList(inout w, x)
+        }
+        None => {}
     }
     match v.ephemeral_storage {
         Some(x) => {
@@ -4636,8 +4713,8 @@ fn js_CreateFunctionRequest(inout w: json.Writer, v: CreateFunctionRequest) {
 
 fn jd_VpcConfigResponse(d: json.Doc, id: u32) -> VpcConfigResponse {
     VpcConfigResponse(
-        match codec.member(d, id, "SubnetIds") { Some(n) => jd_CSubnetIds(d, n), None => List.new() },
-        match codec.member(d, id, "SecurityGroupIds") { Some(n) => jd_CSecurityGroupIds(d, n), None => List.new() },
+        match codec.member(d, id, "SubnetIds") { Some(n) => Some(jd_CSubnetIds(d, n)), None => None },
+        match codec.member(d, id, "SecurityGroupIds") { Some(n) => Some(jd_CSecurityGroupIds(d, n)), None => None },
         match codec.member(d, id, "VpcId") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Ipv6AllowedForDualStack") { Some(n) => Some(codec.j_bool(d, n)), None => None }
     )
@@ -4652,7 +4729,7 @@ fn jd_EnvironmentError(d: json.Doc, id: u32) -> EnvironmentError {
 
 fn jd_EnvironmentResponse(d: json.Doc, id: u32) -> EnvironmentResponse {
     EnvironmentResponse(
-        match codec.member(d, id, "Variables") { Some(n) => jd_CEnvironmentVariables(d, n), None => Map.deterministic() },
+        match codec.member(d, id, "Variables") { Some(n) => Some(jd_CEnvironmentVariables(d, n)), None => None },
         match codec.member(d, id, "Error") { Some(n) => Some(jd_EnvironmentError(d, n)), None => None }
     )
 }
@@ -4666,7 +4743,7 @@ fn jd_TracingConfigResponse(d: json.Doc, id: u32) -> TracingConfigResponse {
 fn jd_Layer(d: json.Doc, id: u32) -> Layer {
     Layer(
         match codec.member(d, id, "Arn") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "CodeSize") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "CodeSize") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "SigningProfileVersionArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "SigningJobArn") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
@@ -4723,7 +4800,7 @@ fn jd_FunctionConfiguration(d: json.Doc, id: u32) -> FunctionConfiguration {
         match codec.member(d, id, "Runtime") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Role") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Handler") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "CodeSize") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "CodeSize") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "Description") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Timeout") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "MemorySize") { Some(n) => Some(codec.j_i32(d, n)), None => None },
@@ -4737,19 +4814,19 @@ fn jd_FunctionConfiguration(d: json.Doc, id: u32) -> FunctionConfiguration {
         match codec.member(d, id, "TracingConfig") { Some(n) => Some(jd_TracingConfigResponse(d, n)), None => None },
         match codec.member(d, id, "MasterArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RevisionId") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Layers") { Some(n) => jd_CLayersReferenceList(d, n), None => List.new() },
+        match codec.member(d, id, "Layers") { Some(n) => Some(jd_CLayersReferenceList(d, n)), None => None },
         match codec.member(d, id, "State") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "StateReason") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "StateReasonCode") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "LastUpdateStatus") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "LastUpdateStatusReason") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "LastUpdateStatusReasonCode") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "FileSystemConfigs") { Some(n) => jd_CFileSystemConfigList(d, n), None => List.new() },
+        match codec.member(d, id, "FileSystemConfigs") { Some(n) => Some(jd_CFileSystemConfigList(d, n)), None => None },
         match codec.member(d, id, "SigningProfileVersionArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "SigningJobArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "PackageType") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "ImageConfigResponse") { Some(n) => Some(jd_ImageConfigResponse(d, n)), None => None },
-        match codec.member(d, id, "Architectures") { Some(n) => jd_CArchitecturesList(d, n), None => List.new() },
+        match codec.member(d, id, "Architectures") { Some(n) => Some(jd_CArchitecturesList(d, n)), None => None },
         match codec.member(d, id, "EphemeralStorage") { Some(n) => Some(jd_EphemeralStorage(d, n)), None => None },
         match codec.member(d, id, "SnapStart") { Some(n) => Some(jd_SnapStartResponse(d, n)), None => None },
         match codec.member(d, id, "RuntimeVersionConfig") { Some(n) => Some(jd_RuntimeVersionConfig(d, n)), None => None },
@@ -4823,21 +4900,33 @@ fn js_Cors(inout w: json.Writer, v: Cors) {
         }
         None => {}
     }
-    if v.allow_headers.len() > 0 {
-        w.key(sys.lit("AllowHeaders"))
-        js_CHeadersList(inout w, v.allow_headers)
+    match v.allow_headers {
+        Some(x) => {
+            w.key(sys.lit("AllowHeaders"))
+            js_CHeadersList(inout w, x)
+        }
+        None => {}
     }
-    if v.allow_methods.len() > 0 {
-        w.key(sys.lit("AllowMethods"))
-        js_CAllowMethodsList(inout w, v.allow_methods)
+    match v.allow_methods {
+        Some(x) => {
+            w.key(sys.lit("AllowMethods"))
+            js_CAllowMethodsList(inout w, x)
+        }
+        None => {}
     }
-    if v.allow_origins.len() > 0 {
-        w.key(sys.lit("AllowOrigins"))
-        js_CAllowOriginsList(inout w, v.allow_origins)
+    match v.allow_origins {
+        Some(x) => {
+            w.key(sys.lit("AllowOrigins"))
+            js_CAllowOriginsList(inout w, x)
+        }
+        None => {}
     }
-    if v.expose_headers.len() > 0 {
-        w.key(sys.lit("ExposeHeaders"))
-        js_CHeadersList(inout w, v.expose_headers)
+    match v.expose_headers {
+        Some(x) => {
+            w.key(sys.lit("ExposeHeaders"))
+            js_CHeadersList(inout w, x)
+        }
+        None => {}
     }
     match v.max_age {
         Some(x) => {
@@ -4852,10 +4941,10 @@ fn js_Cors(inout w: json.Writer, v: Cors) {
 fn jd_Cors(d: json.Doc, id: u32) -> Cors {
     Cors(
         match codec.member(d, id, "AllowCredentials") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "AllowHeaders") { Some(n) => jd_CHeadersList(d, n), None => List.new() },
-        match codec.member(d, id, "AllowMethods") { Some(n) => jd_CAllowMethodsList(d, n), None => List.new() },
-        match codec.member(d, id, "AllowOrigins") { Some(n) => jd_CAllowOriginsList(d, n), None => List.new() },
-        match codec.member(d, id, "ExposeHeaders") { Some(n) => jd_CHeadersList(d, n), None => List.new() },
+        match codec.member(d, id, "AllowHeaders") { Some(n) => Some(jd_CHeadersList(d, n)), None => None },
+        match codec.member(d, id, "AllowMethods") { Some(n) => Some(jd_CAllowMethodsList(d, n)), None => None },
+        match codec.member(d, id, "AllowOrigins") { Some(n) => Some(jd_CAllowOriginsList(d, n)), None => None },
+        match codec.member(d, id, "ExposeHeaders") { Some(n) => Some(jd_CHeadersList(d, n)), None => None },
         match codec.member(d, id, "MaxAge") { Some(n) => Some(codec.j_i32(d, n)), None => None }
     )
 }
@@ -4903,9 +4992,12 @@ fn js_CreateLayerRequest(inout w: json.Writer, v: CreateLayerRequest) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTags(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTags(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -4975,7 +5067,7 @@ fn js_DeleteFunctionRequest(inout w: json.Writer, v: DeleteFunctionRequest) {
 
 fn jd_DeleteFunctionResponse(d: json.Doc, id: u32) -> DeleteFunctionResponse {
     DeleteFunctionResponse(
-        match codec.member(d, id, "StatusCode") { Some(n) => Some(codec.j_i32(d, n)), None => None }
+        match codec.member(d, id, "StatusCode") { Some(n) => codec.j_i32(d, n), None => 0 }
     )
 }
 
@@ -5036,18 +5128,18 @@ fn js_GetAccountSettingsRequest(inout w: json.Writer, v: GetAccountSettingsReque
 
 fn jd_AccountLimit(d: json.Doc, id: u32) -> AccountLimit {
     AccountLimit(
-        match codec.member(d, id, "TotalCodeSize") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "CodeSizeUnzipped") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "CodeSizeZipped") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "ConcurrentExecutions") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "TotalCodeSize") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "CodeSizeUnzipped") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "CodeSizeZipped") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "ConcurrentExecutions") { Some(n) => codec.j_i32(d, n), None => 0 },
         match codec.member(d, id, "UnreservedConcurrentExecutions") { Some(n) => Some(codec.j_i32(d, n)), None => None }
     )
 }
 
 fn jd_AccountUsage(d: json.Doc, id: u32) -> AccountUsage {
     AccountUsage(
-        match codec.member(d, id, "TotalCodeSize") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "FunctionCount") { Some(n) => Some(codec.j_i64(d, n)), None => None }
+        match codec.member(d, id, "TotalCodeSize") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "FunctionCount") { Some(n) => codec.j_i64(d, n), None => 0 }
     )
 }
 
@@ -5226,7 +5318,7 @@ fn jd_StepStartedDetails(d: json.Doc, id: u32) -> StepStartedDetails {
 
 fn jd_RetryDetails(d: json.Doc, id: u32) -> RetryDetails {
     RetryDetails(
-        match codec.member(d, id, "CurrentAttempt") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "CurrentAttempt") { Some(n) => codec.j_i32(d, n), None => 0 },
         match codec.member(d, id, "NextAttemptDelaySeconds") { Some(n) => Some(codec.j_i32(d, n)), None => None }
     )
 }
@@ -5347,7 +5439,7 @@ fn jd_Event(d: json.Doc, id: u32) -> Event {
     Event(
         match codec.member(d, id, "EventType") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "SubType") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "EventId") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "EventId") { Some(n) => codec.j_i32(d, n), None => 1 },
         match codec.member(d, id, "Id") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Name") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EventTimestamp") { Some(n) => Some(codec.j_ts(d, n)), None => None },
@@ -5422,11 +5514,11 @@ fn jd_CStopDurableExecutionsByFunctionStatusFilterList(d: json.Doc, id: u32) -> 
 fn jd_StopDurableExecutionsByFunctionDetails(d: json.Doc, id: u32) -> StopDurableExecutionsByFunctionDetails {
     StopDurableExecutionsByFunctionDetails(
         match codec.member(d, id, "Qualifier") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "ExecutionStatuses") { Some(n) => jd_CStopDurableExecutionsByFunctionStatusFilterList(d, n), None => List.new() },
+        match codec.member(d, id, "ExecutionStatuses") { Some(n) => Some(jd_CStopDurableExecutionsByFunctionStatusFilterList(d, n)), None => None },
         match codec.member(d, id, "StartedBefore") { Some(n) => Some(codec.j_ts(d, n)), None => None },
-        match codec.member(d, id, "DryRun") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "ApproximateExecutionsToStopCount") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "StoppedExecutionCount") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "DryRun") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "ApproximateExecutionsToStopCount") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "StoppedExecutionCount") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "StopReason") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -5509,7 +5601,7 @@ fn jd_GetFunctionResponse(d: json.Doc, id: u32) -> GetFunctionResponse {
     GetFunctionResponse(
         match codec.member(d, id, "Configuration") { Some(n) => Some(jd_FunctionConfiguration(d, n)), None => None },
         match codec.member(d, id, "Code") { Some(n) => Some(jd_FunctionCodeLocation(d, n)), None => None },
-        match codec.member(d, id, "Tags") { Some(n) => jd_CTags(d, n), None => Map.deterministic() },
+        match codec.member(d, id, "Tags") { Some(n) => Some(jd_CTags(d, n)), None => None },
         match codec.member(d, id, "TagsError") { Some(n) => Some(jd_TagsError(d, n)), None => None },
         match codec.member(d, id, "Concurrency") { Some(n) => Some(jd_Concurrency(d, n)), None => None }
     )
@@ -5654,7 +5746,7 @@ fn jd_LayerVersionContentOutput(d: json.Doc, id: u32) -> LayerVersionContentOutp
     LayerVersionContentOutput(
         match codec.member(d, id, "Location") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "CodeSha256") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "CodeSize") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "CodeSize") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "SigningProfileVersionArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "SigningJobArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "ResolvedS3Object") { Some(n) => Some(jd_ResolvedS3Object(d, n)), None => None }
@@ -5702,9 +5794,9 @@ fn jd_GetLayerVersionResponse(d: json.Doc, id: u32) -> GetLayerVersionResponse {
         match codec.member(d, id, "LayerVersionArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Description") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "CreatedDate") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Version") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "CompatibleArchitectures") { Some(n) => jd_CCompatibleArchitectures(d, n), None => List.new() },
-        match codec.member(d, id, "CompatibleRuntimes") { Some(n) => jd_CCompatibleRuntimes(d, n), None => List.new() },
+        match codec.member(d, id, "Version") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "CompatibleArchitectures") { Some(n) => Some(jd_CCompatibleArchitectures(d, n)), None => None },
+        match codec.member(d, id, "CompatibleRuntimes") { Some(n) => Some(jd_CCompatibleRuntimes(d, n)), None => None },
         match codec.member(d, id, "LicenseInfo") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -5786,7 +5878,7 @@ fn js_InvocationRequest(inout w: json.Writer, v: InvocationRequest) {
 
 fn jd_InvocationResponse(d: json.Doc, id: u32) -> InvocationResponse {
     InvocationResponse(
-        match codec.member(d, id, "StatusCode") { Some(n) => Some(codec.j_i32(d, n)), None => None },
+        match codec.member(d, id, "StatusCode") { Some(n) => codec.j_i32(d, n), None => 0 },
         match codec.member(d, id, "FunctionError") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "LogResult") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Payload") { Some(n) => Some(codec.j_blob(d, n)), None => None },
@@ -5802,7 +5894,7 @@ fn js_InvokeAsyncRequest(inout w: json.Writer, v: InvokeAsyncRequest) {
 
 fn jd_InvokeAsyncResponse(d: json.Doc, id: u32) -> InvokeAsyncResponse {
     InvokeAsyncResponse(
-        match codec.member(d, id, "Status") { Some(n) => Some(codec.j_i32(d, n)), None => None }
+        match codec.member(d, id, "Status") { Some(n) => codec.j_i32(d, n), None => 0 }
     )
 }
 
@@ -5823,7 +5915,7 @@ fn jd_CAliasList(d: json.Doc, id: u32) -> List[AliasConfiguration] {
 fn jd_ListAliasesResponse(d: json.Doc, id: u32) -> ListAliasesResponse {
     ListAliasesResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Aliases") { Some(n) => jd_CAliasList(d, n), None => List.new() }
+        match codec.member(d, id, "Aliases") { Some(n) => Some(jd_CAliasList(d, n)), None => None }
     )
 }
 
@@ -5865,7 +5957,7 @@ fn jd_CCodeSigningConfigList(d: json.Doc, id: u32) -> List[CodeSigningConfig] {
 fn jd_ListCodeSigningConfigsResponse(d: json.Doc, id: u32) -> ListCodeSigningConfigsResponse {
     ListCodeSigningConfigsResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "CodeSigningConfigs") { Some(n) => jd_CCodeSigningConfigList(d, n), None => List.new() }
+        match codec.member(d, id, "CodeSigningConfigs") { Some(n) => Some(jd_CCodeSigningConfigList(d, n)), None => None }
     )
 }
 
@@ -5890,7 +5982,7 @@ fn jd_DurableExecutionJob(d: json.Doc, id: u32) -> DurableExecutionJob {
         match codec.member(d, id, "StartTimestamp") { Some(n) => codec.j_ts(d, n), None => time.unix(0) },
         match codec.member(d, id, "EndTimestamp") { Some(n) => Some(codec.j_ts(d, n)), None => None },
         match codec.member(d, id, "Qualifier") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "DryRun") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "DryRun") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -5946,7 +6038,7 @@ fn jd_CDurableExecutions(d: json.Doc, id: u32) -> List[Execution] {
 
 fn jd_ListDurableExecutionsByFunctionResponse(d: json.Doc, id: u32) -> ListDurableExecutionsByFunctionResponse {
     ListDurableExecutionsByFunctionResponse(
-        match codec.member(d, id, "DurableExecutions") { Some(n) => jd_CDurableExecutions(d, n), None => List.new() },
+        match codec.member(d, id, "DurableExecutions") { Some(n) => Some(jd_CDurableExecutions(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -5968,7 +6060,7 @@ fn jd_CEventSourceMappingsList(d: json.Doc, id: u32) -> List[EventSourceMappingC
 fn jd_ListEventSourceMappingsResponse(d: json.Doc, id: u32) -> ListEventSourceMappingsResponse {
     ListEventSourceMappingsResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "EventSourceMappings") { Some(n) => jd_CEventSourceMappingsList(d, n), None => List.new() }
+        match codec.member(d, id, "EventSourceMappings") { Some(n) => Some(jd_CEventSourceMappingsList(d, n)), None => None }
     )
 }
 
@@ -5988,7 +6080,7 @@ fn jd_CFunctionEventInvokeConfigList(d: json.Doc, id: u32) -> List[FunctionEvent
 
 fn jd_ListFunctionEventInvokeConfigsResponse(d: json.Doc, id: u32) -> ListFunctionEventInvokeConfigsResponse {
     ListFunctionEventInvokeConfigsResponse(
-        match codec.member(d, id, "FunctionEventInvokeConfigs") { Some(n) => jd_CFunctionEventInvokeConfigList(d, n), None => List.new() },
+        match codec.member(d, id, "FunctionEventInvokeConfigs") { Some(n) => Some(jd_CFunctionEventInvokeConfigList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -6072,7 +6164,7 @@ fn jd_CFunctionList(d: json.Doc, id: u32) -> List[FunctionConfiguration] {
 fn jd_ListFunctionsResponse(d: json.Doc, id: u32) -> ListFunctionsResponse {
     ListFunctionsResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Functions") { Some(n) => jd_CFunctionList(d, n), None => List.new() }
+        match codec.member(d, id, "Functions") { Some(n) => Some(jd_CFunctionList(d, n)), None => None }
     )
 }
 
@@ -6093,7 +6185,7 @@ fn jd_CFunctionArnList(d: json.Doc, id: u32) -> List[String] {
 fn jd_ListFunctionsByCodeSigningConfigResponse(d: json.Doc, id: u32) -> ListFunctionsByCodeSigningConfigResponse {
     ListFunctionsByCodeSigningConfigResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "FunctionArns") { Some(n) => jd_CFunctionArnList(d, n), None => List.new() }
+        match codec.member(d, id, "FunctionArns") { Some(n) => Some(jd_CFunctionArnList(d, n)), None => None }
     )
 }
 
@@ -6105,11 +6197,11 @@ fn js_ListLayerVersionsRequest(inout w: json.Writer, v: ListLayerVersionsRequest
 fn jd_LayerVersionsListItem(d: json.Doc, id: u32) -> LayerVersionsListItem {
     LayerVersionsListItem(
         match codec.member(d, id, "LayerVersionArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Version") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "Version") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "Description") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "CreatedDate") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "CompatibleArchitectures") { Some(n) => jd_CCompatibleArchitectures(d, n), None => List.new() },
-        match codec.member(d, id, "CompatibleRuntimes") { Some(n) => jd_CCompatibleRuntimes(d, n), None => List.new() },
+        match codec.member(d, id, "CompatibleArchitectures") { Some(n) => Some(jd_CCompatibleArchitectures(d, n)), None => None },
+        match codec.member(d, id, "CompatibleRuntimes") { Some(n) => Some(jd_CCompatibleRuntimes(d, n)), None => None },
         match codec.member(d, id, "LicenseInfo") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -6126,7 +6218,7 @@ fn jd_CLayerVersionsList(d: json.Doc, id: u32) -> List[LayerVersionsListItem] {
 fn jd_ListLayerVersionsResponse(d: json.Doc, id: u32) -> ListLayerVersionsResponse {
     ListLayerVersionsResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "LayerVersions") { Some(n) => jd_CLayerVersionsList(d, n), None => List.new() }
+        match codec.member(d, id, "LayerVersions") { Some(n) => Some(jd_CLayerVersionsList(d, n)), None => None }
     )
 }
 
@@ -6165,7 +6257,7 @@ fn jd_CLayersList(d: json.Doc, id: u32) -> List[LayersListItem] {
 fn jd_ListLayersResponse(d: json.Doc, id: u32) -> ListLayersResponse {
     ListLayersResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Layers") { Some(n) => jd_CLayersList(d, n), None => List.new() }
+        match codec.member(d, id, "Layers") { Some(n) => Some(jd_CLayersList(d, n)), None => None }
     )
 }
 
@@ -6197,7 +6289,7 @@ fn jd_CProvisionedConcurrencyConfigList(d: json.Doc, id: u32) -> List[Provisione
 
 fn jd_ListProvisionedConcurrencyConfigsResponse(d: json.Doc, id: u32) -> ListProvisionedConcurrencyConfigsResponse {
     ListProvisionedConcurrencyConfigsResponse(
-        match codec.member(d, id, "ProvisionedConcurrencyConfigs") { Some(n) => jd_CProvisionedConcurrencyConfigList(d, n), None => List.new() },
+        match codec.member(d, id, "ProvisionedConcurrencyConfigs") { Some(n) => Some(jd_CProvisionedConcurrencyConfigList(d, n)), None => None },
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -6209,7 +6301,7 @@ fn js_ListTagsRequest(inout w: json.Writer, v: ListTagsRequest) {
 
 fn jd_ListTagsResponse(d: json.Doc, id: u32) -> ListTagsResponse {
     ListTagsResponse(
-        match codec.member(d, id, "Tags") { Some(n) => jd_CTags(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "Tags") { Some(n) => Some(jd_CTags(d, n)), None => None }
     )
 }
 
@@ -6221,7 +6313,7 @@ fn js_ListVersionsByFunctionRequest(inout w: json.Writer, v: ListVersionsByFunct
 fn jd_ListVersionsByFunctionResponse(d: json.Doc, id: u32) -> ListVersionsByFunctionResponse {
     ListVersionsByFunctionResponse(
         match codec.member(d, id, "NextMarker") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Versions") { Some(n) => jd_CFunctionList(d, n), None => List.new() }
+        match codec.member(d, id, "Versions") { Some(n) => Some(jd_CFunctionList(d, n)), None => None }
     )
 }
 
@@ -6308,13 +6400,19 @@ fn js_PublishLayerVersionRequest(inout w: json.Writer, v: PublishLayerVersionReq
     }
     w.key(sys.lit("Content"))
     js_LayerVersionContentInput(inout w, v.content)
-    if v.compatible_architectures.len() > 0 {
-        w.key(sys.lit("CompatibleArchitectures"))
-        js_CCompatibleArchitectures(inout w, v.compatible_architectures)
+    match v.compatible_architectures {
+        Some(x) => {
+            w.key(sys.lit("CompatibleArchitectures"))
+            js_CCompatibleArchitectures(inout w, x)
+        }
+        None => {}
     }
-    if v.compatible_runtimes.len() > 0 {
-        w.key(sys.lit("CompatibleRuntimes"))
-        js_CCompatibleRuntimes(inout w, v.compatible_runtimes)
+    match v.compatible_runtimes {
+        Some(x) => {
+            w.key(sys.lit("CompatibleRuntimes"))
+            js_CCompatibleRuntimes(inout w, x)
+        }
+        None => {}
     }
     match v.license_info {
         Some(x) => {
@@ -6333,9 +6431,9 @@ fn jd_PublishLayerVersionResponse(d: json.Doc, id: u32) -> PublishLayerVersionRe
         match codec.member(d, id, "LayerVersionArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Description") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "CreatedDate") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Version") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "CompatibleArchitectures") { Some(n) => jd_CCompatibleArchitectures(d, n), None => List.new() },
-        match codec.member(d, id, "CompatibleRuntimes") { Some(n) => jd_CCompatibleRuntimes(d, n), None => List.new() },
+        match codec.member(d, id, "Version") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "CompatibleArchitectures") { Some(n) => Some(jd_CCompatibleArchitectures(d, n)), None => None },
+        match codec.member(d, id, "CompatibleRuntimes") { Some(n) => Some(jd_CCompatibleRuntimes(d, n)), None => None },
         match codec.member(d, id, "LicenseInfo") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -6852,13 +6950,19 @@ fn js_UpdateEventSourceMappingRequest(inout w: json.Writer, v: UpdateEventSource
         }
         None => {}
     }
-    if v.source_access_configurations.len() > 0 {
-        w.key(sys.lit("SourceAccessConfigurations"))
-        js_CSourceAccessConfigurations(inout w, v.source_access_configurations)
+    match v.source_access_configurations {
+        Some(x) => {
+            w.key(sys.lit("SourceAccessConfigurations"))
+            js_CSourceAccessConfigurations(inout w, x)
+        }
+        None => {}
     }
-    if v.function_response_types.len() > 0 {
-        w.key(sys.lit("FunctionResponseTypes"))
-        js_CFunctionResponseTypeList(inout w, v.function_response_types)
+    match v.function_response_types {
+        Some(x) => {
+            w.key(sys.lit("FunctionResponseTypes"))
+            js_CFunctionResponseTypeList(inout w, x)
+        }
+        None => {}
     }
     match v.amazon_managed_kafka_event_source_config {
         Some(x) => {
@@ -6935,9 +7039,12 @@ fn js_UpdateFunctionCodeRequest(inout w: json.Writer, v: UpdateFunctionCodeReque
         }
         None => {}
     }
-    if v.architectures.len() > 0 {
-        w.key(sys.lit("Architectures"))
-        js_CArchitecturesList(inout w, v.architectures)
+    match v.architectures {
+        Some(x) => {
+            w.key(sys.lit("Architectures"))
+            js_CArchitecturesList(inout w, x)
+        }
+        None => {}
     }
     match v.publish {
         Some(x) => {
@@ -7063,13 +7170,19 @@ fn js_UpdateFunctionConfigurationRequest(inout w: json.Writer, v: UpdateFunction
         }
         None => {}
     }
-    if v.layers.len() > 0 {
-        w.key(sys.lit("Layers"))
-        js_CLayerList(inout w, v.layers)
+    match v.layers {
+        Some(x) => {
+            w.key(sys.lit("Layers"))
+            js_CLayerList(inout w, x)
+        }
+        None => {}
     }
-    if v.file_system_configs.len() > 0 {
-        w.key(sys.lit("FileSystemConfigs"))
-        js_CFileSystemConfigList(inout w, v.file_system_configs)
+    match v.file_system_configs {
+        Some(x) => {
+            w.key(sys.lit("FileSystemConfigs"))
+            js_CFileSystemConfigList(inout w, x)
+        }
+        None => {}
     }
     match v.image_config {
         Some(x) => {
@@ -7559,7 +7672,7 @@ pub fn delete_function(c: Client, input: DeleteFunctionRequest) -> Result[Delete
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_DeleteFunctionResponse()
-    out.status_code = Some(resp.status)
+    out.status_code = resp.status
     Ok(out)
 }
 
@@ -7825,7 +7938,7 @@ pub fn get_durable_execution_history_pages(c: Client, input: GetDurableExecution
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -7894,7 +8007,7 @@ pub fn get_durable_execution_state_pages(c: Client, input: GetDurableExecutionSt
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8280,7 +8393,7 @@ pub fn invoke(c: Client, input: InvocationRequest) -> Result[InvocationResponse,
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvocationResponse()
-    out.status_code = Some(resp.status)
+    out.status_code = resp.status
     match client.header_of(resp, "X-Amz-Function-Error") {
         Some(h) => { out.function_error = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -8314,7 +8427,7 @@ pub fn invoke_async(c: Client, input: InvokeAsyncRequest) -> Result[InvokeAsyncR
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeAsyncResponse()
-    out.status = Some(resp.status)
+    out.status = resp.status
     Ok(out)
 }
 
@@ -8358,7 +8471,7 @@ pub fn list_aliases_pages(c: Client, input: ListAliasesRequest, max_pages: usize
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8409,7 +8522,7 @@ pub fn list_capacity_providers_pages(c: Client, input: ListCapacityProvidersRequ
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8456,7 +8569,7 @@ pub fn list_code_signing_configs_pages(c: Client, input: ListCodeSigningConfigsR
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8482,8 +8595,13 @@ pub fn list_durable_execution_jobs(c: Client, input: ListDurableExecutionJobsReq
         Some(x) => req.query.push(codec.query_pair(String.from("Qualifier"), x.copy()))
         None => {}
     }
-    for x in input.job_statuses {
+    match input.job_statuses {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("JobStatuses"), x.copy()))
+    }
+        }
+        None => {}
     }
     match input.job_type {
         Some(x) => req.query.push(codec.query_pair(String.from("JobType"), x.copy()))
@@ -8520,7 +8638,7 @@ pub fn list_durable_execution_jobs_pages(c: Client, input: ListDurableExecutionJ
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8550,8 +8668,13 @@ pub fn list_durable_executions_by_function(c: Client, input: ListDurableExecutio
         Some(x) => req.query.push(codec.query_pair(String.from("DurableExecutionName"), x.copy()))
         None => {}
     }
-    for x in input.statuses {
+    match input.statuses {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("Statuses"), x.copy()))
+    }
+        }
+        None => {}
     }
     match input.started_after {
         Some(x) => req.query.push(codec.query_pair(String.from("StartedAfter"), codec.ts_text(x, codec.DATE_TIME)))
@@ -8592,7 +8715,7 @@ pub fn list_durable_executions_by_function_pages(c: Client, input: ListDurableEx
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8647,7 +8770,7 @@ pub fn list_event_source_mappings_pages(c: Client, input: ListEventSourceMapping
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8696,7 +8819,7 @@ pub fn list_function_event_invoke_configs_pages(c: Client, input: ListFunctionEv
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8745,7 +8868,7 @@ pub fn list_function_url_configs_pages(c: Client, input: ListFunctionUrlConfigsR
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8794,7 +8917,7 @@ pub fn list_function_versions_by_capacity_provider_pages(c: Client, input: ListF
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8849,7 +8972,7 @@ pub fn list_functions_pages(c: Client, input: ListFunctionsRequest, max_pages: u
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8898,7 +9021,7 @@ pub fn list_functions_by_code_signing_config_pages(c: Client, input: ListFunctio
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8955,7 +9078,7 @@ pub fn list_layer_versions_pages(c: Client, input: ListLayerVersionsRequest, max
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -8991,8 +9114,13 @@ pub fn list_layers(c: Client, input: ListLayersRequest) -> Result[ListLayersResp
         Some(x) => req.query.push(codec.query_pair(String.from("MaxItems"), codec.int_text(x as i64)))
         None => {}
     }
-    for x in input.states {
+    match input.states {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("States"), x.copy()))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
@@ -9013,7 +9141,7 @@ pub fn list_layers_pages(c: Client, input: ListLayersRequest, max_pages: usize) 
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -9063,7 +9191,7 @@ pub fn list_provisioned_concurrency_configs_pages(c: Client, input: ListProvisio
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}
@@ -9129,7 +9257,7 @@ pub fn list_versions_by_function_pages(c: Client, input: ListVersionsByFunctionR
         pages.push(page)
         match token {
             Some(t) => {
-                if t.is_empty() { break }
+                if t.len() == 0 { break }
                 match next.marker {
                     Some(prev) => { if prev == t { break } }
                     None => {}

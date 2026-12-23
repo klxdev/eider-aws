@@ -126,7 +126,7 @@ fn respond_6(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 fn response_6() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_6)).unwrap()
     match svc.flattened_xml_map(c) {
-        Ok(v) => { let w = svc.FlattenedXmlMapOutput(map_1())
+        Ok(v) => { let w = svc.FlattenedXmlMapOutput(Some(map_1()))
             if v == w { print("ok   QueryQueryFlattenedXmlMap") } else {
                 let mut d = String.from("FAIL QueryQueryFlattenedXmlMap: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -153,7 +153,7 @@ fn respond_7(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 fn response_7() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_7)).unwrap()
     match svc.flattened_xml_map_with_xml_name(c) {
-        Ok(v) => { let w = svc.FlattenedXmlMapWithXmlNameOutput(map_2())
+        Ok(v) => { let w = svc.FlattenedXmlMapWithXmlNameOutput(Some(map_2()))
             if v == w { print("ok   QueryQueryFlattenedXmlMapWithXmlName") } else {
                 let mut d = String.from("FAIL QueryQueryFlattenedXmlMapWithXmlName: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -180,7 +180,7 @@ fn respond_8(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 fn response_8() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_8)).unwrap()
     match svc.flattened_xml_map_with_xml_namespace(c) {
-        Ok(v) => { let w = svc.FlattenedXmlMapWithXmlNamespaceOutput(map_3())
+        Ok(v) => { let w = svc.FlattenedXmlMapWithXmlNamespaceOutput(Some(map_3()))
             if v == w { print("ok   QueryQueryFlattenedXmlMapWithXmlNamespace") } else {
                 let mut d = String.from("FAIL QueryQueryFlattenedXmlMapWithXmlNamespace: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -411,7 +411,21 @@ fn send_23(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_23() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_23)).unwrap()
-    check.report("QueryLists", svc.query_lists(c, svc.QueryListsInput(List[String.from("foo"), String.from("bar"), String.from("baz")], List[svc.GreetingStruct(Some(String.from("hello"))), svc.GreetingStruct(Some(String.from("hola")))], List.new(), List.new(), List.new(), None)))
+    check.report("QueryLists", svc.query_lists(c, svc.QueryListsInput(Some(List[String.from("foo"), String.from("bar"), String.from("baz")]), Some(List[svc.GreetingStruct(Some(String.from("hello"))), svc.GreetingStruct(Some(String.from("hola")))]), None, None, None, None)))
+}
+
+fn send_24(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/")
+    check.header(inout f, o, "Content-Type", "application/x-www-form-urlencoded")
+    check.body_form(inout f, o, sys.lit("Action=QueryLists&Version=2020-01-08&ListArg="))
+    check.done(f)
+}
+
+fn request_24() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_24)).unwrap()
+    check.report("EmptyQueryLists", svc.query_lists(c, svc.QueryListsInput(Some(List.new()), None, None, None, None, None)))
 }
 
 fn send_25(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -425,7 +439,7 @@ fn send_25(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_25() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_25)).unwrap()
-    check.report("FlattenedQueryLists", svc.query_lists(c, svc.QueryListsInput(List.new(), List.new(), List[String.from("A"), String.from("B")], List.new(), List.new(), None)))
+    check.report("FlattenedQueryLists", svc.query_lists(c, svc.QueryListsInput(None, None, Some(List[String.from("A"), String.from("B")]), None, None, None)))
 }
 
 fn send_26(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -439,7 +453,7 @@ fn send_26(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_26() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_26)).unwrap()
-    check.report("QueryListArgWithXmlNameMember", svc.query_lists(c, svc.QueryListsInput(List.new(), List.new(), List.new(), List[String.from("A"), String.from("B")], List.new(), None)))
+    check.report("QueryListArgWithXmlNameMember", svc.query_lists(c, svc.QueryListsInput(None, None, None, Some(List[String.from("A"), String.from("B")]), None, None)))
 }
 
 fn send_27(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -453,7 +467,7 @@ fn send_27(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_27() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_27)).unwrap()
-    check.report("QueryFlattenedListArgWithXmlName", svc.query_lists(c, svc.QueryListsInput(List.new(), List.new(), List.new(), List.new(), List[String.from("A"), String.from("B")], None)))
+    check.report("QueryFlattenedListArgWithXmlName", svc.query_lists(c, svc.QueryListsInput(None, None, None, None, Some(List[String.from("A"), String.from("B")]), None)))
 }
 
 fn send_28(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -467,7 +481,7 @@ fn send_28(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_28() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_28)).unwrap()
-    check.report("QueryNestedStructWithList", svc.query_lists(c, svc.QueryListsInput(List.new(), List.new(), List.new(), List.new(), List.new(), Some(svc.NestedStructWithList(List[String.from("A"), String.from("B")])))))
+    check.report("QueryNestedStructWithList", svc.query_lists(c, svc.QueryListsInput(None, None, None, None, None, Some(svc.NestedStructWithList(Some(List[String.from("A"), String.from("B")]))))))
 }
 
 fn map_4() -> Map[String, String] {
@@ -488,7 +502,7 @@ fn send_29(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_29() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_29)).unwrap()
-    check.report("QuerySimpleQueryMaps", svc.query_maps(c, svc.QueryMapsInput(map_4(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None)))
+    check.report("QuerySimpleQueryMaps", svc.query_maps(c, svc.QueryMapsInput(Some(map_4()), None, None, None, None, None, None, None)))
 }
 
 fn map_5() -> Map[String, String] {
@@ -508,7 +522,7 @@ fn send_30(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_30() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_30)).unwrap()
-    check.report("QuerySimpleQueryMapsWithXmlName", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), map_5(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None)))
+    check.report("QuerySimpleQueryMapsWithXmlName", svc.query_maps(c, svc.QueryMapsInput(None, Some(map_5()), None, None, None, None, None, None)))
 }
 
 fn map_6() -> Map[String, svc.GreetingStruct] {
@@ -529,7 +543,7 @@ fn send_31(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_31() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_31)).unwrap()
-    check.report("QueryComplexQueryMaps", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), map_6(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None)))
+    check.report("QueryComplexQueryMaps", svc.query_maps(c, svc.QueryMapsInput(None, None, Some(map_6()), None, None, None, None, None)))
 }
 
 fn send_32(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -543,7 +557,7 @@ fn send_32(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_32() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_32)).unwrap()
-    check.report("QueryEmptyQueryMaps", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None)))
+    check.report("QueryEmptyQueryMaps", svc.query_maps(c, svc.QueryMapsInput(Some(Map.deterministic()), None, None, None, None, None, None, None)))
 }
 
 fn map_7() -> Map[String, String] {
@@ -564,7 +578,7 @@ fn send_33(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_33() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_33)).unwrap()
-    check.report("QueryQueryMapWithMemberXmlName", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), map_7(), Map.deterministic(), Map.deterministic(), Map.deterministic(), None)))
+    check.report("QueryQueryMapWithMemberXmlName", svc.query_maps(c, svc.QueryMapsInput(None, None, None, Some(map_7()), None, None, None, None)))
 }
 
 fn map_8() -> Map[String, String] {
@@ -585,7 +599,7 @@ fn send_34(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_34() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_34)).unwrap()
-    check.report("QueryFlattenedQueryMaps", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_8(), Map.deterministic(), Map.deterministic(), None)))
+    check.report("QueryFlattenedQueryMaps", svc.query_maps(c, svc.QueryMapsInput(None, None, None, None, Some(map_8()), None, None, None)))
 }
 
 fn map_9() -> Map[String, String] {
@@ -606,7 +620,7 @@ fn send_35(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_35() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_35)).unwrap()
-    check.report("QueryFlattenedQueryMapsWithXmlName", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_9(), Map.deterministic(), None)))
+    check.report("QueryFlattenedQueryMapsWithXmlName", svc.query_maps(c, svc.QueryMapsInput(None, None, None, None, None, Some(map_9()), None, None)))
 }
 
 fn map_10() -> Map[String, List[String]] {
@@ -627,7 +641,7 @@ fn send_36(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_36() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_36)).unwrap()
-    check.report("QueryQueryMapOfLists", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_10(), None)))
+    check.report("QueryQueryMapOfLists", svc.query_maps(c, svc.QueryMapsInput(None, None, None, None, None, None, Some(map_10()), None)))
 }
 
 fn map_11() -> Map[String, String] {
@@ -648,7 +662,7 @@ fn send_37(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_37() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_37)).unwrap()
-    check.report("QueryNestedStructWithMap", svc.query_maps(c, svc.QueryMapsInput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Some(svc.NestedStructWithMap(map_11())))))
+    check.report("QueryNestedStructWithMap", svc.query_maps(c, svc.QueryMapsInput(None, None, None, None, None, None, None, Some(svc.NestedStructWithMap(Some(map_11()))))))
 }
 
 fn send_38(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -990,7 +1004,7 @@ fn respond_58(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_58() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_58)).unwrap()
     match svc.xml_empty_lists(c) {
-        Ok(v) => { let w = svc.XmlListsOutput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new())
+        Ok(v) => { let w = svc.XmlListsOutput(Some(List.new()), Some(List.new()), None, None, None, None, None, None, None, None, None, None, None, None)
             if v == w { print("ok   QueryXmlEmptyLists") } else {
                 let mut d = String.from("FAIL QueryXmlEmptyLists: the output differs in")
                 if v.string_list != w.string_list { d.push_str(" stringList") }
@@ -1023,7 +1037,7 @@ fn respond_59(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_59() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_59)).unwrap()
     match svc.xml_empty_maps(c) {
-        Ok(v) => { let w = svc.XmlMapsOutput(Map.deterministic())
+        Ok(v) => { let w = svc.XmlMapsOutput(Some(Map.deterministic()))
             if v == w { print("ok   QueryXmlEmptyMaps") } else {
                 let mut d = String.from("FAIL QueryXmlEmptyMaps: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -1043,7 +1057,7 @@ fn respond_60(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_60() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_60)).unwrap()
     match svc.xml_empty_maps(c) {
-        Ok(v) => { let w = svc.XmlMapsOutput(Map.deterministic())
+        Ok(v) => { let w = svc.XmlMapsOutput(Some(Map.deterministic()))
             if v == w { print("ok   QueryXmlEmptySelfClosedMaps") } else {
                 let mut d = String.from("FAIL QueryXmlEmptySelfClosedMaps: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -1070,7 +1084,7 @@ fn respond_61(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_61() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_61)).unwrap()
     match svc.xml_enums(c) {
-        Ok(v) => { let w = svc.XmlEnumsOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), List[String.from("Foo"), String.from("0")], List[String.from("Foo"), String.from("0")], map_12())
+        Ok(v) => { let w = svc.XmlEnumsOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), Some(List[String.from("Foo"), String.from("0")]), Some(List[String.from("Foo"), String.from("0")]), Some(map_12()))
             if v == w { print("ok   QueryXmlEnums") } else {
                 let mut d = String.from("FAIL QueryXmlEnums: the output differs in")
                 if v.foo_enum1 != w.foo_enum1 { d.push_str(" fooEnum1") }
@@ -1102,7 +1116,7 @@ fn respond_62(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_62() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_62)).unwrap()
     match svc.xml_int_enums(c) {
-        Ok(v) => { let w = svc.XmlIntEnumsOutput(Some(1), Some(2), Some(3), List[1, 2], List[1, 2], map_13())
+        Ok(v) => { let w = svc.XmlIntEnumsOutput(Some(1), Some(2), Some(3), Some(List[1, 2]), Some(List[1, 2]), Some(map_13()))
             if v == w { print("ok   QueryXmlIntEnums") } else {
                 let mut d = String.from("FAIL QueryXmlIntEnums: the output differs in")
                 if v.int_enum1 != w.int_enum1 { d.push_str(" intEnum1") }
@@ -1127,7 +1141,7 @@ fn respond_63(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_63() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_63)).unwrap()
     match svc.xml_lists(c) {
-        Ok(v) => { let w = svc.XmlListsOutput(List[String.from("foo"), String.from("bar")], List[String.from("foo"), String.from("bar")], List[1, 2], List[true, false], List[time.timestamp(1398796238, 0), time.timestamp(1398796238, 0)], List[String.from("Foo"), String.from("0")], List[1, 2], List[List[String.from("foo"), String.from("bar")], List[String.from("baz"), String.from("qux")]], List[String.from("foo"), String.from("bar")], List[String.from("hi"), String.from("bye")], List[String.from("yep"), String.from("nope")], List[String.from("a"), String.from("b")], List[String.from("a"), String.from("b")], List[svc.StructureListMember(Some(String.from("1")), Some(String.from("2"))), svc.StructureListMember(Some(String.from("3")), Some(String.from("4")))])
+        Ok(v) => { let w = svc.XmlListsOutput(Some(List[String.from("foo"), String.from("bar")]), Some(List[String.from("foo"), String.from("bar")]), Some(List[1, 2]), Some(List[true, false]), Some(List[time.timestamp(1398796238, 0), time.timestamp(1398796238, 0)]), Some(List[String.from("Foo"), String.from("0")]), Some(List[1, 2]), Some(List[List[String.from("foo"), String.from("bar")], List[String.from("baz"), String.from("qux")]]), Some(List[String.from("foo"), String.from("bar")]), Some(List[String.from("hi"), String.from("bye")]), Some(List[String.from("yep"), String.from("nope")]), Some(List[String.from("a"), String.from("b")]), Some(List[String.from("a"), String.from("b")]), Some(List[svc.StructureListMember(Some(String.from("1")), Some(String.from("2"))), svc.StructureListMember(Some(String.from("3")), Some(String.from("4")))]))
             if v == w { print("ok   QueryXmlLists") } else {
                 let mut d = String.from("FAIL QueryXmlLists: the output differs in")
                 if v.string_list != w.string_list { d.push_str(" stringList") }
@@ -1167,7 +1181,7 @@ fn respond_64(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_64() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_64)).unwrap()
     match svc.xml_maps(c) {
-        Ok(v) => { let w = svc.XmlMapsOutput(map_14())
+        Ok(v) => { let w = svc.XmlMapsOutput(Some(map_14()))
             if v == w { print("ok   QueryXmlMaps") } else {
                 let mut d = String.from("FAIL QueryXmlMaps: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -1194,7 +1208,7 @@ fn respond_65(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_65() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_65)).unwrap()
     match svc.xml_maps_xml_name(c) {
-        Ok(v) => { let w = svc.XmlMapsXmlNameOutput(map_15())
+        Ok(v) => { let w = svc.XmlMapsXmlNameOutput(Some(map_15()))
             if v == w { print("ok   QueryQueryXmlMapsXmlName") } else {
                 let mut d = String.from("FAIL QueryQueryXmlMapsXmlName: the output differs in")
                 if v.my_map != w.my_map { d.push_str(" myMap") }
@@ -1214,7 +1228,7 @@ fn respond_66(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_66() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_66)).unwrap()
     match svc.xml_namespaces(c) {
-        Ok(v) => { let w = svc.XmlNamespacesOutput(Some(svc.XmlNamespaceNested(Some(String.from("Foo")), List[String.from("Bar"), String.from("Baz")])))
+        Ok(v) => { let w = svc.XmlNamespacesOutput(Some(svc.XmlNamespaceNested(Some(String.from("Foo")), Some(List[String.from("Bar"), String.from("Baz")]))))
             if v == w { print("ok   QueryXmlNamespaces") } else {
                 let mut d = String.from("FAIL QueryXmlNamespaces: the output differs in")
                 if v.nested != w.nested { d.push_str(" nested") }
@@ -1488,7 +1502,7 @@ fn main() uses net, io, clock, threads, fs {
     print("skip QueryProtocolIdempotencyTokenAutoFill: the case wants a fixed idempotency token; tokens are random")
     request_22()
     request_23()
-    print("skip EmptyQueryLists: collections are plain values, so an empty one is never sent (eider-smithy#5)")
+    request_24()
     request_25()
     request_26()
     request_27()

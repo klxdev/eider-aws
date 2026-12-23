@@ -8,6 +8,7 @@ import aws.client as runtime
 import aws.transport
 import aws.tests.protocol.check
 import aws.tests.protocol.restjson as svc
+import smithy.codec
 fn map_1() -> Map[String, List[String]] {
     let mut m: Map[String, List[String]] = Map.deterministic()
     m.insert(String.from("Boolean"), List[String.from("true")])
@@ -81,7 +82,7 @@ fn send_0(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_0() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_0)).unwrap()
-    check.report("RestJsonAllQueryStringTypes", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(Some(String.from("Hello there")), List[String.from("a"), String.from("b"), String.from("c")], List[String.from("a"), String.from("b"), String.from("c")], Some(1), Some(2), Some(3), List[1, 2, 3], List[1, 2, 3], Some(4), Some(1.1), Some(1.1), List[1.1, 2.1, 3.1], Some(true), List[true, false, true], Some(time.timestamp(1, 0)), List[time.timestamp(1, 0), time.timestamp(2, 0), time.timestamp(3, 0)], Some(String.from("Foo")), List[String.from("Foo"), String.from("Baz"), String.from("Bar")], Some(1), List[1, 2, 3], map_1())))
+    check.report("RestJsonAllQueryStringTypes", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(Some(String.from("Hello there")), Some(List[String.from("a"), String.from("b"), String.from("c")]), Some(List[String.from("a"), String.from("b"), String.from("c")]), Some(1), Some(2), Some(3), Some(List[1, 2, 3]), Some(List[1, 2, 3]), Some(4), Some(1.1), Some(1.1), Some(List[1.1, 2.1, 3.1]), Some(true), Some(List[true, false, true]), Some(time.timestamp(1, 0)), Some(List[time.timestamp(1, 0), time.timestamp(2, 0), time.timestamp(3, 0)]), Some(String.from("Foo")), Some(List[String.from("Foo"), String.from("Baz"), String.from("Bar")]), Some(1), Some(List[1, 2, 3]), Some(map_1()))))
 }
 
 fn map_2() -> Map[String, List[String]] {
@@ -103,7 +104,7 @@ fn send_1(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_1() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_1)).unwrap()
-    check.report("RestJsonQueryStringMap", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, None, None, List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), map_2())))
+    check.report("RestJsonQueryStringMap", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_2()))))
 }
 
 fn map_3() -> Map[String, List[String]] {
@@ -123,7 +124,7 @@ fn send_2(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_2() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_2)).unwrap()
-    check.report("RestJsonQueryStringEscaping", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(Some(String.from(" %:/?#[]@!$&'()*+,;=😹")), List.new(), List.new(), None, None, None, List.new(), List.new(), None, None, None, List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), map_3())))
+    check.report("RestJsonQueryStringEscaping", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(Some(String.from(" %:/?#[]@!$&'()*+,;=😹")), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(map_3()))))
 }
 
 fn map_4() -> Map[String, List[String]] {
@@ -145,7 +146,7 @@ fn send_4(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_4() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_4)).unwrap()
-    check.report("RestJsonSupportsInfinityFloatQueryValues", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, Some(check.inf()), Some(check.inf()), List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), map_4())))
+    check.report("RestJsonSupportsInfinityFloatQueryValues", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, Some(check.inf()), Some(check.inf()), None, None, None, None, None, None, None, None, None, Some(map_4()))))
 }
 
 fn map_5() -> Map[String, List[String]] {
@@ -167,7 +168,7 @@ fn send_5(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_5() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_5)).unwrap()
-    check.report("RestJsonSupportsNegativeInfinityFloatQueryValues", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, Some(check.neg_inf()), Some(check.neg_inf()), List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), map_5())))
+    check.report("RestJsonSupportsNegativeInfinityFloatQueryValues", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, Some(check.neg_inf()), Some(check.neg_inf()), None, None, None, None, None, None, None, None, None, Some(map_5()))))
 }
 
 fn map_6() -> Map[String, List[String]] {
@@ -189,7 +190,7 @@ fn send_6(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_6() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_6)).unwrap()
-    check.report("RestJsonZeroAndFalseQueryValues", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, List.new(), List.new(), None, None, Some(0), List.new(), List.new(), None, None, None, List.new(), Some(false), List.new(), None, List.new(), None, List.new(), None, List.new(), map_6())))
+    check.report("RestJsonZeroAndFalseQueryValues", svc.all_query_string_types(c, svc.AllQueryStringTypesInput(None, None, None, None, None, Some(0), None, None, None, None, None, None, Some(false), None, None, None, None, None, None, None, Some(map_6()))))
 }
 
 fn send_7(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -458,7 +459,7 @@ fn send_22(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_22() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_22)).unwrap()
-    check.report("DocumentTypeAsMapValueInput", svc.document_type_as_map_value(c, svc.DocumentTypeAsMapValueInputOutput(map_7())))
+    check.report("DocumentTypeAsMapValueInput", svc.document_type_as_map_value(c, svc.DocumentTypeAsMapValueInputOutput(Some(map_7()))))
 }
 
 fn map_8() -> Map[String, String] {
@@ -475,8 +476,8 @@ fn respond_23(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_23() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_23)).unwrap()
-    match svc.document_type_as_map_value(c, svc.DocumentTypeAsMapValueInputOutput(Map.deterministic())) {
-        Ok(v) => { let w = svc.DocumentTypeAsMapValueInputOutput(map_8())
+    match svc.document_type_as_map_value(c, svc.DocumentTypeAsMapValueInputOutput(None)) {
+        Ok(v) => { let w = svc.DocumentTypeAsMapValueInputOutput(Some(map_8()))
             if v == w { print("ok   DocumentTypeAsMapValueOutput") } else {
                 let mut d = String.from("FAIL DocumentTypeAsMapValueOutput: the output differs in")
                 if v.doc_valued_map != w.doc_valued_map { d.push_str(" docValuedMap") }
@@ -745,7 +746,7 @@ fn send_38(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_38() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_38)).unwrap()
-    check.report("RestJsonHttpEmptyPrefixHeadersRequestClient", svc.http_empty_prefix_headers(c, svc.HttpEmptyPrefixHeadersInput(map_9(), Some(String.from("There")))))
+    check.report("RestJsonHttpEmptyPrefixHeadersRequestClient", svc.http_empty_prefix_headers(c, svc.HttpEmptyPrefixHeadersInput(Some(map_9()), Some(String.from("There")))))
 }
 
 fn map_10() -> Map[String, String] {
@@ -761,8 +762,8 @@ fn respond_39(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_39() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_39)).unwrap()
-    match svc.http_empty_prefix_headers(c, svc.HttpEmptyPrefixHeadersInput(Map.deterministic(), None)) {
-        Ok(v) => { let w = svc.HttpEmptyPrefixHeadersOutput(map_10(), Some(String.from("There")))
+    match svc.http_empty_prefix_headers(c, svc.HttpEmptyPrefixHeadersInput(None, None)) {
+        Ok(v) => { let w = svc.HttpEmptyPrefixHeadersOutput(Some(map_10()), Some(String.from("There")))
             if v == w { print("ok   RestJsonHttpEmptyPrefixHeadersResponseClient") } else {
                 let mut d = String.from("FAIL RestJsonHttpEmptyPrefixHeadersResponseClient: the output differs in")
                 if v.prefix_headers != w.prefix_headers { d.push_str(" prefixHeaders") }
@@ -954,6 +955,26 @@ fn response_49() uses net, io, clock, threads, fs {
     }
 }
 
+fn respond_50(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List.new(), sys.lit(""))
+}
+
+fn response_50() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_50)).unwrap()
+    match svc.http_payload_with_structure(c, svc.HttpPayloadWithStructureInputOutput(None)) {
+        Ok(v) => { let w = svc.HttpPayloadWithStructureInputOutput(None)
+            if v == w { print("ok   RestJsonHttpPayloadWithStructureAndEmptyResponseBody") } else {
+                let mut d = String.from("FAIL RestJsonHttpPayloadWithStructureAndEmptyResponseBody: the output differs in")
+                if v.nested != w.nested { d.push_str(" nested") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonHttpPayloadWithStructureAndEmptyResponseBody: {t}")
+        }
+    }
+}
+
 fn send_51(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     let mut f = check.found()
     check.method(inout f, o, "PUT")
@@ -1042,7 +1063,7 @@ fn send_55(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_55() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_55)).unwrap()
-    check.report("RestJsonHttpPrefixHeadersArePresent", svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(Some(String.from("Foo")), map_11())))
+    check.report("RestJsonHttpPrefixHeadersArePresent", svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(Some(String.from("Foo")), Some(map_11()))))
 }
 
 fn send_56(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1056,7 +1077,7 @@ fn send_56(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_56() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_56)).unwrap()
-    check.report("RestJsonHttpPrefixHeadersAreNotPresent", svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(Some(String.from("Foo")), Map.deterministic())))
+    check.report("RestJsonHttpPrefixHeadersAreNotPresent", svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(Some(String.from("Foo")), Some(Map.deterministic()))))
 }
 
 fn map_12() -> Map[String, String] {
@@ -1076,7 +1097,7 @@ fn send_57(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_57() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_57)).unwrap()
-    check.report("RestJsonHttpPrefixEmptyHeaders", svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(None, map_12())))
+    check.report("RestJsonHttpPrefixEmptyHeaders", svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(None, Some(map_12()))))
 }
 
 fn map_13() -> Map[String, String] {
@@ -1092,8 +1113,8 @@ fn respond_58(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_58() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_58)).unwrap()
-    match svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(None, Map.deterministic())) {
-        Ok(v) => { let w = svc.HttpPrefixHeadersOutput(Some(String.from("Foo")), map_13())
+    match svc.http_prefix_headers(c, svc.HttpPrefixHeadersInput(None, None)) {
+        Ok(v) => { let w = svc.HttpPrefixHeadersOutput(Some(String.from("Foo")), Some(map_13()))
             if v == w { print("ok   RestJsonHttpPrefixHeadersArePresent") } else {
                 let mut d = String.from("FAIL RestJsonHttpPrefixHeadersArePresent: the output differs in")
                 if v.foo != w.foo { d.push_str(" foo") }
@@ -1121,7 +1142,7 @@ fn respond_59(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 fn response_59() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_59)).unwrap()
     match svc.http_prefix_headers_in_response(c, svc.HttpPrefixHeadersInResponseInput(false)) {
-        Ok(v) => { let w = svc.HttpPrefixHeadersInResponseOutput(map_14())
+        Ok(v) => { let w = svc.HttpPrefixHeadersInResponseOutput(Some(map_14()))
             if v == w { print("ok   HttpPrefixHeadersResponse") } else {
                 let mut d = String.from("FAIL HttpPrefixHeadersResponse: the output differs in")
                 if v.prefix_headers != w.prefix_headers { d.push_str(" prefixHeaders") }
@@ -1152,7 +1173,7 @@ fn send_60(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_60() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_60)).unwrap()
-    check.report("HttpQueryParamsOnlyRequest", svc.http_query_params_only_operation(c, svc.HttpQueryParamsOnlyInput(map_15())))
+    check.report("HttpQueryParamsOnlyRequest", svc.http_query_params_only_operation(c, svc.HttpQueryParamsOnlyInput(Some(map_15()))))
 }
 
 fn send_61(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1164,7 +1185,7 @@ fn send_61(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_61() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_61)).unwrap()
-    check.report("HttpQueryParamsOnlyEmptyRequest", svc.http_query_params_only_operation(c, svc.HttpQueryParamsOnlyInput(Map.deterministic())))
+    check.report("HttpQueryParamsOnlyEmptyRequest", svc.http_query_params_only_operation(c, svc.HttpQueryParamsOnlyInput(Some(Map.deterministic()))))
 }
 
 fn send_63(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1366,7 +1387,7 @@ fn send_75(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_75() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_75)).unwrap()
-    check.report("RestJsonInputAndOutputWithStringHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(Some(String.from("Hello")), None, None, None, None, None, None, None, None, List[String.from("a"), String.from("b"), String.from("c")], List[String.from("a"), String.from("b"), String.from("c")], List.new(), List.new(), List.new(), None, List.new(), None, List.new())))
+    check.report("RestJsonInputAndOutputWithStringHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(Some(String.from("Hello")), None, None, None, None, None, None, None, None, Some(List[String.from("a"), String.from("b"), String.from("c")]), Some(List[String.from("a"), String.from("b"), String.from("c")]), None, None, None, None, None, None, None)))
 }
 
 fn send_76(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1380,7 +1401,7 @@ fn send_76(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_76() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_76)).unwrap()
-    check.report("RestJsonInputAndOutputWithQuotedStringHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List[String.from("b,c"), String.from("\"def\""), String.from("a")], List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())))
+    check.report("RestJsonInputAndOutputWithQuotedStringHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, Some(List[String.from("b,c"), String.from("\"def\""), String.from("a")]), None, None, None, None, None, None, None, None)))
 }
 
 fn send_77(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1400,7 +1421,7 @@ fn send_77(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_77() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_77)).unwrap()
-    check.report("RestJsonInputAndOutputWithNumericHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, Some(1), Some(123), Some(123), Some(123), Some(1.1), Some(1.1), None, None, List.new(), List.new(), List[1, 2, 3], List.new(), List.new(), None, List.new(), None, List.new())))
+    check.report("RestJsonInputAndOutputWithNumericHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, Some(1), Some(123), Some(123), Some(123), Some(1.1), Some(1.1), None, None, None, None, Some(List[1, 2, 3]), None, None, None, None, None, None)))
 }
 
 fn send_78(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1416,7 +1437,7 @@ fn send_78(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_78() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_78)).unwrap()
-    check.report("RestJsonInputAndOutputWithBooleanHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, Some(true), Some(false), List.new(), List.new(), List.new(), List[true, false, true], List.new(), None, List.new(), None, List.new())))
+    check.report("RestJsonInputAndOutputWithBooleanHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, Some(true), Some(false), None, None, None, Some(List[true, false, true]), None, None, None, None, None)))
 }
 
 fn send_79(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1430,7 +1451,7 @@ fn send_79(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_79() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_79)).unwrap()
-    check.report("RestJsonInputAndOutputWithTimestampHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List[time.timestamp(1576540098, 0), time.timestamp(1576540098, 0)], None, List.new(), None, List.new())))
+    check.report("RestJsonInputAndOutputWithTimestampHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[time.timestamp(1576540098, 0), time.timestamp(1576540098, 0)]), None, None, None, None)))
 }
 
 fn send_80(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1445,7 +1466,7 @@ fn send_80(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_80() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_80)).unwrap()
-    check.report("RestJsonInputAndOutputWithEnumHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), Some(String.from("Foo")), List[String.from("Foo"), String.from("Bar"), String.from("Baz")], None, List.new())))
+    check.report("RestJsonInputAndOutputWithEnumHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(String.from("Foo")), Some(List[String.from("Foo"), String.from("Bar"), String.from("Baz")]), None, None)))
 }
 
 fn send_81(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1460,7 +1481,7 @@ fn send_81(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_81() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_81)).unwrap()
-    check.report("RestJsonInputAndOutputWithIntEnumHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), Some(1), List[1, 2, 3])))
+    check.report("RestJsonInputAndOutputWithIntEnumHeaders", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(1), Some(List[1, 2, 3]))))
 }
 
 fn send_83(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1475,7 +1496,7 @@ fn send_83(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_83() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_83)).unwrap()
-    check.report("RestJsonSupportsInfinityFloatHeaderInputs", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.inf()), Some(check.inf()), None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())))
+    check.report("RestJsonSupportsInfinityFloatHeaderInputs", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.inf()), Some(check.inf()), None, None, None, None, None, None, None, None, None, None, None)))
 }
 
 fn send_84(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1490,7 +1511,7 @@ fn send_84(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_84() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_84)).unwrap()
-    check.report("RestJsonSupportsNegativeInfinityFloatHeaderInputs", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.neg_inf()), Some(check.neg_inf()), None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())))
+    check.report("RestJsonSupportsNegativeInfinityFloatHeaderInputs", svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.neg_inf()), Some(check.neg_inf()), None, None, None, None, None, None, None, None, None, None, None)))
 }
 
 fn respond_85(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1499,8 +1520,8 @@ fn respond_85(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_85() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_85)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(Some(String.from("Hello")), None, None, None, None, None, None, None, None, List[String.from("a"), String.from("b"), String.from("c")], List[String.from("a"), String.from("b"), String.from("c")], List.new(), List.new(), List.new(), None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(Some(String.from("Hello")), None, None, None, None, None, None, None, None, Some(List[String.from("a"), String.from("b"), String.from("c")]), Some(List[String.from("a"), String.from("b"), String.from("c")]), None, None, None, None, None, None, None)
             if v == w { print("ok   RestJsonInputAndOutputWithStringHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithStringHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1536,8 +1557,8 @@ fn respond_86(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_86() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_86)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List[String.from("b,c"), String.from("\"def\""), String.from("a")], List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, Some(List[String.from("b,c"), String.from("\"def\""), String.from("a")]), None, None, None, None, None, None, None, None)
             if v == w { print("ok   RestJsonInputAndOutputWithQuotedStringHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithQuotedStringHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1573,8 +1594,8 @@ fn respond_87(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_87() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_87)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, Some(1), Some(123), Some(123), Some(123), Some(1.1), Some(1.1), None, None, List.new(), List.new(), List[1, 2, 3], List.new(), List.new(), None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, Some(1), Some(123), Some(123), Some(123), Some(1.1), Some(1.1), None, None, None, None, Some(List[1, 2, 3]), None, None, None, None, None, None)
             if v == w { print("ok   RestJsonInputAndOutputWithNumericHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithNumericHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1610,8 +1631,8 @@ fn respond_88(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_88() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_88)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, Some(true), Some(false), List.new(), List.new(), List.new(), List[true, false, true], List.new(), None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, Some(true), Some(false), None, None, None, Some(List[true, false, true]), None, None, None, None, None)
             if v == w { print("ok   RestJsonInputAndOutputWithBooleanHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithBooleanHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1647,8 +1668,8 @@ fn respond_89(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_89() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_89)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List[time.timestamp(1576540098, 0), time.timestamp(1576540098, 0)], None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, Some(List[time.timestamp(1576540098, 0), time.timestamp(1576540098, 0)]), None, None, None, None)
             if v == w { print("ok   RestJsonInputAndOutputWithTimestampHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithTimestampHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1684,8 +1705,8 @@ fn respond_90(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_90() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_90)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), Some(String.from("Foo")), List[String.from("Foo"), String.from("Bar"), String.from("Baz")], None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(String.from("Foo")), Some(List[String.from("Foo"), String.from("Bar"), String.from("Baz")]), None, None)
             if v == w { print("ok   RestJsonInputAndOutputWithEnumHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithEnumHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1721,8 +1742,8 @@ fn respond_91(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_91() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_91)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), Some(1), List[1, 2, 3])
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, Some(1), Some(List[1, 2, 3]))
             if v == w { print("ok   RestJsonInputAndOutputWithIntEnumHeaders") } else {
                 let mut d = String.from("FAIL RestJsonInputAndOutputWithIntEnumHeaders: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1758,8 +1779,8 @@ fn respond_93(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_93() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_93)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.inf()), Some(check.inf()), None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.inf()), Some(check.inf()), None, None, None, None, None, None, None, None, None, None, None)
             if v == w { print("ok   RestJsonSupportsInfinityFloatHeaderOutputs") } else {
                 let mut d = String.from("FAIL RestJsonSupportsInfinityFloatHeaderOutputs: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1795,8 +1816,8 @@ fn respond_94(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_94() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_94)).unwrap()
-    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())) {
-        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.neg_inf()), Some(check.neg_inf()), None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new())
+    match svc.input_and_output_with_headers(c, svc.InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.InputAndOutputWithHeadersIO(None, None, None, None, None, Some(check.neg_inf()), Some(check.neg_inf()), None, None, None, None, None, None, None, None, None, None, None)
             if v == w { print("ok   RestJsonSupportsNegativeInfinityFloatHeaderOutputs") } else {
                 let mut d = String.from("FAIL RestJsonSupportsNegativeInfinityFloatHeaderOutputs: the output differs in")
                 if v.header_string != w.header_string { d.push_str(" headerString") }
@@ -1878,7 +1899,7 @@ fn send_97(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_97() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_97)).unwrap()
-    check.report("RestJsonJsonEnums", svc.json_enums(c, svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), List[String.from("Foo"), String.from("0")], List[String.from("Foo"), String.from("0")], map_16())))
+    check.report("RestJsonJsonEnums", svc.json_enums(c, svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), Some(List[String.from("Foo"), String.from("0")]), Some(List[String.from("Foo"), String.from("0")]), Some(map_16()))))
 }
 
 fn map_17() -> Map[String, String] {
@@ -1894,8 +1915,8 @@ fn respond_98(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] 
 
 fn response_98() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_98)).unwrap()
-    match svc.json_enums(c, svc.JsonEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), List[String.from("Foo"), String.from("0")], List[String.from("Foo"), String.from("0")], map_17())
+    match svc.json_enums(c, svc.JsonEnumsInputOutput(None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonEnumsInputOutput(Some(String.from("Foo")), Some(String.from("0")), Some(String.from("1")), Some(List[String.from("Foo"), String.from("0")]), Some(List[String.from("Foo"), String.from("0")]), Some(map_17()))
             if v == w { print("ok   RestJsonJsonEnums") } else {
                 let mut d = String.from("FAIL RestJsonJsonEnums: the output differs in")
                 if v.foo_enum1 != w.foo_enum1 { d.push_str(" fooEnum1") }
@@ -1931,7 +1952,7 @@ fn send_99(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_99() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_99)).unwrap()
-    check.report("RestJsonJsonIntEnums", svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), List[1, 2, 3], List[1, 2], map_18())))
+    check.report("RestJsonJsonIntEnums", svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), Some(List[1, 2, 3]), Some(List[1, 2]), Some(map_18()))))
 }
 
 fn map_19() -> Map[String, i32] {
@@ -1947,8 +1968,8 @@ fn respond_100(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_100() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_100)).unwrap()
-    match svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), List[1, 2, 3], List[1, 2], map_19())
+    match svc.json_int_enums(c, svc.JsonIntEnumsInputOutput(None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonIntEnumsInputOutput(Some(1), Some(2), Some(3), Some(List[1, 2, 3]), Some(List[1, 2]), Some(map_19()))
             if v == w { print("ok   RestJsonJsonIntEnums") } else {
                 let mut d = String.from("FAIL RestJsonJsonIntEnums: the output differs in")
                 if v.integer_enum1 != w.integer_enum1 { d.push_str(" integerEnum1") }
@@ -1977,7 +1998,21 @@ fn send_101(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_101() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_101)).unwrap()
-    check.report("RestJsonLists", svc.json_lists(c, svc.JsonListsInputOutput(List[String.from("foo"), String.from("bar")], List[String.from("foo"), String.from("bar")], List[1, 2], List[true, false], List[time.timestamp(1398796238, 0), time.timestamp(1398796238, 0)], List[String.from("Foo"), String.from("0")], List[1, 2], List[List[String.from("foo"), String.from("bar")], List[String.from("baz"), String.from("qux")]], List[svc.StructureListMember(Some(String.from("1")), Some(String.from("2"))), svc.StructureListMember(Some(String.from("3")), Some(String.from("4")))])))
+    check.report("RestJsonLists", svc.json_lists(c, svc.JsonListsInputOutput(Some(List[String.from("foo"), String.from("bar")]), Some(List[String.from("foo"), String.from("bar")]), Some(List[1, 2]), Some(List[true, false]), Some(List[time.timestamp(1398796238, 0), time.timestamp(1398796238, 0)]), Some(List[String.from("Foo"), String.from("0")]), Some(List[1, 2]), Some(List[List[String.from("foo"), String.from("bar")], List[String.from("baz"), String.from("qux")]]), Some(List[svc.StructureListMember(Some(String.from("1")), Some(String.from("2"))), svc.StructureListMember(Some(String.from("3")), Some(String.from("4")))]))))
+}
+
+fn send_102(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "PUT")
+    check.path(inout f, o, "/JsonLists")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{\n    \"stringList\": []\n}}"))
+    check.done(f)
+}
+
+fn request_102() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_102)).unwrap()
+    check.report("RestJsonListsEmpty", svc.json_lists(c, svc.JsonListsInputOutput(Some(List.new()), None, None, None, None, None, None, None, None)))
 }
 
 fn respond_103(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -1986,8 +2021,8 @@ fn respond_103(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_103() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_103)).unwrap()
-    match svc.json_lists(c, svc.JsonListsInputOutput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new())) {
-        Ok(v) => { let w = svc.JsonListsInputOutput(List[String.from("foo"), String.from("bar")], List[String.from("foo"), String.from("bar")], List[1, 2], List[true, false], List[time.timestamp(1398796238, 0), time.timestamp(1398796238, 0)], List[String.from("Foo"), String.from("0")], List[1, 2], List[List[String.from("foo"), String.from("bar")], List[String.from("baz"), String.from("qux")]], List[svc.StructureListMember(Some(String.from("1")), Some(String.from("2"))), svc.StructureListMember(Some(String.from("3")), Some(String.from("4")))])
+    match svc.json_lists(c, svc.JsonListsInputOutput(None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonListsInputOutput(Some(List[String.from("foo"), String.from("bar")]), Some(List[String.from("foo"), String.from("bar")]), Some(List[1, 2]), Some(List[true, false]), Some(List[time.timestamp(1398796238, 0), time.timestamp(1398796238, 0)]), Some(List[String.from("Foo"), String.from("0")]), Some(List[1, 2]), Some(List[List[String.from("foo"), String.from("bar")], List[String.from("baz"), String.from("qux")]]), Some(List[svc.StructureListMember(Some(String.from("1")), Some(String.from("2"))), svc.StructureListMember(Some(String.from("3")), Some(String.from("4")))]))
             if v == w { print("ok   RestJsonLists") } else {
                 let mut d = String.from("FAIL RestJsonLists: the output differs in")
                 if v.string_list != w.string_list { d.push_str(" stringList") }
@@ -2004,6 +2039,34 @@ fn response_103() uses net, io, clock, threads, fs {
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL RestJsonLists: {t}")
+        }
+    }
+}
+
+fn respond_104(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/json")], sys.lit("{{\n    \"stringList\": []\n}}"))
+}
+
+fn response_104() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_104)).unwrap()
+    match svc.json_lists(c, svc.JsonListsInputOutput(None, None, None, None, None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonListsInputOutput(Some(List.new()), None, None, None, None, None, None, None, None)
+            if v == w { print("ok   RestJsonListsEmpty") } else {
+                let mut d = String.from("FAIL RestJsonListsEmpty: the output differs in")
+                if v.string_list != w.string_list { d.push_str(" stringList") }
+                if v.string_set != w.string_set { d.push_str(" stringSet") }
+                if v.integer_list != w.integer_list { d.push_str(" integerList") }
+                if v.boolean_list != w.boolean_list { d.push_str(" booleanList") }
+                if v.timestamp_list != w.timestamp_list { d.push_str(" timestampList") }
+                if v.enum_list != w.enum_list { d.push_str(" enumList") }
+                if v.int_enum_list != w.int_enum_list { d.push_str(" intEnumList") }
+                if v.nested_string_list != w.nested_string_list { d.push_str(" nestedStringList") }
+                if v.structure_list != w.structure_list { d.push_str(" structureList") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonListsEmpty: {t}")
         }
     }
 }
@@ -2026,7 +2089,7 @@ fn send_105(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_105() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_105)).unwrap()
-    check.report("RestJsonJsonMaps", svc.json_maps(c, svc.JsonMapsInputOutput(map_20(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())))
+    check.report("RestJsonJsonMaps", svc.json_maps(c, svc.JsonMapsInputOutput(Some(map_20()), None, None, None, None)))
 }
 
 fn map_21() -> Map[String, i32] {
@@ -2052,7 +2115,7 @@ fn send_106(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_106() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_106)).unwrap()
-    check.report("RestJsonSerializesZeroValuesInMaps", svc.json_maps(c, svc.JsonMapsInputOutput(Map.deterministic(), map_21(), map_22(), Map.deterministic(), Map.deterministic())))
+    check.report("RestJsonSerializesZeroValuesInMaps", svc.json_maps(c, svc.JsonMapsInputOutput(None, Some(map_21()), Some(map_22()), None, None)))
 }
 
 fn map_23() -> Map[String, List[String]] {
@@ -2073,7 +2136,7 @@ fn send_107(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_107() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_107)).unwrap()
-    check.report("RestJsonSerializesDenseSetMap", svc.json_maps(c, svc.JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_23())))
+    check.report("RestJsonSerializesDenseSetMap", svc.json_maps(c, svc.JsonMapsInputOutput(None, None, None, None, Some(map_23()))))
 }
 
 fn map_24() -> Map[String, svc.GreetingStruct] {
@@ -2089,8 +2152,8 @@ fn respond_108(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_108() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_108)).unwrap()
-    match svc.json_maps(c, svc.JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonMapsInputOutput(map_24(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())
+    match svc.json_maps(c, svc.JsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonMapsInputOutput(Some(map_24()), None, None, None, None)
             if v == w { print("ok   RestJsonJsonMaps") } else {
                 let mut d = String.from("FAIL RestJsonJsonMaps: the output differs in")
                 if v.dense_struct_map != w.dense_struct_map { d.push_str(" denseStructMap") }
@@ -2125,8 +2188,8 @@ fn respond_109(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_109() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_109)).unwrap()
-    match svc.json_maps(c, svc.JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonMapsInputOutput(Map.deterministic(), map_25(), map_26(), Map.deterministic(), Map.deterministic())
+    match svc.json_maps(c, svc.JsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonMapsInputOutput(None, Some(map_25()), Some(map_26()), None, None)
             if v == w { print("ok   RestJsonDeserializesZeroValuesInMaps") } else {
                 let mut d = String.from("FAIL RestJsonDeserializesZeroValuesInMaps: the output differs in")
                 if v.dense_struct_map != w.dense_struct_map { d.push_str(" denseStructMap") }
@@ -2156,8 +2219,8 @@ fn respond_110(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_110() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_110)).unwrap()
-    match svc.json_maps(c, svc.JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())) {
-        Ok(v) => { let w = svc.JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_27())
+    match svc.json_maps(c, svc.JsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.JsonMapsInputOutput(None, None, None, None, Some(map_27()))
             if v == w { print("ok   RestJsonDeserializesDenseSetMap") } else {
                 let mut d = String.from("FAIL RestJsonDeserializesDenseSetMap: the output differs in")
                 if v.dense_struct_map != w.dense_struct_map { d.push_str(" denseStructMap") }
@@ -2957,6 +3020,35 @@ fn response_153() uses net, io, clock, threads, fs {
     }
 }
 
+fn send_154(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "GET")
+    check.path(inout f, o, "/NullAndEmptyHeadersClient")
+    check.header(inout f, o, "X-B", "")
+    check.header(inout f, o, "X-C", "")
+    check.header_absent(inout f, o, "X-A")
+    check.body(inout f, o, sys.lit(""))
+    check.done(f)
+}
+
+fn request_154() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_154)).unwrap()
+    check.report("RestJsonNullAndEmptyHeaders", svc.null_and_empty_headers_client(c, svc.NullAndEmptyHeadersIO(None, Some(String.from("")), Some(List.new()))))
+}
+
+fn send_155(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "GET")
+    check.path(inout f, o, "/OmitsNullSerializesEmptyString")
+    check.body(inout f, o, sys.lit(""))
+    check.done(f)
+}
+
+fn request_155() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_155)).unwrap()
+    check.report("RestJsonOmitsNullQuery", svc.omits_null_serializes_empty_string(c, svc.OmitsNullSerializesEmptyStringInput(None, None)))
+}
+
 fn send_156(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     let mut f = check.found()
     check.method(inout f, o, "GET")
@@ -2981,7 +3073,21 @@ fn send_157(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_157() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_157)).unwrap()
-    check.report("RestJsonOmitsEmptyListQueryValues", svc.omits_serializing_empty_lists(c, svc.OmitsSerializingEmptyListsInput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new())))
+    check.report("RestJsonOmitsEmptyListQueryValues", svc.omits_serializing_empty_lists(c, svc.OmitsSerializingEmptyListsInput(Some(List.new()), Some(List.new()), Some(List.new()), Some(List.new()), Some(List.new()), Some(List.new()), Some(List.new()))))
+}
+
+fn send_158(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/OperationWithDefaults")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{\n    \"defaults\": {{\n        \"defaultString\": \"hi\",\n        \"defaultBoolean\": true,\n        \"defaultList\": [],\n        \"defaultDocumentMap\": {{}},\n        \"defaultDocumentString\": \"hi\",\n        \"defaultDocumentBoolean\": true,\n        \"defaultDocumentList\": [],\n        \"defaultTimestamp\": 0,\n        \"defaultBlob\": \"YWJj\",\n        \"defaultByte\": 1,\n        \"defaultShort\": 1,\n        \"defaultInteger\": 10,\n        \"defaultLong\": 100,\n        \"defaultFloat\": 1.0,\n        \"defaultDouble\": 1.0,\n        \"defaultMap\": {{}},\n        \"defaultEnum\": \"FOO\",\n        \"defaultIntEnum\": 1,\n        \"emptyString\": \"\",\n        \"falseBoolean\": false,\n        \"emptyBlob\": \"\",\n        \"zeroByte\": 0,\n        \"zeroShort\": 0,\n        \"zeroInteger\": 0,\n        \"zeroLong\": 0,\n        \"zeroFloat\": 0.0,\n        \"zeroDouble\": 0.0\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_158() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_158)).unwrap()
+    check.report("RestJsonClientPopulatesDefaultValuesInInput", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0)), None, None, None)))
 }
 
 fn send_159(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3015,7 +3121,7 @@ fn send_160(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_160() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_160)).unwrap()
-    check.report("RestJsonClientUsesExplicitlyProvidedMemberValuesOverDefaults", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(Some(String.from("bye")), Some(true), List[String.from("a")], Some(String.from("{{\"name\":\"Jack\"}}")), Some(String.from("\"bye\"")), Some(String.from("true")), Some(String.from("[\"b\"]")), Some(String.from("\"notNull\"")), Some(time.timestamp(1, 0)), Some(sys.lit("hi")), Some(2), Some(2), Some(20), Some(200), Some(2.0), Some(2.0), map_30(), Some(String.from("BAR")), Some(2), Some(String.from("foo")), Some(true), Some(sys.lit("hi")), Some(1), Some(1), Some(1), Some(1), Some(1.0), Some(1.0))), None, None, None)))
+    check.report("RestJsonClientUsesExplicitlyProvidedMemberValuesOverDefaults", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(Some(svc.Defaults(String.from("bye"), true, List[String.from("a")], String.from("{{\"name\":\"Jack\"}}"), String.from("\"bye\""), String.from("true"), String.from("[\"b\"]"), Some(String.from("\"notNull\"")), time.timestamp(1, 0), sys.lit("hi"), 2, 2, 20, 200, 2.0, 2.0, map_30(), String.from("BAR"), 2, String.from("foo"), true, sys.lit("hi"), 1, 1, 1, 1, 1.0, 1.0)), None, None, None)))
 }
 
 fn send_161(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3046,6 +3152,53 @@ fn request_162() uses net, io, clock, threads, fs {
     check.report("RestJsonClientIgnoresNonTopLevelDefaultsOnMembersWithClientOptional", svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, Some(svc.ClientOptionalDefaults(None)), None, None)))
 }
 
+fn respond_163(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/json")], sys.lit("{{}}"))
+}
+
+fn response_163() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_163)).unwrap()
+    match svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, None, None, None)) {
+        Ok(v) => { let w = svc.OperationWithDefaultsOutput(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.timestamp(0, 0), sys.lit("abc"), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, sys.lit(""), 0, 0, 0, 0, 0.0, 0.0)
+            if v == w { print("ok   RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse") } else {
+                let mut d = String.from("FAIL RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse: the output differs in")
+                if v.default_string != w.default_string { d.push_str(" defaultString") }
+                if v.default_boolean != w.default_boolean { d.push_str(" defaultBoolean") }
+                if v.default_list != w.default_list { d.push_str(" defaultList") }
+                if v.default_document_map != w.default_document_map { d.push_str(" defaultDocumentMap") }
+                if v.default_document_string != w.default_document_string { d.push_str(" defaultDocumentString") }
+                if v.default_document_boolean != w.default_document_boolean { d.push_str(" defaultDocumentBoolean") }
+                if v.default_document_list != w.default_document_list { d.push_str(" defaultDocumentList") }
+                if v.default_null_document != w.default_null_document { d.push_str(" defaultNullDocument") }
+                if v.default_timestamp != w.default_timestamp { d.push_str(" defaultTimestamp") }
+                if v.default_blob != w.default_blob { d.push_str(" defaultBlob") }
+                if v.default_byte != w.default_byte { d.push_str(" defaultByte") }
+                if v.default_short != w.default_short { d.push_str(" defaultShort") }
+                if v.default_integer != w.default_integer { d.push_str(" defaultInteger") }
+                if v.default_long != w.default_long { d.push_str(" defaultLong") }
+                if v.default_float != w.default_float { d.push_str(" defaultFloat") }
+                if v.default_double != w.default_double { d.push_str(" defaultDouble") }
+                if v.default_map != w.default_map { d.push_str(" defaultMap") }
+                if v.default_enum != w.default_enum { d.push_str(" defaultEnum") }
+                if v.default_int_enum != w.default_int_enum { d.push_str(" defaultIntEnum") }
+                if v.empty_string != w.empty_string { d.push_str(" emptyString") }
+                if v.false_boolean != w.false_boolean { d.push_str(" falseBoolean") }
+                if v.empty_blob != w.empty_blob { d.push_str(" emptyBlob") }
+                if v.zero_byte != w.zero_byte { d.push_str(" zeroByte") }
+                if v.zero_short != w.zero_short { d.push_str(" zeroShort") }
+                if v.zero_integer != w.zero_integer { d.push_str(" zeroInteger") }
+                if v.zero_long != w.zero_long { d.push_str(" zeroLong") }
+                if v.zero_float != w.zero_float { d.push_str(" zeroFloat") }
+                if v.zero_double != w.zero_double { d.push_str(" zeroDouble") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse: {t}")
+        }
+    }
+}
+
 fn map_31() -> Map[String, String] {
     let mut m: Map[String, String] = Map.deterministic()
     m.insert(String.from("name"), String.from("Jack"))
@@ -3059,7 +3212,7 @@ fn respond_164(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 fn response_164() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_164)).unwrap()
     match svc.operation_with_defaults(c, svc.OperationWithDefaultsInput(None, None, None, None)) {
-        Ok(v) => { let w = svc.OperationWithDefaultsOutput(Some(String.from("bye")), Some(false), List[String.from("a")], Some(String.from("{{\"name\":\"Jack\"}}")), Some(String.from("\"bye\"")), Some(String.from("false")), Some(String.from("[\"b\"]")), Some(String.from("\"notNull\"")), Some(time.timestamp(2, 0)), Some(sys.lit("hi")), Some(2), Some(2), Some(20), Some(200), Some(2.0), Some(2.0), map_31(), Some(String.from("BAR")), Some(2), Some(String.from("foo")), Some(true), Some(sys.lit("hi")), Some(1), Some(1), Some(1), Some(1), Some(1.0), Some(1.0))
+        Ok(v) => { let w = svc.OperationWithDefaultsOutput(String.from("bye"), false, List[String.from("a")], String.from("{{\"name\":\"Jack\"}}"), String.from("\"bye\""), String.from("false"), String.from("[\"b\"]"), Some(String.from("\"notNull\"")), time.timestamp(2, 0), sys.lit("hi"), 2, 2, 20, 200, 2.0, 2.0, map_31(), String.from("BAR"), 2, String.from("foo"), true, sys.lit("hi"), 1, 1, 1, 1, 1.0, 1.0)
             if v == w { print("ok   RestJsonClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse") } else {
                 let mut d = String.from("FAIL RestJsonClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse: the output differs in")
                 if v.default_string != w.default_string { d.push_str(" defaultString") }
@@ -3095,6 +3248,58 @@ fn response_164() uses net, io, clock, threads, fs {
         Err(e) => {
             let t = client.error_text(e)
             print("FAIL RestJsonClientIgnoresDefaultValuesIfMemberValuesArePresentInResponse: {t}")
+        }
+    }
+}
+
+fn map_32() -> Map[String, svc.Dialog] {
+    let mut m: Map[String, svc.Dialog] = Map.deterministic()
+    m.insert(String.from("emptyDialog"), svc.Dialog(None, String.from("hi"), None))
+    m.insert(String.from("nonEmptyDialog"), svc.Dialog(None, String.from("konnichiwa"), Some(svc.Farewell(String.from("sayonara")))))
+    m.insert(String.from("partialEmptyDialog"), svc.Dialog(Some(String.from("en")), String.from("hi"), Some(svc.Farewell(String.from("bye")))))
+    m
+}
+
+fn send_165(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/OperationWithNestedStructure")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{\n    \"topLevel\": {{\n        \"dialog\": {{\n            \"language\": \"en\",\n            \"greeting\": \"hi\"\n        }},\n        \"dialogList\": [\n            {{\n                \"greeting\": \"hi\"\n            }},\n            {{\n                \"greeting\": \"hi\",\n                \"farewell\": {{\n                    \"phrase\": \"bye\"\n                }}\n            }},\n            {{\n                \"language\": \"it\",\n                \"greeting\": \"ciao\",\n                \"farewell\": {{\n                    \"phrase\": \"arrivederci\"\n                }}\n            }}\n        ],\n        \"dialogMap\": {{\n            \"emptyDialog\": {{\n                \"greeting\": \"hi\"\n            }},\n            \"partialEmptyDialog\": {{\n                \"language\": \"en\",\n                \"greeting\": \"hi\",\n                \"farewell\": {{\n                    \"phrase\": \"bye\"\n                }}\n            }},\n            \"nonEmptyDialog\": {{\n                \"greeting\": \"konnichiwa\",\n                \"farewell\": {{\n                    \"phrase\": \"sayonara\"\n                }}\n            }}\n        }}\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_165() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_165)).unwrap()
+    check.report("RestJsonClientPopulatesNestedDefaultValuesWhenMissing", svc.operation_with_nested_structure(c, svc.OperationWithNestedStructureInput(svc.TopLevel(svc.Dialog(Some(String.from("en")), String.from("hi"), None), List[svc.Dialog(None, String.from("hi"), None), svc.Dialog(None, String.from("hi"), Some(svc.Farewell(String.from("bye")))), svc.Dialog(Some(String.from("it")), String.from("ciao"), Some(svc.Farewell(String.from("arrivederci"))))], map_32()))))
+}
+
+fn map_33() -> Map[String, svc.Dialog] {
+    let mut m: Map[String, svc.Dialog] = Map.deterministic()
+    m.insert(String.from("emptyDialog"), svc.Dialog(None, String.from("hi"), None))
+    m.insert(String.from("nonEmptyDialog"), svc.Dialog(None, String.from("konnichiwa"), Some(svc.Farewell(String.from("sayonara")))))
+    m.insert(String.from("partialEmptyDialog"), svc.Dialog(Some(String.from("en")), String.from("hi"), Some(svc.Farewell(String.from("bye")))))
+    m
+}
+
+fn respond_166(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/json")], sys.lit("{{\n    \"dialog\": {{\n        \"language\": \"en\"\n    }},\n    \"dialogList\": [\n        {{\n        }},\n        {{\n            \"farewell\": {{}}\n        }},\n        {{\n            \"language\": \"it\",\n            \"greeting\": \"ciao\",\n            \"farewell\": {{\n                \"phrase\": \"arrivederci\"\n            }}\n        }}\n    ],\n    \"dialogMap\": {{\n        \"emptyDialog\": {{\n        }},\n        \"partialEmptyDialog\": {{\n            \"language\": \"en\",\n            \"farewell\": {{}}\n        }},\n        \"nonEmptyDialog\": {{\n            \"greeting\": \"konnichiwa\",\n            \"farewell\": {{\n                \"phrase\": \"sayonara\"\n            }}\n        }}\n    }}\n}}"))
+}
+
+fn response_166() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_166)).unwrap()
+    match svc.operation_with_nested_structure(c, svc.OperationWithNestedStructureInput(svc.TopLevel(svc.Dialog(None, String.from("hi"), None), List.new(), Map.deterministic()))) {
+        Ok(v) => { let w = svc.OperationWithNestedStructureOutput(svc.Dialog(Some(String.from("en")), String.from("hi"), None), List[svc.Dialog(None, String.from("hi"), None), svc.Dialog(None, String.from("hi"), Some(svc.Farewell(String.from("bye")))), svc.Dialog(Some(String.from("it")), String.from("ciao"), Some(svc.Farewell(String.from("arrivederci"))))], map_33())
+            if v == w { print("ok   RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody") } else {
+                let mut d = String.from("FAIL RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody: the output differs in")
+                if v.dialog != w.dialog { d.push_str(" dialog") }
+                if v.dialog_list != w.dialog_list { d.push_str(" dialogList") }
+                if v.dialog_map != w.dialog_map { d.push_str(" dialogMap") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody: {t}")
         }
     }
 }
@@ -3275,7 +3480,7 @@ fn request_178() uses net, io, clock, threads, fs {
     check.report("RestJsonQueryIdempotencyTokenAutoFillIsSet", svc.query_idempotency_token_auto_fill(c, svc.QueryIdempotencyTokenAutoFillInput(Some(String.from("00000000-0000-4000-8000-000000000000")))))
 }
 
-fn map_32() -> Map[String, List[String]] {
+fn map_34() -> Map[String, List[String]] {
     let mut m: Map[String, List[String]] = Map.deterministic()
     m.insert(String.from("baz"), List[String.from("bar"), String.from("qux")])
     m
@@ -3294,10 +3499,10 @@ fn send_179(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_179() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_179)).unwrap()
-    check.report("RestJsonQueryParamsStringListMap", svc.query_params_as_string_list_map(c, svc.QueryParamsAsStringListMapInput(Some(String.from("named")), map_32())))
+    check.report("RestJsonQueryParamsStringListMap", svc.query_params_as_string_list_map(c, svc.QueryParamsAsStringListMapInput(Some(String.from("named")), Some(map_34()))))
 }
 
-fn map_33() -> Map[String, String] {
+fn map_35() -> Map[String, String] {
     let mut m: Map[String, String] = Map.deterministic()
     m.insert(String.from("bar"), String.from("fromMap"))
     m.insert(String.from("qux"), String.from("alsoFromMap"))
@@ -3316,7 +3521,7 @@ fn send_180(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_180() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_180)).unwrap()
-    check.report("RestJsonQueryPrecedence", svc.query_precedence(c, svc.QueryPrecedenceInput(Some(String.from("named")), map_33())))
+    check.report("RestJsonQueryPrecedence", svc.query_precedence(c, svc.QueryPrecedenceInput(Some(String.from("named")), Some(map_35()))))
 }
 
 fn send_181(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3366,6 +3571,20 @@ fn send_183(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 fn request_183() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_183)).unwrap()
     check.report("RestJsonSimpleScalarProperties", svc.simple_scalar_properties(c, svc.SimpleScalarPropertiesInputOutput(Some(String.from("Foo")), Some(String.from("string")), Some(true), Some(false), Some(1), Some(2), Some(3), Some(4), Some(5.5), Some(6.5))))
+}
+
+fn send_184(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "PUT")
+    check.path(inout f, o, "/SimpleScalarProperties")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{}}"))
+    check.done(f)
+}
+
+fn request_184() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_184)).unwrap()
+    check.report("RestJsonDoesntSerializeNullStructureValues", svc.simple_scalar_properties(c, svc.SimpleScalarPropertiesInputOutput(None, None, None, None, None, None, None, None, None, None)))
 }
 
 fn send_186(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3512,10 +3731,45 @@ fn response_192() uses net, io, clock, threads, fs {
     }
 }
 
-fn map_34() -> Map[String, svc.GreetingStruct] {
-    let mut m: Map[String, svc.GreetingStruct] = Map.deterministic()
-    m.insert(String.from("baz"), svc.GreetingStruct(Some(String.from("bye"))))
-    m.insert(String.from("foo"), svc.GreetingStruct(Some(String.from("there"))))
+fn send_193(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "PUT")
+    check.path(inout f, o, "/SparseJsonLists")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{\n    \"sparseStringList\": [\n        null,\n        \"hi\"\n    ],\n    \"sparseShortList\": [\n        null,\n        2\n    ]\n}}"))
+    check.done(f)
+}
+
+fn request_193() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_193)).unwrap()
+    check.report("RestJsonSparseListsSerializeNull", svc.sparse_json_lists(c, svc.SparseJsonListsInputOutput(Some(List[None, Some(String.from("hi"))]), Some(List[None, Some(2)]))))
+}
+
+fn respond_194(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/json")], sys.lit("{{\n    \"sparseStringList\": [\n        null,\n        \"hi\"\n    ],\n    \"sparseShortList\": [\n        null,\n        2\n    ]\n}}"))
+}
+
+fn response_194() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_194)).unwrap()
+    match svc.sparse_json_lists(c, svc.SparseJsonListsInputOutput(None, None)) {
+        Ok(v) => { let w = svc.SparseJsonListsInputOutput(Some(List[None, Some(String.from("hi"))]), Some(List[None, Some(2)]))
+            if v == w { print("ok   RestJsonSparseListsSerializeNull") } else {
+                let mut d = String.from("FAIL RestJsonSparseListsSerializeNull: the output differs in")
+                if v.sparse_string_list != w.sparse_string_list { d.push_str(" sparseStringList") }
+                if v.sparse_short_list != w.sparse_short_list { d.push_str(" sparseShortList") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonSparseListsSerializeNull: {t}")
+        }
+    }
+}
+
+fn map_36() -> Map[String, Option[svc.GreetingStruct]] {
+    let mut m: Map[String, Option[svc.GreetingStruct]] = Map.deterministic()
+    m.insert(String.from("baz"), Some(svc.GreetingStruct(Some(String.from("bye")))))
+    m.insert(String.from("foo"), Some(svc.GreetingStruct(Some(String.from("there")))))
     m
 }
 
@@ -3530,18 +3784,56 @@ fn send_195(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_195() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_195)).unwrap()
-    check.report("RestJsonSparseJsonMaps", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(map_34(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())))
+    check.report("RestJsonSparseJsonMaps", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Some(map_36()), None, None, None, None)))
 }
 
-fn map_35() -> Map[String, i32] {
-    let mut m: Map[String, i32] = Map.deterministic()
-    m.insert(String.from("x"), 0)
+fn map_37() -> Map[String, Option[svc.GreetingStruct]] {
+    let mut m: Map[String, Option[svc.GreetingStruct]] = Map.deterministic()
+    m.insert(String.from("x"), None)
     m
 }
 
-fn map_36() -> Map[String, bool] {
-    let mut m: Map[String, bool] = Map.deterministic()
-    m.insert(String.from("x"), false)
+fn map_38() -> Map[String, Option[i32]] {
+    let mut m: Map[String, Option[i32]] = Map.deterministic()
+    m.insert(String.from("x"), None)
+    m
+}
+
+fn map_39() -> Map[String, Option[bool]] {
+    let mut m: Map[String, Option[bool]] = Map.deterministic()
+    m.insert(String.from("x"), None)
+    m
+}
+
+fn map_40() -> Map[String, Option[String]] {
+    let mut m: Map[String, Option[String]] = Map.deterministic()
+    m.insert(String.from("x"), None)
+    m
+}
+
+fn send_196(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/SparseJsonMaps")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{\n    \"sparseBooleanMap\": {{\n        \"x\": null\n    }},\n    \"sparseNumberMap\": {{\n        \"x\": null\n    }},\n    \"sparseStringMap\": {{\n        \"x\": null\n    }},\n    \"sparseStructMap\": {{\n        \"x\": null\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_196() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_196)).unwrap()
+    check.report("RestJsonSerializesSparseNullMapValues", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Some(map_37()), Some(map_38()), Some(map_39()), Some(map_40()), None)))
+}
+
+fn map_41() -> Map[String, Option[i32]] {
+    let mut m: Map[String, Option[i32]] = Map.deterministic()
+    m.insert(String.from("x"), Some(0))
+    m
+}
+
+fn map_42() -> Map[String, Option[bool]] {
+    let mut m: Map[String, Option[bool]] = Map.deterministic()
+    m.insert(String.from("x"), Some(false))
     m
 }
 
@@ -3556,13 +3848,13 @@ fn send_197(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_197() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_197)).unwrap()
-    check.report("RestJsonSerializesZeroValuesInSparseMaps", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Map.deterministic(), map_35(), map_36(), Map.deterministic(), Map.deterministic())))
+    check.report("RestJsonSerializesZeroValuesInSparseMaps", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, Some(map_41()), Some(map_42()), None, None)))
 }
 
-fn map_37() -> Map[String, List[String]] {
-    let mut m: Map[String, List[String]] = Map.deterministic()
-    m.insert(String.from("x"), List.new())
-    m.insert(String.from("y"), List[String.from("a"), String.from("b")])
+fn map_43() -> Map[String, Option[List[String]]] {
+    let mut m: Map[String, Option[List[String]]] = Map.deterministic()
+    m.insert(String.from("x"), Some(List.new()))
+    m.insert(String.from("y"), Some(List[String.from("a"), String.from("b")]))
     m
 }
 
@@ -3577,13 +3869,35 @@ fn send_198(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_198() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_198)).unwrap()
-    check.report("RestJsonSerializesSparseSetMap", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_37())))
+    check.report("RestJsonSerializesSparseSetMap", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, Some(map_43()))))
 }
 
-fn map_38() -> Map[String, svc.GreetingStruct] {
-    let mut m: Map[String, svc.GreetingStruct] = Map.deterministic()
-    m.insert(String.from("baz"), svc.GreetingStruct(Some(String.from("bye"))))
-    m.insert(String.from("foo"), svc.GreetingStruct(Some(String.from("there"))))
+fn map_44() -> Map[String, Option[List[String]]] {
+    let mut m: Map[String, Option[List[String]]] = Map.deterministic()
+    m.insert(String.from("x"), Some(List.new()))
+    m.insert(String.from("y"), Some(List[String.from("a"), String.from("b")]))
+    m.insert(String.from("z"), None)
+    m
+}
+
+fn send_199(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut f = check.found()
+    check.method(inout f, o, "POST")
+    check.path(inout f, o, "/SparseJsonMaps")
+    check.header(inout f, o, "Content-Type", "application/json")
+    check.body_json(inout f, o, sys.lit("{{\n    \"sparseSetMap\": {{\n        \"x\": [],\n        \"y\": [\"a\", \"b\"],\n        \"z\": null\n    }}\n}}"))
+    check.done(f)
+}
+
+fn request_199() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(send_199)).unwrap()
+    check.report("RestJsonSerializesSparseSetMapAndRetainsNull", svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, Some(map_44()))))
+}
+
+fn map_45() -> Map[String, Option[svc.GreetingStruct]] {
+    let mut m: Map[String, Option[svc.GreetingStruct]] = Map.deterministic()
+    m.insert(String.from("baz"), Some(svc.GreetingStruct(Some(String.from("bye")))))
+    m.insert(String.from("foo"), Some(svc.GreetingStruct(Some(String.from("there")))))
     m
 }
 
@@ -3593,8 +3907,8 @@ fn respond_200(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_200() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_200)).unwrap()
-    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())) {
-        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(map_38(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())
+    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(Some(map_45()), None, None, None, None)
             if v == w { print("ok   RestJsonSparseJsonMaps") } else {
                 let mut d = String.from("FAIL RestJsonSparseJsonMaps: the output differs in")
                 if v.sparse_struct_map != w.sparse_struct_map { d.push_str(" sparseStructMap") }
@@ -3611,15 +3925,63 @@ fn response_200() uses net, io, clock, threads, fs {
     }
 }
 
-fn map_39() -> Map[String, i32] {
-    let mut m: Map[String, i32] = Map.deterministic()
-    m.insert(String.from("x"), 0)
+fn map_46() -> Map[String, Option[svc.GreetingStruct]] {
+    let mut m: Map[String, Option[svc.GreetingStruct]] = Map.deterministic()
+    m.insert(String.from("x"), None)
     m
 }
 
-fn map_40() -> Map[String, bool] {
-    let mut m: Map[String, bool] = Map.deterministic()
-    m.insert(String.from("x"), false)
+fn map_47() -> Map[String, Option[i32]] {
+    let mut m: Map[String, Option[i32]] = Map.deterministic()
+    m.insert(String.from("x"), None)
+    m
+}
+
+fn map_48() -> Map[String, Option[bool]] {
+    let mut m: Map[String, Option[bool]] = Map.deterministic()
+    m.insert(String.from("x"), None)
+    m
+}
+
+fn map_49() -> Map[String, Option[String]] {
+    let mut m: Map[String, Option[String]] = Map.deterministic()
+    m.insert(String.from("x"), None)
+    m
+}
+
+fn respond_201(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/json")], sys.lit("{{\n    \"sparseBooleanMap\": {{\n        \"x\": null\n    }},\n    \"sparseNumberMap\": {{\n        \"x\": null\n    }},\n    \"sparseStringMap\": {{\n        \"x\": null\n    }},\n    \"sparseStructMap\": {{\n        \"x\": null\n    }}\n}}"))
+}
+
+fn response_201() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_201)).unwrap()
+    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(Some(map_46()), Some(map_47()), Some(map_48()), Some(map_49()), None)
+            if v == w { print("ok   RestJsonDeserializesSparseNullMapValues") } else {
+                let mut d = String.from("FAIL RestJsonDeserializesSparseNullMapValues: the output differs in")
+                if v.sparse_struct_map != w.sparse_struct_map { d.push_str(" sparseStructMap") }
+                if v.sparse_number_map != w.sparse_number_map { d.push_str(" sparseNumberMap") }
+                if v.sparse_boolean_map != w.sparse_boolean_map { d.push_str(" sparseBooleanMap") }
+                if v.sparse_string_map != w.sparse_string_map { d.push_str(" sparseStringMap") }
+                if v.sparse_set_map != w.sparse_set_map { d.push_str(" sparseSetMap") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonDeserializesSparseNullMapValues: {t}")
+        }
+    }
+}
+
+fn map_50() -> Map[String, Option[i32]] {
+    let mut m: Map[String, Option[i32]] = Map.deterministic()
+    m.insert(String.from("x"), Some(0))
+    m
+}
+
+fn map_51() -> Map[String, Option[bool]] {
+    let mut m: Map[String, Option[bool]] = Map.deterministic()
+    m.insert(String.from("x"), Some(false))
     m
 }
 
@@ -3629,8 +3991,8 @@ fn respond_202(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_202() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_202)).unwrap()
-    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())) {
-        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(Map.deterministic(), map_39(), map_40(), Map.deterministic(), Map.deterministic())
+    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(None, Some(map_50()), Some(map_51()), None, None)
             if v == w { print("ok   RestJsonDeserializesZeroValuesInSparseMaps") } else {
                 let mut d = String.from("FAIL RestJsonDeserializesZeroValuesInSparseMaps: the output differs in")
                 if v.sparse_struct_map != w.sparse_struct_map { d.push_str(" sparseStructMap") }
@@ -3647,10 +4009,10 @@ fn response_202() uses net, io, clock, threads, fs {
     }
 }
 
-fn map_41() -> Map[String, List[String]] {
-    let mut m: Map[String, List[String]] = Map.deterministic()
-    m.insert(String.from("x"), List.new())
-    m.insert(String.from("y"), List[String.from("a"), String.from("b")])
+fn map_52() -> Map[String, Option[List[String]]] {
+    let mut m: Map[String, Option[List[String]]] = Map.deterministic()
+    m.insert(String.from("x"), Some(List.new()))
+    m.insert(String.from("y"), Some(List[String.from("a"), String.from("b")]))
     m
 }
 
@@ -3660,8 +4022,8 @@ fn respond_203(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_203() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_203)).unwrap()
-    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic())) {
-        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), map_41())
+    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(None, None, None, None, Some(map_52()))
             if v == w { print("ok   RestJsonDeserializesSparseSetMap") } else {
                 let mut d = String.from("FAIL RestJsonDeserializesSparseSetMap: the output differs in")
                 if v.sparse_struct_map != w.sparse_struct_map { d.push_str(" sparseStructMap") }
@@ -3678,6 +4040,38 @@ fn response_203() uses net, io, clock, threads, fs {
     }
 }
 
+fn map_53() -> Map[String, Option[List[String]]] {
+    let mut m: Map[String, Option[List[String]]] = Map.deterministic()
+    m.insert(String.from("x"), Some(List.new()))
+    m.insert(String.from("y"), Some(List[String.from("a"), String.from("b")]))
+    m.insert(String.from("z"), None)
+    m
+}
+
+fn respond_204(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List[check.h("Content-Type", "application/json")], sys.lit("{{\n    \"sparseSetMap\": {{\n        \"x\": [],\n        \"y\": [\"a\", \"b\"],\n        \"z\": null\n    }}\n}}"))
+}
+
+fn response_204() uses net, io, clock, threads, fs {
+    let c = svc.new(check.config().with_sender(respond_204)).unwrap()
+    match svc.sparse_json_maps(c, svc.SparseJsonMapsInputOutput(None, None, None, None, None)) {
+        Ok(v) => { let w = svc.SparseJsonMapsInputOutput(None, None, None, None, Some(map_53()))
+            if v == w { print("ok   RestJsonDeserializesSparseSetMapAndRetainsNull") } else {
+                let mut d = String.from("FAIL RestJsonDeserializesSparseSetMapAndRetainsNull: the output differs in")
+                if v.sparse_struct_map != w.sparse_struct_map { d.push_str(" sparseStructMap") }
+                if v.sparse_number_map != w.sparse_number_map { d.push_str(" sparseNumberMap") }
+                if v.sparse_boolean_map != w.sparse_boolean_map { d.push_str(" sparseBooleanMap") }
+                if v.sparse_string_map != w.sparse_string_map { d.push_str(" sparseStringMap") }
+                if v.sparse_set_map != w.sparse_set_map { d.push_str(" sparseSetMap") }
+                print("{d}")
+            } }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("FAIL RestJsonDeserializesSparseSetMapAndRetainsNull: {t}")
+        }
+    }
+}
+
 fn send_205(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     let mut f = check.found()
     check.method(inout f, o, "POST")
@@ -3690,7 +4084,7 @@ fn send_205(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_205() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_205)).unwrap()
-    check.report("RestJsonStreamingTraitsWithBlob", svc.streaming_traits(c, svc.StreamingTraitsInputOutput(Some(String.from("Foo")), Some(sys.lit("blobby blob blob")))))
+    check.report("RestJsonStreamingTraitsWithBlob", svc.streaming_traits(c, svc.StreamingTraitsInputOutput(Some(String.from("Foo")), sys.lit("blobby blob blob"))))
 }
 
 fn send_206(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3704,7 +4098,7 @@ fn send_206(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_206() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_206)).unwrap()
-    check.report("RestJsonStreamingTraitsWithNoBlobBody", svc.streaming_traits(c, svc.StreamingTraitsInputOutput(Some(String.from("Foo")), None)))
+    check.report("RestJsonStreamingTraitsWithNoBlobBody", svc.streaming_traits(c, svc.StreamingTraitsInputOutput(Some(String.from("Foo")), codec.parse_blob(sys.lit("")))))
 }
 
 fn respond_207(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3713,8 +4107,8 @@ fn respond_207(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_207() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_207)).unwrap()
-    match svc.streaming_traits(c, svc.StreamingTraitsInputOutput(None, None)) {
-        Ok(v) => { let w = svc.StreamingTraitsInputOutput(Some(String.from("Foo")), Some(sys.lit("blobby blob blob")))
+    match svc.streaming_traits(c, svc.StreamingTraitsInputOutput(None, codec.parse_blob(sys.lit("")))) {
+        Ok(v) => { let w = svc.StreamingTraitsInputOutput(Some(String.from("Foo")), sys.lit("blobby blob blob"))
             if v == w { print("ok   RestJsonStreamingTraitsWithBlob") } else {
                 let mut d = String.from("FAIL RestJsonStreamingTraitsWithBlob: the output differs in")
                 if v.foo != w.foo { d.push_str(" foo") }
@@ -3734,8 +4128,8 @@ fn respond_208(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_208() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_208)).unwrap()
-    match svc.streaming_traits(c, svc.StreamingTraitsInputOutput(None, None)) {
-        Ok(v) => { let w = svc.StreamingTraitsInputOutput(Some(String.from("Foo")), None)
+    match svc.streaming_traits(c, svc.StreamingTraitsInputOutput(None, codec.parse_blob(sys.lit("")))) {
+        Ok(v) => { let w = svc.StreamingTraitsInputOutput(Some(String.from("Foo")), codec.parse_blob(sys.lit("")))
             if v == w { print("ok   RestJsonStreamingTraitsWithNoBlobBody") } else {
                 let mut d = String.from("FAIL RestJsonStreamingTraitsWithNoBlobBody: the output differs in")
                 if v.foo != w.foo { d.push_str(" foo") }
@@ -3791,7 +4185,7 @@ fn send_211(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
 
 fn request_211() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(send_211)).unwrap()
-    check.report("RestJsonStreamingTraitsWithMediaTypeWithBlob", svc.streaming_traits_with_media_type(c, svc.StreamingTraitsWithMediaTypeInputOutput(Some(String.from("Foo")), Some(sys.lit("blobby blob blob")))))
+    check.report("RestJsonStreamingTraitsWithMediaTypeWithBlob", svc.streaming_traits_with_media_type(c, svc.StreamingTraitsWithMediaTypeInputOutput(Some(String.from("Foo")), sys.lit("blobby blob blob"))))
 }
 
 fn respond_212(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
@@ -3800,8 +4194,8 @@ fn respond_212(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error]
 
 fn response_212() uses net, io, clock, threads, fs {
     let c = svc.new(check.config().with_sender(respond_212)).unwrap()
-    match svc.streaming_traits_with_media_type(c, svc.StreamingTraitsWithMediaTypeInputOutput(None, None)) {
-        Ok(v) => { let w = svc.StreamingTraitsWithMediaTypeInputOutput(Some(String.from("Foo")), Some(sys.lit("blobby blob blob")))
+    match svc.streaming_traits_with_media_type(c, svc.StreamingTraitsWithMediaTypeInputOutput(None, codec.parse_blob(sys.lit("")))) {
+        Ok(v) => { let w = svc.StreamingTraitsWithMediaTypeInputOutput(Some(String.from("Foo")), sys.lit("blobby blob blob"))
             if v == w { print("ok   RestJsonStreamingTraitsWithMediaTypeWithBlob") } else {
                 let mut d = String.from("FAIL RestJsonStreamingTraitsWithMediaTypeWithBlob: the output differs in")
                 if v.foo != w.foo { d.push_str(" foo") }
@@ -4385,7 +4779,7 @@ fn main() uses net, io, clock, threads, fs {
     response_47()
     request_48()
     response_49()
-    print("skip RestJsonHttpPayloadWithStructureAndEmptyResponseBody: a null member")
+    response_50()
     request_51()
     request_52()
     response_53()
@@ -4437,9 +4831,9 @@ fn main() uses net, io, clock, threads, fs {
     request_99()
     response_100()
     request_101()
-    print("skip RestJsonListsEmpty: collections are plain values, so an empty one is never sent (eider-smithy#5)")
+    request_102()
     response_103()
-    print("skip RestJsonListsEmpty: collections are plain values, so an empty one is never sent (eider-smithy#5)")
+    response_104()
     request_105()
     request_106()
     request_107()
@@ -4489,19 +4883,19 @@ fn main() uses net, io, clock, threads, fs {
     request_151()
     response_152()
     response_153()
-    print("skip RestJsonNullAndEmptyHeaders: a null member")
-    print("skip RestJsonOmitsNullQuery: a null member")
+    request_154()
+    request_155()
     request_156()
     request_157()
-    print("skip RestJsonClientPopulatesDefaultValuesInInput: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    request_158()
     request_159()
     request_160()
     request_161()
     request_162()
-    print("skip RestJsonClientPopulatesDefaultsValuesWhenMissingInResponse: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    response_163()
     response_164()
-    print("skip RestJsonClientPopulatesNestedDefaultValuesWhenMissing: @default values are not filled in (members with a default are Option; eider-smithy#5)")
-    print("skip RestJsonClientPopulatesNestedDefaultsWhenMissingInResponseBody: @default values are not filled in (members with a default are Option; eider-smithy#5)")
+    request_165()
+    response_166()
     request_167()
     response_168()
     request_169()
@@ -4519,7 +4913,7 @@ fn main() uses net, io, clock, threads, fs {
     request_181()
     response_182()
     request_183()
-    print("skip RestJsonDoesntSerializeNullStructureValues: a null member")
+    request_184()
     print("skip RestJsonSupportsNaNFloatInputs: NaN (never equal to itself)")
     request_186()
     request_187()
@@ -4528,18 +4922,18 @@ fn main() uses net, io, clock, threads, fs {
     print("skip RestJsonSupportsNaNFloatInputs: NaN (never equal to itself)")
     response_191()
     response_192()
-    print("skip RestJsonSparseListsSerializeNull: a null value")
-    print("skip RestJsonSparseListsSerializeNull: a null value")
+    request_193()
+    response_194()
     request_195()
-    print("skip RestJsonSerializesSparseNullMapValues: a null value")
+    request_196()
     request_197()
     request_198()
-    print("skip RestJsonSerializesSparseSetMapAndRetainsNull: a null value")
+    request_199()
     response_200()
-    print("skip RestJsonDeserializesSparseNullMapValues: a null value")
+    response_201()
     response_202()
     response_203()
-    print("skip RestJsonDeserializesSparseSetMapAndRetainsNull: a null value")
+    response_204()
     request_205()
     request_206()
     response_207()

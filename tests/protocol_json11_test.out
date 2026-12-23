@@ -47,12 +47,12 @@ ok   serializes_timestamp_shapes_with_iso8601_timestampformat
 ok   serializes_timestamp_shapes_with_httpdate_timestampformat
 ok   serializes_timestamp_shapes_with_unixtimestamp_timestampformat
 ok   serializes_list_shapes
-skip serializes_empty_list_shapes: collections are plain values, so an empty one is never sent (eider-smithy#5)
+ok   serializes_empty_list_shapes
 ok   serializes_list_of_map_shapes
 ok   serializes_list_of_structure_shapes
 ok   serializes_list_of_recursive_structure_shapes
 ok   serializes_map_shapes
-skip serializes_empty_map_shapes: collections are plain values, so an empty one is never sent (eider-smithy#5)
+ok   serializes_empty_map_shapes
 ok   serializes_map_of_list_shapes
 ok   serializes_map_of_structure_shapes
 ok   serializes_map_of_recursive_structure_shapes
@@ -84,7 +84,7 @@ ok   parses_map_of_map_shapes
 ok   parses_map_of_structure_shapes
 ok   parses_map_of_recursive_structure_shapes
 ok   parses_the_request_id_from_the_response
-skip AwsJson11StructuresDontSerializeNullValues: a null member
+ok   AwsJson11StructuresDontSerializeNullValues
 ok   AwsJson11StructuresDontDeserializeNullValues
 ok   can_call_operation_with_no_input_or_output
 ok   can_call_operation_with_optional_input
@@ -98,10 +98,10 @@ ok   AwsJson11SupportsNegativeInfinityFloatInputs
 skip AwsJson11SupportsNaNFloatInputs: NaN (never equal to itself)
 ok   AwsJson11SupportsInfinityFloatInputs
 ok   AwsJson11SupportsNegativeInfinityFloatInputs
-skip AwsJson11SparseMapsSerializeNullValues: a null value
-skip AwsJson11SparseListsSerializeNull: a null value
-skip AwsJson11SparseMapsDeserializeNullValues: a null value
-skip AwsJson11SparseListsDeserializeNull: a null value
+ok   AwsJson11SparseMapsSerializeNullValues
+ok   AwsJson11SparseListsSerializeNull
+ok   AwsJson11SparseMapsDeserializeNullValues
+ok   AwsJson11SparseListsDeserializeNull
 ok   AwsJson11ComplexError
 ok   AwsJson11EmptyComplexError
 ok   AwsJson11FooErrorUsingXAmznErrorType

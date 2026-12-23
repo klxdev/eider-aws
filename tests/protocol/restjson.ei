@@ -23,7 +23,7 @@ pub fn new(cfg: runtime.Config) -> Result[Client, String] {
     Ok(Client(cfg, runtime.Service(String.from("Rest Json Protocol"), String.from("restjson"), client.RestJson1, String.from("2019-12-16"), rules, String.from("RestJson"), false)))
 }
 
-pub type AllQueryStringTypesInput = { query_string: Option[String], query_string_list: List[String], query_string_set: List[String], query_byte: Option[i32], query_short: Option[i32], query_integer: Option[i32], query_integer_list: List[i32], query_integer_set: List[i32], query_long: Option[i64], query_float: Option[f64], query_double: Option[f64], query_double_list: List[f64], query_boolean: Option[bool], query_boolean_list: List[bool], query_timestamp: Option[time.Timestamp], query_timestamp_list: List[time.Timestamp], query_enum: Option[String], query_enum_list: List[String], query_integer_enum: Option[i32], query_integer_enum_list: List[i32], query_params_map_of_string_list: Map[String, List[String]] }
+pub type AllQueryStringTypesInput = { query_string: Option[String], query_string_list: Option[List[String]], query_string_set: Option[List[String]], query_byte: Option[i32], query_short: Option[i32], query_integer: Option[i32], query_integer_list: Option[List[i32]], query_integer_set: Option[List[i32]], query_long: Option[i64], query_float: Option[f64], query_double: Option[f64], query_double_list: Option[List[f64]], query_boolean: Option[bool], query_boolean_list: Option[List[bool]], query_timestamp: Option[time.Timestamp], query_timestamp_list: Option[List[time.Timestamp]], query_enum: Option[String], query_enum_list: Option[List[String]], query_integer_enum: Option[i32], query_integer_enum_list: Option[List[i32]], query_params_map_of_string_list: Option[Map[String, List[String]]] }
 
 pub type ConstantAndVariableQueryStringInput = { baz: Option[String], maybe_set: Option[String] }
 
@@ -37,7 +37,7 @@ pub type DatetimeOffsetsOutput = { datetime: Option[time.Timestamp] }
 
 pub type DocumentTypeInputOutput = { string_value: Option[String], document_value: Option[String] }
 
-pub type DocumentTypeAsMapValueInputOutput = { doc_valued_map: Map[String, String] }
+pub type DocumentTypeAsMapValueInputOutput = { doc_valued_map: Option[Map[String, String]] }
 
 pub type DocumentTypeAsPayloadInputOutput = { document_value: Option[String] }
 
@@ -53,9 +53,9 @@ pub type GreetingWithErrorsOutput = { greeting: Option[String] }
 
 pub type HttpChecksumRequiredInputOutput = { foo: Option[String] }
 
-pub type HttpEmptyPrefixHeadersInput = { prefix_headers: Map[String, String], specific_header: Option[String] }
+pub type HttpEmptyPrefixHeadersInput = { prefix_headers: Option[Map[String, String]], specific_header: Option[String] }
 
-pub type HttpEmptyPrefixHeadersOutput = { prefix_headers: Map[String, String], specific_header: Option[String] }
+pub type HttpEmptyPrefixHeadersOutput = { prefix_headers: Option[Map[String, String]], specific_header: Option[String] }
 
 pub type EnumPayloadInput = { payload: Option[String] }
 
@@ -71,15 +71,15 @@ pub type UnionPayload = | UnionPayload_greeting(v: String) | UnionPayload_Unknow
 
 pub type HttpPayloadWithUnionInputOutput = { nested: Option[UnionPayload] }
 
-pub type HttpPrefixHeadersInput = { foo: Option[String], foo_map: Map[String, String] }
+pub type HttpPrefixHeadersInput = { foo: Option[String], foo_map: Option[Map[String, String]] }
 
-pub type HttpPrefixHeadersOutput = { foo: Option[String], foo_map: Map[String, String] }
+pub type HttpPrefixHeadersOutput = { foo: Option[String], foo_map: Option[Map[String, String]] }
 
 pub type HttpPrefixHeadersInResponseInput = { unused_: bool }
 
-pub type HttpPrefixHeadersInResponseOutput = { prefix_headers: Map[String, String] }
+pub type HttpPrefixHeadersInResponseOutput = { prefix_headers: Option[Map[String, String]] }
 
-pub type HttpQueryParamsOnlyInput = { query_map: Map[String, String] }
+pub type HttpQueryParamsOnlyInput = { query_map: Option[Map[String, String]] }
 
 pub type HttpRequestWithFloatLabelsInput = { float: f64, double: f64 }
 
@@ -97,21 +97,21 @@ pub type StringPayloadInput = { payload: Option[String] }
 
 pub type IgnoreQueryParamsInResponseOutput = { baz: Option[String] }
 
-pub type InputAndOutputWithHeadersIO = { header_string: Option[String], header_byte: Option[i32], header_short: Option[i32], header_integer: Option[i32], header_long: Option[i64], header_float: Option[f64], header_double: Option[f64], header_true_bool: Option[bool], header_false_bool: Option[bool], header_string_list: List[String], header_string_set: List[String], header_integer_list: List[i32], header_boolean_list: List[bool], header_timestamp_list: List[time.Timestamp], header_enum: Option[String], header_enum_list: List[String], header_integer_enum: Option[i32], header_integer_enum_list: List[i32] }
+pub type InputAndOutputWithHeadersIO = { header_string: Option[String], header_byte: Option[i32], header_short: Option[i32], header_integer: Option[i32], header_long: Option[i64], header_float: Option[f64], header_double: Option[f64], header_true_bool: Option[bool], header_false_bool: Option[bool], header_string_list: Option[List[String]], header_string_set: Option[List[String]], header_integer_list: Option[List[i32]], header_boolean_list: Option[List[bool]], header_timestamp_list: Option[List[time.Timestamp]], header_enum: Option[String], header_enum_list: Option[List[String]], header_integer_enum: Option[i32], header_integer_enum_list: Option[List[i32]] }
 
 pub type JsonBlobsInputOutput = { data: Option[List[u8]] }
 
-pub type JsonEnumsInputOutput = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: List[String], foo_enum_set: List[String], foo_enum_map: Map[String, String] }
+pub type JsonEnumsInputOutput = { foo_enum1: Option[String], foo_enum2: Option[String], foo_enum3: Option[String], foo_enum_list: Option[List[String]], foo_enum_set: Option[List[String]], foo_enum_map: Option[Map[String, String]] }
 
-pub type JsonIntEnumsInputOutput = { integer_enum1: Option[i32], integer_enum2: Option[i32], integer_enum3: Option[i32], integer_enum_list: List[i32], integer_enum_set: List[i32], integer_enum_map: Map[String, i32] }
+pub type JsonIntEnumsInputOutput = { integer_enum1: Option[i32], integer_enum2: Option[i32], integer_enum3: Option[i32], integer_enum_list: Option[List[i32]], integer_enum_set: Option[List[i32]], integer_enum_map: Option[Map[String, i32]] }
 
 pub type StructureListMember = { a: Option[String], b: Option[String] }
 
-pub type JsonListsInputOutput = { string_list: List[String], string_set: List[String], integer_list: List[i32], boolean_list: List[bool], timestamp_list: List[time.Timestamp], enum_list: List[String], int_enum_list: List[i32], nested_string_list: List[List[String]], structure_list: List[StructureListMember] }
+pub type JsonListsInputOutput = { string_list: Option[List[String]], string_set: Option[List[String]], integer_list: Option[List[i32]], boolean_list: Option[List[bool]], timestamp_list: Option[List[time.Timestamp]], enum_list: Option[List[String]], int_enum_list: Option[List[i32]], nested_string_list: Option[List[List[String]]], structure_list: Option[List[StructureListMember]] }
 
 pub type GreetingStruct = { hi: Option[String] }
 
-pub type JsonMapsInputOutput = { dense_struct_map: Map[String, GreetingStruct], dense_number_map: Map[String, i32], dense_boolean_map: Map[String, bool], dense_string_map: Map[String, String], dense_set_map: Map[String, List[String]] }
+pub type JsonMapsInputOutput = { dense_struct_map: Option[Map[String, GreetingStruct]], dense_number_map: Option[Map[String, i32]], dense_boolean_map: Option[Map[String, bool]], dense_string_map: Option[Map[String, String]], dense_set_map: Option[Map[String, List[String]]] }
 
 pub type JsonTimestampsInputOutput = { normal: Option[time.Timestamp], date_time: Option[time.Timestamp], date_time_on_target: Option[time.Timestamp], epoch_seconds: Option[time.Timestamp], epoch_seconds_on_target: Option[time.Timestamp], http_date: Option[time.Timestamp], http_date_on_target: Option[time.Timestamp] }
 
@@ -148,11 +148,11 @@ pub type MalformedFloatInput = { float_in_body: Option[f64], float_in_path: f64,
 
 pub type MalformedIntegerInput = { integer_in_body: Option[i32], integer_in_path: i32, integer_in_query: Option[i32], integer_in_header: Option[i32] }
 
-pub type MalformedListInput = { body_list: List[String] }
+pub type MalformedListInput = { body_list: Option[List[String]] }
 
 pub type MalformedLongInput = { long_in_body: Option[i64], long_in_path: i64, long_in_query: Option[i64], long_in_header: Option[i64] }
 
-pub type MalformedMapInput = { body_map: Map[String, String] }
+pub type MalformedMapInput = { body_map: Option[Map[String, String]] }
 
 pub type MalformedRequestBodyInput = { int: Option[i32], float: Option[f64] }
 
@@ -194,23 +194,23 @@ pub type MediaTypeHeaderOutput = { json: Option[String] }
 
 pub type NoInputAndOutputOutput = { unused_: bool }
 
-pub type NullAndEmptyHeadersIO = { a: Option[String], b: Option[String], c: List[String] }
+pub type NullAndEmptyHeadersIO = { a: Option[String], b: Option[String], c: Option[List[String]] }
 
 pub type OmitsNullSerializesEmptyStringInput = { null_value: Option[String], empty_string: Option[String] }
 
-pub type OmitsSerializingEmptyListsInput = { query_string_list: List[String], query_integer_list: List[i32], query_double_list: List[f64], query_boolean_list: List[bool], query_timestamp_list: List[time.Timestamp], query_enum_list: List[String], query_integer_enum_list: List[i32] }
+pub type OmitsSerializingEmptyListsInput = { query_string_list: Option[List[String]], query_integer_list: Option[List[i32]], query_double_list: Option[List[f64]], query_boolean_list: Option[List[bool]], query_timestamp_list: Option[List[time.Timestamp]], query_enum_list: Option[List[String]], query_integer_enum_list: Option[List[i32]] }
 
-pub type Defaults = { default_string: Option[String], default_boolean: Option[bool], default_list: List[String], default_document_map: Option[String], default_document_string: Option[String], default_document_boolean: Option[String], default_document_list: Option[String], default_null_document: Option[String], default_timestamp: Option[time.Timestamp], default_blob: Option[List[u8]], default_byte: Option[i32], default_short: Option[i32], default_integer: Option[i32], default_long: Option[i64], default_float: Option[f64], default_double: Option[f64], default_map: Map[String, String], default_enum: Option[String], default_int_enum: Option[i32], empty_string: Option[String], false_boolean: Option[bool], empty_blob: Option[List[u8]], zero_byte: Option[i32], zero_short: Option[i32], zero_integer: Option[i32], zero_long: Option[i64], zero_float: Option[f64], zero_double: Option[f64] }
+pub type Defaults = { default_string: String, default_boolean: bool, default_list: List[String], default_document_map: String, default_document_string: String, default_document_boolean: String, default_document_list: String, default_null_document: Option[String], default_timestamp: time.Timestamp, default_blob: List[u8], default_byte: i32, default_short: i32, default_integer: i32, default_long: i64, default_float: f64, default_double: f64, default_map: Map[String, String], default_enum: String, default_int_enum: i32, empty_string: String, false_boolean: bool, empty_blob: List[u8], zero_byte: i32, zero_short: i32, zero_integer: i32, zero_long: i64, zero_float: f64, zero_double: f64 }
 
 pub type ClientOptionalDefaults = { member: Option[i32] }
 
 pub type OperationWithDefaultsInput = { defaults: Option[Defaults], client_optional_defaults: Option[ClientOptionalDefaults], top_level_default: Option[String], other_top_level_default: Option[i32] }
 
-pub type OperationWithDefaultsOutput = { default_string: Option[String], default_boolean: Option[bool], default_list: List[String], default_document_map: Option[String], default_document_string: Option[String], default_document_boolean: Option[String], default_document_list: Option[String], default_null_document: Option[String], default_timestamp: Option[time.Timestamp], default_blob: Option[List[u8]], default_byte: Option[i32], default_short: Option[i32], default_integer: Option[i32], default_long: Option[i64], default_float: Option[f64], default_double: Option[f64], default_map: Map[String, String], default_enum: Option[String], default_int_enum: Option[i32], empty_string: Option[String], false_boolean: Option[bool], empty_blob: Option[List[u8]], zero_byte: Option[i32], zero_short: Option[i32], zero_integer: Option[i32], zero_long: Option[i64], zero_float: Option[f64], zero_double: Option[f64] }
+pub type OperationWithDefaultsOutput = { default_string: String, default_boolean: bool, default_list: List[String], default_document_map: String, default_document_string: String, default_document_boolean: String, default_document_list: String, default_null_document: Option[String], default_timestamp: time.Timestamp, default_blob: List[u8], default_byte: i32, default_short: i32, default_integer: i32, default_long: i64, default_float: f64, default_double: f64, default_map: Map[String, String], default_enum: String, default_int_enum: i32, empty_string: String, false_boolean: bool, empty_blob: List[u8], zero_byte: i32, zero_short: i32, zero_integer: i32, zero_long: i64, zero_float: f64, zero_double: f64 }
 
-pub type Farewell = { phrase: Option[String] }
+pub type Farewell = { phrase: String }
 
-pub type Dialog = { language: Option[String], greeting: Option[String], farewell: Option[Farewell] }
+pub type Dialog = { language: Option[String], greeting: String, farewell: Option[Farewell] }
 
 pub type TopLevel = { dialog: Dialog, dialog_list: List[Dialog], dialog_map: Map[String, Dialog] }
 
@@ -234,9 +234,9 @@ pub type PutWithContentEncodingInput = { encoding: Option[String], data: Option[
 
 pub type QueryIdempotencyTokenAutoFillInput = { token: Option[String] }
 
-pub type QueryParamsAsStringListMapInput = { qux: Option[String], foo: Map[String, List[String]] }
+pub type QueryParamsAsStringListMapInput = { qux: Option[String], foo: Option[Map[String, List[String]]] }
 
-pub type QueryPrecedenceInput = { foo: Option[String], baz: Map[String, String] }
+pub type QueryPrecedenceInput = { foo: Option[String], baz: Option[Map[String, String]] }
 
 pub type RecursiveShapesInputOutputNested2 = { bar: Option[String], recursive_member: List[RecursiveShapesInputOutputNested1] }
 
@@ -250,15 +250,15 @@ pub type ResponseCodeRequiredOutput = { response_code: i32 }
 
 pub type SimpleScalarPropertiesInputOutput = { foo: Option[String], string_value: Option[String], true_boolean_value: Option[bool], false_boolean_value: Option[bool], byte_value: Option[i32], short_value: Option[i32], integer_value: Option[i32], long_value: Option[i64], float_value: Option[f64], double_value: Option[f64] }
 
-pub type SparseJsonListsInputOutput = { sparse_string_list: List[String], sparse_short_list: List[i32] }
+pub type SparseJsonListsInputOutput = { sparse_string_list: Option[List[Option[String]]], sparse_short_list: Option[List[Option[i32]]] }
 
-pub type SparseJsonMapsInputOutput = { sparse_struct_map: Map[String, GreetingStruct], sparse_number_map: Map[String, i32], sparse_boolean_map: Map[String, bool], sparse_string_map: Map[String, String], sparse_set_map: Map[String, List[String]] }
+pub type SparseJsonMapsInputOutput = { sparse_struct_map: Option[Map[String, Option[GreetingStruct]]], sparse_number_map: Option[Map[String, Option[i32]]], sparse_boolean_map: Option[Map[String, Option[bool]]], sparse_string_map: Option[Map[String, Option[String]]], sparse_set_map: Option[Map[String, Option[List[String]]]] }
 
-pub type StreamingTraitsInputOutput = { foo: Option[String], blob: Option[List[u8]] }
+pub type StreamingTraitsInputOutput = { foo: Option[String], blob: List[u8] }
 
 pub type StreamingTraitsRequireLengthInput = { foo: Option[String], blob: Option[List[u8]] }
 
-pub type StreamingTraitsWithMediaTypeInputOutput = { foo: Option[String], blob: Option[List[u8]] }
+pub type StreamingTraitsWithMediaTypeInputOutput = { foo: Option[String], blob: List[u8] }
 
 pub type TestConfig = { timeout: Option[i32] }
 
@@ -275,9 +275,9 @@ pub type TestPayloadStructureInputOutput = { test_id: Option[String], payload_co
 pub type TimestampFormatHeadersIO = { member_epoch_seconds: Option[time.Timestamp], member_http_date: Option[time.Timestamp], member_date_time: Option[time.Timestamp], default_format: Option[time.Timestamp], target_epoch_seconds: Option[time.Timestamp], target_http_date: Option[time.Timestamp], target_date_time: Option[time.Timestamp] }
 
 /// A AllQueryStringTypesInput with its required members, the others unset.
-pub fn new_all_query_string_types_input() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, None, None, List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), Map.deterministic()) }
+pub fn new_all_query_string_types_input() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_AllQueryStringTypesInput() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, List.new(), List.new(), None, None, None, List.new(), List.new(), None, None, None, List.new(), None, List.new(), None, List.new(), None, List.new(), None, List.new(), Map.deterministic()) }
+fn zero_AllQueryStringTypesInput() -> AllQueryStringTypesInput { AllQueryStringTypesInput(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ConstantAndVariableQueryStringInput with its required members, the others unset.
 pub fn new_constant_and_variable_query_string_input() -> ConstantAndVariableQueryStringInput { ConstantAndVariableQueryStringInput(None, None) }
@@ -310,9 +310,9 @@ pub fn new_document_type_input_output() -> DocumentTypeInputOutput { DocumentTyp
 fn zero_DocumentTypeInputOutput() -> DocumentTypeInputOutput { DocumentTypeInputOutput(None, None) }
 
 /// A DocumentTypeAsMapValueInputOutput with its required members, the others unset.
-pub fn new_document_type_as_map_value_input_output() -> DocumentTypeAsMapValueInputOutput { DocumentTypeAsMapValueInputOutput(Map.deterministic()) }
+pub fn new_document_type_as_map_value_input_output() -> DocumentTypeAsMapValueInputOutput { DocumentTypeAsMapValueInputOutput(None) }
 
-fn zero_DocumentTypeAsMapValueInputOutput() -> DocumentTypeAsMapValueInputOutput { DocumentTypeAsMapValueInputOutput(Map.deterministic()) }
+fn zero_DocumentTypeAsMapValueInputOutput() -> DocumentTypeAsMapValueInputOutput { DocumentTypeAsMapValueInputOutput(None) }
 
 /// A DocumentTypeAsPayloadInputOutput with its required members, the others unset.
 pub fn new_document_type_as_payload_input_output() -> DocumentTypeAsPayloadInputOutput { DocumentTypeAsPayloadInputOutput(None) }
@@ -350,14 +350,14 @@ pub fn new_http_checksum_required_input_output() -> HttpChecksumRequiredInputOut
 fn zero_HttpChecksumRequiredInputOutput() -> HttpChecksumRequiredInputOutput { HttpChecksumRequiredInputOutput(None) }
 
 /// A HttpEmptyPrefixHeadersInput with its required members, the others unset.
-pub fn new_http_empty_prefix_headers_input() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(Map.deterministic(), None) }
+pub fn new_http_empty_prefix_headers_input() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(None, None) }
 
-fn zero_HttpEmptyPrefixHeadersInput() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(Map.deterministic(), None) }
+fn zero_HttpEmptyPrefixHeadersInput() -> HttpEmptyPrefixHeadersInput { HttpEmptyPrefixHeadersInput(None, None) }
 
 /// A HttpEmptyPrefixHeadersOutput with its required members, the others unset.
-pub fn new_http_empty_prefix_headers_output() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(Map.deterministic(), None) }
+pub fn new_http_empty_prefix_headers_output() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(None, None) }
 
-fn zero_HttpEmptyPrefixHeadersOutput() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(Map.deterministic(), None) }
+fn zero_HttpEmptyPrefixHeadersOutput() -> HttpEmptyPrefixHeadersOutput { HttpEmptyPrefixHeadersOutput(None, None) }
 
 /// A EnumPayloadInput with its required members, the others unset.
 pub fn new_enum_payload_input() -> EnumPayloadInput { EnumPayloadInput(None) }
@@ -390,14 +390,14 @@ pub fn new_http_payload_with_union_input_output() -> HttpPayloadWithUnionInputOu
 fn zero_HttpPayloadWithUnionInputOutput() -> HttpPayloadWithUnionInputOutput { HttpPayloadWithUnionInputOutput(None) }
 
 /// A HttpPrefixHeadersInput with its required members, the others unset.
-pub fn new_http_prefix_headers_input() -> HttpPrefixHeadersInput { HttpPrefixHeadersInput(None, Map.deterministic()) }
+pub fn new_http_prefix_headers_input() -> HttpPrefixHeadersInput { HttpPrefixHeadersInput(None, None) }
 
-fn zero_HttpPrefixHeadersInput() -> HttpPrefixHeadersInput { HttpPrefixHeadersInput(None, Map.deterministic()) }
+fn zero_HttpPrefixHeadersInput() -> HttpPrefixHeadersInput { HttpPrefixHeadersInput(None, None) }
 
 /// A HttpPrefixHeadersOutput with its required members, the others unset.
-pub fn new_http_prefix_headers_output() -> HttpPrefixHeadersOutput { HttpPrefixHeadersOutput(None, Map.deterministic()) }
+pub fn new_http_prefix_headers_output() -> HttpPrefixHeadersOutput { HttpPrefixHeadersOutput(None, None) }
 
-fn zero_HttpPrefixHeadersOutput() -> HttpPrefixHeadersOutput { HttpPrefixHeadersOutput(None, Map.deterministic()) }
+fn zero_HttpPrefixHeadersOutput() -> HttpPrefixHeadersOutput { HttpPrefixHeadersOutput(None, None) }
 
 /// A HttpPrefixHeadersInResponseInput with its required members, the others unset.
 pub fn new_http_prefix_headers_in_response_input() -> HttpPrefixHeadersInResponseInput { HttpPrefixHeadersInResponseInput(false) }
@@ -405,14 +405,14 @@ pub fn new_http_prefix_headers_in_response_input() -> HttpPrefixHeadersInRespons
 fn zero_HttpPrefixHeadersInResponseInput() -> HttpPrefixHeadersInResponseInput { HttpPrefixHeadersInResponseInput(false) }
 
 /// A HttpPrefixHeadersInResponseOutput with its required members, the others unset.
-pub fn new_http_prefix_headers_in_response_output() -> HttpPrefixHeadersInResponseOutput { HttpPrefixHeadersInResponseOutput(Map.deterministic()) }
+pub fn new_http_prefix_headers_in_response_output() -> HttpPrefixHeadersInResponseOutput { HttpPrefixHeadersInResponseOutput(None) }
 
-fn zero_HttpPrefixHeadersInResponseOutput() -> HttpPrefixHeadersInResponseOutput { HttpPrefixHeadersInResponseOutput(Map.deterministic()) }
+fn zero_HttpPrefixHeadersInResponseOutput() -> HttpPrefixHeadersInResponseOutput { HttpPrefixHeadersInResponseOutput(None) }
 
 /// A HttpQueryParamsOnlyInput with its required members, the others unset.
-pub fn new_http_query_params_only_input() -> HttpQueryParamsOnlyInput { HttpQueryParamsOnlyInput(Map.deterministic()) }
+pub fn new_http_query_params_only_input() -> HttpQueryParamsOnlyInput { HttpQueryParamsOnlyInput(None) }
 
-fn zero_HttpQueryParamsOnlyInput() -> HttpQueryParamsOnlyInput { HttpQueryParamsOnlyInput(Map.deterministic()) }
+fn zero_HttpQueryParamsOnlyInput() -> HttpQueryParamsOnlyInput { HttpQueryParamsOnlyInput(None) }
 
 /// A HttpRequestWithFloatLabelsInput with its required members, the others unset.
 pub fn new_http_request_with_float_labels_input(float: f64, double: f64) -> HttpRequestWithFloatLabelsInput { HttpRequestWithFloatLabelsInput(float, double) }
@@ -455,9 +455,9 @@ pub fn new_ignore_query_params_in_response_output() -> IgnoreQueryParamsInRespon
 fn zero_IgnoreQueryParamsInResponseOutput() -> IgnoreQueryParamsInResponseOutput { IgnoreQueryParamsInResponseOutput(None) }
 
 /// A InputAndOutputWithHeadersIO with its required members, the others unset.
-pub fn new_input_and_output_with_headers_io() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new()) }
+pub fn new_input_and_output_with_headers_io() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_InputAndOutputWithHeadersIO() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, List.new(), List.new(), List.new(), List.new(), List.new(), None, List.new(), None, List.new()) }
+fn zero_InputAndOutputWithHeadersIO() -> InputAndOutputWithHeadersIO { InputAndOutputWithHeadersIO(None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A JsonBlobsInputOutput with its required members, the others unset.
 pub fn new_json_blobs_input_output() -> JsonBlobsInputOutput { JsonBlobsInputOutput(None) }
@@ -465,14 +465,14 @@ pub fn new_json_blobs_input_output() -> JsonBlobsInputOutput { JsonBlobsInputOut
 fn zero_JsonBlobsInputOutput() -> JsonBlobsInputOutput { JsonBlobsInputOutput(None) }
 
 /// A JsonEnumsInputOutput with its required members, the others unset.
-pub fn new_json_enums_input_output() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_json_enums_input_output() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, None, None, None) }
 
-fn zero_JsonEnumsInputOutput() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_JsonEnumsInputOutput() -> JsonEnumsInputOutput { JsonEnumsInputOutput(None, None, None, None, None, None) }
 
 /// A JsonIntEnumsInputOutput with its required members, the others unset.
-pub fn new_json_int_enums_input_output() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+pub fn new_json_int_enums_input_output() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, None, None, None) }
 
-fn zero_JsonIntEnumsInputOutput() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, List.new(), List.new(), Map.deterministic()) }
+fn zero_JsonIntEnumsInputOutput() -> JsonIntEnumsInputOutput { JsonIntEnumsInputOutput(None, None, None, None, None, None) }
 
 /// A StructureListMember with its required members, the others unset.
 pub fn new_structure_list_member() -> StructureListMember { StructureListMember(None, None) }
@@ -480,9 +480,9 @@ pub fn new_structure_list_member() -> StructureListMember { StructureListMember(
 fn zero_StructureListMember() -> StructureListMember { StructureListMember(None, None) }
 
 /// A JsonListsInputOutput with its required members, the others unset.
-pub fn new_json_lists_input_output() -> JsonListsInputOutput { JsonListsInputOutput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_json_lists_input_output() -> JsonListsInputOutput { JsonListsInputOutput(None, None, None, None, None, None, None, None, None) }
 
-fn zero_JsonListsInputOutput() -> JsonListsInputOutput { JsonListsInputOutput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_JsonListsInputOutput() -> JsonListsInputOutput { JsonListsInputOutput(None, None, None, None, None, None, None, None, None) }
 
 /// A GreetingStruct with its required members, the others unset.
 pub fn new_greeting_struct() -> GreetingStruct { GreetingStruct(None) }
@@ -490,9 +490,9 @@ pub fn new_greeting_struct() -> GreetingStruct { GreetingStruct(None) }
 fn zero_GreetingStruct() -> GreetingStruct { GreetingStruct(None) }
 
 /// A JsonMapsInputOutput with its required members, the others unset.
-pub fn new_json_maps_input_output() -> JsonMapsInputOutput { JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic()) }
+pub fn new_json_maps_input_output() -> JsonMapsInputOutput { JsonMapsInputOutput(None, None, None, None, None) }
 
-fn zero_JsonMapsInputOutput() -> JsonMapsInputOutput { JsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic()) }
+fn zero_JsonMapsInputOutput() -> JsonMapsInputOutput { JsonMapsInputOutput(None, None, None, None, None) }
 
 /// A JsonTimestampsInputOutput with its required members, the others unset.
 pub fn new_json_timestamps_input_output() -> JsonTimestampsInputOutput { JsonTimestampsInputOutput(None, None, None, None, None, None, None) }
@@ -565,9 +565,9 @@ pub fn new_malformed_integer_input(integer_in_path: i32) -> MalformedIntegerInpu
 fn zero_MalformedIntegerInput() -> MalformedIntegerInput { MalformedIntegerInput(None, 0, None, None) }
 
 /// A MalformedListInput with its required members, the others unset.
-pub fn new_malformed_list_input() -> MalformedListInput { MalformedListInput(List.new()) }
+pub fn new_malformed_list_input() -> MalformedListInput { MalformedListInput(None) }
 
-fn zero_MalformedListInput() -> MalformedListInput { MalformedListInput(List.new()) }
+fn zero_MalformedListInput() -> MalformedListInput { MalformedListInput(None) }
 
 /// A MalformedLongInput with its required members, the others unset.
 pub fn new_malformed_long_input(long_in_path: i64) -> MalformedLongInput { MalformedLongInput(None, long_in_path, None, None) }
@@ -575,9 +575,9 @@ pub fn new_malformed_long_input(long_in_path: i64) -> MalformedLongInput { Malfo
 fn zero_MalformedLongInput() -> MalformedLongInput { MalformedLongInput(None, 0, None, None) }
 
 /// A MalformedMapInput with its required members, the others unset.
-pub fn new_malformed_map_input() -> MalformedMapInput { MalformedMapInput(Map.deterministic()) }
+pub fn new_malformed_map_input() -> MalformedMapInput { MalformedMapInput(None) }
 
-fn zero_MalformedMapInput() -> MalformedMapInput { MalformedMapInput(Map.deterministic()) }
+fn zero_MalformedMapInput() -> MalformedMapInput { MalformedMapInput(None) }
 
 /// A MalformedRequestBodyInput with its required members, the others unset.
 pub fn new_malformed_request_body_input() -> MalformedRequestBodyInput { MalformedRequestBodyInput(None, None) }
@@ -675,9 +675,9 @@ pub fn new_no_input_and_output_output() -> NoInputAndOutputOutput { NoInputAndOu
 fn zero_NoInputAndOutputOutput() -> NoInputAndOutputOutput { NoInputAndOutputOutput(false) }
 
 /// A NullAndEmptyHeadersIO with its required members, the others unset.
-pub fn new_null_and_empty_headers_io() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, List.new()) }
+pub fn new_null_and_empty_headers_io() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, None) }
 
-fn zero_NullAndEmptyHeadersIO() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, List.new()) }
+fn zero_NullAndEmptyHeadersIO() -> NullAndEmptyHeadersIO { NullAndEmptyHeadersIO(None, None, None) }
 
 /// A OmitsNullSerializesEmptyStringInput with its required members, the others unset.
 pub fn new_omits_null_serializes_empty_string_input() -> OmitsNullSerializesEmptyStringInput { OmitsNullSerializesEmptyStringInput(None, None) }
@@ -685,14 +685,14 @@ pub fn new_omits_null_serializes_empty_string_input() -> OmitsNullSerializesEmpt
 fn zero_OmitsNullSerializesEmptyStringInput() -> OmitsNullSerializesEmptyStringInput { OmitsNullSerializesEmptyStringInput(None, None) }
 
 /// A OmitsSerializingEmptyListsInput with its required members, the others unset.
-pub fn new_omits_serializing_empty_lists_input() -> OmitsSerializingEmptyListsInput { OmitsSerializingEmptyListsInput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+pub fn new_omits_serializing_empty_lists_input() -> OmitsSerializingEmptyListsInput { OmitsSerializingEmptyListsInput(None, None, None, None, None, None, None) }
 
-fn zero_OmitsSerializingEmptyListsInput() -> OmitsSerializingEmptyListsInput { OmitsSerializingEmptyListsInput(List.new(), List.new(), List.new(), List.new(), List.new(), List.new(), List.new()) }
+fn zero_OmitsSerializingEmptyListsInput() -> OmitsSerializingEmptyListsInput { OmitsSerializingEmptyListsInput(None, None, None, None, None, None, None) }
 
 /// A Defaults with its required members, the others unset.
-pub fn new_defaults() -> Defaults { Defaults(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_defaults() -> Defaults { Defaults(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
-fn zero_Defaults() -> Defaults { Defaults(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_Defaults() -> Defaults { Defaults(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
 /// A ClientOptionalDefaults with its required members, the others unset.
 pub fn new_client_optional_defaults() -> ClientOptionalDefaults { ClientOptionalDefaults(None) }
@@ -705,19 +705,19 @@ pub fn new_operation_with_defaults_input() -> OperationWithDefaultsInput { Opera
 fn zero_OperationWithDefaultsInput() -> OperationWithDefaultsInput { OperationWithDefaultsInput(None, None, None, None) }
 
 /// A OperationWithDefaultsOutput with its required members, the others unset.
-pub fn new_operation_with_defaults_output() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_operation_with_defaults_output() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
-fn zero_OperationWithDefaultsOutput() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(None, None, List.new(), None, None, None, None, None, None, None, None, None, None, None, None, None, Map.deterministic(), None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_OperationWithDefaultsOutput() -> OperationWithDefaultsOutput { OperationWithDefaultsOutput(String.from("hi"), true, List.new(), String.from("{{}}"), String.from("\"hi\""), String.from("true"), String.from("[]"), None, time.unix(0), codec.parse_blob(sys.lit("YWJj")), 1, 1, 10, 100, 1.0, 1.0, Map.deterministic(), String.from("FOO"), 1, String.from(""), false, codec.parse_blob(sys.lit("")), 0, 0, 0, 0, 0.0, 0.0) }
 
 /// A Farewell with its required members, the others unset.
-pub fn new_farewell() -> Farewell { Farewell(None) }
+pub fn new_farewell() -> Farewell { Farewell(String.from("bye")) }
 
-fn zero_Farewell() -> Farewell { Farewell(None) }
+fn zero_Farewell() -> Farewell { Farewell(String.from("bye")) }
 
 /// A Dialog with its required members, the others unset.
-pub fn new_dialog() -> Dialog { Dialog(None, None, None) }
+pub fn new_dialog() -> Dialog { Dialog(None, String.from("hi"), None) }
 
-fn zero_Dialog() -> Dialog { Dialog(None, None, None) }
+fn zero_Dialog() -> Dialog { Dialog(None, String.from("hi"), None) }
 
 /// A TopLevel with its required members, the others unset.
 pub fn new_top_level(dialog: Dialog) -> TopLevel { TopLevel(dialog, List.new(), Map.deterministic()) }
@@ -765,14 +765,14 @@ pub fn new_query_idempotency_token_auto_fill_input() -> QueryIdempotencyTokenAut
 fn zero_QueryIdempotencyTokenAutoFillInput() -> QueryIdempotencyTokenAutoFillInput { QueryIdempotencyTokenAutoFillInput(None) }
 
 /// A QueryParamsAsStringListMapInput with its required members, the others unset.
-pub fn new_query_params_as_string_list_map_input() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, Map.deterministic()) }
+pub fn new_query_params_as_string_list_map_input() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, None) }
 
-fn zero_QueryParamsAsStringListMapInput() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, Map.deterministic()) }
+fn zero_QueryParamsAsStringListMapInput() -> QueryParamsAsStringListMapInput { QueryParamsAsStringListMapInput(None, None) }
 
 /// A QueryPrecedenceInput with its required members, the others unset.
-pub fn new_query_precedence_input() -> QueryPrecedenceInput { QueryPrecedenceInput(None, Map.deterministic()) }
+pub fn new_query_precedence_input() -> QueryPrecedenceInput { QueryPrecedenceInput(None, None) }
 
-fn zero_QueryPrecedenceInput() -> QueryPrecedenceInput { QueryPrecedenceInput(None, Map.deterministic()) }
+fn zero_QueryPrecedenceInput() -> QueryPrecedenceInput { QueryPrecedenceInput(None, None) }
 
 /// A RecursiveShapesInputOutputNested2 with its required members, the others unset.
 pub fn new_recursive_shapes_input_output_nested2() -> RecursiveShapesInputOutputNested2 { RecursiveShapesInputOutputNested2(None, List.new()) }
@@ -805,19 +805,19 @@ pub fn new_simple_scalar_properties_input_output() -> SimpleScalarPropertiesInpu
 fn zero_SimpleScalarPropertiesInputOutput() -> SimpleScalarPropertiesInputOutput { SimpleScalarPropertiesInputOutput(None, None, None, None, None, None, None, None, None, None) }
 
 /// A SparseJsonListsInputOutput with its required members, the others unset.
-pub fn new_sparse_json_lists_input_output() -> SparseJsonListsInputOutput { SparseJsonListsInputOutput(List.new(), List.new()) }
+pub fn new_sparse_json_lists_input_output() -> SparseJsonListsInputOutput { SparseJsonListsInputOutput(None, None) }
 
-fn zero_SparseJsonListsInputOutput() -> SparseJsonListsInputOutput { SparseJsonListsInputOutput(List.new(), List.new()) }
+fn zero_SparseJsonListsInputOutput() -> SparseJsonListsInputOutput { SparseJsonListsInputOutput(None, None) }
 
 /// A SparseJsonMapsInputOutput with its required members, the others unset.
-pub fn new_sparse_json_maps_input_output() -> SparseJsonMapsInputOutput { SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic()) }
+pub fn new_sparse_json_maps_input_output() -> SparseJsonMapsInputOutput { SparseJsonMapsInputOutput(None, None, None, None, None) }
 
-fn zero_SparseJsonMapsInputOutput() -> SparseJsonMapsInputOutput { SparseJsonMapsInputOutput(Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic(), Map.deterministic()) }
+fn zero_SparseJsonMapsInputOutput() -> SparseJsonMapsInputOutput { SparseJsonMapsInputOutput(None, None, None, None, None) }
 
 /// A StreamingTraitsInputOutput with its required members, the others unset.
-pub fn new_streaming_traits_input_output() -> StreamingTraitsInputOutput { StreamingTraitsInputOutput(None, None) }
+pub fn new_streaming_traits_input_output() -> StreamingTraitsInputOutput { StreamingTraitsInputOutput(None, codec.parse_blob(sys.lit(""))) }
 
-fn zero_StreamingTraitsInputOutput() -> StreamingTraitsInputOutput { StreamingTraitsInputOutput(None, None) }
+fn zero_StreamingTraitsInputOutput() -> StreamingTraitsInputOutput { StreamingTraitsInputOutput(None, codec.parse_blob(sys.lit(""))) }
 
 /// A StreamingTraitsRequireLengthInput with its required members, the others unset.
 pub fn new_streaming_traits_require_length_input() -> StreamingTraitsRequireLengthInput { StreamingTraitsRequireLengthInput(None, None) }
@@ -825,9 +825,9 @@ pub fn new_streaming_traits_require_length_input() -> StreamingTraitsRequireLeng
 fn zero_StreamingTraitsRequireLengthInput() -> StreamingTraitsRequireLengthInput { StreamingTraitsRequireLengthInput(None, None) }
 
 /// A StreamingTraitsWithMediaTypeInputOutput with its required members, the others unset.
-pub fn new_streaming_traits_with_media_type_input_output() -> StreamingTraitsWithMediaTypeInputOutput { StreamingTraitsWithMediaTypeInputOutput(None, None) }
+pub fn new_streaming_traits_with_media_type_input_output() -> StreamingTraitsWithMediaTypeInputOutput { StreamingTraitsWithMediaTypeInputOutput(None, codec.parse_blob(sys.lit(""))) }
 
-fn zero_StreamingTraitsWithMediaTypeInputOutput() -> StreamingTraitsWithMediaTypeInputOutput { StreamingTraitsWithMediaTypeInputOutput(None, None) }
+fn zero_StreamingTraitsWithMediaTypeInputOutput() -> StreamingTraitsWithMediaTypeInputOutput { StreamingTraitsWithMediaTypeInputOutput(None, codec.parse_blob(sys.lit(""))) }
 
 /// A TestConfig with its required members, the others unset.
 pub fn new_test_config() -> TestConfig { TestConfig(None) }
@@ -1096,16 +1096,19 @@ fn jd_CDocumentValuedMap(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_DocumentTypeAsMapValueInputOutput(inout w: json.Writer, v: DocumentTypeAsMapValueInputOutput) {
     w.begin_object()
-    if v.doc_valued_map.len() > 0 {
-        w.key(sys.lit("docValuedMap"))
-        js_CDocumentValuedMap(inout w, v.doc_valued_map)
+    match v.doc_valued_map {
+        Some(x) => {
+            w.key(sys.lit("docValuedMap"))
+            js_CDocumentValuedMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_DocumentTypeAsMapValueInputOutput(d: json.Doc, id: u32) -> DocumentTypeAsMapValueInputOutput {
     DocumentTypeAsMapValueInputOutput(
-        match codec.member(d, id, "docValuedMap") { Some(n) => jd_CDocumentValuedMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "docValuedMap") { Some(n) => Some(jd_CDocumentValuedMap(d, n)), None => None }
     )
 }
 
@@ -1196,7 +1199,7 @@ fn js_HttpEmptyPrefixHeadersInput(inout w: json.Writer, v: HttpEmptyPrefixHeader
 
 fn jd_HttpEmptyPrefixHeadersOutput(d: json.Doc, id: u32) -> HttpEmptyPrefixHeadersOutput {
     HttpEmptyPrefixHeadersOutput(
-        match codec.member(d, id, "prefixHeaders") { Some(n) => jd_CStringMap(d, n), None => Map.deterministic() },
+        match codec.member(d, id, "prefixHeaders") { Some(n) => Some(jd_CStringMap(d, n)), None => None },
         match codec.member(d, id, "specificHeader") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -1318,7 +1321,7 @@ fn js_HttpPrefixHeadersInput(inout w: json.Writer, v: HttpPrefixHeadersInput) {
 fn jd_HttpPrefixHeadersOutput(d: json.Doc, id: u32) -> HttpPrefixHeadersOutput {
     HttpPrefixHeadersOutput(
         match codec.member(d, id, "foo") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "fooMap") { Some(n) => jd_CStringMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "fooMap") { Some(n) => Some(jd_CStringMap(d, n)), None => None }
     )
 }
 
@@ -1329,7 +1332,7 @@ fn js_HttpPrefixHeadersInResponseInput(inout w: json.Writer, v: HttpPrefixHeader
 
 fn jd_HttpPrefixHeadersInResponseOutput(d: json.Doc, id: u32) -> HttpPrefixHeadersInResponseOutput {
     HttpPrefixHeadersInResponseOutput(
-        match codec.member(d, id, "prefixHeaders") { Some(n) => jd_CStringMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "prefixHeaders") { Some(n) => Some(jd_CStringMap(d, n)), None => None }
     )
 }
 
@@ -1411,15 +1414,15 @@ fn jd_InputAndOutputWithHeadersIO(d: json.Doc, id: u32) -> InputAndOutputWithHea
         match codec.member(d, id, "headerDouble") { Some(n) => Some(codec.j_f64(d, n)), None => None },
         match codec.member(d, id, "headerTrueBool") { Some(n) => Some(codec.j_bool(d, n)), None => None },
         match codec.member(d, id, "headerFalseBool") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "headerStringList") { Some(n) => jd_CStringList(d, n), None => List.new() },
-        match codec.member(d, id, "headerStringSet") { Some(n) => jd_CStringSet(d, n), None => List.new() },
-        match codec.member(d, id, "headerIntegerList") { Some(n) => jd_CIntegerList(d, n), None => List.new() },
-        match codec.member(d, id, "headerBooleanList") { Some(n) => jd_CBooleanList(d, n), None => List.new() },
-        match codec.member(d, id, "headerTimestampList") { Some(n) => jd_CTimestampList(d, n), None => List.new() },
+        match codec.member(d, id, "headerStringList") { Some(n) => Some(jd_CStringList(d, n)), None => None },
+        match codec.member(d, id, "headerStringSet") { Some(n) => Some(jd_CStringSet(d, n)), None => None },
+        match codec.member(d, id, "headerIntegerList") { Some(n) => Some(jd_CIntegerList(d, n)), None => None },
+        match codec.member(d, id, "headerBooleanList") { Some(n) => Some(jd_CBooleanList(d, n)), None => None },
+        match codec.member(d, id, "headerTimestampList") { Some(n) => Some(jd_CTimestampList(d, n)), None => None },
         match codec.member(d, id, "headerEnum") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "headerEnumList") { Some(n) => jd_CFooEnumList(d, n), None => List.new() },
+        match codec.member(d, id, "headerEnumList") { Some(n) => Some(jd_CFooEnumList(d, n)), None => None },
         match codec.member(d, id, "headerIntegerEnum") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "headerIntegerEnumList") { Some(n) => jd_CIntegerEnumList(d, n), None => List.new() }
+        match codec.member(d, id, "headerIntegerEnumList") { Some(n) => Some(jd_CIntegerEnumList(d, n)), None => None }
     )
 }
 
@@ -1502,17 +1505,26 @@ fn js_JsonEnumsInputOutput(inout w: json.Writer, v: JsonEnumsInputOutput) {
         }
         None => {}
     }
-    if v.foo_enum_list.len() > 0 {
-        w.key(sys.lit("fooEnumList"))
-        js_CFooEnumList(inout w, v.foo_enum_list)
+    match v.foo_enum_list {
+        Some(x) => {
+            w.key(sys.lit("fooEnumList"))
+            js_CFooEnumList(inout w, x)
+        }
+        None => {}
     }
-    if v.foo_enum_set.len() > 0 {
-        w.key(sys.lit("fooEnumSet"))
-        js_CFooEnumSet(inout w, v.foo_enum_set)
+    match v.foo_enum_set {
+        Some(x) => {
+            w.key(sys.lit("fooEnumSet"))
+            js_CFooEnumSet(inout w, x)
+        }
+        None => {}
     }
-    if v.foo_enum_map.len() > 0 {
-        w.key(sys.lit("fooEnumMap"))
-        js_CFooEnumMap(inout w, v.foo_enum_map)
+    match v.foo_enum_map {
+        Some(x) => {
+            w.key(sys.lit("fooEnumMap"))
+            js_CFooEnumMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -1522,9 +1534,9 @@ fn jd_JsonEnumsInputOutput(d: json.Doc, id: u32) -> JsonEnumsInputOutput {
         match codec.member(d, id, "fooEnum1") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "fooEnum2") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "fooEnum3") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "fooEnumList") { Some(n) => jd_CFooEnumList(d, n), None => List.new() },
-        match codec.member(d, id, "fooEnumSet") { Some(n) => jd_CFooEnumSet(d, n), None => List.new() },
-        match codec.member(d, id, "fooEnumMap") { Some(n) => jd_CFooEnumMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "fooEnumList") { Some(n) => Some(jd_CFooEnumList(d, n)), None => None },
+        match codec.member(d, id, "fooEnumSet") { Some(n) => Some(jd_CFooEnumSet(d, n)), None => None },
+        match codec.member(d, id, "fooEnumMap") { Some(n) => Some(jd_CFooEnumMap(d, n)), None => None }
     )
 }
 
@@ -1589,17 +1601,26 @@ fn js_JsonIntEnumsInputOutput(inout w: json.Writer, v: JsonIntEnumsInputOutput) 
         }
         None => {}
     }
-    if v.integer_enum_list.len() > 0 {
-        w.key(sys.lit("integerEnumList"))
-        js_CIntegerEnumList(inout w, v.integer_enum_list)
+    match v.integer_enum_list {
+        Some(x) => {
+            w.key(sys.lit("integerEnumList"))
+            js_CIntegerEnumList(inout w, x)
+        }
+        None => {}
     }
-    if v.integer_enum_set.len() > 0 {
-        w.key(sys.lit("integerEnumSet"))
-        js_CIntegerEnumSet(inout w, v.integer_enum_set)
+    match v.integer_enum_set {
+        Some(x) => {
+            w.key(sys.lit("integerEnumSet"))
+            js_CIntegerEnumSet(inout w, x)
+        }
+        None => {}
     }
-    if v.integer_enum_map.len() > 0 {
-        w.key(sys.lit("integerEnumMap"))
-        js_CIntegerEnumMap(inout w, v.integer_enum_map)
+    match v.integer_enum_map {
+        Some(x) => {
+            w.key(sys.lit("integerEnumMap"))
+            js_CIntegerEnumMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -1609,9 +1630,9 @@ fn jd_JsonIntEnumsInputOutput(d: json.Doc, id: u32) -> JsonIntEnumsInputOutput {
         match codec.member(d, id, "integerEnum1") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "integerEnum2") { Some(n) => Some(codec.j_i32(d, n)), None => None },
         match codec.member(d, id, "integerEnum3") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "integerEnumList") { Some(n) => jd_CIntegerEnumList(d, n), None => List.new() },
-        match codec.member(d, id, "integerEnumSet") { Some(n) => jd_CIntegerEnumSet(d, n), None => List.new() },
-        match codec.member(d, id, "integerEnumMap") { Some(n) => jd_CIntegerEnumMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "integerEnumList") { Some(n) => Some(jd_CIntegerEnumList(d, n)), None => None },
+        match codec.member(d, id, "integerEnumSet") { Some(n) => Some(jd_CIntegerEnumSet(d, n)), None => None },
+        match codec.member(d, id, "integerEnumMap") { Some(n) => Some(jd_CIntegerEnumMap(d, n)), None => None }
     )
 }
 
@@ -1677,56 +1698,83 @@ fn jd_CStructureList(d: json.Doc, id: u32) -> List[StructureListMember] {
 
 fn js_JsonListsInputOutput(inout w: json.Writer, v: JsonListsInputOutput) {
     w.begin_object()
-    if v.string_list.len() > 0 {
-        w.key(sys.lit("stringList"))
-        js_CStringList(inout w, v.string_list)
+    match v.string_list {
+        Some(x) => {
+            w.key(sys.lit("stringList"))
+            js_CStringList(inout w, x)
+        }
+        None => {}
     }
-    if v.string_set.len() > 0 {
-        w.key(sys.lit("stringSet"))
-        js_CStringSet(inout w, v.string_set)
+    match v.string_set {
+        Some(x) => {
+            w.key(sys.lit("stringSet"))
+            js_CStringSet(inout w, x)
+        }
+        None => {}
     }
-    if v.integer_list.len() > 0 {
-        w.key(sys.lit("integerList"))
-        js_CIntegerList(inout w, v.integer_list)
+    match v.integer_list {
+        Some(x) => {
+            w.key(sys.lit("integerList"))
+            js_CIntegerList(inout w, x)
+        }
+        None => {}
     }
-    if v.boolean_list.len() > 0 {
-        w.key(sys.lit("booleanList"))
-        js_CBooleanList(inout w, v.boolean_list)
+    match v.boolean_list {
+        Some(x) => {
+            w.key(sys.lit("booleanList"))
+            js_CBooleanList(inout w, x)
+        }
+        None => {}
     }
-    if v.timestamp_list.len() > 0 {
-        w.key(sys.lit("timestampList"))
-        js_CTimestampList(inout w, v.timestamp_list)
+    match v.timestamp_list {
+        Some(x) => {
+            w.key(sys.lit("timestampList"))
+            js_CTimestampList(inout w, x)
+        }
+        None => {}
     }
-    if v.enum_list.len() > 0 {
-        w.key(sys.lit("enumList"))
-        js_CFooEnumList(inout w, v.enum_list)
+    match v.enum_list {
+        Some(x) => {
+            w.key(sys.lit("enumList"))
+            js_CFooEnumList(inout w, x)
+        }
+        None => {}
     }
-    if v.int_enum_list.len() > 0 {
-        w.key(sys.lit("intEnumList"))
-        js_CIntegerEnumList(inout w, v.int_enum_list)
+    match v.int_enum_list {
+        Some(x) => {
+            w.key(sys.lit("intEnumList"))
+            js_CIntegerEnumList(inout w, x)
+        }
+        None => {}
     }
-    if v.nested_string_list.len() > 0 {
-        w.key(sys.lit("nestedStringList"))
-        js_CNestedStringList(inout w, v.nested_string_list)
+    match v.nested_string_list {
+        Some(x) => {
+            w.key(sys.lit("nestedStringList"))
+            js_CNestedStringList(inout w, x)
+        }
+        None => {}
     }
-    if v.structure_list.len() > 0 {
-        w.key(sys.lit("myStructureList"))
-        js_CStructureList(inout w, v.structure_list)
+    match v.structure_list {
+        Some(x) => {
+            w.key(sys.lit("myStructureList"))
+            js_CStructureList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_JsonListsInputOutput(d: json.Doc, id: u32) -> JsonListsInputOutput {
     JsonListsInputOutput(
-        match codec.member(d, id, "stringList") { Some(n) => jd_CStringList(d, n), None => List.new() },
-        match codec.member(d, id, "stringSet") { Some(n) => jd_CStringSet(d, n), None => List.new() },
-        match codec.member(d, id, "integerList") { Some(n) => jd_CIntegerList(d, n), None => List.new() },
-        match codec.member(d, id, "booleanList") { Some(n) => jd_CBooleanList(d, n), None => List.new() },
-        match codec.member(d, id, "timestampList") { Some(n) => jd_CTimestampList(d, n), None => List.new() },
-        match codec.member(d, id, "enumList") { Some(n) => jd_CFooEnumList(d, n), None => List.new() },
-        match codec.member(d, id, "intEnumList") { Some(n) => jd_CIntegerEnumList(d, n), None => List.new() },
-        match codec.member(d, id, "nestedStringList") { Some(n) => jd_CNestedStringList(d, n), None => List.new() },
-        match codec.member(d, id, "myStructureList") { Some(n) => jd_CStructureList(d, n), None => List.new() }
+        match codec.member(d, id, "stringList") { Some(n) => Some(jd_CStringList(d, n)), None => None },
+        match codec.member(d, id, "stringSet") { Some(n) => Some(jd_CStringSet(d, n)), None => None },
+        match codec.member(d, id, "integerList") { Some(n) => Some(jd_CIntegerList(d, n)), None => None },
+        match codec.member(d, id, "booleanList") { Some(n) => Some(jd_CBooleanList(d, n)), None => None },
+        match codec.member(d, id, "timestampList") { Some(n) => Some(jd_CTimestampList(d, n)), None => None },
+        match codec.member(d, id, "enumList") { Some(n) => Some(jd_CFooEnumList(d, n)), None => None },
+        match codec.member(d, id, "intEnumList") { Some(n) => Some(jd_CIntegerEnumList(d, n)), None => None },
+        match codec.member(d, id, "nestedStringList") { Some(n) => Some(jd_CNestedStringList(d, n)), None => None },
+        match codec.member(d, id, "myStructureList") { Some(n) => Some(jd_CStructureList(d, n)), None => None }
     )
 }
 
@@ -1855,36 +1903,51 @@ fn jd_CDenseSetMap(d: json.Doc, id: u32) -> Map[String, List[String]] {
 
 fn js_JsonMapsInputOutput(inout w: json.Writer, v: JsonMapsInputOutput) {
     w.begin_object()
-    if v.dense_struct_map.len() > 0 {
-        w.key(sys.lit("denseStructMap"))
-        js_CDenseStructMap(inout w, v.dense_struct_map)
+    match v.dense_struct_map {
+        Some(x) => {
+            w.key(sys.lit("denseStructMap"))
+            js_CDenseStructMap(inout w, x)
+        }
+        None => {}
     }
-    if v.dense_number_map.len() > 0 {
-        w.key(sys.lit("denseNumberMap"))
-        js_CDenseNumberMap(inout w, v.dense_number_map)
+    match v.dense_number_map {
+        Some(x) => {
+            w.key(sys.lit("denseNumberMap"))
+            js_CDenseNumberMap(inout w, x)
+        }
+        None => {}
     }
-    if v.dense_boolean_map.len() > 0 {
-        w.key(sys.lit("denseBooleanMap"))
-        js_CDenseBooleanMap(inout w, v.dense_boolean_map)
+    match v.dense_boolean_map {
+        Some(x) => {
+            w.key(sys.lit("denseBooleanMap"))
+            js_CDenseBooleanMap(inout w, x)
+        }
+        None => {}
     }
-    if v.dense_string_map.len() > 0 {
-        w.key(sys.lit("denseStringMap"))
-        js_CDenseStringMap(inout w, v.dense_string_map)
+    match v.dense_string_map {
+        Some(x) => {
+            w.key(sys.lit("denseStringMap"))
+            js_CDenseStringMap(inout w, x)
+        }
+        None => {}
     }
-    if v.dense_set_map.len() > 0 {
-        w.key(sys.lit("denseSetMap"))
-        js_CDenseSetMap(inout w, v.dense_set_map)
+    match v.dense_set_map {
+        Some(x) => {
+            w.key(sys.lit("denseSetMap"))
+            js_CDenseSetMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_JsonMapsInputOutput(d: json.Doc, id: u32) -> JsonMapsInputOutput {
     JsonMapsInputOutput(
-        match codec.member(d, id, "denseStructMap") { Some(n) => jd_CDenseStructMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "denseNumberMap") { Some(n) => jd_CDenseNumberMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "denseBooleanMap") { Some(n) => jd_CDenseBooleanMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "denseStringMap") { Some(n) => jd_CDenseStringMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "denseSetMap") { Some(n) => jd_CDenseSetMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "denseStructMap") { Some(n) => Some(jd_CDenseStructMap(d, n)), None => None },
+        match codec.member(d, id, "denseNumberMap") { Some(n) => Some(jd_CDenseNumberMap(d, n)), None => None },
+        match codec.member(d, id, "denseBooleanMap") { Some(n) => Some(jd_CDenseBooleanMap(d, n)), None => None },
+        match codec.member(d, id, "denseStringMap") { Some(n) => Some(jd_CDenseStringMap(d, n)), None => None },
+        match codec.member(d, id, "denseSetMap") { Some(n) => Some(jd_CDenseSetMap(d, n)), None => None }
     )
 }
 
@@ -2231,9 +2294,12 @@ fn js_CSimpleList(inout w: json.Writer, v: List[String]) {
 
 fn js_MalformedListInput(inout w: json.Writer, v: MalformedListInput) {
     w.begin_object()
-    if v.body_list.len() > 0 {
-        w.key(sys.lit("bodyList"))
-        js_CSimpleList(inout w, v.body_list)
+    match v.body_list {
+        Some(x) => {
+            w.key(sys.lit("bodyList"))
+            js_CSimpleList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2261,9 +2327,12 @@ fn js_CSimpleMap(inout w: json.Writer, v: Map[String, String]) {
 
 fn js_MalformedMapInput(inout w: json.Writer, v: MalformedMapInput) {
     w.begin_object()
-    if v.body_map.len() > 0 {
-        w.key(sys.lit("bodyMap"))
-        js_CSimpleMap(inout w, v.body_map)
+    match v.body_map {
+        Some(x) => {
+            w.key(sys.lit("bodyMap"))
+            js_CSimpleMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2424,7 +2493,7 @@ fn jd_NullAndEmptyHeadersIO(d: json.Doc, id: u32) -> NullAndEmptyHeadersIO {
     NullAndEmptyHeadersIO(
         match codec.member(d, id, "a") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "b") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "c") { Some(n) => jd_CStringList(d, n), None => List.new() }
+        match codec.member(d, id, "c") { Some(n) => Some(jd_CStringList(d, n)), None => None }
     )
 }
 
@@ -2478,52 +2547,20 @@ fn jd_CTestStringMap(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_Defaults(inout w: json.Writer, v: Defaults) {
     w.begin_object()
-    match v.default_string {
-        Some(x) => {
-            w.key(sys.lit("defaultString"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
-    match v.default_boolean {
-        Some(x) => {
-            w.key(sys.lit("defaultBoolean"))
-            w.bool(x)
-        }
-        None => {}
-    }
-    if v.default_list.len() > 0 {
-        w.key(sys.lit("defaultList"))
-        js_CTestStringList(inout w, v.default_list)
-    }
-    match v.default_document_map {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentMap"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
-    match v.default_document_string {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentString"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
-    match v.default_document_boolean {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentBoolean"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
-    match v.default_document_list {
-        Some(x) => {
-            w.key(sys.lit("defaultDocumentList"))
-            codec.put_raw(inout w, x.bytes())
-        }
-        None => {}
-    }
+    w.key(sys.lit("defaultString"))
+    w.string(v.default_string.bytes())
+    w.key(sys.lit("defaultBoolean"))
+    w.bool(v.default_boolean)
+    w.key(sys.lit("defaultList"))
+    js_CTestStringList(inout w, v.default_list)
+    w.key(sys.lit("defaultDocumentMap"))
+    codec.put_raw(inout w, v.default_document_map.bytes())
+    w.key(sys.lit("defaultDocumentString"))
+    codec.put_raw(inout w, v.default_document_string.bytes())
+    w.key(sys.lit("defaultDocumentBoolean"))
+    codec.put_raw(inout w, v.default_document_boolean.bytes())
+    w.key(sys.lit("defaultDocumentList"))
+    codec.put_raw(inout w, v.default_document_list.bytes())
     match v.default_null_document {
         Some(x) => {
             w.key(sys.lit("defaultNullDocument"))
@@ -2531,143 +2568,46 @@ fn js_Defaults(inout w: json.Writer, v: Defaults) {
         }
         None => {}
     }
-    match v.default_timestamp {
-        Some(x) => {
-            w.key(sys.lit("defaultTimestamp"))
-            codec.put_ts(inout w, x, codec.EPOCH_SECONDS)
-        }
-        None => {}
-    }
-    match v.default_blob {
-        Some(x) => {
-            w.key(sys.lit("defaultBlob"))
-            w.string(codec.blob_text(x.copy()).bytes())
-        }
-        None => {}
-    }
-    match v.default_byte {
-        Some(x) => {
-            w.key(sys.lit("defaultByte"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.default_short {
-        Some(x) => {
-            w.key(sys.lit("defaultShort"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.default_integer {
-        Some(x) => {
-            w.key(sys.lit("defaultInteger"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.default_long {
-        Some(x) => {
-            w.key(sys.lit("defaultLong"))
-            w.int(x)
-        }
-        None => {}
-    }
-    match v.default_float {
-        Some(x) => {
-            w.key(sys.lit("defaultFloat"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
-    match v.default_double {
-        Some(x) => {
-            w.key(sys.lit("defaultDouble"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
-    if v.default_map.len() > 0 {
-        w.key(sys.lit("defaultMap"))
-        js_CTestStringMap(inout w, v.default_map)
-    }
-    match v.default_enum {
-        Some(x) => {
-            w.key(sys.lit("defaultEnum"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
-    match v.default_int_enum {
-        Some(x) => {
-            w.key(sys.lit("defaultIntEnum"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.empty_string {
-        Some(x) => {
-            w.key(sys.lit("emptyString"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
-    match v.false_boolean {
-        Some(x) => {
-            w.key(sys.lit("falseBoolean"))
-            w.bool(x)
-        }
-        None => {}
-    }
-    match v.empty_blob {
-        Some(x) => {
-            w.key(sys.lit("emptyBlob"))
-            w.string(codec.blob_text(x.copy()).bytes())
-        }
-        None => {}
-    }
-    match v.zero_byte {
-        Some(x) => {
-            w.key(sys.lit("zeroByte"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.zero_short {
-        Some(x) => {
-            w.key(sys.lit("zeroShort"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.zero_integer {
-        Some(x) => {
-            w.key(sys.lit("zeroInteger"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.zero_long {
-        Some(x) => {
-            w.key(sys.lit("zeroLong"))
-            w.int(x)
-        }
-        None => {}
-    }
-    match v.zero_float {
-        Some(x) => {
-            w.key(sys.lit("zeroFloat"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
-    match v.zero_double {
-        Some(x) => {
-            w.key(sys.lit("zeroDouble"))
-            codec.put_f64(inout w, x)
-        }
-        None => {}
-    }
+    w.key(sys.lit("defaultTimestamp"))
+    codec.put_ts(inout w, v.default_timestamp, codec.EPOCH_SECONDS)
+    w.key(sys.lit("defaultBlob"))
+    w.string(codec.blob_text(v.default_blob.copy()).bytes())
+    w.key(sys.lit("defaultByte"))
+    w.int(v.default_byte as i64)
+    w.key(sys.lit("defaultShort"))
+    w.int(v.default_short as i64)
+    w.key(sys.lit("defaultInteger"))
+    w.int(v.default_integer as i64)
+    w.key(sys.lit("defaultLong"))
+    w.int(v.default_long)
+    w.key(sys.lit("defaultFloat"))
+    codec.put_f64(inout w, v.default_float)
+    w.key(sys.lit("defaultDouble"))
+    codec.put_f64(inout w, v.default_double)
+    w.key(sys.lit("defaultMap"))
+    js_CTestStringMap(inout w, v.default_map)
+    w.key(sys.lit("defaultEnum"))
+    w.string(v.default_enum.bytes())
+    w.key(sys.lit("defaultIntEnum"))
+    w.int(v.default_int_enum as i64)
+    w.key(sys.lit("emptyString"))
+    w.string(v.empty_string.bytes())
+    w.key(sys.lit("falseBoolean"))
+    w.bool(v.false_boolean)
+    w.key(sys.lit("emptyBlob"))
+    w.string(codec.blob_text(v.empty_blob.copy()).bytes())
+    w.key(sys.lit("zeroByte"))
+    w.int(v.zero_byte as i64)
+    w.key(sys.lit("zeroShort"))
+    w.int(v.zero_short as i64)
+    w.key(sys.lit("zeroInteger"))
+    w.int(v.zero_integer as i64)
+    w.key(sys.lit("zeroLong"))
+    w.int(v.zero_long)
+    w.key(sys.lit("zeroFloat"))
+    codec.put_f64(inout w, v.zero_float)
+    w.key(sys.lit("zeroDouble"))
+    codec.put_f64(inout w, v.zero_double)
     w.end_object()
 }
 
@@ -2718,52 +2658,47 @@ fn js_OperationWithDefaultsInput(inout w: json.Writer, v: OperationWithDefaultsI
 
 fn jd_OperationWithDefaultsOutput(d: json.Doc, id: u32) -> OperationWithDefaultsOutput {
     OperationWithDefaultsOutput(
-        match codec.member(d, id, "defaultString") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "defaultBoolean") { Some(n) => Some(codec.j_bool(d, n)), None => None },
+        match codec.member(d, id, "defaultString") { Some(n) => codec.j_string(d, n), None => String.from("hi") },
+        match codec.member(d, id, "defaultBoolean") { Some(n) => codec.j_bool(d, n), None => true },
         match codec.member(d, id, "defaultList") { Some(n) => jd_CTestStringList(d, n), None => List.new() },
-        match codec.member(d, id, "defaultDocumentMap") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultDocumentString") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultDocumentBoolean") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultDocumentList") { Some(n) => Some(codec.j_raw(d, n)), None => None },
+        match codec.member(d, id, "defaultDocumentMap") { Some(n) => codec.j_raw(d, n), None => String.from("{{}}") },
+        match codec.member(d, id, "defaultDocumentString") { Some(n) => codec.j_raw(d, n), None => String.from("\"hi\"") },
+        match codec.member(d, id, "defaultDocumentBoolean") { Some(n) => codec.j_raw(d, n), None => String.from("true") },
+        match codec.member(d, id, "defaultDocumentList") { Some(n) => codec.j_raw(d, n), None => String.from("[]") },
         match codec.member(d, id, "defaultNullDocument") { Some(n) => Some(codec.j_raw(d, n)), None => None },
-        match codec.member(d, id, "defaultTimestamp") { Some(n) => Some(codec.j_ts(d, n)), None => None },
-        match codec.member(d, id, "defaultBlob") { Some(n) => Some(codec.j_blob(d, n)), None => None },
-        match codec.member(d, id, "defaultByte") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "defaultShort") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "defaultInteger") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "defaultLong") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "defaultFloat") { Some(n) => Some(codec.j_f64(d, n)), None => None },
-        match codec.member(d, id, "defaultDouble") { Some(n) => Some(codec.j_f64(d, n)), None => None },
+        match codec.member(d, id, "defaultTimestamp") { Some(n) => codec.j_ts(d, n), None => time.unix(0) },
+        match codec.member(d, id, "defaultBlob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("YWJj")) },
+        match codec.member(d, id, "defaultByte") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "defaultShort") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "defaultInteger") { Some(n) => codec.j_i32(d, n), None => 10 },
+        match codec.member(d, id, "defaultLong") { Some(n) => codec.j_i64(d, n), None => 100 },
+        match codec.member(d, id, "defaultFloat") { Some(n) => codec.j_f64(d, n), None => 1.0 },
+        match codec.member(d, id, "defaultDouble") { Some(n) => codec.j_f64(d, n), None => 1.0 },
         match codec.member(d, id, "defaultMap") { Some(n) => jd_CTestStringMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "defaultEnum") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "defaultIntEnum") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "emptyString") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "falseBoolean") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "emptyBlob") { Some(n) => Some(codec.j_blob(d, n)), None => None },
-        match codec.member(d, id, "zeroByte") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "zeroShort") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "zeroInteger") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "zeroLong") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "zeroFloat") { Some(n) => Some(codec.j_f64(d, n)), None => None },
-        match codec.member(d, id, "zeroDouble") { Some(n) => Some(codec.j_f64(d, n)), None => None }
+        match codec.member(d, id, "defaultEnum") { Some(n) => codec.j_string(d, n), None => String.from("FOO") },
+        match codec.member(d, id, "defaultIntEnum") { Some(n) => codec.j_i32(d, n), None => 1 },
+        match codec.member(d, id, "emptyString") { Some(n) => codec.j_string(d, n), None => String.from("") },
+        match codec.member(d, id, "falseBoolean") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "emptyBlob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("")) },
+        match codec.member(d, id, "zeroByte") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "zeroShort") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "zeroInteger") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "zeroLong") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "zeroFloat") { Some(n) => codec.j_f64(d, n), None => 0.0 },
+        match codec.member(d, id, "zeroDouble") { Some(n) => codec.j_f64(d, n), None => 0.0 }
     )
 }
 
 fn js_Farewell(inout w: json.Writer, v: Farewell) {
     w.begin_object()
-    match v.phrase {
-        Some(x) => {
-            w.key(sys.lit("phrase"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
+    w.key(sys.lit("phrase"))
+    w.string(v.phrase.bytes())
     w.end_object()
 }
 
 fn jd_Farewell(d: json.Doc, id: u32) -> Farewell {
     Farewell(
-        match codec.member(d, id, "phrase") { Some(n) => Some(codec.j_string(d, n)), None => None }
+        match codec.member(d, id, "phrase") { Some(n) => codec.j_string(d, n), None => String.from("bye") }
     )
 }
 
@@ -2776,13 +2711,8 @@ fn js_Dialog(inout w: json.Writer, v: Dialog) {
         }
         None => {}
     }
-    match v.greeting {
-        Some(x) => {
-            w.key(sys.lit("greeting"))
-            w.string(x.bytes())
-        }
-        None => {}
-    }
+    w.key(sys.lit("greeting"))
+    w.string(v.greeting.bytes())
     match v.farewell {
         Some(x) => {
             w.key(sys.lit("farewell"))
@@ -2796,7 +2726,7 @@ fn js_Dialog(inout w: json.Writer, v: Dialog) {
 fn jd_Dialog(d: json.Doc, id: u32) -> Dialog {
     Dialog(
         match codec.member(d, id, "language") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "greeting") { Some(n) => Some(codec.j_string(d, n)), None => None },
+        match codec.member(d, id, "greeting") { Some(n) => codec.j_string(d, n), None => String.from("hi") },
         match codec.member(d, id, "farewell") { Some(n) => Some(jd_Farewell(d, n)), None => None }
     )
 }
@@ -2843,14 +2773,10 @@ fn js_TopLevel(inout w: json.Writer, v: TopLevel) {
     w.begin_object()
     w.key(sys.lit("dialog"))
     js_Dialog(inout w, v.dialog)
-    if v.dialog_list.len() > 0 {
-        w.key(sys.lit("dialogList"))
-        js_CDialogList(inout w, v.dialog_list)
-    }
-    if v.dialog_map.len() > 0 {
-        w.key(sys.lit("dialogMap"))
-        js_CDialogMap(inout w, v.dialog_map)
-    }
+    w.key(sys.lit("dialogList"))
+    js_CDialogList(inout w, v.dialog_list)
+    w.key(sys.lit("dialogMap"))
+    js_CDialogMap(inout w, v.dialog_map)
     w.end_object()
 }
 
@@ -3165,197 +3091,243 @@ fn jd_SimpleScalarPropertiesInputOutput(d: json.Doc, id: u32) -> SimpleScalarPro
     )
 }
 
-fn js_CSparseStringList(inout w: json.Writer, v: List[String]) {
+fn js_CSparseStringList(inout w: json.Writer, v: List[Option[String]]) {
     w.begin_array()
     for x in v {
-        w.string(x.bytes())
+        match x {
+            Some(y) => {
+                w.string(y.bytes())
+            }
+            None => w.null_value()
+        }
     }
     w.end_array()
 }
 
-fn jd_CSparseStringList(d: json.Doc, id: u32) -> List[String] {
-    let mut out: List[String] = List.new()
+fn jd_CSparseStringList(d: json.Doc, id: u32) -> List[Option[String]] {
+    let mut out: List[Option[String]] = List.new()
     for i in 0..json.len(d, id) {
         let n = json.at(d, id, i).unwrap()
-        if !json.is_null(d, n) { out.push(codec.j_string(d, n)) }
+        if json.is_null(d, n) { out.push(None) } else { out.push(Some(codec.j_string(d, n))) }
     }
     out
 }
 
-fn js_CSparseShortList(inout w: json.Writer, v: List[i32]) {
+fn js_CSparseShortList(inout w: json.Writer, v: List[Option[i32]]) {
     w.begin_array()
     for x in v {
-        w.int(x as i64)
+        match x {
+            Some(y) => {
+                w.int(y as i64)
+            }
+            None => w.null_value()
+        }
     }
     w.end_array()
 }
 
-fn jd_CSparseShortList(d: json.Doc, id: u32) -> List[i32] {
-    let mut out: List[i32] = List.new()
+fn jd_CSparseShortList(d: json.Doc, id: u32) -> List[Option[i32]] {
+    let mut out: List[Option[i32]] = List.new()
     for i in 0..json.len(d, id) {
         let n = json.at(d, id, i).unwrap()
-        if !json.is_null(d, n) { out.push(codec.j_i32(d, n)) }
+        if json.is_null(d, n) { out.push(None) } else { out.push(Some(codec.j_i32(d, n))) }
     }
     out
 }
 
 fn js_SparseJsonListsInputOutput(inout w: json.Writer, v: SparseJsonListsInputOutput) {
     w.begin_object()
-    if v.sparse_string_list.len() > 0 {
-        w.key(sys.lit("sparseStringList"))
-        js_CSparseStringList(inout w, v.sparse_string_list)
+    match v.sparse_string_list {
+        Some(x) => {
+            w.key(sys.lit("sparseStringList"))
+            js_CSparseStringList(inout w, x)
+        }
+        None => {}
     }
-    if v.sparse_short_list.len() > 0 {
-        w.key(sys.lit("sparseShortList"))
-        js_CSparseShortList(inout w, v.sparse_short_list)
+    match v.sparse_short_list {
+        Some(x) => {
+            w.key(sys.lit("sparseShortList"))
+            js_CSparseShortList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_SparseJsonListsInputOutput(d: json.Doc, id: u32) -> SparseJsonListsInputOutput {
     SparseJsonListsInputOutput(
-        match codec.member(d, id, "sparseStringList") { Some(n) => jd_CSparseStringList(d, n), None => List.new() },
-        match codec.member(d, id, "sparseShortList") { Some(n) => jd_CSparseShortList(d, n), None => List.new() }
+        match codec.member(d, id, "sparseStringList") { Some(n) => Some(jd_CSparseStringList(d, n)), None => None },
+        match codec.member(d, id, "sparseShortList") { Some(n) => Some(jd_CSparseShortList(d, n)), None => None }
     )
 }
 
-fn js_CSparseStructMap(inout w: json.Writer, v: Map[String, GreetingStruct]) {
+fn js_CSparseStructMap(inout w: json.Writer, v: Map[String, Option[GreetingStruct]]) {
     w.begin_object()
     for (k, x) in v.entries() {
         w.key(k.bytes())
-        js_GreetingStruct(inout w, x)
+        match x {
+            Some(y) => {
+                js_GreetingStruct(inout w, y)
+            }
+            None => w.null_value()
+        }
     }
     w.end_object()
 }
 
-fn jd_CSparseStructMap(d: json.Doc, id: u32) -> Map[String, GreetingStruct] {
-    let mut out: Map[String, GreetingStruct] = Map.deterministic()
+fn jd_CSparseStructMap(d: json.Doc, id: u32) -> Map[String, Option[GreetingStruct]] {
+    let mut out: Map[String, Option[GreetingStruct]] = Map.deterministic()
     for i in 0..json.len(d, id) {
         let n = json.val_at(d, id, i).unwrap()
-        if !json.is_null(d, n) {
-            let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
-            out.insert(k, jd_GreetingStruct(d, n))
-        }
+        let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
+        if json.is_null(d, n) { out.insert(k, None) } else { out.insert(k, Some(jd_GreetingStruct(d, n))) }
     }
     out
 }
 
-fn js_CSparseNumberMap(inout w: json.Writer, v: Map[String, i32]) {
+fn js_CSparseNumberMap(inout w: json.Writer, v: Map[String, Option[i32]]) {
     w.begin_object()
     for (k, x) in v.entries() {
         w.key(k.bytes())
-        w.int(x as i64)
+        match x {
+            Some(y) => {
+                w.int(y as i64)
+            }
+            None => w.null_value()
+        }
     }
     w.end_object()
 }
 
-fn jd_CSparseNumberMap(d: json.Doc, id: u32) -> Map[String, i32] {
-    let mut out: Map[String, i32] = Map.deterministic()
+fn jd_CSparseNumberMap(d: json.Doc, id: u32) -> Map[String, Option[i32]] {
+    let mut out: Map[String, Option[i32]] = Map.deterministic()
     for i in 0..json.len(d, id) {
         let n = json.val_at(d, id, i).unwrap()
-        if !json.is_null(d, n) {
-            let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
-            out.insert(k, codec.j_i32(d, n))
-        }
+        let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
+        if json.is_null(d, n) { out.insert(k, None) } else { out.insert(k, Some(codec.j_i32(d, n))) }
     }
     out
 }
 
-fn js_CSparseBooleanMap(inout w: json.Writer, v: Map[String, bool]) {
+fn js_CSparseBooleanMap(inout w: json.Writer, v: Map[String, Option[bool]]) {
     w.begin_object()
     for (k, x) in v.entries() {
         w.key(k.bytes())
-        w.bool(x)
+        match x {
+            Some(y) => {
+                w.bool(y)
+            }
+            None => w.null_value()
+        }
     }
     w.end_object()
 }
 
-fn jd_CSparseBooleanMap(d: json.Doc, id: u32) -> Map[String, bool] {
-    let mut out: Map[String, bool] = Map.deterministic()
+fn jd_CSparseBooleanMap(d: json.Doc, id: u32) -> Map[String, Option[bool]] {
+    let mut out: Map[String, Option[bool]] = Map.deterministic()
     for i in 0..json.len(d, id) {
         let n = json.val_at(d, id, i).unwrap()
-        if !json.is_null(d, n) {
-            let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
-            out.insert(k, codec.j_bool(d, n))
-        }
+        let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
+        if json.is_null(d, n) { out.insert(k, None) } else { out.insert(k, Some(codec.j_bool(d, n))) }
     }
     out
 }
 
-fn js_CSparseStringMap(inout w: json.Writer, v: Map[String, String]) {
+fn js_CSparseStringMap(inout w: json.Writer, v: Map[String, Option[String]]) {
     w.begin_object()
     for (k, x) in v.entries() {
         w.key(k.bytes())
-        w.string(x.bytes())
+        match x {
+            Some(y) => {
+                w.string(y.bytes())
+            }
+            None => w.null_value()
+        }
     }
     w.end_object()
 }
 
-fn jd_CSparseStringMap(d: json.Doc, id: u32) -> Map[String, String] {
-    let mut out: Map[String, String] = Map.deterministic()
+fn jd_CSparseStringMap(d: json.Doc, id: u32) -> Map[String, Option[String]] {
+    let mut out: Map[String, Option[String]] = Map.deterministic()
     for i in 0..json.len(d, id) {
         let n = json.val_at(d, id, i).unwrap()
-        if !json.is_null(d, n) {
-            let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
-            out.insert(k, codec.j_string(d, n))
-        }
+        let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
+        if json.is_null(d, n) { out.insert(k, None) } else { out.insert(k, Some(codec.j_string(d, n))) }
     }
     out
 }
 
-fn js_CSparseSetMap(inout w: json.Writer, v: Map[String, List[String]]) {
+fn js_CSparseSetMap(inout w: json.Writer, v: Map[String, Option[List[String]]]) {
     w.begin_object()
     for (k, x) in v.entries() {
         w.key(k.bytes())
-        js_CStringSet(inout w, x)
+        match x {
+            Some(y) => {
+                js_CStringSet(inout w, y)
+            }
+            None => w.null_value()
+        }
     }
     w.end_object()
 }
 
-fn jd_CSparseSetMap(d: json.Doc, id: u32) -> Map[String, List[String]] {
-    let mut out: Map[String, List[String]] = Map.deterministic()
+fn jd_CSparseSetMap(d: json.Doc, id: u32) -> Map[String, Option[List[String]]] {
+    let mut out: Map[String, Option[List[String]]] = Map.deterministic()
     for i in 0..json.len(d, id) {
         let n = json.val_at(d, id, i).unwrap()
-        if !json.is_null(d, n) {
-            let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
-            out.insert(k, jd_CStringSet(d, n))
-        }
+        let k = codec.j_string(d, json.key_at(d, id, i).unwrap())
+        if json.is_null(d, n) { out.insert(k, None) } else { out.insert(k, Some(jd_CStringSet(d, n))) }
     }
     out
 }
 
 fn js_SparseJsonMapsInputOutput(inout w: json.Writer, v: SparseJsonMapsInputOutput) {
     w.begin_object()
-    if v.sparse_struct_map.len() > 0 {
-        w.key(sys.lit("sparseStructMap"))
-        js_CSparseStructMap(inout w, v.sparse_struct_map)
+    match v.sparse_struct_map {
+        Some(x) => {
+            w.key(sys.lit("sparseStructMap"))
+            js_CSparseStructMap(inout w, x)
+        }
+        None => {}
     }
-    if v.sparse_number_map.len() > 0 {
-        w.key(sys.lit("sparseNumberMap"))
-        js_CSparseNumberMap(inout w, v.sparse_number_map)
+    match v.sparse_number_map {
+        Some(x) => {
+            w.key(sys.lit("sparseNumberMap"))
+            js_CSparseNumberMap(inout w, x)
+        }
+        None => {}
     }
-    if v.sparse_boolean_map.len() > 0 {
-        w.key(sys.lit("sparseBooleanMap"))
-        js_CSparseBooleanMap(inout w, v.sparse_boolean_map)
+    match v.sparse_boolean_map {
+        Some(x) => {
+            w.key(sys.lit("sparseBooleanMap"))
+            js_CSparseBooleanMap(inout w, x)
+        }
+        None => {}
     }
-    if v.sparse_string_map.len() > 0 {
-        w.key(sys.lit("sparseStringMap"))
-        js_CSparseStringMap(inout w, v.sparse_string_map)
+    match v.sparse_string_map {
+        Some(x) => {
+            w.key(sys.lit("sparseStringMap"))
+            js_CSparseStringMap(inout w, x)
+        }
+        None => {}
     }
-    if v.sparse_set_map.len() > 0 {
-        w.key(sys.lit("sparseSetMap"))
-        js_CSparseSetMap(inout w, v.sparse_set_map)
+    match v.sparse_set_map {
+        Some(x) => {
+            w.key(sys.lit("sparseSetMap"))
+            js_CSparseSetMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_SparseJsonMapsInputOutput(d: json.Doc, id: u32) -> SparseJsonMapsInputOutput {
     SparseJsonMapsInputOutput(
-        match codec.member(d, id, "sparseStructMap") { Some(n) => jd_CSparseStructMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "sparseNumberMap") { Some(n) => jd_CSparseNumberMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "sparseBooleanMap") { Some(n) => jd_CSparseBooleanMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "sparseStringMap") { Some(n) => jd_CSparseStringMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "sparseSetMap") { Some(n) => jd_CSparseSetMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "sparseStructMap") { Some(n) => Some(jd_CSparseStructMap(d, n)), None => None },
+        match codec.member(d, id, "sparseNumberMap") { Some(n) => Some(jd_CSparseNumberMap(d, n)), None => None },
+        match codec.member(d, id, "sparseBooleanMap") { Some(n) => Some(jd_CSparseBooleanMap(d, n)), None => None },
+        match codec.member(d, id, "sparseStringMap") { Some(n) => Some(jd_CSparseStringMap(d, n)), None => None },
+        match codec.member(d, id, "sparseSetMap") { Some(n) => Some(jd_CSparseSetMap(d, n)), None => None }
     )
 }
 
@@ -3367,7 +3339,7 @@ fn js_StreamingTraitsInputOutput(inout w: json.Writer, v: StreamingTraitsInputOu
 fn jd_StreamingTraitsInputOutput(d: json.Doc, id: u32) -> StreamingTraitsInputOutput {
     StreamingTraitsInputOutput(
         match codec.member(d, id, "foo") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "blob") { Some(n) => Some(codec.j_blob(d, n)), None => None }
+        match codec.member(d, id, "blob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("")) }
     )
 }
 
@@ -3384,7 +3356,7 @@ fn js_StreamingTraitsWithMediaTypeInputOutput(inout w: json.Writer, v: Streaming
 fn jd_StreamingTraitsWithMediaTypeInputOutput(d: json.Doc, id: u32) -> StreamingTraitsWithMediaTypeInputOutput {
     StreamingTraitsWithMediaTypeInputOutput(
         match codec.member(d, id, "foo") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "blob") { Some(n) => Some(codec.j_blob(d, n)), None => None }
+        match codec.member(d, id, "blob") { Some(n) => codec.j_blob(d, n), None => codec.parse_blob(sys.lit("")) }
     )
 }
 
@@ -3506,11 +3478,21 @@ pub fn all_query_string_types(c: Client, input: AllQueryStringTypesInput) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("String"), x.copy()))
         None => {}
     }
-    for x in input.query_string_list {
+    match input.query_string_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("StringList"), x.copy()))
     }
-    for x in input.query_string_set {
+        }
+        None => {}
+    }
+    match input.query_string_set {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("StringSet"), x.copy()))
+    }
+        }
+        None => {}
     }
     match input.query_byte {
         Some(x) => req.query.push(codec.query_pair(String.from("Byte"), codec.int_text(x as i64)))
@@ -3524,11 +3506,21 @@ pub fn all_query_string_types(c: Client, input: AllQueryStringTypesInput) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("Integer"), codec.int_text(x as i64)))
         None => {}
     }
-    for x in input.query_integer_list {
+    match input.query_integer_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerList"), codec.int_text(x as i64)))
     }
-    for x in input.query_integer_set {
+        }
+        None => {}
+    }
+    match input.query_integer_set {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerSet"), codec.int_text(x as i64)))
+    }
+        }
+        None => {}
     }
     match input.query_long {
         Some(x) => req.query.push(codec.query_pair(String.from("Long"), codec.int_text(x)))
@@ -3542,40 +3534,70 @@ pub fn all_query_string_types(c: Client, input: AllQueryStringTypesInput) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("Double"), codec.f64_text(x)))
         None => {}
     }
-    for x in input.query_double_list {
+    match input.query_double_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("DoubleList"), codec.f64_text(x)))
+    }
+        }
+        None => {}
     }
     match input.query_boolean {
         Some(x) => req.query.push(codec.query_pair(String.from("Boolean"), codec.bool_text(x)))
         None => {}
     }
-    for x in input.query_boolean_list {
+    match input.query_boolean_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("BooleanList"), codec.bool_text(x)))
+    }
+        }
+        None => {}
     }
     match input.query_timestamp {
         Some(x) => req.query.push(codec.query_pair(String.from("Timestamp"), codec.ts_text(x, codec.DATE_TIME)))
         None => {}
     }
-    for x in input.query_timestamp_list {
+    match input.query_timestamp_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("TimestampList"), codec.ts_text(x, codec.DATE_TIME)))
+    }
+        }
+        None => {}
     }
     match input.query_enum {
         Some(x) => req.query.push(codec.query_pair(String.from("Enum"), x.copy()))
         None => {}
     }
-    for x in input.query_enum_list {
+    match input.query_enum_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("EnumList"), x.copy()))
+    }
+        }
+        None => {}
     }
     match input.query_integer_enum {
         Some(x) => req.query.push(codec.query_pair(String.from("IntegerEnum"), codec.int_text(x as i64)))
         None => {}
     }
-    for x in input.query_integer_enum_list {
+    match input.query_integer_enum_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerEnumList"), codec.int_text(x as i64)))
     }
-    for (k, x) in input.query_params_map_of_string_list.entries() {
+        }
+        None => {}
+    }
+    match input.query_params_map_of_string_list {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if k == String.from("String") || k == String.from("StringList") || k == String.from("StringSet") || k == String.from("Byte") || k == String.from("Short") || k == String.from("Integer") || k == String.from("IntegerList") || k == String.from("IntegerSet") || k == String.from("Long") || k == String.from("Float") || k == String.from("Double") || k == String.from("DoubleList") || k == String.from("Boolean") || k == String.from("BooleanList") || k == String.from("Timestamp") || k == String.from("TimestampList") || k == String.from("Enum") || k == String.from("EnumList") || k == String.from("IntegerEnum") || k == String.from("IntegerEnumList") { continue }
         for y in x { req.query.push(codec.query_pair(k.copy(), y.copy())) }
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -3829,11 +3851,16 @@ pub fn http_empty_prefix_headers(c: Client, input: HttpEmptyPrefixHeadersInput) 
     let mut path = String.from("")
     path.push_str("/HttpEmptyPrefixHeaders")
     req.path = path
-    for (k, x) in input.prefix_headers.entries() {
+    match input.prefix_headers {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if http.eq_ci_s(k.bytes(), "hello") { continue }
         let mut hn = sys.lit("")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     match input.specific_header {
         Some(x) => req.header("hello", x.copy().bytes())
@@ -3841,12 +3868,14 @@ pub fn http_empty_prefix_headers(c: Client, input: HttpEmptyPrefixHeadersInput) 
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HttpEmptyPrefixHeadersOutput()
+    let mut prefixed_prefix_headers: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("")) {
-            out.prefix_headers.insert(String.from_bytes(bytes.slice(ln, 0, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_prefix_headers.insert(String.from_bytes(bytes.slice(ln, 0, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.prefix_headers = Some(prefixed_prefix_headers)
     match client.header_of(resp, "hello") {
         Some(h) => { out.specific_header = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
@@ -3995,10 +4024,15 @@ pub fn http_prefix_headers(c: Client, input: HttpPrefixHeadersInput) -> Result[H
         Some(x) => req.header("x-foo", x.copy().bytes())
         None => {}
     }
-    for (k, x) in input.foo_map.entries() {
+    match input.foo_map {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         let mut hn = sys.lit("x-foo-")
         bytes.append(inout hn, k.bytes())
         req.headers.push(http.Header(hn, x.bytes()))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HttpPrefixHeadersOutput()
@@ -4006,12 +4040,14 @@ pub fn http_prefix_headers(c: Client, input: HttpPrefixHeadersInput) -> Result[H
         Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
     }
+    let mut prefixed_foo_map: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("x-foo-")) {
-            out.foo_map.insert(String.from_bytes(bytes.slice(ln, 6, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_foo_map.insert(String.from_bytes(bytes.slice(ln, 6, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.foo_map = Some(prefixed_foo_map)
     Ok(out)
 }
 
@@ -4024,12 +4060,14 @@ pub fn http_prefix_headers_in_response(c: Client, input: HttpPrefixHeadersInResp
     req.path = path
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_HttpPrefixHeadersInResponseOutput()
+    let mut prefixed_prefix_headers: Map[String, String] = Map.deterministic()
     for h in resp.headers {
         let ln = codec.lower(h.name.copy())
         if bytes.starts_with(ln, sys.lit("")) {
-            out.prefix_headers.insert(String.from_bytes(bytes.slice(ln, 0, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+            prefixed_prefix_headers.insert(String.from_bytes(bytes.slice(ln, 0, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
         }
     }
+    out.prefix_headers = Some(prefixed_prefix_headers)
     Ok(out)
 }
 
@@ -4040,7 +4078,12 @@ pub fn http_query_params_only_operation(c: Client, input: HttpQueryParamsOnlyInp
     let mut path = String.from("")
     path.push_str("/http-query-params-only")
     req.path = path
-    for (k, x) in input.query_map.entries() { req.query.push(codec.query_pair(k.copy(), x.copy())) }
+    match input.query_map {
+        Some(cv) => {
+    for (k, x) in cv.entries() { req.query.push(codec.query_pair(k.copy(), x.copy())) }
+        }
+        None => {}
+    }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -4229,48 +4272,83 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         Some(x) => req.header("X-Boolean2", codec.bool_text(x).bytes())
         None => {}
     }
-    if input.header_string_list.len() > 0 {
+    match input.header_string_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_string_list { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-StringList", codec.header_list(items))
     }
-    if input.header_string_set.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_string_set {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_string_set { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-StringSet", codec.header_list(items))
     }
-    if input.header_integer_list.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_integer_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_integer_list { items.push(codec.int_text(x as i64)) }
+        for x in cv { items.push(codec.int_text(x as i64)) }
         req.header("X-IntegerList", codec.header_list(items))
     }
-    if input.header_boolean_list.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_boolean_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_boolean_list { items.push(codec.bool_text(x)) }
+        for x in cv { items.push(codec.bool_text(x)) }
         req.header("X-BooleanList", codec.header_list(items))
     }
-    if input.header_timestamp_list.len() > 0 {
+        }
+        None => {}
+    }
+    match input.header_timestamp_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_timestamp_list { items.push(codec.ts_text(x, codec.HTTP_DATE)) }
+        for x in cv { items.push(codec.ts_text(x, codec.HTTP_DATE)) }
         req.header("X-TimestampList", codec.header_list_plain(items))
+    }
+        }
+        None => {}
     }
     match input.header_enum {
         Some(x) => req.header("X-Enum", x.copy().bytes())
         None => {}
     }
-    if input.header_enum_list.len() > 0 {
+    match input.header_enum_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_enum_list { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-EnumList", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     match input.header_integer_enum {
         Some(x) => req.header("X-IntegerEnum", codec.int_text(x as i64).bytes())
         None => {}
     }
-    if input.header_integer_enum_list.len() > 0 {
+    match input.header_integer_enum_list {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.header_integer_enum_list { items.push(codec.int_text(x as i64)) }
+        for x in cv { items.push(codec.int_text(x as i64)) }
         req.header("X-IntegerEnumList", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InputAndOutputWithHeadersIO()
@@ -4311,23 +4389,23 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-StringList") {
-        Some(h) => { out.header_string_list = codec.split_header(h) }
+        Some(h) => { out.header_string_list = Some(codec.split_header(h)) }
         None => {}
     }
     match client.header_of(resp, "X-StringSet") {
-        Some(h) => { out.header_string_set = codec.split_header(h) }
+        Some(h) => { out.header_string_set = Some(codec.split_header(h)) }
         None => {}
     }
     match client.header_of(resp, "X-IntegerList") {
-        Some(h) => { out.header_integer_list = hl_CIntegerList(h) }
+        Some(h) => { out.header_integer_list = Some(hl_CIntegerList(h)) }
         None => {}
     }
     match client.header_of(resp, "X-BooleanList") {
-        Some(h) => { out.header_boolean_list = hl_CBooleanList(h) }
+        Some(h) => { out.header_boolean_list = Some(hl_CBooleanList(h)) }
         None => {}
     }
     match client.header_of(resp, "X-TimestampList") {
-        Some(h) => { out.header_timestamp_list = hl_CTimestampList(h) }
+        Some(h) => { out.header_timestamp_list = Some(hl_CTimestampList(h)) }
         None => {}
     }
     match client.header_of(resp, "X-Enum") {
@@ -4335,7 +4413,7 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-EnumList") {
-        Some(h) => { out.header_enum_list = codec.split_header(h) }
+        Some(h) => { out.header_enum_list = Some(codec.split_header(h)) }
         None => {}
     }
     match client.header_of(resp, "X-IntegerEnum") {
@@ -4343,7 +4421,7 @@ pub fn input_and_output_with_headers(c: Client, input: InputAndOutputWithHeaders
         None => {}
     }
     match client.header_of(resp, "X-IntegerEnumList") {
-        Some(h) => { out.header_integer_enum_list = hl_CIntegerEnumList(h) }
+        Some(h) => { out.header_integer_enum_list = Some(hl_CIntegerEnumList(h)) }
         None => {}
     }
     Ok(out)
@@ -5075,10 +5153,15 @@ pub fn null_and_empty_headers_client(c: Client, input: NullAndEmptyHeadersIO) ->
         Some(x) => req.header("X-B", x.copy().bytes())
         None => {}
     }
-    if input.c.len() > 0 {
+    match input.c {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.c { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-C", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_NullAndEmptyHeadersIO()
@@ -5091,7 +5174,7 @@ pub fn null_and_empty_headers_client(c: Client, input: NullAndEmptyHeadersIO) ->
         None => {}
     }
     match client.header_of(resp, "X-C") {
-        Some(h) => { out.c = codec.split_header(h) }
+        Some(h) => { out.c = Some(codec.split_header(h)) }
         None => {}
     }
     Ok(out)
@@ -5112,10 +5195,15 @@ pub fn null_and_empty_headers_server(c: Client, input: NullAndEmptyHeadersIO) ->
         Some(x) => req.header("X-B", x.copy().bytes())
         None => {}
     }
-    if input.c.len() > 0 {
+    match input.c {
+        Some(cv) => {
+    if true {
         let mut items: List[String] = List.new()
-        for x in input.c { items.push(x.copy()) }
+        for x in cv { items.push(x.copy()) }
         req.header("X-C", codec.header_list(items))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_NullAndEmptyHeadersIO()
@@ -5128,7 +5216,7 @@ pub fn null_and_empty_headers_server(c: Client, input: NullAndEmptyHeadersIO) ->
         None => {}
     }
     match client.header_of(resp, "X-C") {
-        Some(h) => { out.c = codec.split_header(h) }
+        Some(h) => { out.c = Some(codec.split_header(h)) }
         None => {}
     }
     Ok(out)
@@ -5161,26 +5249,61 @@ pub fn omits_serializing_empty_lists(c: Client, input: OmitsSerializingEmptyList
     let mut path = String.from("")
     path.push_str("/OmitsSerializingEmptyLists")
     req.path = path
-    for x in input.query_string_list {
+    match input.query_string_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("StringList"), x.copy()))
     }
-    for x in input.query_integer_list {
+        }
+        None => {}
+    }
+    match input.query_integer_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerList"), codec.int_text(x as i64)))
     }
-    for x in input.query_double_list {
+        }
+        None => {}
+    }
+    match input.query_double_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("DoubleList"), codec.f64_text(x)))
     }
-    for x in input.query_boolean_list {
+        }
+        None => {}
+    }
+    match input.query_boolean_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("BooleanList"), codec.bool_text(x)))
     }
-    for x in input.query_timestamp_list {
+        }
+        None => {}
+    }
+    match input.query_timestamp_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("TimestampList"), codec.ts_text(x, codec.DATE_TIME)))
     }
-    for x in input.query_enum_list {
+        }
+        None => {}
+    }
+    match input.query_enum_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("EnumList"), x.copy()))
     }
-    for x in input.query_integer_enum_list {
+        }
+        None => {}
+    }
+    match input.query_integer_enum_list {
+        Some(cv) => {
+    for x in cv {
         req.query.push(codec.query_pair(String.from("IntegerEnumList"), codec.int_text(x as i64)))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -5313,9 +5436,14 @@ pub fn query_params_as_string_list_map(c: Client, input: QueryParamsAsStringList
         Some(x) => req.query.push(codec.query_pair(String.from("corge"), x.copy()))
         None => {}
     }
-    for (k, x) in input.foo.entries() {
+    match input.foo {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if k == String.from("corge") { continue }
         for y in x { req.query.push(codec.query_pair(k.copy(), y.copy())) }
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -5332,9 +5460,14 @@ pub fn query_precedence(c: Client, input: QueryPrecedenceInput) -> Result[(), cl
         Some(x) => req.query.push(codec.query_pair(String.from("bar"), x.copy()))
         None => {}
     }
-    for (k, x) in input.baz.entries() {
+    match input.baz {
+        Some(cv) => {
+    for (k, x) in cv.entries() {
         if k == String.from("bar") { continue }
         req.query.push(codec.query_pair(k.copy(), x.copy()))
+    }
+        }
+        None => {}
     }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
@@ -5461,20 +5594,15 @@ pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[
         Some(x) => req.header("X-Foo", x.copy().bytes())
         None => {}
     }
-    match input.blob {
-        Some(x) => {
-            req.body = x.copy()
-            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
-        }
-        None => {}
-    }
+    req.body = input.blob.copy()
+    if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_StreamingTraitsInputOutput()
     match client.header_of(resp, "X-Foo") {
         Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
     }
-    if resp.body.len() > 0 { out.blob = Some(resp.body.copy()) }
+    out.blob = resp.body.copy()
     Ok(out)
 }
 
@@ -5512,20 +5640,15 @@ pub fn streaming_traits_with_media_type(c: Client, input: StreamingTraitsWithMed
         Some(x) => req.header("X-Foo", x.copy().bytes())
         None => {}
     }
-    match input.blob {
-        Some(x) => {
-            req.body = x.copy()
-            if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
-        }
-        None => {}
-    }
+    req.body = input.blob.copy()
+    if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_StreamingTraitsWithMediaTypeInputOutput()
     match client.header_of(resp, "X-Foo") {
         Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
         None => {}
     }
-    if resp.body.len() > 0 { out.blob = Some(resp.body.copy()) }
+    out.blob = resp.body.copy()
     Ok(out)
 }
 

@@ -44,16 +44,16 @@ pub type CreateConnectionBasicAuthRequestParameters = { username: String, passwo
 pub type CreateConnectionOAuthClientRequestParameters = { client_id: String, client_secret: String }
 
 /// Additional parameter included in the header.
-pub type ConnectionHeaderParameter = { key: Option[String], value: Option[String], is_value_secret: Option[bool] }
+pub type ConnectionHeaderParameter = { key: Option[String], value: Option[String], is_value_secret: bool }
 
 /// Any additional query string parameter for the connection.
-pub type ConnectionQueryStringParameter = { key: Option[String], value: Option[String], is_value_secret: Option[bool] }
+pub type ConnectionQueryStringParameter = { key: Option[String], value: Option[String], is_value_secret: bool }
 
 /// Additional parameter included in the body.
-pub type ConnectionBodyParameter = { key: Option[String], value: Option[String], is_value_secret: Option[bool] }
+pub type ConnectionBodyParameter = { key: Option[String], value: Option[String], is_value_secret: bool }
 
 /// Any additional parameters for the connection.
-pub type ConnectionHttpParameters = { header_parameters: List[ConnectionHeaderParameter], query_string_parameters: List[ConnectionQueryStringParameter], body_parameters: List[ConnectionBodyParameter] }
+pub type ConnectionHttpParameters = { header_parameters: Option[List[ConnectionHeaderParameter]], query_string_parameters: Option[List[ConnectionQueryStringParameter]], body_parameters: Option[List[ConnectionBodyParameter]] }
 
 /// Contains the OAuth authorization parameters to use for the connection.
 pub type CreateConnectionOAuthRequestParameters = { client_parameters: CreateConnectionOAuthClientRequestParameters, authorization_endpoint: String, http_method: String, o_auth_http_parameters: Option[ConnectionHttpParameters] }
@@ -94,7 +94,7 @@ pub type EndpointEventBus = { event_bus_arn: String }
 
 pub type CreateEndpointRequest = { name: String, description: Option[String], routing_config: RoutingConfig, replication_config: Option[ReplicationConfig], event_buses: List[EndpointEventBus], role_arn: Option[String] }
 
-pub type CreateEndpointResponse = { name: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: List[EndpointEventBus], role_arn: Option[String], state: Option[String] }
+pub type CreateEndpointResponse = { name: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: Option[List[EndpointEventBus]], role_arn: Option[String], state: Option[String] }
 
 /// Configuration details of the Amazon SQS queue for EventBridge to use as a dead-letter queue (DLQ).
 pub type DeadLetterConfig = { arn: Option[String] }
@@ -105,7 +105,7 @@ pub type LogConfig = { include_detail: Option[String], level: Option[String] }
 /// A key-value pair associated with an Amazon Web Services resource.
 pub type Tag = { key: String, value: String }
 
-pub type CreateEventBusRequest = { name: String, event_source_name: Option[String], description: Option[String], kms_key_identifier: Option[String], dead_letter_config: Option[DeadLetterConfig], log_config: Option[LogConfig], tags: List[Tag] }
+pub type CreateEventBusRequest = { name: String, event_source_name: Option[String], description: Option[String], kms_key_identifier: Option[String], dead_letter_config: Option[DeadLetterConfig], log_config: Option[LogConfig], tags: Option[List[Tag]] }
 
 pub type CreateEventBusResponse = { event_bus_arn: Option[String], description: Option[String], kms_key_identifier: Option[String], dead_letter_config: Option[DeadLetterConfig], log_config: Option[LogConfig] }
 
@@ -147,7 +147,7 @@ pub type DescribeApiDestinationResponse = { api_destination_arn: Option[String],
 
 pub type DescribeArchiveRequest = { archive_name: String }
 
-pub type DescribeArchiveResponse = { archive_arn: Option[String], archive_name: Option[String], event_source_arn: Option[String], description: Option[String], event_pattern: Option[String], state: Option[String], state_reason: Option[String], kms_key_identifier: Option[String], retention_days: Option[i32], size_bytes: Option[i64], event_count: Option[i64], creation_time: Option[time.Timestamp] }
+pub type DescribeArchiveResponse = { archive_arn: Option[String], archive_name: Option[String], event_source_arn: Option[String], description: Option[String], event_pattern: Option[String], state: Option[String], state_reason: Option[String], kms_key_identifier: Option[String], retention_days: Option[i32], size_bytes: i64, event_count: i64, creation_time: Option[time.Timestamp] }
 
 pub type DescribeConnectionRequest = { name: String }
 
@@ -176,7 +176,7 @@ pub type DescribeConnectionResponse = { connection_arn: Option[String], name: Op
 
 pub type DescribeEndpointRequest = { name: String, home_region: Option[String] }
 
-pub type DescribeEndpointResponse = { name: Option[String], description: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: List[EndpointEventBus], role_arn: Option[String], endpoint_id: Option[String], endpoint_url: Option[String], state: Option[String], state_reason: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp] }
+pub type DescribeEndpointResponse = { name: Option[String], description: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: Option[List[EndpointEventBus]], role_arn: Option[String], endpoint_id: Option[String], endpoint_url: Option[String], state: Option[String], state_reason: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp] }
 
 pub type DescribeEventBusRequest = { name: Option[String] }
 
@@ -193,7 +193,7 @@ pub type DescribePartnerEventSourceResponse = { arn: Option[String], name: Optio
 pub type DescribeReplayRequest = { replay_name: String }
 
 /// A ReplayDestination object that contains details about a replay.
-pub type ReplayDestination = { arn: String, filter_arns: List[String] }
+pub type ReplayDestination = { arn: String, filter_arns: Option[List[String]] }
 
 pub type DescribeReplayResponse = { replay_name: Option[String], replay_arn: Option[String], description: Option[String], state: Option[String], state_reason: Option[String], event_source_arn: Option[String], destination: Option[ReplayDestination], event_start_time: Option[time.Timestamp], event_end_time: Option[time.Timestamp], event_last_replayed_time: Option[time.Timestamp], replay_start_time: Option[time.Timestamp], replay_end_time: Option[time.Timestamp] }
 
@@ -210,83 +210,83 @@ pub type ListApiDestinationsRequest = { name_prefix: Option[String], connection_
 /// Contains details about an API destination.
 pub type ApiDestination = { api_destination_arn: Option[String], name: Option[String], api_destination_state: Option[String], connection_arn: Option[String], invocation_endpoint: Option[String], http_method: Option[String], invocation_rate_limit_per_second: Option[i32], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp] }
 
-pub type ListApiDestinationsResponse = { api_destinations: List[ApiDestination], next_token: Option[String] }
+pub type ListApiDestinationsResponse = { api_destinations: Option[List[ApiDestination]], next_token: Option[String] }
 
 pub type ListArchivesRequest = { name_prefix: Option[String], event_source_arn: Option[String], state: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// An Archive object that contains details about an archive.
-pub type Archive = { archive_name: Option[String], event_source_arn: Option[String], state: Option[String], state_reason: Option[String], retention_days: Option[i32], size_bytes: Option[i64], event_count: Option[i64], creation_time: Option[time.Timestamp] }
+pub type Archive = { archive_name: Option[String], event_source_arn: Option[String], state: Option[String], state_reason: Option[String], retention_days: Option[i32], size_bytes: i64, event_count: i64, creation_time: Option[time.Timestamp] }
 
-pub type ListArchivesResponse = { archives: List[Archive], next_token: Option[String] }
+pub type ListArchivesResponse = { archives: Option[List[Archive]], next_token: Option[String] }
 
 pub type ListConnectionsRequest = { name_prefix: Option[String], connection_state: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// Contains information about a connection.
 pub type Connection = { connection_arn: Option[String], name: Option[String], connection_state: Option[String], state_reason: Option[String], authorization_type: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp], last_authorized_time: Option[time.Timestamp] }
 
-pub type ListConnectionsResponse = { connections: List[Connection], next_token: Option[String] }
+pub type ListConnectionsResponse = { connections: Option[List[Connection]], next_token: Option[String] }
 
 pub type ListEndpointsRequest = { name_prefix: Option[String], home_region: Option[String], next_token: Option[String], max_results: Option[i32] }
 
 /// A global endpoint used to improve your application's availability by making it regional-fault tolerant.
-pub type Endpoint = { name: Option[String], description: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: List[EndpointEventBus], role_arn: Option[String], endpoint_id: Option[String], endpoint_url: Option[String], state: Option[String], state_reason: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp] }
+pub type Endpoint = { name: Option[String], description: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: Option[List[EndpointEventBus]], role_arn: Option[String], endpoint_id: Option[String], endpoint_url: Option[String], state: Option[String], state_reason: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp] }
 
-pub type ListEndpointsResponse = { endpoints: List[Endpoint], next_token: Option[String] }
+pub type ListEndpointsResponse = { endpoints: Option[List[Endpoint]], next_token: Option[String] }
 
 pub type ListEventBusesRequest = { name_prefix: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// An event bus receives events from a source, uses rules to evaluate them, applies any configured input transformation, and routes them to the appropriate target(s).
 pub type EventBus = { name: Option[String], arn: Option[String], description: Option[String], policy: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp], managed_by: Option[String] }
 
-pub type ListEventBusesResponse = { event_buses: List[EventBus], next_token: Option[String] }
+pub type ListEventBusesResponse = { event_buses: Option[List[EventBus]], next_token: Option[String] }
 
 pub type ListEventSourcesRequest = { name_prefix: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// A partner event source is created by an SaaS partner.
 pub type EventSource = { arn: Option[String], created_by: Option[String], creation_time: Option[time.Timestamp], expiration_time: Option[time.Timestamp], name: Option[String], state: Option[String] }
 
-pub type ListEventSourcesResponse = { event_sources: List[EventSource], next_token: Option[String] }
+pub type ListEventSourcesResponse = { event_sources: Option[List[EventSource]], next_token: Option[String] }
 
 pub type ListPartnerEventSourceAccountsRequest = { event_source_name: String, next_token: Option[String], limit: Option[i32] }
 
 /// The Amazon Web Services account that a partner event source has been offered to.
 pub type PartnerEventSourceAccount = { account: Option[String], creation_time: Option[time.Timestamp], expiration_time: Option[time.Timestamp], state: Option[String] }
 
-pub type ListPartnerEventSourceAccountsResponse = { partner_event_source_accounts: List[PartnerEventSourceAccount], next_token: Option[String] }
+pub type ListPartnerEventSourceAccountsResponse = { partner_event_source_accounts: Option[List[PartnerEventSourceAccount]], next_token: Option[String] }
 
 pub type ListPartnerEventSourcesRequest = { name_prefix: String, next_token: Option[String], limit: Option[i32] }
 
 /// A partner event source is created by an SaaS partner.
 pub type PartnerEventSource = { arn: Option[String], name: Option[String] }
 
-pub type ListPartnerEventSourcesResponse = { partner_event_sources: List[PartnerEventSource], next_token: Option[String] }
+pub type ListPartnerEventSourcesResponse = { partner_event_sources: Option[List[PartnerEventSource]], next_token: Option[String] }
 
 pub type ListReplaysRequest = { name_prefix: Option[String], state: Option[String], event_source_arn: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// A Replay object that contains details about a replay.
 pub type Replay = { replay_name: Option[String], event_source_arn: Option[String], state: Option[String], state_reason: Option[String], event_start_time: Option[time.Timestamp], event_end_time: Option[time.Timestamp], event_last_replayed_time: Option[time.Timestamp], replay_start_time: Option[time.Timestamp], replay_end_time: Option[time.Timestamp] }
 
-pub type ListReplaysResponse = { replays: List[Replay], next_token: Option[String] }
+pub type ListReplaysResponse = { replays: Option[List[Replay]], next_token: Option[String] }
 
 pub type ListRuleNamesByTargetRequest = { target_arn: String, event_bus_name: Option[String], next_token: Option[String], limit: Option[i32] }
 
-pub type ListRuleNamesByTargetResponse = { rule_names: List[String], next_token: Option[String] }
+pub type ListRuleNamesByTargetResponse = { rule_names: Option[List[String]], next_token: Option[String] }
 
 pub type ListRulesRequest = { name_prefix: Option[String], event_bus_name: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// Contains information about a rule in Amazon EventBridge.
 pub type Rule = { name: Option[String], arn: Option[String], event_pattern: Option[String], state: Option[String], description: Option[String], schedule_expression: Option[String], role_arn: Option[String], managed_by: Option[String], event_bus_name: Option[String] }
 
-pub type ListRulesResponse = { rules: List[Rule], next_token: Option[String] }
+pub type ListRulesResponse = { rules: Option[List[Rule]], next_token: Option[String] }
 
 pub type ListTagsForResourceRequest = { resource_arn: String }
 
-pub type ListTagsForResourceResponse = { tags: List[Tag] }
+pub type ListTagsForResourceResponse = { tags: Option[List[Tag]] }
 
 pub type ListTargetsByRuleRequest = { rule: String, event_bus_name: Option[String], next_token: Option[String], limit: Option[i32] }
 
 /// Contains the parameters needed for you to provide custom input to a target based on one or more pieces of data extracted from the event.
-pub type InputTransformer = { input_paths_map: Map[String, String], input_template: String }
+pub type InputTransformer = { input_paths_map: Option[Map[String, String]], input_template: String }
 
 /// This object enables you to specify a JSON path to extract from the event and use as the partition key for the Amazon Kinesis data stream, so that you can control the shard to which the event goes.
 pub type KinesisParameters = { partition_key_path: String }
@@ -298,13 +298,13 @@ pub type RunCommandTarget = { key: String, values: List[String] }
 pub type RunCommandParameters = { run_command_targets: List[RunCommandTarget] }
 
 /// This structure specifies the VPC subnets and security groups for the task, and whether a public IP address is to be used.
-pub type AwsVpcConfiguration = { subnets: List[String], security_groups: List[String], assign_public_ip: Option[String] }
+pub type AwsVpcConfiguration = { subnets: List[String], security_groups: Option[List[String]], assign_public_ip: Option[String] }
 
 /// This structure specifies the network configuration for an ECS task.
 pub type NetworkConfiguration = { awsvpc_configuration: Option[AwsVpcConfiguration] }
 
 /// The details of a capacity provider strategy.
-pub type CapacityProviderStrategyItem = { capacity_provider: String, weight: Option[i32], base: Option[i32] }
+pub type CapacityProviderStrategyItem = { capacity_provider: String, weight: i32, base: i32 }
 
 /// An object representing a constraint on task placement.
 pub type PlacementConstraint = { type_: Option[String], expression: Option[String] }
@@ -313,13 +313,13 @@ pub type PlacementConstraint = { type_: Option[String], expression: Option[Strin
 pub type PlacementStrategy = { type_: Option[String], field: Option[String] }
 
 /// The custom parameters to be used when the target is an Amazon ECS task.
-pub type EcsParameters = { task_definition_arn: String, task_count: Option[i32], launch_type: Option[String], network_configuration: Option[NetworkConfiguration], platform_version: Option[String], group: Option[String], capacity_provider_strategy: List[CapacityProviderStrategyItem], enable_ecs_managed_tags: Option[bool], enable_execute_command: Option[bool], placement_constraints: List[PlacementConstraint], placement_strategy: List[PlacementStrategy], propagate_tags: Option[String], reference_id: Option[String], tags: List[Tag] }
+pub type EcsParameters = { task_definition_arn: String, task_count: Option[i32], launch_type: Option[String], network_configuration: Option[NetworkConfiguration], platform_version: Option[String], group: Option[String], capacity_provider_strategy: Option[List[CapacityProviderStrategyItem]], enable_ecs_managed_tags: bool, enable_execute_command: bool, placement_constraints: Option[List[PlacementConstraint]], placement_strategy: Option[List[PlacementStrategy]], propagate_tags: Option[String], reference_id: Option[String], tags: Option[List[Tag]] }
 
 /// The array properties for the submitted job, such as the size of the array.
-pub type BatchArrayProperties = { size: Option[i32] }
+pub type BatchArrayProperties = { size: i32 }
 
 /// The retry strategy to use for failed jobs, if the target is an Batch job.
-pub type BatchRetryStrategy = { attempts: Option[i32] }
+pub type BatchRetryStrategy = { attempts: i32 }
 
 /// The custom parameters to be used when the target is an Batch job.
 pub type BatchParameters = { job_definition: String, job_name: String, array_properties: Option[BatchArrayProperties], retry_strategy: Option[BatchRetryStrategy] }
@@ -328,16 +328,16 @@ pub type BatchParameters = { job_definition: String, job_name: String, array_pro
 pub type SqsParameters = { message_group_id: Option[String] }
 
 /// These are custom parameter to be used when the target is an API Gateway APIs or EventBridge ApiDestinations.
-pub type HttpParameters = { path_parameter_values: List[String], header_parameters: Map[String, String], query_string_parameters: Map[String, String] }
+pub type HttpParameters = { path_parameter_values: Option[List[String]], header_parameters: Option[Map[String, String]], query_string_parameters: Option[Map[String, String]] }
 
 /// These are custom parameters to be used when the target is a Amazon Redshift cluster to invoke the Amazon Redshift Data API ExecuteStatement based on EventBridge events.
-pub type RedshiftDataParameters = { secret_manager_arn: Option[String], database: String, db_user: Option[String], sql: Option[String], statement_name: Option[String], with_event: Option[bool], sqls: List[String] }
+pub type RedshiftDataParameters = { secret_manager_arn: Option[String], database: String, db_user: Option[String], sql: Option[String], statement_name: Option[String], with_event: bool, sqls: Option[List[String]] }
 
 /// Name/Value pair of a parameter to start execution of a SageMaker AI Model Building Pipeline.
 pub type SageMakerPipelineParameter = { name: String, value: String }
 
 /// These are custom parameters to use when the target is a SageMaker AI Model Building Pipeline that starts based on EventBridge events.
-pub type SageMakerPipelineParameters = { pipeline_parameter_list: List[SageMakerPipelineParameter] }
+pub type SageMakerPipelineParameters = { pipeline_parameter_list: Option[List[SageMakerPipelineParameter]] }
 
 /// A RetryPolicy object that includes information about the retry policy settings.
 pub type RetryPolicy = { maximum_retry_attempts: Option[i32], maximum_event_age_in_seconds: Option[i32] }
@@ -348,34 +348,34 @@ pub type AppSyncParameters = { graph_ql_operation: Option[String] }
 /// Targets are the resources to be invoked when a rule is triggered.
 pub type Target = { id: String, arn: String, role_arn: Option[String], input: Option[String], input_path: Option[String], input_transformer: Option[InputTransformer], kinesis_parameters: Option[KinesisParameters], run_command_parameters: Option[RunCommandParameters], ecs_parameters: Option[EcsParameters], batch_parameters: Option[BatchParameters], sqs_parameters: Option[SqsParameters], http_parameters: Option[HttpParameters], redshift_data_parameters: Option[RedshiftDataParameters], sage_maker_pipeline_parameters: Option[SageMakerPipelineParameters], dead_letter_config: Option[DeadLetterConfig], retry_policy: Option[RetryPolicy], app_sync_parameters: Option[AppSyncParameters] }
 
-pub type ListTargetsByRuleResponse = { targets: List[Target], next_token: Option[String] }
+pub type ListTargetsByRuleResponse = { targets: Option[List[Target]], next_token: Option[String] }
 
 /// Represents an event to be submitted.
-pub type PutEventsRequestEntry = { time: Option[time.Timestamp], source: Option[String], resources: List[String], detail_type: Option[String], detail: Option[String], event_bus_name: Option[String], trace_header: Option[String] }
+pub type PutEventsRequestEntry = { time: Option[time.Timestamp], source: Option[String], resources: Option[List[String]], detail_type: Option[String], detail: Option[String], event_bus_name: Option[String], trace_header: Option[String] }
 
 pub type PutEventsRequest = { entries: List[PutEventsRequestEntry], endpoint_id: Option[String] }
 
 /// Represents the results of an event submitted to an event bus.
 pub type PutEventsResultEntry = { event_id: Option[String], error_code: Option[String], error_message: Option[String] }
 
-pub type PutEventsResponse = { failed_entry_count: Option[i32], entries: List[PutEventsResultEntry] }
+pub type PutEventsResponse = { failed_entry_count: i32, entries: Option[List[PutEventsResultEntry]] }
 
 /// The details about an event generated by an SaaS partner.
-pub type PutPartnerEventsRequestEntry = { time: Option[time.Timestamp], source: Option[String], resources: List[String], detail_type: Option[String], detail: Option[String] }
+pub type PutPartnerEventsRequestEntry = { time: Option[time.Timestamp], source: Option[String], resources: Option[List[String]], detail_type: Option[String], detail: Option[String] }
 
 pub type PutPartnerEventsRequest = { entries: List[PutPartnerEventsRequestEntry] }
 
 /// The result of an event entry the partner submitted in this request.
 pub type PutPartnerEventsResultEntry = { event_id: Option[String], error_code: Option[String], error_message: Option[String] }
 
-pub type PutPartnerEventsResponse = { failed_entry_count: Option[i32], entries: List[PutPartnerEventsResultEntry] }
+pub type PutPartnerEventsResponse = { failed_entry_count: i32, entries: Option[List[PutPartnerEventsResultEntry]] }
 
 /// A JSON string which you can use to limit the event bus permissions you are granting to only accounts that fulfill the condition.
 pub type Condition = { type_: String, key: String, value: String }
 
 pub type PutPermissionRequest = { event_bus_name: Option[String], action: Option[String], principal: Option[String], statement_id: Option[String], condition: Option[Condition], policy: Option[String] }
 
-pub type PutRuleRequest = { name: String, schedule_expression: Option[String], event_pattern: Option[String], state: Option[String], description: Option[String], role_arn: Option[String], tags: List[Tag], event_bus_name: Option[String] }
+pub type PutRuleRequest = { name: String, schedule_expression: Option[String], event_pattern: Option[String], state: Option[String], description: Option[String], role_arn: Option[String], tags: Option[List[Tag]], event_bus_name: Option[String] }
 
 pub type PutRuleResponse = { rule_arn: Option[String] }
 
@@ -384,7 +384,7 @@ pub type PutTargetsRequest = { rule: String, event_bus_name: Option[String], tar
 /// Represents a target that failed to be added to a rule.
 pub type PutTargetsResultEntry = { target_id: Option[String], error_code: Option[String], error_message: Option[String] }
 
-pub type PutTargetsResponse = { failed_entry_count: Option[i32], failed_entries: List[PutTargetsResultEntry] }
+pub type PutTargetsResponse = { failed_entry_count: i32, failed_entries: Option[List[PutTargetsResultEntry]] }
 
 pub type RemovePermissionRequest = { statement_id: Option[String], remove_all_permissions: Option[bool], event_bus_name: Option[String] }
 
@@ -393,7 +393,7 @@ pub type RemoveTargetsRequest = { rule: String, event_bus_name: Option[String], 
 /// Represents a target that failed to be removed from a rule.
 pub type RemoveTargetsResultEntry = { target_id: Option[String], error_code: Option[String], error_message: Option[String] }
 
-pub type RemoveTargetsResponse = { failed_entry_count: Option[i32], failed_entries: List[RemoveTargetsResultEntry] }
+pub type RemoveTargetsResponse = { failed_entry_count: i32, failed_entries: Option[List[RemoveTargetsResultEntry]] }
 
 pub type StartReplayRequest = { replay_name: String, description: Option[String], event_source_arn: String, event_start_time: time.Timestamp, event_end_time: time.Timestamp, destination: ReplayDestination }
 
@@ -405,7 +405,7 @@ pub type TagResourceResponse = { unused_: bool }
 
 pub type TestEventPatternRequest = { event_pattern: String, event: String }
 
-pub type TestEventPatternResponse = { result: Option[bool] }
+pub type TestEventPatternResponse = { result: bool }
 
 pub type UntagResourceRequest = { resource_arn: String, tag_keys: List[String] }
 
@@ -438,9 +438,9 @@ pub type UpdateConnectionRequest = { name: String, description: Option[String], 
 
 pub type UpdateConnectionResponse = { connection_arn: Option[String], connection_state: Option[String], creation_time: Option[time.Timestamp], last_modified_time: Option[time.Timestamp], last_authorized_time: Option[time.Timestamp] }
 
-pub type UpdateEndpointRequest = { name: String, description: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: List[EndpointEventBus], role_arn: Option[String] }
+pub type UpdateEndpointRequest = { name: String, description: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: Option[List[EndpointEventBus]], role_arn: Option[String] }
 
-pub type UpdateEndpointResponse = { name: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: List[EndpointEventBus], role_arn: Option[String], endpoint_id: Option[String], endpoint_url: Option[String], state: Option[String] }
+pub type UpdateEndpointResponse = { name: Option[String], arn: Option[String], routing_config: Option[RoutingConfig], replication_config: Option[ReplicationConfig], event_buses: Option[List[EndpointEventBus]], role_arn: Option[String], endpoint_id: Option[String], endpoint_url: Option[String], state: Option[String] }
 
 pub type UpdateEventBusRequest = { name: Option[String], kms_key_identifier: Option[String], description: Option[String], dead_letter_config: Option[DeadLetterConfig], log_config: Option[LogConfig] }
 
@@ -492,24 +492,24 @@ pub fn new_create_connection_o_auth_client_request_parameters(client_id: String,
 fn zero_CreateConnectionOAuthClientRequestParameters() -> CreateConnectionOAuthClientRequestParameters { CreateConnectionOAuthClientRequestParameters(String.from(""), String.from("")) }
 
 /// A ConnectionHeaderParameter with its required members, the others unset.
-pub fn new_connection_header_parameter() -> ConnectionHeaderParameter { ConnectionHeaderParameter(None, None, None) }
+pub fn new_connection_header_parameter() -> ConnectionHeaderParameter { ConnectionHeaderParameter(None, None, false) }
 
-fn zero_ConnectionHeaderParameter() -> ConnectionHeaderParameter { ConnectionHeaderParameter(None, None, None) }
+fn zero_ConnectionHeaderParameter() -> ConnectionHeaderParameter { ConnectionHeaderParameter(None, None, false) }
 
 /// A ConnectionQueryStringParameter with its required members, the others unset.
-pub fn new_connection_query_string_parameter() -> ConnectionQueryStringParameter { ConnectionQueryStringParameter(None, None, None) }
+pub fn new_connection_query_string_parameter() -> ConnectionQueryStringParameter { ConnectionQueryStringParameter(None, None, false) }
 
-fn zero_ConnectionQueryStringParameter() -> ConnectionQueryStringParameter { ConnectionQueryStringParameter(None, None, None) }
+fn zero_ConnectionQueryStringParameter() -> ConnectionQueryStringParameter { ConnectionQueryStringParameter(None, None, false) }
 
 /// A ConnectionBodyParameter with its required members, the others unset.
-pub fn new_connection_body_parameter() -> ConnectionBodyParameter { ConnectionBodyParameter(None, None, None) }
+pub fn new_connection_body_parameter() -> ConnectionBodyParameter { ConnectionBodyParameter(None, None, false) }
 
-fn zero_ConnectionBodyParameter() -> ConnectionBodyParameter { ConnectionBodyParameter(None, None, None) }
+fn zero_ConnectionBodyParameter() -> ConnectionBodyParameter { ConnectionBodyParameter(None, None, false) }
 
 /// A ConnectionHttpParameters with its required members, the others unset.
-pub fn new_connection_http_parameters() -> ConnectionHttpParameters { ConnectionHttpParameters(List.new(), List.new(), List.new()) }
+pub fn new_connection_http_parameters() -> ConnectionHttpParameters { ConnectionHttpParameters(None, None, None) }
 
-fn zero_ConnectionHttpParameters() -> ConnectionHttpParameters { ConnectionHttpParameters(List.new(), List.new(), List.new()) }
+fn zero_ConnectionHttpParameters() -> ConnectionHttpParameters { ConnectionHttpParameters(None, None, None) }
 
 /// A CreateConnectionOAuthRequestParameters with its required members, the others unset.
 pub fn new_create_connection_o_auth_request_parameters(client_parameters: CreateConnectionOAuthClientRequestParameters, authorization_endpoint: String, http_method: String) -> CreateConnectionOAuthRequestParameters { CreateConnectionOAuthRequestParameters(client_parameters, authorization_endpoint, http_method, None) }
@@ -582,9 +582,9 @@ pub fn new_create_endpoint_request(name: String, routing_config: RoutingConfig) 
 fn zero_CreateEndpointRequest() -> CreateEndpointRequest { CreateEndpointRequest(String.from(""), None, zero_RoutingConfig(), None, List.new(), None) }
 
 /// A CreateEndpointResponse with its required members, the others unset.
-pub fn new_create_endpoint_response() -> CreateEndpointResponse { CreateEndpointResponse(None, None, None, None, List.new(), None, None) }
+pub fn new_create_endpoint_response() -> CreateEndpointResponse { CreateEndpointResponse(None, None, None, None, None, None, None) }
 
-fn zero_CreateEndpointResponse() -> CreateEndpointResponse { CreateEndpointResponse(None, None, None, None, List.new(), None, None) }
+fn zero_CreateEndpointResponse() -> CreateEndpointResponse { CreateEndpointResponse(None, None, None, None, None, None, None) }
 
 /// A DeadLetterConfig with its required members, the others unset.
 pub fn new_dead_letter_config() -> DeadLetterConfig { DeadLetterConfig(None) }
@@ -602,9 +602,9 @@ pub fn new_tag(key: String, value: String) -> Tag { Tag(key, value) }
 fn zero_Tag() -> Tag { Tag(String.from(""), String.from("")) }
 
 /// A CreateEventBusRequest with its required members, the others unset.
-pub fn new_create_event_bus_request(name: String) -> CreateEventBusRequest { CreateEventBusRequest(name, None, None, None, None, None, List.new()) }
+pub fn new_create_event_bus_request(name: String) -> CreateEventBusRequest { CreateEventBusRequest(name, None, None, None, None, None, None) }
 
-fn zero_CreateEventBusRequest() -> CreateEventBusRequest { CreateEventBusRequest(String.from(""), None, None, None, None, None, List.new()) }
+fn zero_CreateEventBusRequest() -> CreateEventBusRequest { CreateEventBusRequest(String.from(""), None, None, None, None, None, None) }
 
 /// A CreateEventBusResponse with its required members, the others unset.
 pub fn new_create_event_bus_response() -> CreateEventBusResponse { CreateEventBusResponse(None, None, None, None, None) }
@@ -707,9 +707,9 @@ pub fn new_describe_archive_request(archive_name: String) -> DescribeArchiveRequ
 fn zero_DescribeArchiveRequest() -> DescribeArchiveRequest { DescribeArchiveRequest(String.from("")) }
 
 /// A DescribeArchiveResponse with its required members, the others unset.
-pub fn new_describe_archive_response() -> DescribeArchiveResponse { DescribeArchiveResponse(None, None, None, None, None, None, None, None, None, None, None, None) }
+pub fn new_describe_archive_response() -> DescribeArchiveResponse { DescribeArchiveResponse(None, None, None, None, None, None, None, None, None, 0, 0, None) }
 
-fn zero_DescribeArchiveResponse() -> DescribeArchiveResponse { DescribeArchiveResponse(None, None, None, None, None, None, None, None, None, None, None, None) }
+fn zero_DescribeArchiveResponse() -> DescribeArchiveResponse { DescribeArchiveResponse(None, None, None, None, None, None, None, None, None, 0, 0, None) }
 
 /// A DescribeConnectionRequest with its required members, the others unset.
 pub fn new_describe_connection_request(name: String) -> DescribeConnectionRequest { DescribeConnectionRequest(name) }
@@ -762,9 +762,9 @@ pub fn new_describe_endpoint_request(name: String) -> DescribeEndpointRequest { 
 fn zero_DescribeEndpointRequest() -> DescribeEndpointRequest { DescribeEndpointRequest(String.from(""), None) }
 
 /// A DescribeEndpointResponse with its required members, the others unset.
-pub fn new_describe_endpoint_response() -> DescribeEndpointResponse { DescribeEndpointResponse(None, None, None, None, None, List.new(), None, None, None, None, None, None, None) }
+pub fn new_describe_endpoint_response() -> DescribeEndpointResponse { DescribeEndpointResponse(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_DescribeEndpointResponse() -> DescribeEndpointResponse { DescribeEndpointResponse(None, None, None, None, None, List.new(), None, None, None, None, None, None, None) }
+fn zero_DescribeEndpointResponse() -> DescribeEndpointResponse { DescribeEndpointResponse(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A DescribeEventBusRequest with its required members, the others unset.
 pub fn new_describe_event_bus_request() -> DescribeEventBusRequest { DescribeEventBusRequest(None) }
@@ -802,9 +802,9 @@ pub fn new_describe_replay_request(replay_name: String) -> DescribeReplayRequest
 fn zero_DescribeReplayRequest() -> DescribeReplayRequest { DescribeReplayRequest(String.from("")) }
 
 /// A ReplayDestination with its required members, the others unset.
-pub fn new_replay_destination(arn: String) -> ReplayDestination { ReplayDestination(arn, List.new()) }
+pub fn new_replay_destination(arn: String) -> ReplayDestination { ReplayDestination(arn, None) }
 
-fn zero_ReplayDestination() -> ReplayDestination { ReplayDestination(String.from(""), List.new()) }
+fn zero_ReplayDestination() -> ReplayDestination { ReplayDestination(String.from(""), None) }
 
 /// A DescribeReplayResponse with its required members, the others unset.
 pub fn new_describe_replay_response() -> DescribeReplayResponse { DescribeReplayResponse(None, None, None, None, None, None, None, None, None, None, None, None) }
@@ -842,9 +842,9 @@ pub fn new_api_destination() -> ApiDestination { ApiDestination(None, None, None
 fn zero_ApiDestination() -> ApiDestination { ApiDestination(None, None, None, None, None, None, None, None, None) }
 
 /// A ListApiDestinationsResponse with its required members, the others unset.
-pub fn new_list_api_destinations_response() -> ListApiDestinationsResponse { ListApiDestinationsResponse(List.new(), None) }
+pub fn new_list_api_destinations_response() -> ListApiDestinationsResponse { ListApiDestinationsResponse(None, None) }
 
-fn zero_ListApiDestinationsResponse() -> ListApiDestinationsResponse { ListApiDestinationsResponse(List.new(), None) }
+fn zero_ListApiDestinationsResponse() -> ListApiDestinationsResponse { ListApiDestinationsResponse(None, None) }
 
 /// A ListArchivesRequest with its required members, the others unset.
 pub fn new_list_archives_request() -> ListArchivesRequest { ListArchivesRequest(None, None, None, None, None) }
@@ -852,14 +852,14 @@ pub fn new_list_archives_request() -> ListArchivesRequest { ListArchivesRequest(
 fn zero_ListArchivesRequest() -> ListArchivesRequest { ListArchivesRequest(None, None, None, None, None) }
 
 /// A Archive with its required members, the others unset.
-pub fn new_archive() -> Archive { Archive(None, None, None, None, None, None, None, None) }
+pub fn new_archive() -> Archive { Archive(None, None, None, None, None, 0, 0, None) }
 
-fn zero_Archive() -> Archive { Archive(None, None, None, None, None, None, None, None) }
+fn zero_Archive() -> Archive { Archive(None, None, None, None, None, 0, 0, None) }
 
 /// A ListArchivesResponse with its required members, the others unset.
-pub fn new_list_archives_response() -> ListArchivesResponse { ListArchivesResponse(List.new(), None) }
+pub fn new_list_archives_response() -> ListArchivesResponse { ListArchivesResponse(None, None) }
 
-fn zero_ListArchivesResponse() -> ListArchivesResponse { ListArchivesResponse(List.new(), None) }
+fn zero_ListArchivesResponse() -> ListArchivesResponse { ListArchivesResponse(None, None) }
 
 /// A ListConnectionsRequest with its required members, the others unset.
 pub fn new_list_connections_request() -> ListConnectionsRequest { ListConnectionsRequest(None, None, None, None) }
@@ -872,9 +872,9 @@ pub fn new_connection() -> Connection { Connection(None, None, None, None, None,
 fn zero_Connection() -> Connection { Connection(None, None, None, None, None, None, None, None) }
 
 /// A ListConnectionsResponse with its required members, the others unset.
-pub fn new_list_connections_response() -> ListConnectionsResponse { ListConnectionsResponse(List.new(), None) }
+pub fn new_list_connections_response() -> ListConnectionsResponse { ListConnectionsResponse(None, None) }
 
-fn zero_ListConnectionsResponse() -> ListConnectionsResponse { ListConnectionsResponse(List.new(), None) }
+fn zero_ListConnectionsResponse() -> ListConnectionsResponse { ListConnectionsResponse(None, None) }
 
 /// A ListEndpointsRequest with its required members, the others unset.
 pub fn new_list_endpoints_request() -> ListEndpointsRequest { ListEndpointsRequest(None, None, None, None) }
@@ -882,14 +882,14 @@ pub fn new_list_endpoints_request() -> ListEndpointsRequest { ListEndpointsReque
 fn zero_ListEndpointsRequest() -> ListEndpointsRequest { ListEndpointsRequest(None, None, None, None) }
 
 /// A Endpoint with its required members, the others unset.
-pub fn new_endpoint() -> Endpoint { Endpoint(None, None, None, None, None, List.new(), None, None, None, None, None, None, None) }
+pub fn new_endpoint() -> Endpoint { Endpoint(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
-fn zero_Endpoint() -> Endpoint { Endpoint(None, None, None, None, None, List.new(), None, None, None, None, None, None, None) }
+fn zero_Endpoint() -> Endpoint { Endpoint(None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListEndpointsResponse with its required members, the others unset.
-pub fn new_list_endpoints_response() -> ListEndpointsResponse { ListEndpointsResponse(List.new(), None) }
+pub fn new_list_endpoints_response() -> ListEndpointsResponse { ListEndpointsResponse(None, None) }
 
-fn zero_ListEndpointsResponse() -> ListEndpointsResponse { ListEndpointsResponse(List.new(), None) }
+fn zero_ListEndpointsResponse() -> ListEndpointsResponse { ListEndpointsResponse(None, None) }
 
 /// A ListEventBusesRequest with its required members, the others unset.
 pub fn new_list_event_buses_request() -> ListEventBusesRequest { ListEventBusesRequest(None, None, None) }
@@ -902,9 +902,9 @@ pub fn new_event_bus() -> EventBus { EventBus(None, None, None, None, None, None
 fn zero_EventBus() -> EventBus { EventBus(None, None, None, None, None, None, None) }
 
 /// A ListEventBusesResponse with its required members, the others unset.
-pub fn new_list_event_buses_response() -> ListEventBusesResponse { ListEventBusesResponse(List.new(), None) }
+pub fn new_list_event_buses_response() -> ListEventBusesResponse { ListEventBusesResponse(None, None) }
 
-fn zero_ListEventBusesResponse() -> ListEventBusesResponse { ListEventBusesResponse(List.new(), None) }
+fn zero_ListEventBusesResponse() -> ListEventBusesResponse { ListEventBusesResponse(None, None) }
 
 /// A ListEventSourcesRequest with its required members, the others unset.
 pub fn new_list_event_sources_request() -> ListEventSourcesRequest { ListEventSourcesRequest(None, None, None) }
@@ -917,9 +917,9 @@ pub fn new_event_source() -> EventSource { EventSource(None, None, None, None, N
 fn zero_EventSource() -> EventSource { EventSource(None, None, None, None, None, None) }
 
 /// A ListEventSourcesResponse with its required members, the others unset.
-pub fn new_list_event_sources_response() -> ListEventSourcesResponse { ListEventSourcesResponse(List.new(), None) }
+pub fn new_list_event_sources_response() -> ListEventSourcesResponse { ListEventSourcesResponse(None, None) }
 
-fn zero_ListEventSourcesResponse() -> ListEventSourcesResponse { ListEventSourcesResponse(List.new(), None) }
+fn zero_ListEventSourcesResponse() -> ListEventSourcesResponse { ListEventSourcesResponse(None, None) }
 
 /// A ListPartnerEventSourceAccountsRequest with its required members, the others unset.
 pub fn new_list_partner_event_source_accounts_request(event_source_name: String) -> ListPartnerEventSourceAccountsRequest { ListPartnerEventSourceAccountsRequest(event_source_name, None, None) }
@@ -932,9 +932,9 @@ pub fn new_partner_event_source_account() -> PartnerEventSourceAccount { Partner
 fn zero_PartnerEventSourceAccount() -> PartnerEventSourceAccount { PartnerEventSourceAccount(None, None, None, None) }
 
 /// A ListPartnerEventSourceAccountsResponse with its required members, the others unset.
-pub fn new_list_partner_event_source_accounts_response() -> ListPartnerEventSourceAccountsResponse { ListPartnerEventSourceAccountsResponse(List.new(), None) }
+pub fn new_list_partner_event_source_accounts_response() -> ListPartnerEventSourceAccountsResponse { ListPartnerEventSourceAccountsResponse(None, None) }
 
-fn zero_ListPartnerEventSourceAccountsResponse() -> ListPartnerEventSourceAccountsResponse { ListPartnerEventSourceAccountsResponse(List.new(), None) }
+fn zero_ListPartnerEventSourceAccountsResponse() -> ListPartnerEventSourceAccountsResponse { ListPartnerEventSourceAccountsResponse(None, None) }
 
 /// A ListPartnerEventSourcesRequest with its required members, the others unset.
 pub fn new_list_partner_event_sources_request(name_prefix: String) -> ListPartnerEventSourcesRequest { ListPartnerEventSourcesRequest(name_prefix, None, None) }
@@ -947,9 +947,9 @@ pub fn new_partner_event_source() -> PartnerEventSource { PartnerEventSource(Non
 fn zero_PartnerEventSource() -> PartnerEventSource { PartnerEventSource(None, None) }
 
 /// A ListPartnerEventSourcesResponse with its required members, the others unset.
-pub fn new_list_partner_event_sources_response() -> ListPartnerEventSourcesResponse { ListPartnerEventSourcesResponse(List.new(), None) }
+pub fn new_list_partner_event_sources_response() -> ListPartnerEventSourcesResponse { ListPartnerEventSourcesResponse(None, None) }
 
-fn zero_ListPartnerEventSourcesResponse() -> ListPartnerEventSourcesResponse { ListPartnerEventSourcesResponse(List.new(), None) }
+fn zero_ListPartnerEventSourcesResponse() -> ListPartnerEventSourcesResponse { ListPartnerEventSourcesResponse(None, None) }
 
 /// A ListReplaysRequest with its required members, the others unset.
 pub fn new_list_replays_request() -> ListReplaysRequest { ListReplaysRequest(None, None, None, None, None) }
@@ -962,9 +962,9 @@ pub fn new_replay() -> Replay { Replay(None, None, None, None, None, None, None,
 fn zero_Replay() -> Replay { Replay(None, None, None, None, None, None, None, None, None) }
 
 /// A ListReplaysResponse with its required members, the others unset.
-pub fn new_list_replays_response() -> ListReplaysResponse { ListReplaysResponse(List.new(), None) }
+pub fn new_list_replays_response() -> ListReplaysResponse { ListReplaysResponse(None, None) }
 
-fn zero_ListReplaysResponse() -> ListReplaysResponse { ListReplaysResponse(List.new(), None) }
+fn zero_ListReplaysResponse() -> ListReplaysResponse { ListReplaysResponse(None, None) }
 
 /// A ListRuleNamesByTargetRequest with its required members, the others unset.
 pub fn new_list_rule_names_by_target_request(target_arn: String) -> ListRuleNamesByTargetRequest { ListRuleNamesByTargetRequest(target_arn, None, None, None) }
@@ -972,9 +972,9 @@ pub fn new_list_rule_names_by_target_request(target_arn: String) -> ListRuleName
 fn zero_ListRuleNamesByTargetRequest() -> ListRuleNamesByTargetRequest { ListRuleNamesByTargetRequest(String.from(""), None, None, None) }
 
 /// A ListRuleNamesByTargetResponse with its required members, the others unset.
-pub fn new_list_rule_names_by_target_response() -> ListRuleNamesByTargetResponse { ListRuleNamesByTargetResponse(List.new(), None) }
+pub fn new_list_rule_names_by_target_response() -> ListRuleNamesByTargetResponse { ListRuleNamesByTargetResponse(None, None) }
 
-fn zero_ListRuleNamesByTargetResponse() -> ListRuleNamesByTargetResponse { ListRuleNamesByTargetResponse(List.new(), None) }
+fn zero_ListRuleNamesByTargetResponse() -> ListRuleNamesByTargetResponse { ListRuleNamesByTargetResponse(None, None) }
 
 /// A ListRulesRequest with its required members, the others unset.
 pub fn new_list_rules_request() -> ListRulesRequest { ListRulesRequest(None, None, None, None) }
@@ -987,9 +987,9 @@ pub fn new_rule() -> Rule { Rule(None, None, None, None, None, None, None, None,
 fn zero_Rule() -> Rule { Rule(None, None, None, None, None, None, None, None, None) }
 
 /// A ListRulesResponse with its required members, the others unset.
-pub fn new_list_rules_response() -> ListRulesResponse { ListRulesResponse(List.new(), None) }
+pub fn new_list_rules_response() -> ListRulesResponse { ListRulesResponse(None, None) }
 
-fn zero_ListRulesResponse() -> ListRulesResponse { ListRulesResponse(List.new(), None) }
+fn zero_ListRulesResponse() -> ListRulesResponse { ListRulesResponse(None, None) }
 
 /// A ListTagsForResourceRequest with its required members, the others unset.
 pub fn new_list_tags_for_resource_request(resource_arn: String) -> ListTagsForResourceRequest { ListTagsForResourceRequest(resource_arn) }
@@ -997,9 +997,9 @@ pub fn new_list_tags_for_resource_request(resource_arn: String) -> ListTagsForRe
 fn zero_ListTagsForResourceRequest() -> ListTagsForResourceRequest { ListTagsForResourceRequest(String.from("")) }
 
 /// A ListTagsForResourceResponse with its required members, the others unset.
-pub fn new_list_tags_for_resource_response() -> ListTagsForResourceResponse { ListTagsForResourceResponse(List.new()) }
+pub fn new_list_tags_for_resource_response() -> ListTagsForResourceResponse { ListTagsForResourceResponse(None) }
 
-fn zero_ListTagsForResourceResponse() -> ListTagsForResourceResponse { ListTagsForResourceResponse(List.new()) }
+fn zero_ListTagsForResourceResponse() -> ListTagsForResourceResponse { ListTagsForResourceResponse(None) }
 
 /// A ListTargetsByRuleRequest with its required members, the others unset.
 pub fn new_list_targets_by_rule_request(rule: String) -> ListTargetsByRuleRequest { ListTargetsByRuleRequest(rule, None, None, None) }
@@ -1007,9 +1007,9 @@ pub fn new_list_targets_by_rule_request(rule: String) -> ListTargetsByRuleReques
 fn zero_ListTargetsByRuleRequest() -> ListTargetsByRuleRequest { ListTargetsByRuleRequest(String.from(""), None, None, None) }
 
 /// A InputTransformer with its required members, the others unset.
-pub fn new_input_transformer(input_template: String) -> InputTransformer { InputTransformer(Map.deterministic(), input_template) }
+pub fn new_input_transformer(input_template: String) -> InputTransformer { InputTransformer(None, input_template) }
 
-fn zero_InputTransformer() -> InputTransformer { InputTransformer(Map.deterministic(), String.from("")) }
+fn zero_InputTransformer() -> InputTransformer { InputTransformer(None, String.from("")) }
 
 /// A KinesisParameters with its required members, the others unset.
 pub fn new_kinesis_parameters(partition_key_path: String) -> KinesisParameters { KinesisParameters(partition_key_path) }
@@ -1027,9 +1027,9 @@ pub fn new_run_command_parameters() -> RunCommandParameters { RunCommandParamete
 fn zero_RunCommandParameters() -> RunCommandParameters { RunCommandParameters(List.new()) }
 
 /// A AwsVpcConfiguration with its required members, the others unset.
-pub fn new_aws_vpc_configuration() -> AwsVpcConfiguration { AwsVpcConfiguration(List.new(), List.new(), None) }
+pub fn new_aws_vpc_configuration() -> AwsVpcConfiguration { AwsVpcConfiguration(List.new(), None, None) }
 
-fn zero_AwsVpcConfiguration() -> AwsVpcConfiguration { AwsVpcConfiguration(List.new(), List.new(), None) }
+fn zero_AwsVpcConfiguration() -> AwsVpcConfiguration { AwsVpcConfiguration(List.new(), None, None) }
 
 /// A NetworkConfiguration with its required members, the others unset.
 pub fn new_network_configuration() -> NetworkConfiguration { NetworkConfiguration(None) }
@@ -1037,9 +1037,9 @@ pub fn new_network_configuration() -> NetworkConfiguration { NetworkConfiguratio
 fn zero_NetworkConfiguration() -> NetworkConfiguration { NetworkConfiguration(None) }
 
 /// A CapacityProviderStrategyItem with its required members, the others unset.
-pub fn new_capacity_provider_strategy_item(capacity_provider: String) -> CapacityProviderStrategyItem { CapacityProviderStrategyItem(capacity_provider, None, None) }
+pub fn new_capacity_provider_strategy_item(capacity_provider: String) -> CapacityProviderStrategyItem { CapacityProviderStrategyItem(capacity_provider, 0, 0) }
 
-fn zero_CapacityProviderStrategyItem() -> CapacityProviderStrategyItem { CapacityProviderStrategyItem(String.from(""), None, None) }
+fn zero_CapacityProviderStrategyItem() -> CapacityProviderStrategyItem { CapacityProviderStrategyItem(String.from(""), 0, 0) }
 
 /// A PlacementConstraint with its required members, the others unset.
 pub fn new_placement_constraint() -> PlacementConstraint { PlacementConstraint(None, None) }
@@ -1052,19 +1052,19 @@ pub fn new_placement_strategy() -> PlacementStrategy { PlacementStrategy(None, N
 fn zero_PlacementStrategy() -> PlacementStrategy { PlacementStrategy(None, None) }
 
 /// A EcsParameters with its required members, the others unset.
-pub fn new_ecs_parameters(task_definition_arn: String) -> EcsParameters { EcsParameters(task_definition_arn, None, None, None, None, None, List.new(), None, None, List.new(), List.new(), None, None, List.new()) }
+pub fn new_ecs_parameters(task_definition_arn: String) -> EcsParameters { EcsParameters(task_definition_arn, None, None, None, None, None, None, false, false, None, None, None, None, None) }
 
-fn zero_EcsParameters() -> EcsParameters { EcsParameters(String.from(""), None, None, None, None, None, List.new(), None, None, List.new(), List.new(), None, None, List.new()) }
+fn zero_EcsParameters() -> EcsParameters { EcsParameters(String.from(""), None, None, None, None, None, None, false, false, None, None, None, None, None) }
 
 /// A BatchArrayProperties with its required members, the others unset.
-pub fn new_batch_array_properties() -> BatchArrayProperties { BatchArrayProperties(None) }
+pub fn new_batch_array_properties() -> BatchArrayProperties { BatchArrayProperties(0) }
 
-fn zero_BatchArrayProperties() -> BatchArrayProperties { BatchArrayProperties(None) }
+fn zero_BatchArrayProperties() -> BatchArrayProperties { BatchArrayProperties(0) }
 
 /// A BatchRetryStrategy with its required members, the others unset.
-pub fn new_batch_retry_strategy() -> BatchRetryStrategy { BatchRetryStrategy(None) }
+pub fn new_batch_retry_strategy() -> BatchRetryStrategy { BatchRetryStrategy(0) }
 
-fn zero_BatchRetryStrategy() -> BatchRetryStrategy { BatchRetryStrategy(None) }
+fn zero_BatchRetryStrategy() -> BatchRetryStrategy { BatchRetryStrategy(0) }
 
 /// A BatchParameters with its required members, the others unset.
 pub fn new_batch_parameters(job_definition: String, job_name: String) -> BatchParameters { BatchParameters(job_definition, job_name, None, None) }
@@ -1077,14 +1077,14 @@ pub fn new_sqs_parameters() -> SqsParameters { SqsParameters(None) }
 fn zero_SqsParameters() -> SqsParameters { SqsParameters(None) }
 
 /// A HttpParameters with its required members, the others unset.
-pub fn new_http_parameters() -> HttpParameters { HttpParameters(List.new(), Map.deterministic(), Map.deterministic()) }
+pub fn new_http_parameters() -> HttpParameters { HttpParameters(None, None, None) }
 
-fn zero_HttpParameters() -> HttpParameters { HttpParameters(List.new(), Map.deterministic(), Map.deterministic()) }
+fn zero_HttpParameters() -> HttpParameters { HttpParameters(None, None, None) }
 
 /// A RedshiftDataParameters with its required members, the others unset.
-pub fn new_redshift_data_parameters(database: String) -> RedshiftDataParameters { RedshiftDataParameters(None, database, None, None, None, None, List.new()) }
+pub fn new_redshift_data_parameters(database: String) -> RedshiftDataParameters { RedshiftDataParameters(None, database, None, None, None, false, None) }
 
-fn zero_RedshiftDataParameters() -> RedshiftDataParameters { RedshiftDataParameters(None, String.from(""), None, None, None, None, List.new()) }
+fn zero_RedshiftDataParameters() -> RedshiftDataParameters { RedshiftDataParameters(None, String.from(""), None, None, None, false, None) }
 
 /// A SageMakerPipelineParameter with its required members, the others unset.
 pub fn new_sage_maker_pipeline_parameter(name: String, value: String) -> SageMakerPipelineParameter { SageMakerPipelineParameter(name, value) }
@@ -1092,9 +1092,9 @@ pub fn new_sage_maker_pipeline_parameter(name: String, value: String) -> SageMak
 fn zero_SageMakerPipelineParameter() -> SageMakerPipelineParameter { SageMakerPipelineParameter(String.from(""), String.from("")) }
 
 /// A SageMakerPipelineParameters with its required members, the others unset.
-pub fn new_sage_maker_pipeline_parameters() -> SageMakerPipelineParameters { SageMakerPipelineParameters(List.new()) }
+pub fn new_sage_maker_pipeline_parameters() -> SageMakerPipelineParameters { SageMakerPipelineParameters(None) }
 
-fn zero_SageMakerPipelineParameters() -> SageMakerPipelineParameters { SageMakerPipelineParameters(List.new()) }
+fn zero_SageMakerPipelineParameters() -> SageMakerPipelineParameters { SageMakerPipelineParameters(None) }
 
 /// A RetryPolicy with its required members, the others unset.
 pub fn new_retry_policy() -> RetryPolicy { RetryPolicy(None, None) }
@@ -1112,14 +1112,14 @@ pub fn new_target(id: String, arn: String) -> Target { Target(id, arn, None, Non
 fn zero_Target() -> Target { Target(String.from(""), String.from(""), None, None, None, None, None, None, None, None, None, None, None, None, None, None, None) }
 
 /// A ListTargetsByRuleResponse with its required members, the others unset.
-pub fn new_list_targets_by_rule_response() -> ListTargetsByRuleResponse { ListTargetsByRuleResponse(List.new(), None) }
+pub fn new_list_targets_by_rule_response() -> ListTargetsByRuleResponse { ListTargetsByRuleResponse(None, None) }
 
-fn zero_ListTargetsByRuleResponse() -> ListTargetsByRuleResponse { ListTargetsByRuleResponse(List.new(), None) }
+fn zero_ListTargetsByRuleResponse() -> ListTargetsByRuleResponse { ListTargetsByRuleResponse(None, None) }
 
 /// A PutEventsRequestEntry with its required members, the others unset.
-pub fn new_put_events_request_entry() -> PutEventsRequestEntry { PutEventsRequestEntry(None, None, List.new(), None, None, None, None) }
+pub fn new_put_events_request_entry() -> PutEventsRequestEntry { PutEventsRequestEntry(None, None, None, None, None, None, None) }
 
-fn zero_PutEventsRequestEntry() -> PutEventsRequestEntry { PutEventsRequestEntry(None, None, List.new(), None, None, None, None) }
+fn zero_PutEventsRequestEntry() -> PutEventsRequestEntry { PutEventsRequestEntry(None, None, None, None, None, None, None) }
 
 /// A PutEventsRequest with its required members, the others unset.
 pub fn new_put_events_request() -> PutEventsRequest { PutEventsRequest(List.new(), None) }
@@ -1132,14 +1132,14 @@ pub fn new_put_events_result_entry() -> PutEventsResultEntry { PutEventsResultEn
 fn zero_PutEventsResultEntry() -> PutEventsResultEntry { PutEventsResultEntry(None, None, None) }
 
 /// A PutEventsResponse with its required members, the others unset.
-pub fn new_put_events_response() -> PutEventsResponse { PutEventsResponse(None, List.new()) }
+pub fn new_put_events_response() -> PutEventsResponse { PutEventsResponse(0, None) }
 
-fn zero_PutEventsResponse() -> PutEventsResponse { PutEventsResponse(None, List.new()) }
+fn zero_PutEventsResponse() -> PutEventsResponse { PutEventsResponse(0, None) }
 
 /// A PutPartnerEventsRequestEntry with its required members, the others unset.
-pub fn new_put_partner_events_request_entry() -> PutPartnerEventsRequestEntry { PutPartnerEventsRequestEntry(None, None, List.new(), None, None) }
+pub fn new_put_partner_events_request_entry() -> PutPartnerEventsRequestEntry { PutPartnerEventsRequestEntry(None, None, None, None, None) }
 
-fn zero_PutPartnerEventsRequestEntry() -> PutPartnerEventsRequestEntry { PutPartnerEventsRequestEntry(None, None, List.new(), None, None) }
+fn zero_PutPartnerEventsRequestEntry() -> PutPartnerEventsRequestEntry { PutPartnerEventsRequestEntry(None, None, None, None, None) }
 
 /// A PutPartnerEventsRequest with its required members, the others unset.
 pub fn new_put_partner_events_request() -> PutPartnerEventsRequest { PutPartnerEventsRequest(List.new()) }
@@ -1152,9 +1152,9 @@ pub fn new_put_partner_events_result_entry() -> PutPartnerEventsResultEntry { Pu
 fn zero_PutPartnerEventsResultEntry() -> PutPartnerEventsResultEntry { PutPartnerEventsResultEntry(None, None, None) }
 
 /// A PutPartnerEventsResponse with its required members, the others unset.
-pub fn new_put_partner_events_response() -> PutPartnerEventsResponse { PutPartnerEventsResponse(None, List.new()) }
+pub fn new_put_partner_events_response() -> PutPartnerEventsResponse { PutPartnerEventsResponse(0, None) }
 
-fn zero_PutPartnerEventsResponse() -> PutPartnerEventsResponse { PutPartnerEventsResponse(None, List.new()) }
+fn zero_PutPartnerEventsResponse() -> PutPartnerEventsResponse { PutPartnerEventsResponse(0, None) }
 
 /// A Condition with its required members, the others unset.
 pub fn new_condition(type_: String, key: String, value: String) -> Condition { Condition(type_, key, value) }
@@ -1167,9 +1167,9 @@ pub fn new_put_permission_request() -> PutPermissionRequest { PutPermissionReque
 fn zero_PutPermissionRequest() -> PutPermissionRequest { PutPermissionRequest(None, None, None, None, None, None) }
 
 /// A PutRuleRequest with its required members, the others unset.
-pub fn new_put_rule_request(name: String) -> PutRuleRequest { PutRuleRequest(name, None, None, None, None, None, List.new(), None) }
+pub fn new_put_rule_request(name: String) -> PutRuleRequest { PutRuleRequest(name, None, None, None, None, None, None, None) }
 
-fn zero_PutRuleRequest() -> PutRuleRequest { PutRuleRequest(String.from(""), None, None, None, None, None, List.new(), None) }
+fn zero_PutRuleRequest() -> PutRuleRequest { PutRuleRequest(String.from(""), None, None, None, None, None, None, None) }
 
 /// A PutRuleResponse with its required members, the others unset.
 pub fn new_put_rule_response() -> PutRuleResponse { PutRuleResponse(None) }
@@ -1187,9 +1187,9 @@ pub fn new_put_targets_result_entry() -> PutTargetsResultEntry { PutTargetsResul
 fn zero_PutTargetsResultEntry() -> PutTargetsResultEntry { PutTargetsResultEntry(None, None, None) }
 
 /// A PutTargetsResponse with its required members, the others unset.
-pub fn new_put_targets_response() -> PutTargetsResponse { PutTargetsResponse(None, List.new()) }
+pub fn new_put_targets_response() -> PutTargetsResponse { PutTargetsResponse(0, None) }
 
-fn zero_PutTargetsResponse() -> PutTargetsResponse { PutTargetsResponse(None, List.new()) }
+fn zero_PutTargetsResponse() -> PutTargetsResponse { PutTargetsResponse(0, None) }
 
 /// A RemovePermissionRequest with its required members, the others unset.
 pub fn new_remove_permission_request() -> RemovePermissionRequest { RemovePermissionRequest(None, None, None) }
@@ -1207,9 +1207,9 @@ pub fn new_remove_targets_result_entry() -> RemoveTargetsResultEntry { RemoveTar
 fn zero_RemoveTargetsResultEntry() -> RemoveTargetsResultEntry { RemoveTargetsResultEntry(None, None, None) }
 
 /// A RemoveTargetsResponse with its required members, the others unset.
-pub fn new_remove_targets_response() -> RemoveTargetsResponse { RemoveTargetsResponse(None, List.new()) }
+pub fn new_remove_targets_response() -> RemoveTargetsResponse { RemoveTargetsResponse(0, None) }
 
-fn zero_RemoveTargetsResponse() -> RemoveTargetsResponse { RemoveTargetsResponse(None, List.new()) }
+fn zero_RemoveTargetsResponse() -> RemoveTargetsResponse { RemoveTargetsResponse(0, None) }
 
 /// A StartReplayRequest with its required members, the others unset.
 pub fn new_start_replay_request(replay_name: String, event_source_arn: String, event_start_time: time.Timestamp, event_end_time: time.Timestamp, destination: ReplayDestination) -> StartReplayRequest { StartReplayRequest(replay_name, None, event_source_arn, event_start_time, event_end_time, destination) }
@@ -1237,9 +1237,9 @@ pub fn new_test_event_pattern_request(event_pattern: String, event: String) -> T
 fn zero_TestEventPatternRequest() -> TestEventPatternRequest { TestEventPatternRequest(String.from(""), String.from("")) }
 
 /// A TestEventPatternResponse with its required members, the others unset.
-pub fn new_test_event_pattern_response() -> TestEventPatternResponse { TestEventPatternResponse(None) }
+pub fn new_test_event_pattern_response() -> TestEventPatternResponse { TestEventPatternResponse(false) }
 
-fn zero_TestEventPatternResponse() -> TestEventPatternResponse { TestEventPatternResponse(None) }
+fn zero_TestEventPatternResponse() -> TestEventPatternResponse { TestEventPatternResponse(false) }
 
 /// A UntagResourceRequest with its required members, the others unset.
 pub fn new_untag_resource_request(resource_arn: String) -> UntagResourceRequest { UntagResourceRequest(resource_arn, List.new()) }
@@ -1307,14 +1307,14 @@ pub fn new_update_connection_response() -> UpdateConnectionResponse { UpdateConn
 fn zero_UpdateConnectionResponse() -> UpdateConnectionResponse { UpdateConnectionResponse(None, None, None, None, None) }
 
 /// A UpdateEndpointRequest with its required members, the others unset.
-pub fn new_update_endpoint_request(name: String) -> UpdateEndpointRequest { UpdateEndpointRequest(name, None, None, None, List.new(), None) }
+pub fn new_update_endpoint_request(name: String) -> UpdateEndpointRequest { UpdateEndpointRequest(name, None, None, None, None, None) }
 
-fn zero_UpdateEndpointRequest() -> UpdateEndpointRequest { UpdateEndpointRequest(String.from(""), None, None, None, List.new(), None) }
+fn zero_UpdateEndpointRequest() -> UpdateEndpointRequest { UpdateEndpointRequest(String.from(""), None, None, None, None, None) }
 
 /// A UpdateEndpointResponse with its required members, the others unset.
-pub fn new_update_endpoint_response() -> UpdateEndpointResponse { UpdateEndpointResponse(None, None, None, None, List.new(), None, None, None, None) }
+pub fn new_update_endpoint_response() -> UpdateEndpointResponse { UpdateEndpointResponse(None, None, None, None, None, None, None, None, None) }
 
-fn zero_UpdateEndpointResponse() -> UpdateEndpointResponse { UpdateEndpointResponse(None, None, None, None, List.new(), None, None, None, None) }
+fn zero_UpdateEndpointResponse() -> UpdateEndpointResponse { UpdateEndpointResponse(None, None, None, None, None, None, None, None, None) }
 
 /// A UpdateEventBusRequest with its required members, the others unset.
 pub fn new_update_event_bus_request() -> UpdateEventBusRequest { UpdateEventBusRequest(None, None, None, None, None) }
@@ -1464,13 +1464,8 @@ fn js_ConnectionHeaderParameter(inout w: json.Writer, v: ConnectionHeaderParamet
         }
         None => {}
     }
-    match v.is_value_secret {
-        Some(x) => {
-            w.key(sys.lit("IsValueSecret"))
-            w.bool(x)
-        }
-        None => {}
-    }
+    w.key(sys.lit("IsValueSecret"))
+    w.bool(v.is_value_secret)
     w.end_object()
 }
 
@@ -1478,7 +1473,7 @@ fn jd_ConnectionHeaderParameter(d: json.Doc, id: u32) -> ConnectionHeaderParamet
     ConnectionHeaderParameter(
         match codec.member(d, id, "Key") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Value") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "IsValueSecret") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "IsValueSecret") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -1515,13 +1510,8 @@ fn js_ConnectionQueryStringParameter(inout w: json.Writer, v: ConnectionQueryStr
         }
         None => {}
     }
-    match v.is_value_secret {
-        Some(x) => {
-            w.key(sys.lit("IsValueSecret"))
-            w.bool(x)
-        }
-        None => {}
-    }
+    w.key(sys.lit("IsValueSecret"))
+    w.bool(v.is_value_secret)
     w.end_object()
 }
 
@@ -1529,7 +1519,7 @@ fn jd_ConnectionQueryStringParameter(d: json.Doc, id: u32) -> ConnectionQueryStr
     ConnectionQueryStringParameter(
         match codec.member(d, id, "Key") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Value") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "IsValueSecret") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "IsValueSecret") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -1566,13 +1556,8 @@ fn js_ConnectionBodyParameter(inout w: json.Writer, v: ConnectionBodyParameter) 
         }
         None => {}
     }
-    match v.is_value_secret {
-        Some(x) => {
-            w.key(sys.lit("IsValueSecret"))
-            w.bool(x)
-        }
-        None => {}
-    }
+    w.key(sys.lit("IsValueSecret"))
+    w.bool(v.is_value_secret)
     w.end_object()
 }
 
@@ -1580,7 +1565,7 @@ fn jd_ConnectionBodyParameter(d: json.Doc, id: u32) -> ConnectionBodyParameter {
     ConnectionBodyParameter(
         match codec.member(d, id, "Key") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Value") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "IsValueSecret") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "IsValueSecret") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -1603,26 +1588,35 @@ fn jd_CConnectionBodyParametersList(d: json.Doc, id: u32) -> List[ConnectionBody
 
 fn js_ConnectionHttpParameters(inout w: json.Writer, v: ConnectionHttpParameters) {
     w.begin_object()
-    if v.header_parameters.len() > 0 {
-        w.key(sys.lit("HeaderParameters"))
-        js_CConnectionHeaderParametersList(inout w, v.header_parameters)
+    match v.header_parameters {
+        Some(x) => {
+            w.key(sys.lit("HeaderParameters"))
+            js_CConnectionHeaderParametersList(inout w, x)
+        }
+        None => {}
     }
-    if v.query_string_parameters.len() > 0 {
-        w.key(sys.lit("QueryStringParameters"))
-        js_CConnectionQueryStringParametersList(inout w, v.query_string_parameters)
+    match v.query_string_parameters {
+        Some(x) => {
+            w.key(sys.lit("QueryStringParameters"))
+            js_CConnectionQueryStringParametersList(inout w, x)
+        }
+        None => {}
     }
-    if v.body_parameters.len() > 0 {
-        w.key(sys.lit("BodyParameters"))
-        js_CConnectionBodyParametersList(inout w, v.body_parameters)
+    match v.body_parameters {
+        Some(x) => {
+            w.key(sys.lit("BodyParameters"))
+            js_CConnectionBodyParametersList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_ConnectionHttpParameters(d: json.Doc, id: u32) -> ConnectionHttpParameters {
     ConnectionHttpParameters(
-        match codec.member(d, id, "HeaderParameters") { Some(n) => jd_CConnectionHeaderParametersList(d, n), None => List.new() },
-        match codec.member(d, id, "QueryStringParameters") { Some(n) => jd_CConnectionQueryStringParametersList(d, n), None => List.new() },
-        match codec.member(d, id, "BodyParameters") { Some(n) => jd_CConnectionBodyParametersList(d, n), None => List.new() }
+        match codec.member(d, id, "HeaderParameters") { Some(n) => Some(jd_CConnectionHeaderParametersList(d, n)), None => None },
+        match codec.member(d, id, "QueryStringParameters") { Some(n) => Some(jd_CConnectionQueryStringParametersList(d, n)), None => None },
+        match codec.member(d, id, "BodyParameters") { Some(n) => Some(jd_CConnectionBodyParametersList(d, n)), None => None }
     )
 }
 
@@ -1889,7 +1883,7 @@ fn jd_CreateEndpointResponse(d: json.Doc, id: u32) -> CreateEndpointResponse {
         match codec.member(d, id, "Arn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RoutingConfig") { Some(n) => Some(jd_RoutingConfig(d, n)), None => None },
         match codec.member(d, id, "ReplicationConfig") { Some(n) => Some(jd_ReplicationConfig(d, n)), None => None },
-        match codec.member(d, id, "EventBuses") { Some(n) => jd_CEndpointEventBusList(d, n), None => List.new() },
+        match codec.member(d, id, "EventBuses") { Some(n) => Some(jd_CEndpointEventBusList(d, n)), None => None },
         match codec.member(d, id, "RoleArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "State") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
@@ -2011,9 +2005,12 @@ fn js_CreateEventBusRequest(inout w: json.Writer, v: CreateEventBusRequest) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTagList(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTagList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2200,8 +2197,8 @@ fn jd_DescribeArchiveResponse(d: json.Doc, id: u32) -> DescribeArchiveResponse {
         match codec.member(d, id, "StateReason") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "KmsKeyIdentifier") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RetentionDays") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "SizeBytes") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "EventCount") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "SizeBytes") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "EventCount") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "CreationTime") { Some(n) => Some(codec.j_ts(d, n)), None => None }
     )
 }
@@ -2302,7 +2299,7 @@ fn jd_DescribeEndpointResponse(d: json.Doc, id: u32) -> DescribeEndpointResponse
         match codec.member(d, id, "Arn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RoutingConfig") { Some(n) => Some(jd_RoutingConfig(d, n)), None => None },
         match codec.member(d, id, "ReplicationConfig") { Some(n) => Some(jd_ReplicationConfig(d, n)), None => None },
-        match codec.member(d, id, "EventBuses") { Some(n) => jd_CEndpointEventBusList(d, n), None => List.new() },
+        match codec.member(d, id, "EventBuses") { Some(n) => Some(jd_CEndpointEventBusList(d, n)), None => None },
         match codec.member(d, id, "RoleArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EndpointId") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EndpointUrl") { Some(n) => Some(codec.j_string(d, n)), None => None },
@@ -2400,9 +2397,12 @@ fn js_ReplayDestination(inout w: json.Writer, v: ReplayDestination) {
     w.begin_object()
     w.key(sys.lit("Arn"))
     w.string(v.arn.bytes())
-    if v.filter_arns.len() > 0 {
-        w.key(sys.lit("FilterArns"))
-        js_CReplayDestinationFilters(inout w, v.filter_arns)
+    match v.filter_arns {
+        Some(x) => {
+            w.key(sys.lit("FilterArns"))
+            js_CReplayDestinationFilters(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -2410,7 +2410,7 @@ fn js_ReplayDestination(inout w: json.Writer, v: ReplayDestination) {
 fn jd_ReplayDestination(d: json.Doc, id: u32) -> ReplayDestination {
     ReplayDestination(
         match codec.member(d, id, "Arn") { Some(n) => codec.j_string(d, n), None => String.from("") },
-        match codec.member(d, id, "FilterArns") { Some(n) => jd_CReplayDestinationFilters(d, n), None => List.new() }
+        match codec.member(d, id, "FilterArns") { Some(n) => Some(jd_CReplayDestinationFilters(d, n)), None => None }
     )
 }
 
@@ -2546,7 +2546,7 @@ fn jd_CApiDestinationResponseList(d: json.Doc, id: u32) -> List[ApiDestination] 
 
 fn jd_ListApiDestinationsResponse(d: json.Doc, id: u32) -> ListApiDestinationsResponse {
     ListApiDestinationsResponse(
-        match codec.member(d, id, "ApiDestinations") { Some(n) => jd_CApiDestinationResponseList(d, n), None => List.new() },
+        match codec.member(d, id, "ApiDestinations") { Some(n) => Some(jd_CApiDestinationResponseList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2598,8 +2598,8 @@ fn jd_Archive(d: json.Doc, id: u32) -> Archive {
         match codec.member(d, id, "State") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "StateReason") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RetentionDays") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "SizeBytes") { Some(n) => Some(codec.j_i64(d, n)), None => None },
-        match codec.member(d, id, "EventCount") { Some(n) => Some(codec.j_i64(d, n)), None => None },
+        match codec.member(d, id, "SizeBytes") { Some(n) => codec.j_i64(d, n), None => 0 },
+        match codec.member(d, id, "EventCount") { Some(n) => codec.j_i64(d, n), None => 0 },
         match codec.member(d, id, "CreationTime") { Some(n) => Some(codec.j_ts(d, n)), None => None }
     )
 }
@@ -2615,7 +2615,7 @@ fn jd_CArchiveResponseList(d: json.Doc, id: u32) -> List[Archive] {
 
 fn jd_ListArchivesResponse(d: json.Doc, id: u32) -> ListArchivesResponse {
     ListArchivesResponse(
-        match codec.member(d, id, "Archives") { Some(n) => jd_CArchiveResponseList(d, n), None => List.new() },
+        match codec.member(d, id, "Archives") { Some(n) => Some(jd_CArchiveResponseList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2677,7 +2677,7 @@ fn jd_CConnectionResponseList(d: json.Doc, id: u32) -> List[Connection] {
 
 fn jd_ListConnectionsResponse(d: json.Doc, id: u32) -> ListConnectionsResponse {
     ListConnectionsResponse(
-        match codec.member(d, id, "Connections") { Some(n) => jd_CConnectionResponseList(d, n), None => List.new() },
+        match codec.member(d, id, "Connections") { Some(n) => Some(jd_CConnectionResponseList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2722,7 +2722,7 @@ fn jd_Endpoint(d: json.Doc, id: u32) -> Endpoint {
         match codec.member(d, id, "Arn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RoutingConfig") { Some(n) => Some(jd_RoutingConfig(d, n)), None => None },
         match codec.member(d, id, "ReplicationConfig") { Some(n) => Some(jd_ReplicationConfig(d, n)), None => None },
-        match codec.member(d, id, "EventBuses") { Some(n) => jd_CEndpointEventBusList(d, n), None => List.new() },
+        match codec.member(d, id, "EventBuses") { Some(n) => Some(jd_CEndpointEventBusList(d, n)), None => None },
         match codec.member(d, id, "RoleArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EndpointId") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EndpointUrl") { Some(n) => Some(codec.j_string(d, n)), None => None },
@@ -2744,7 +2744,7 @@ fn jd_CEndpointList(d: json.Doc, id: u32) -> List[Endpoint] {
 
 fn jd_ListEndpointsResponse(d: json.Doc, id: u32) -> ListEndpointsResponse {
     ListEndpointsResponse(
-        match codec.member(d, id, "Endpoints") { Some(n) => jd_CEndpointList(d, n), None => List.new() },
+        match codec.member(d, id, "Endpoints") { Some(n) => Some(jd_CEndpointList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2798,7 +2798,7 @@ fn jd_CEventBusList(d: json.Doc, id: u32) -> List[EventBus] {
 
 fn jd_ListEventBusesResponse(d: json.Doc, id: u32) -> ListEventBusesResponse {
     ListEventBusesResponse(
-        match codec.member(d, id, "EventBuses") { Some(n) => jd_CEventBusList(d, n), None => List.new() },
+        match codec.member(d, id, "EventBuses") { Some(n) => Some(jd_CEventBusList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2851,7 +2851,7 @@ fn jd_CEventSourceList(d: json.Doc, id: u32) -> List[EventSource] {
 
 fn jd_ListEventSourcesResponse(d: json.Doc, id: u32) -> ListEventSourcesResponse {
     ListEventSourcesResponse(
-        match codec.member(d, id, "EventSources") { Some(n) => jd_CEventSourceList(d, n), None => List.new() },
+        match codec.member(d, id, "EventSources") { Some(n) => Some(jd_CEventSourceList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2897,7 +2897,7 @@ fn jd_CPartnerEventSourceAccountList(d: json.Doc, id: u32) -> List[PartnerEventS
 
 fn jd_ListPartnerEventSourceAccountsResponse(d: json.Doc, id: u32) -> ListPartnerEventSourceAccountsResponse {
     ListPartnerEventSourceAccountsResponse(
-        match codec.member(d, id, "PartnerEventSourceAccounts") { Some(n) => jd_CPartnerEventSourceAccountList(d, n), None => List.new() },
+        match codec.member(d, id, "PartnerEventSourceAccounts") { Some(n) => Some(jd_CPartnerEventSourceAccountList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -2941,7 +2941,7 @@ fn jd_CPartnerEventSourceList(d: json.Doc, id: u32) -> List[PartnerEventSource] 
 
 fn jd_ListPartnerEventSourcesResponse(d: json.Doc, id: u32) -> ListPartnerEventSourcesResponse {
     ListPartnerEventSourcesResponse(
-        match codec.member(d, id, "PartnerEventSources") { Some(n) => jd_CPartnerEventSourceList(d, n), None => List.new() },
+        match codec.member(d, id, "PartnerEventSources") { Some(n) => Some(jd_CPartnerEventSourceList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -3011,7 +3011,7 @@ fn jd_CReplayList(d: json.Doc, id: u32) -> List[Replay] {
 
 fn jd_ListReplaysResponse(d: json.Doc, id: u32) -> ListReplaysResponse {
     ListReplaysResponse(
-        match codec.member(d, id, "Replays") { Some(n) => jd_CReplayList(d, n), None => List.new() },
+        match codec.member(d, id, "Replays") { Some(n) => Some(jd_CReplayList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -3055,7 +3055,7 @@ fn jd_CRuleNameList(d: json.Doc, id: u32) -> List[String] {
 
 fn jd_ListRuleNamesByTargetResponse(d: json.Doc, id: u32) -> ListRuleNamesByTargetResponse {
     ListRuleNamesByTargetResponse(
-        match codec.member(d, id, "RuleNames") { Some(n) => jd_CRuleNameList(d, n), None => List.new() },
+        match codec.member(d, id, "RuleNames") { Some(n) => Some(jd_CRuleNameList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -3118,7 +3118,7 @@ fn jd_CRuleResponseList(d: json.Doc, id: u32) -> List[Rule] {
 
 fn jd_ListRulesResponse(d: json.Doc, id: u32) -> ListRulesResponse {
     ListRulesResponse(
-        match codec.member(d, id, "Rules") { Some(n) => jd_CRuleResponseList(d, n), None => List.new() },
+        match codec.member(d, id, "Rules") { Some(n) => Some(jd_CRuleResponseList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -3132,7 +3132,7 @@ fn js_ListTagsForResourceRequest(inout w: json.Writer, v: ListTagsForResourceReq
 
 fn jd_ListTagsForResourceResponse(d: json.Doc, id: u32) -> ListTagsForResourceResponse {
     ListTagsForResourceResponse(
-        match codec.member(d, id, "Tags") { Some(n) => jd_CTagList(d, n), None => List.new() }
+        match codec.member(d, id, "Tags") { Some(n) => Some(jd_CTagList(d, n)), None => None }
     )
 }
 
@@ -3187,9 +3187,12 @@ fn jd_CTransformerPaths(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_InputTransformer(inout w: json.Writer, v: InputTransformer) {
     w.begin_object()
-    if v.input_paths_map.len() > 0 {
-        w.key(sys.lit("InputPathsMap"))
-        js_CTransformerPaths(inout w, v.input_paths_map)
+    match v.input_paths_map {
+        Some(x) => {
+            w.key(sys.lit("InputPathsMap"))
+            js_CTransformerPaths(inout w, x)
+        }
+        None => {}
     }
     w.key(sys.lit("InputTemplate"))
     w.string(v.input_template.bytes())
@@ -3198,7 +3201,7 @@ fn js_InputTransformer(inout w: json.Writer, v: InputTransformer) {
 
 fn jd_InputTransformer(d: json.Doc, id: u32) -> InputTransformer {
     InputTransformer(
-        match codec.member(d, id, "InputPathsMap") { Some(n) => jd_CTransformerPaths(d, n), None => Map.deterministic() },
+        match codec.member(d, id, "InputPathsMap") { Some(n) => Some(jd_CTransformerPaths(d, n)), None => None },
         match codec.member(d, id, "InputTemplate") { Some(n) => codec.j_string(d, n), None => String.from("") }
     )
 }
@@ -3300,9 +3303,12 @@ fn js_AwsVpcConfiguration(inout w: json.Writer, v: AwsVpcConfiguration) {
     w.begin_object()
     w.key(sys.lit("Subnets"))
     js_CStringList(inout w, v.subnets)
-    if v.security_groups.len() > 0 {
-        w.key(sys.lit("SecurityGroups"))
-        js_CStringList(inout w, v.security_groups)
+    match v.security_groups {
+        Some(x) => {
+            w.key(sys.lit("SecurityGroups"))
+            js_CStringList(inout w, x)
+        }
+        None => {}
     }
     match v.assign_public_ip {
         Some(x) => {
@@ -3317,7 +3323,7 @@ fn js_AwsVpcConfiguration(inout w: json.Writer, v: AwsVpcConfiguration) {
 fn jd_AwsVpcConfiguration(d: json.Doc, id: u32) -> AwsVpcConfiguration {
     AwsVpcConfiguration(
         match codec.member(d, id, "Subnets") { Some(n) => jd_CStringList(d, n), None => List.new() },
-        match codec.member(d, id, "SecurityGroups") { Some(n) => jd_CStringList(d, n), None => List.new() },
+        match codec.member(d, id, "SecurityGroups") { Some(n) => Some(jd_CStringList(d, n)), None => None },
         match codec.member(d, id, "AssignPublicIp") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -3344,28 +3350,18 @@ fn js_CapacityProviderStrategyItem(inout w: json.Writer, v: CapacityProviderStra
     w.begin_object()
     w.key(sys.lit("capacityProvider"))
     w.string(v.capacity_provider.bytes())
-    match v.weight {
-        Some(x) => {
-            w.key(sys.lit("weight"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
-    match v.base {
-        Some(x) => {
-            w.key(sys.lit("base"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
+    w.key(sys.lit("weight"))
+    w.int(v.weight as i64)
+    w.key(sys.lit("base"))
+    w.int(v.base as i64)
     w.end_object()
 }
 
 fn jd_CapacityProviderStrategyItem(d: json.Doc, id: u32) -> CapacityProviderStrategyItem {
     CapacityProviderStrategyItem(
         match codec.member(d, id, "capacityProvider") { Some(n) => codec.j_string(d, n), None => String.from("") },
-        match codec.member(d, id, "weight") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "base") { Some(n) => Some(codec.j_i32(d, n)), None => None }
+        match codec.member(d, id, "weight") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "base") { Some(n) => codec.j_i32(d, n), None => 0 }
     )
 }
 
@@ -3511,31 +3507,30 @@ fn js_EcsParameters(inout w: json.Writer, v: EcsParameters) {
         }
         None => {}
     }
-    if v.capacity_provider_strategy.len() > 0 {
-        w.key(sys.lit("CapacityProviderStrategy"))
-        js_CCapacityProviderStrategy(inout w, v.capacity_provider_strategy)
-    }
-    match v.enable_ecs_managed_tags {
+    match v.capacity_provider_strategy {
         Some(x) => {
-            w.key(sys.lit("EnableECSManagedTags"))
-            w.bool(x)
+            w.key(sys.lit("CapacityProviderStrategy"))
+            js_CCapacityProviderStrategy(inout w, x)
         }
         None => {}
     }
-    match v.enable_execute_command {
+    w.key(sys.lit("EnableECSManagedTags"))
+    w.bool(v.enable_ecs_managed_tags)
+    w.key(sys.lit("EnableExecuteCommand"))
+    w.bool(v.enable_execute_command)
+    match v.placement_constraints {
         Some(x) => {
-            w.key(sys.lit("EnableExecuteCommand"))
-            w.bool(x)
+            w.key(sys.lit("PlacementConstraints"))
+            js_CPlacementConstraints(inout w, x)
         }
         None => {}
     }
-    if v.placement_constraints.len() > 0 {
-        w.key(sys.lit("PlacementConstraints"))
-        js_CPlacementConstraints(inout w, v.placement_constraints)
-    }
-    if v.placement_strategy.len() > 0 {
-        w.key(sys.lit("PlacementStrategy"))
-        js_CPlacementStrategies(inout w, v.placement_strategy)
+    match v.placement_strategy {
+        Some(x) => {
+            w.key(sys.lit("PlacementStrategy"))
+            js_CPlacementStrategies(inout w, x)
+        }
+        None => {}
     }
     match v.propagate_tags {
         Some(x) => {
@@ -3551,9 +3546,12 @@ fn js_EcsParameters(inout w: json.Writer, v: EcsParameters) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTagList(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTagList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
@@ -3566,50 +3564,40 @@ fn jd_EcsParameters(d: json.Doc, id: u32) -> EcsParameters {
         match codec.member(d, id, "NetworkConfiguration") { Some(n) => Some(jd_NetworkConfiguration(d, n)), None => None },
         match codec.member(d, id, "PlatformVersion") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Group") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "CapacityProviderStrategy") { Some(n) => jd_CCapacityProviderStrategy(d, n), None => List.new() },
-        match codec.member(d, id, "EnableECSManagedTags") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "EnableExecuteCommand") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "PlacementConstraints") { Some(n) => jd_CPlacementConstraints(d, n), None => List.new() },
-        match codec.member(d, id, "PlacementStrategy") { Some(n) => jd_CPlacementStrategies(d, n), None => List.new() },
+        match codec.member(d, id, "CapacityProviderStrategy") { Some(n) => Some(jd_CCapacityProviderStrategy(d, n)), None => None },
+        match codec.member(d, id, "EnableECSManagedTags") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "EnableExecuteCommand") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "PlacementConstraints") { Some(n) => Some(jd_CPlacementConstraints(d, n)), None => None },
+        match codec.member(d, id, "PlacementStrategy") { Some(n) => Some(jd_CPlacementStrategies(d, n)), None => None },
         match codec.member(d, id, "PropagateTags") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "ReferenceId") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "Tags") { Some(n) => jd_CTagList(d, n), None => List.new() }
+        match codec.member(d, id, "Tags") { Some(n) => Some(jd_CTagList(d, n)), None => None }
     )
 }
 
 fn js_BatchArrayProperties(inout w: json.Writer, v: BatchArrayProperties) {
     w.begin_object()
-    match v.size {
-        Some(x) => {
-            w.key(sys.lit("Size"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
+    w.key(sys.lit("Size"))
+    w.int(v.size as i64)
     w.end_object()
 }
 
 fn jd_BatchArrayProperties(d: json.Doc, id: u32) -> BatchArrayProperties {
     BatchArrayProperties(
-        match codec.member(d, id, "Size") { Some(n) => Some(codec.j_i32(d, n)), None => None }
+        match codec.member(d, id, "Size") { Some(n) => codec.j_i32(d, n), None => 0 }
     )
 }
 
 fn js_BatchRetryStrategy(inout w: json.Writer, v: BatchRetryStrategy) {
     w.begin_object()
-    match v.attempts {
-        Some(x) => {
-            w.key(sys.lit("Attempts"))
-            w.int(x as i64)
-        }
-        None => {}
-    }
+    w.key(sys.lit("Attempts"))
+    w.int(v.attempts as i64)
     w.end_object()
 }
 
 fn jd_BatchRetryStrategy(d: json.Doc, id: u32) -> BatchRetryStrategy {
     BatchRetryStrategy(
-        match codec.member(d, id, "Attempts") { Some(n) => Some(codec.j_i32(d, n)), None => None }
+        match codec.member(d, id, "Attempts") { Some(n) => codec.j_i32(d, n), None => 0 }
     )
 }
 
@@ -3724,26 +3712,35 @@ fn jd_CQueryStringParametersMap(d: json.Doc, id: u32) -> Map[String, String] {
 
 fn js_HttpParameters(inout w: json.Writer, v: HttpParameters) {
     w.begin_object()
-    if v.path_parameter_values.len() > 0 {
-        w.key(sys.lit("PathParameterValues"))
-        js_CPathParameterList(inout w, v.path_parameter_values)
+    match v.path_parameter_values {
+        Some(x) => {
+            w.key(sys.lit("PathParameterValues"))
+            js_CPathParameterList(inout w, x)
+        }
+        None => {}
     }
-    if v.header_parameters.len() > 0 {
-        w.key(sys.lit("HeaderParameters"))
-        js_CHeaderParametersMap(inout w, v.header_parameters)
+    match v.header_parameters {
+        Some(x) => {
+            w.key(sys.lit("HeaderParameters"))
+            js_CHeaderParametersMap(inout w, x)
+        }
+        None => {}
     }
-    if v.query_string_parameters.len() > 0 {
-        w.key(sys.lit("QueryStringParameters"))
-        js_CQueryStringParametersMap(inout w, v.query_string_parameters)
+    match v.query_string_parameters {
+        Some(x) => {
+            w.key(sys.lit("QueryStringParameters"))
+            js_CQueryStringParametersMap(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_HttpParameters(d: json.Doc, id: u32) -> HttpParameters {
     HttpParameters(
-        match codec.member(d, id, "PathParameterValues") { Some(n) => jd_CPathParameterList(d, n), None => List.new() },
-        match codec.member(d, id, "HeaderParameters") { Some(n) => jd_CHeaderParametersMap(d, n), None => Map.deterministic() },
-        match codec.member(d, id, "QueryStringParameters") { Some(n) => jd_CQueryStringParametersMap(d, n), None => Map.deterministic() }
+        match codec.member(d, id, "PathParameterValues") { Some(n) => Some(jd_CPathParameterList(d, n)), None => None },
+        match codec.member(d, id, "HeaderParameters") { Some(n) => Some(jd_CHeaderParametersMap(d, n)), None => None },
+        match codec.member(d, id, "QueryStringParameters") { Some(n) => Some(jd_CQueryStringParametersMap(d, n)), None => None }
     )
 }
 
@@ -3796,16 +3793,14 @@ fn js_RedshiftDataParameters(inout w: json.Writer, v: RedshiftDataParameters) {
         }
         None => {}
     }
-    match v.with_event {
+    w.key(sys.lit("WithEvent"))
+    w.bool(v.with_event)
+    match v.sqls {
         Some(x) => {
-            w.key(sys.lit("WithEvent"))
-            w.bool(x)
+            w.key(sys.lit("Sqls"))
+            js_CSqls(inout w, x)
         }
         None => {}
-    }
-    if v.sqls.len() > 0 {
-        w.key(sys.lit("Sqls"))
-        js_CSqls(inout w, v.sqls)
     }
     w.end_object()
 }
@@ -3817,8 +3812,8 @@ fn jd_RedshiftDataParameters(d: json.Doc, id: u32) -> RedshiftDataParameters {
         match codec.member(d, id, "DbUser") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "Sql") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "StatementName") { Some(n) => Some(codec.j_string(d, n)), None => None },
-        match codec.member(d, id, "WithEvent") { Some(n) => Some(codec.j_bool(d, n)), None => None },
-        match codec.member(d, id, "Sqls") { Some(n) => jd_CSqls(d, n), None => List.new() }
+        match codec.member(d, id, "WithEvent") { Some(n) => codec.j_bool(d, n), None => false },
+        match codec.member(d, id, "Sqls") { Some(n) => Some(jd_CSqls(d, n)), None => None }
     )
 }
 
@@ -3857,16 +3852,19 @@ fn jd_CSageMakerPipelineParameterList(d: json.Doc, id: u32) -> List[SageMakerPip
 
 fn js_SageMakerPipelineParameters(inout w: json.Writer, v: SageMakerPipelineParameters) {
     w.begin_object()
-    if v.pipeline_parameter_list.len() > 0 {
-        w.key(sys.lit("PipelineParameterList"))
-        js_CSageMakerPipelineParameterList(inout w, v.pipeline_parameter_list)
+    match v.pipeline_parameter_list {
+        Some(x) => {
+            w.key(sys.lit("PipelineParameterList"))
+            js_CSageMakerPipelineParameterList(inout w, x)
+        }
+        None => {}
     }
     w.end_object()
 }
 
 fn jd_SageMakerPipelineParameters(d: json.Doc, id: u32) -> SageMakerPipelineParameters {
     SageMakerPipelineParameters(
-        match codec.member(d, id, "PipelineParameterList") { Some(n) => jd_CSageMakerPipelineParameterList(d, n), None => List.new() }
+        match codec.member(d, id, "PipelineParameterList") { Some(n) => Some(jd_CSageMakerPipelineParameterList(d, n)), None => None }
     )
 }
 
@@ -4069,7 +4067,7 @@ fn jd_CTargetList(d: json.Doc, id: u32) -> List[Target] {
 
 fn jd_ListTargetsByRuleResponse(d: json.Doc, id: u32) -> ListTargetsByRuleResponse {
     ListTargetsByRuleResponse(
-        match codec.member(d, id, "Targets") { Some(n) => jd_CTargetList(d, n), None => List.new() },
+        match codec.member(d, id, "Targets") { Some(n) => Some(jd_CTargetList(d, n)), None => None },
         match codec.member(d, id, "NextToken") { Some(n) => Some(codec.j_string(d, n)), None => None }
     )
 }
@@ -4098,9 +4096,12 @@ fn js_PutEventsRequestEntry(inout w: json.Writer, v: PutEventsRequestEntry) {
         }
         None => {}
     }
-    if v.resources.len() > 0 {
-        w.key(sys.lit("Resources"))
-        js_CEventResourceList(inout w, v.resources)
+    match v.resources {
+        Some(x) => {
+            w.key(sys.lit("Resources"))
+            js_CEventResourceList(inout w, x)
+        }
+        None => {}
     }
     match v.detail_type {
         Some(x) => {
@@ -4174,8 +4175,8 @@ fn jd_CPutEventsResultEntryList(d: json.Doc, id: u32) -> List[PutEventsResultEnt
 
 fn jd_PutEventsResponse(d: json.Doc, id: u32) -> PutEventsResponse {
     PutEventsResponse(
-        match codec.member(d, id, "FailedEntryCount") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "Entries") { Some(n) => jd_CPutEventsResultEntryList(d, n), None => List.new() }
+        match codec.member(d, id, "FailedEntryCount") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "Entries") { Some(n) => Some(jd_CPutEventsResultEntryList(d, n)), None => None }
     )
 }
 
@@ -4195,9 +4196,12 @@ fn js_PutPartnerEventsRequestEntry(inout w: json.Writer, v: PutPartnerEventsRequ
         }
         None => {}
     }
-    if v.resources.len() > 0 {
-        w.key(sys.lit("Resources"))
-        js_CEventResourceList(inout w, v.resources)
+    match v.resources {
+        Some(x) => {
+            w.key(sys.lit("Resources"))
+            js_CEventResourceList(inout w, x)
+        }
+        None => {}
     }
     match v.detail_type {
         Some(x) => {
@@ -4250,8 +4254,8 @@ fn jd_CPutPartnerEventsResultEntryList(d: json.Doc, id: u32) -> List[PutPartnerE
 
 fn jd_PutPartnerEventsResponse(d: json.Doc, id: u32) -> PutPartnerEventsResponse {
     PutPartnerEventsResponse(
-        match codec.member(d, id, "FailedEntryCount") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "Entries") { Some(n) => jd_CPutPartnerEventsResultEntryList(d, n), None => List.new() }
+        match codec.member(d, id, "FailedEntryCount") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "Entries") { Some(n) => Some(jd_CPutPartnerEventsResultEntryList(d, n)), None => None }
     )
 }
 
@@ -4352,9 +4356,12 @@ fn js_PutRuleRequest(inout w: json.Writer, v: PutRuleRequest) {
         }
         None => {}
     }
-    if v.tags.len() > 0 {
-        w.key(sys.lit("Tags"))
-        js_CTagList(inout w, v.tags)
+    match v.tags {
+        Some(x) => {
+            w.key(sys.lit("Tags"))
+            js_CTagList(inout w, x)
+        }
+        None => {}
     }
     match v.event_bus_name {
         Some(x) => {
@@ -4407,8 +4414,8 @@ fn jd_CPutTargetsResultEntryList(d: json.Doc, id: u32) -> List[PutTargetsResultE
 
 fn jd_PutTargetsResponse(d: json.Doc, id: u32) -> PutTargetsResponse {
     PutTargetsResponse(
-        match codec.member(d, id, "FailedEntryCount") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "FailedEntries") { Some(n) => jd_CPutTargetsResultEntryList(d, n), None => List.new() }
+        match codec.member(d, id, "FailedEntryCount") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "FailedEntries") { Some(n) => Some(jd_CPutTargetsResultEntryList(d, n)), None => None }
     )
 }
 
@@ -4488,8 +4495,8 @@ fn jd_CRemoveTargetsResultEntryList(d: json.Doc, id: u32) -> List[RemoveTargetsR
 
 fn jd_RemoveTargetsResponse(d: json.Doc, id: u32) -> RemoveTargetsResponse {
     RemoveTargetsResponse(
-        match codec.member(d, id, "FailedEntryCount") { Some(n) => Some(codec.j_i32(d, n)), None => None },
-        match codec.member(d, id, "FailedEntries") { Some(n) => jd_CRemoveTargetsResultEntryList(d, n), None => List.new() }
+        match codec.member(d, id, "FailedEntryCount") { Some(n) => codec.j_i32(d, n), None => 0 },
+        match codec.member(d, id, "FailedEntries") { Some(n) => Some(jd_CRemoveTargetsResultEntryList(d, n)), None => None }
     )
 }
 
@@ -4550,7 +4557,7 @@ fn js_TestEventPatternRequest(inout w: json.Writer, v: TestEventPatternRequest) 
 
 fn jd_TestEventPatternResponse(d: json.Doc, id: u32) -> TestEventPatternResponse {
     TestEventPatternResponse(
-        match codec.member(d, id, "Result") { Some(n) => Some(codec.j_bool(d, n)), None => None }
+        match codec.member(d, id, "Result") { Some(n) => codec.j_bool(d, n), None => false }
     )
 }
 
@@ -4879,9 +4886,12 @@ fn js_UpdateEndpointRequest(inout w: json.Writer, v: UpdateEndpointRequest) {
         }
         None => {}
     }
-    if v.event_buses.len() > 0 {
-        w.key(sys.lit("EventBuses"))
-        js_CEndpointEventBusList(inout w, v.event_buses)
+    match v.event_buses {
+        Some(x) => {
+            w.key(sys.lit("EventBuses"))
+            js_CEndpointEventBusList(inout w, x)
+        }
+        None => {}
     }
     match v.role_arn {
         Some(x) => {
@@ -4899,7 +4909,7 @@ fn jd_UpdateEndpointResponse(d: json.Doc, id: u32) -> UpdateEndpointResponse {
         match codec.member(d, id, "Arn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "RoutingConfig") { Some(n) => Some(jd_RoutingConfig(d, n)), None => None },
         match codec.member(d, id, "ReplicationConfig") { Some(n) => Some(jd_ReplicationConfig(d, n)), None => None },
-        match codec.member(d, id, "EventBuses") { Some(n) => jd_CEndpointEventBusList(d, n), None => List.new() },
+        match codec.member(d, id, "EventBuses") { Some(n) => Some(jd_CEndpointEventBusList(d, n)), None => None },
         match codec.member(d, id, "RoleArn") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EndpointId") { Some(n) => Some(codec.j_string(d, n)), None => None },
         match codec.member(d, id, "EndpointUrl") { Some(n) => Some(codec.j_string(d, n)), None => None },

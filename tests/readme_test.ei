@@ -28,7 +28,11 @@ fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.
     let mut g = dynamodb.new_get_item_input(table)
     g.key.insert(String.from("pk"), dynamodb.AttributeValue_S(String.from("user#1")))
     let out = dynamodb.get_item(db, g)?
-    Ok(out.item.get(String.from("visits")))
+    // item is None when there is no such key
+    match out.item {
+        Some(item) => Ok(item.get(String.from("visits")))
+        None => Ok(None)
+    }
 }
 
 fn configured() -> Result[client.Config, String] uses io, fs {
