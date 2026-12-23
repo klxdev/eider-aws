@@ -1,0 +1,80 @@
+// Live check, not run by scripts/test.sh: invokes a deployed examples/lambda-s3 function
+// (its name in FUNCTION) with Invoke and InvokeWithResponseStream, then reads the object
+// back from BUCKET. Deploying the function and its role is the caller's job.
+import std.env
+import std.bytes
+import aws.client
+import aws.lambda_
+import aws.s3
+
+fn var(name: str) -> String uses io {
+    String.from_bytes(env.get(name.bytes()).unwrap_or(List.new())).unwrap_or(String.from(""))
+}
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL  {what}: {m}")
+}
+
+fn read(c: s3.Client, bucket: String, key: str, want: str) uses io, fs, net, clock, threads {
+    match s3.get_object(c, s3.new_get_object_request(bucket, String.from(key))) {
+        Ok(o) => {
+            if o.body == want.bytes() { print("ok    s3 object {key} has what the function was sent") } else { print("FAIL  s3 object {key} differs") }
+        }
+        Err(e) => fail("s3 get object", e)
+    }
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let name = var("FUNCTION")
+    let bucket = var("BUCKET")
+    let cfg = client.load().unwrap()
+    let f = lambda_.new(cfg).unwrap()
+    let s = s3.new(cfg).unwrap()
+
+    let mut req = lambda_.new_invocation_request(name.copy())
+    let event = String.from("{{\"key\":\"plain.txt\",\"body\":\"written by eider\"}}")
+    req.payload = Some(event.bytes())
+    match lambda_.invoke(f, req) {
+        Ok(o) => {
+            let status = o.status_code
+            let failed = o.function_error.copy().unwrap_or(String.from("no"))
+            let out = String.from_bytes(o.payload.copy().unwrap_or(List.new())).unwrap_or(String.from("?"))
+            print("ok    invoke: status {status}, function error {failed}, {out}")
+        }
+        Err(e) => fail("invoke", e)
+    }
+    read(s, bucket.copy(), "plain.txt", "written by eider")
+
+    let mut sreq = lambda_.new_invoke_with_response_stream_request(name.copy())
+    let second = String.from("{{\"key\":\"stream.txt\",\"body\":\"written by eider, streamed\"}}")
+    sreq.payload = Some(second.bytes())
+    match lambda_.invoke_with_response_stream(f, sreq) {
+        Ok(o) => {
+            let mut got: List[u8] = List.new()
+            let mut completed = false
+            for ev in o.event_stream {
+                match ev {
+                    lambda_.InvokeWithResponseStreamResponseEvent_PayloadChunk(chunk) => bytes.append(inout got, chunk.payload.copy().unwrap_or(List.new()))
+                    lambda_.InvokeWithResponseStreamResponseEvent_InvokeComplete(done) => { completed = done.error_code.is_none() }
+                    _ => {}
+                }
+            }
+            let out = String.from_bytes(got).unwrap_or(String.from("?"))
+            print("ok    invoke with response stream: completed {completed}, {out}")
+        }
+        Err(e) => fail("invoke with response stream", e)
+    }
+    read(s, bucket.copy(), "stream.txt", "written by eider, streamed")
+
+    let mut bad = lambda_.new_invocation_request(name)
+    let wrong = String.from("[]")
+    bad.payload = Some(wrong.bytes())
+    match lambda_.invoke(f, bad) {
+        Ok(o) => {
+            let failed = o.function_error.copy().unwrap_or(String.from("no"))
+            print("ok    a bad event is a function error: {failed}")
+        }
+        Err(e) => fail("invoke a bad event", e)
+    }
+}

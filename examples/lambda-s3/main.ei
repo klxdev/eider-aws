@@ -1,0 +1,89 @@
+// A Lambda function in Eider that writes to S3: for {"key": k, "body": b} it puts b at k in
+// the bucket named by the BUCKET variable and answers {"bucket": ..., "key": ..., "bytes": n}.
+// Build it as `bootstrap` for provided.al2023 (README.md, "Running on Lambda"); its role
+// needs s3:PutObject on the bucket.
+import std.env
+import json
+import aws.client
+import aws.lambda_runtime
+import aws.s3
+
+// the string member `name` of the event
+fn member(d: json.Doc, name: str) -> Result[String, String] {
+    match json.field(d, d.root, name) {
+        Some(n) => match json.as_str(d, n) {
+            Some(x) => Ok(String.from_bytes(x).unwrap_or(String.from("")))
+            None => Err(String.from("key and body must be strings"))
+        }
+        None => Err(String.from("the event needs key and body"))
+    }
+}
+
+fn handle(c: s3.Client, bucket: String, event: List[u8]) -> Result[List[u8], String] uses net, io, clock, threads, fs {
+    let d = match json.parse(event) {
+        Ok(x) => x
+        Err(_) => return Err(String.from("the event is not JSON"))
+    }
+    if json.kind(d, d.root) != json.OBJECT { return Err(String.from("the event is not a JSON object")) }
+    let key = member(d, "key")?
+    let body = member(d, "body")?
+    let mut put = s3.new_put_object_request(bucket.copy(), key.copy())
+    put.body = Some(body.bytes())
+    match s3.put_object(c, put) {
+        Ok(_) => {
+            let n = body.len()
+            // the names are the caller's: written as JSON strings, escapes and all
+            let mut out = String.from("{{\"bucket\":")
+            out.append(quoted(bucket))
+            out.append(String.from(",\"key\":"))
+            out.append(quoted(key))
+            out.append(",\"bytes\":{n}}}")
+            Ok(out.bytes())
+        }
+        Err(e) => Err(client.error_text(e))
+    }
+}
+
+fn quoted(x: String) -> String {
+    let mut out: List[u8] = List.new()
+    out.push(34)
+    for b in x.bytes() {
+        if b == 34 || b == 92 { out.push(92) }
+        if b >= 32 { out.push(b) }
+    }
+    out.push(34)
+    String.from_bytes(out).unwrap_or(String.from("\"\""))
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let bucket = match env.get("BUCKET".bytes()) {
+        Some(b) => String.from_bytes(b).unwrap_or(String.from(""))
+        None => { print("BUCKET is not set"); return }
+    }
+    let cfg = match client.load() {
+        Ok(x) => x
+        Err(m) => { print(m); return }
+    }
+    let c = match s3.new(cfg) {
+        Ok(x) => x
+        Err(m) => { print(m); return }
+    }
+    let rt = match lambda_runtime.from_env() {
+        Ok(x) => x
+        Err(m) => { print(m); return }
+    }
+    while true {
+        let inv = match lambda_runtime.next(rt) {
+            Ok(i) => i
+            Err(m) => { print(m); return }
+        }
+        let r = match handle(c, bucket.copy(), inv.event.copy()) {
+            Ok(body) => lambda_runtime.respond(rt, inv, body)
+            Err(m) => lambda_runtime.fail(rt, inv, "PutFailed", m)
+        }
+        match r {
+            Ok(_) => {}
+            Err(m) => { print(m); return }
+        }
+    }
+}
