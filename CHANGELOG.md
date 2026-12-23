@@ -33,6 +33,7 @@ with (`eider` in eider.toml), the PATCH its own.
   with positions to resume from.
 - Timestream (`timestreamwrite`, `timestreamquery`): operations go to the endpoint the service's
   `DescribeEndpoints` gives, kept for as long as it says. They failed before.
+- `Config.with_region` and `with_endpoint` take a `String` too, not only a literal.
 - S3: a request with a checksum of the caller's (`checksum_sha256` and the others) no longer gets a
   CRC-32 besides, which S3 refuses.
 - SQS: `send_message`, `send_message_batch` and `receive_message` check the MD5 checksums SQS

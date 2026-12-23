@@ -20,6 +20,7 @@ import std.encoding
 import std.fs
 import std.random
 import std.stream
+import std.strings
 import std.sync
 import std.time
 import http
@@ -116,13 +117,13 @@ pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
 
 impl Config {
     /// The same settings in another region.
-    fn with_region(self, r: str) -> Config {
-        Config(self.env.copy(), String.from(r), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+    fn with_region[T: strings.Text](self, r: T) -> Config {
+        Config(self.env.copy(), r.text(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 
     /// Every service at this URL (a local emulator, a VPC endpoint).
-    fn with_endpoint(self, url: str) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(String.from(url)), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+    fn with_endpoint[T: strings.Text](self, url: T) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(url.text()), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
     }
 
     /// These credentials, whatever the environment says.

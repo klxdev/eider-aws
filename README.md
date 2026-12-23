@@ -345,6 +345,7 @@ or a connection that drops inside one is an error. One message at a time is held
 
 ## What isn't there yet
 
+- `iotdataplane`: its endpoint takes TLS 1.2 only, eider-http speaks TLS 1.3 (#16).
 - Operations with an input event stream (Transcribe streaming, Bedrock's bidirectional
   stream) and event streams over rpcv2Cbor are left out.
 - `<operation>_from` for the services that want the whole body's hash in the signature
