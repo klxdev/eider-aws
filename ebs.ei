@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A EBS client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -376,8 +377,7 @@ pub fn complete_snapshot(c: Client, input: CompleteSnapshotRequest) -> Result[Co
     Ok(out)
 }
 
-/// Returns the data in a block in an Amazon Elastic Block Store snapshot.
-pub fn get_snapshot_block(c: Client, input: GetSnapshotBlockRequest) -> Result[GetSnapshotBlockResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_snapshot_block(input: GetSnapshotBlockRequest) -> client.Request uses io {
     let mut req = client.request("GetSnapshotBlock")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -387,6 +387,39 @@ pub fn get_snapshot_block(c: Client, input: GetSnapshotBlockRequest) -> Result[G
     path.append(codec.label(codec.int_text(input.block_index as i64), false))
     req.path = path
     req.query.push(codec.query_pair(String.from("blockToken"), input.block_token.copy()))
+    req
+}
+
+/// What `open_get_snapshot_block` returns: the output with `block_data` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetSnapshotBlockStream = { head: GetSnapshotBlockResponse, body: streaming.Body }
+
+/// `get_snapshot_block`, returning once the response's head is there, with `block_data` read as it arrives.
+pub fn open_get_snapshot_block(c: Client, input: GetSnapshotBlockRequest) -> Result[GetSnapshotBlockStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_snapshot_block(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetSnapshotBlockResponse()
+    match client.header_of(resp, "x-amz-Data-Length") {
+        Some(h) => { out.data_length = Some((codec.parse_i64(h) as i32)) }
+        None => {}
+    }
+    out.block_data = resp.body.copy()
+    match client.header_of(resp, "x-amz-Checksum") {
+        Some(h) => { out.checksum = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-Checksum-Algorithm") {
+        Some(h) => { out.checksum_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetSnapshotBlockStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Returns the data in a block in an Amazon Elastic Block Store snapshot.
+pub fn get_snapshot_block(c: Client, input: GetSnapshotBlockRequest) -> Result[GetSnapshotBlockResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_snapshot_block(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetSnapshotBlockResponse()
     match client.header_of(resp, "x-amz-Data-Length") {

@@ -14,6 +14,7 @@ import smithy.xml
 import aws.client as runtime
 import aws.partitions
 import smithy.eventstream
+import aws.streaming
 
 /// A Lambda client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -8511,8 +8512,7 @@ pub fn invoke_async(c: Client, input: InvokeAsyncRequest) -> Result[InvokeAsyncR
     Ok(out)
 }
 
-/// Configure your Lambda Event Functions to stream response payloads back to clients.
-pub fn invoke_with_response_stream(c: Client, input: InvokeWithResponseStreamRequest) -> Result[InvokeWithResponseStreamResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_invoke_with_response_stream(input: InvokeWithResponseStreamRequest) -> client.Request uses io {
     let mut req = client.request("InvokeWithResponseStream")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -8547,6 +8547,58 @@ pub fn invoke_with_response_stream(c: Client, input: InvokeWithResponseStreamReq
         }
         None => {}
     }
+    req
+}
+
+/// The events of `open_invoke_with_response_stream`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `event_stream` is empty).
+pub type InvokeWithResponseStream = { head: InvokeWithResponseStreamResponse, events: streaming.Events }
+
+impl InvokeWithResponseStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[InvokeWithResponseStreamResponseEvent], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[InvokeWithResponseStreamResponseEvent], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_InvokeWithResponseStreamResponseEvent(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `invoke_with_response_stream`, returning once the response's head is there, with `event_stream` read as it arrives.
+pub fn open_invoke_with_response_stream(c: Client, input: InvokeWithResponseStreamRequest) -> Result[InvokeWithResponseStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_with_response_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_InvokeWithResponseStreamResponse()
+    out.status_code = resp.status
+    match client.header_of(resp, "X-Amz-Executed-Version") {
+        Some(h) => { out.executed_version = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.event_stream = es_InvokeWithResponseStreamResponseEvent(resp.body.copy())?
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.response_stream_content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(InvokeWithResponseStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Configure your Lambda Event Functions to stream response payloads back to clients.
+pub fn invoke_with_response_stream(c: Client, input: InvokeWithResponseStreamRequest) -> Result[InvokeWithResponseStreamResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_with_response_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeWithResponseStreamResponse()
     out.status_code = resp.status
@@ -10081,25 +10133,28 @@ fn es_InvokeWithResponseStreamResponseEvent(body: List[u8]) -> Result[List[Invok
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("PayloadChunk") {
-            let mut v = zero_InvokeResponseStreamUpdate()
-            v.payload = Some(m.payload.copy())
-            out.push(InvokeWithResponseStreamResponseEvent_PayloadChunk(v))
-            continue
-        }
-        if et == String.from("InvokeComplete") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_InvokeWithResponseStreamCompleteEvent(d, d.root)
-            out.push(InvokeWithResponseStreamResponseEvent_InvokeComplete(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(InvokeWithResponseStreamResponseEvent_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_InvokeWithResponseStreamResponseEvent(m)?)
     }
     Ok(out)
+}
+
+fn ev_InvokeWithResponseStreamResponseEvent(m: eventstream.Message) -> Result[InvokeWithResponseStreamResponseEvent, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("PayloadChunk") {
+        let mut v = zero_InvokeResponseStreamUpdate()
+        v.payload = Some(m.payload.copy())
+        return Ok(InvokeWithResponseStreamResponseEvent_PayloadChunk(v))
+    }
+    if et == String.from("InvokeComplete") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_InvokeWithResponseStreamCompleteEvent(d, d.root)
+        return Ok(InvokeWithResponseStreamResponseEvent_InvokeComplete(v))
+    }
+    Ok(InvokeWithResponseStreamResponseEvent_Unknown(et))
 }
 
 fn wp0(v: GetFunctionResponse) -> Option[String] {

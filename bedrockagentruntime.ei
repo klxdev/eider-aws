@@ -14,6 +14,7 @@ import smithy.xml
 import aws.client as runtime
 import aws.partitions
 import smithy.eventstream
+import aws.streaming
 
 /// A Bedrock Agent Runtime client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -8915,8 +8916,7 @@ fn jd_UpdateSessionResponse(d: json.Doc, id: u32) -> UpdateSessionResponse {
     )
 }
 
-/// Retrieves information from one or more knowledge bases using an agentic approach.
-pub fn agentic_retrieve_stream(c: Client, input: AgenticRetrieveStreamRequest) -> Result[AgenticRetrieveStreamResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_agentic_retrieve_stream(input: AgenticRetrieveStreamRequest) -> client.Request uses io {
     let mut req = client.request("AgenticRetrieveStream")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -8926,6 +8926,49 @@ pub fn agentic_retrieve_stream(c: Client, input: AgenticRetrieveStreamRequest) -
     js_AgenticRetrieveStreamRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_agentic_retrieve_stream`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `stream` is empty).
+pub type AgenticRetrieveStream = { head: AgenticRetrieveStreamResponse, events: streaming.Events }
+
+impl AgenticRetrieveStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[AgenticRetrieveStreamResponseOutput], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[AgenticRetrieveStreamResponseOutput], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_AgenticRetrieveStreamResponseOutput(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `agentic_retrieve_stream`, returning once the response's head is there, with `stream` read as it arrives.
+pub fn open_agentic_retrieve_stream(c: Client, input: AgenticRetrieveStreamRequest) -> Result[AgenticRetrieveStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_agentic_retrieve_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_AgenticRetrieveStreamResponse()
+    out.stream = es_AgenticRetrieveStreamResponseOutput(resp.body.copy())?
+    Ok(AgenticRetrieveStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Retrieves information from one or more knowledge bases using an agentic approach.
+pub fn agentic_retrieve_stream(c: Client, input: AgenticRetrieveStreamRequest) -> Result[AgenticRetrieveStreamResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_agentic_retrieve_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_AgenticRetrieveStreamResponse()
     out.stream = es_AgenticRetrieveStreamResponseOutput(resp.body.copy())?
@@ -9260,8 +9303,7 @@ pub fn get_session(c: Client, input: GetSessionRequest) -> Result[GetSessionResp
     Ok(out)
 }
 
-/// Amazon Bedrock Agents (now Amazon Bedrock Agents Classic) is no longer open to new customers.
-pub fn invoke_agent(c: Client, input: InvokeAgentRequest) -> Result[InvokeAgentResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_invoke_agent(input: InvokeAgentRequest) -> client.Request uses io {
     let mut req = client.request("InvokeAgent")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -9281,6 +9323,61 @@ pub fn invoke_agent(c: Client, input: InvokeAgentRequest) -> Result[InvokeAgentR
     js_InvokeAgentRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_invoke_agent`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `completion` is empty).
+pub type InvokeAgentStream = { head: InvokeAgentResponse, events: streaming.Events }
+
+impl InvokeAgentStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[ResponseStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[ResponseStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_ResponseStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `invoke_agent`, returning once the response's head is there, with `completion` read as it arrives.
+pub fn open_invoke_agent(c: Client, input: InvokeAgentRequest) -> Result[InvokeAgentStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_agent(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_InvokeAgentResponse()
+    out.completion = es_ResponseStream(resp.body.copy())?
+    match client.header_of(resp, "x-amzn-bedrock-agent-content-type") {
+        Some(h) => { out.content_type = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-bedrock-agent-session-id") {
+        Some(h) => { out.session_id = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-bedrock-agent-memory-id") {
+        Some(h) => { out.memory_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(InvokeAgentStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Amazon Bedrock Agents (now Amazon Bedrock Agents Classic) is no longer open to new customers.
+pub fn invoke_agent(c: Client, input: InvokeAgentRequest) -> Result[InvokeAgentResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_agent(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeAgentResponse()
     out.completion = es_ResponseStream(resp.body.copy())?
@@ -9299,8 +9396,7 @@ pub fn invoke_agent(c: Client, input: InvokeAgentRequest) -> Result[InvokeAgentR
     Ok(out)
 }
 
-/// Invokes an alias of a flow to run the inputs that you specify and return the output of each node as a stream.
-pub fn invoke_flow(c: Client, input: InvokeFlowRequest) -> Result[InvokeFlowResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_invoke_flow(input: InvokeFlowRequest) -> client.Request uses io {
     let mut req = client.request("InvokeFlow")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -9313,6 +9409,53 @@ pub fn invoke_flow(c: Client, input: InvokeFlowRequest) -> Result[InvokeFlowResp
     js_InvokeFlowRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_invoke_flow`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `response_stream` is empty).
+pub type InvokeFlowStream = { head: InvokeFlowResponse, events: streaming.Events }
+
+impl InvokeFlowStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[FlowResponseStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[FlowResponseStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_FlowResponseStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `invoke_flow`, returning once the response's head is there, with `response_stream` read as it arrives.
+pub fn open_invoke_flow(c: Client, input: InvokeFlowRequest) -> Result[InvokeFlowStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_flow(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_InvokeFlowResponse()
+    out.response_stream = es_FlowResponseStream(resp.body.copy())?
+    match client.header_of(resp, "x-amz-bedrock-flow-execution-id") {
+        Some(h) => { out.execution_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(InvokeFlowStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Invokes an alias of a flow to run the inputs that you specify and return the output of each node as a stream.
+pub fn invoke_flow(c: Client, input: InvokeFlowRequest) -> Result[InvokeFlowResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_flow(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeFlowResponse()
     out.response_stream = es_FlowResponseStream(resp.body.copy())?
@@ -9323,8 +9466,7 @@ pub fn invoke_flow(c: Client, input: InvokeFlowRequest) -> Result[InvokeFlowResp
     Ok(out)
 }
 
-/// Invokes an inline Amazon Bedrock agent using the configurations you provide with the request.
-pub fn invoke_inline_agent(c: Client, input: InvokeInlineAgentRequest) -> Result[InvokeInlineAgentResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_invoke_inline_agent(input: InvokeInlineAgentRequest) -> client.Request uses io {
     let mut req = client.request("InvokeInlineAgent")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -9335,6 +9477,57 @@ pub fn invoke_inline_agent(c: Client, input: InvokeInlineAgentRequest) -> Result
     js_InvokeInlineAgentRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_invoke_inline_agent`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `completion` is empty).
+pub type InvokeInlineAgentStream = { head: InvokeInlineAgentResponse, events: streaming.Events }
+
+impl InvokeInlineAgentStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[InlineAgentResponseStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[InlineAgentResponseStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_InlineAgentResponseStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `invoke_inline_agent`, returning once the response's head is there, with `completion` read as it arrives.
+pub fn open_invoke_inline_agent(c: Client, input: InvokeInlineAgentRequest) -> Result[InvokeInlineAgentStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_inline_agent(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_InvokeInlineAgentResponse()
+    out.completion = es_InlineAgentResponseStream(resp.body.copy())?
+    match client.header_of(resp, "x-amzn-bedrock-agent-content-type") {
+        Some(h) => { out.content_type = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-bedrock-agent-session-id") {
+        Some(h) => { out.session_id = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    Ok(InvokeInlineAgentStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Invokes an inline Amazon Bedrock agent using the configurations you provide with the request.
+pub fn invoke_inline_agent(c: Client, input: InvokeInlineAgentRequest) -> Result[InvokeInlineAgentResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_inline_agent(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeInlineAgentResponse()
     out.completion = es_InlineAgentResponseStream(resp.body.copy())?
@@ -9622,8 +9815,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     Ok(out)
 }
 
-/// Optimizes a prompt for the task that you specify.
-pub fn optimize_prompt(c: Client, input: OptimizePromptRequest) -> Result[OptimizePromptResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_optimize_prompt(input: OptimizePromptRequest) -> client.Request uses io {
     let mut req = client.request("OptimizePrompt")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -9633,6 +9825,49 @@ pub fn optimize_prompt(c: Client, input: OptimizePromptRequest) -> Result[Optimi
     js_OptimizePromptRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_optimize_prompt`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `optimized_prompt` is empty).
+pub type OptimizePromptStream = { head: OptimizePromptResponse, events: streaming.Events }
+
+impl OptimizePromptStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[OptimizedPromptStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[OptimizedPromptStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_OptimizedPromptStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `optimize_prompt`, returning once the response's head is there, with `optimized_prompt` read as it arrives.
+pub fn open_optimize_prompt(c: Client, input: OptimizePromptRequest) -> Result[OptimizePromptStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_optimize_prompt(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_OptimizePromptResponse()
+    out.optimized_prompt = es_OptimizedPromptStream(resp.body.copy())?
+    Ok(OptimizePromptStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Optimizes a prompt for the task that you specify.
+pub fn optimize_prompt(c: Client, input: OptimizePromptRequest) -> Result[OptimizePromptResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_optimize_prompt(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_OptimizePromptResponse()
     out.optimized_prompt = es_OptimizedPromptStream(resp.body.copy())?
@@ -9769,8 +10004,7 @@ pub fn retrieve_and_generate(c: Client, input: RetrieveAndGenerateRequest) -> Re
     Ok(out)
 }
 
-/// Queries a knowledge base and generates responses based on the retrieved results, with output in streaming format.
-pub fn retrieve_and_generate_stream(c: Client, input: RetrieveAndGenerateStreamRequest) -> Result[RetrieveAndGenerateStreamResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_retrieve_and_generate_stream(input: RetrieveAndGenerateStreamRequest) -> client.Request uses io {
     let mut req = client.request("RetrieveAndGenerateStream")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -9780,6 +10014,53 @@ pub fn retrieve_and_generate_stream(c: Client, input: RetrieveAndGenerateStreamR
     js_RetrieveAndGenerateStreamRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_retrieve_and_generate_stream`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `stream` is empty).
+pub type RetrieveAndGenerateStream = { head: RetrieveAndGenerateStreamResponse, events: streaming.Events }
+
+impl RetrieveAndGenerateStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[RetrieveAndGenerateStreamResponseOutput], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[RetrieveAndGenerateStreamResponseOutput], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_RetrieveAndGenerateStreamResponseOutput(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `retrieve_and_generate_stream`, returning once the response's head is there, with `stream` read as it arrives.
+pub fn open_retrieve_and_generate_stream(c: Client, input: RetrieveAndGenerateStreamRequest) -> Result[RetrieveAndGenerateStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_retrieve_and_generate_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_RetrieveAndGenerateStreamResponse()
+    out.stream = es_RetrieveAndGenerateStreamResponseOutput(resp.body.copy())?
+    match client.header_of(resp, "x-amzn-bedrock-knowledge-base-session-id") {
+        Some(h) => { out.session_id = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    Ok(RetrieveAndGenerateStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Queries a knowledge base and generates responses based on the retrieved results, with output in streaming format.
+pub fn retrieve_and_generate_stream(c: Client, input: RetrieveAndGenerateStreamRequest) -> Result[RetrieveAndGenerateStreamResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_retrieve_and_generate_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_RetrieveAndGenerateStreamResponse()
     out.stream = es_RetrieveAndGenerateStreamResponseOutput(resp.body.copy())?
@@ -9905,37 +10186,39 @@ fn es_AgenticRetrieveStreamResponseOutput(body: List[u8]) -> Result[List[Agentic
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("result") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_AgenticRetrieveResultEvent(d, d.root)
-            out.push(AgenticRetrieveStreamResponseOutput_result(v))
-            continue
-        }
-        if et == String.from("traceEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_AgenticRetrieveTraceEvent(d, d.root)
-            out.push(AgenticRetrieveStreamResponseOutput_traceEvent(v))
-            continue
-        }
-        if et == String.from("responseEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_AgenticRetrieveResponseEvent(d, d.root)
-            out.push(AgenticRetrieveStreamResponseOutput_responseEvent(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(AgenticRetrieveStreamResponseOutput_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_AgenticRetrieveStreamResponseOutput(m)?)
     }
     Ok(out)
+}
+
+fn ev_AgenticRetrieveStreamResponseOutput(m: eventstream.Message) -> Result[AgenticRetrieveStreamResponseOutput, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("result") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_AgenticRetrieveResultEvent(d, d.root)
+        return Ok(AgenticRetrieveStreamResponseOutput_result(v))
+    }
+    if et == String.from("traceEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_AgenticRetrieveTraceEvent(d, d.root)
+        return Ok(AgenticRetrieveStreamResponseOutput_traceEvent(v))
+    }
+    if et == String.from("responseEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_AgenticRetrieveResponseEvent(d, d.root)
+        return Ok(AgenticRetrieveStreamResponseOutput_responseEvent(v))
+    }
+    Ok(AgenticRetrieveStreamResponseOutput_Unknown(et))
 }
 
 fn es_ResponseStream(body: List[u8]) -> Result[List[ResponseStream], client.Error] {
@@ -9952,46 +10235,47 @@ fn es_ResponseStream(body: List[u8]) -> Result[List[ResponseStream], client.Erro
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("chunk") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_PayloadPart(d, d.root)
-            out.push(ResponseStream_chunk(v))
-            continue
-        }
-        if et == String.from("trace") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_TracePart(d, d.root)
-            out.push(ResponseStream_trace(v))
-            continue
-        }
-        if et == String.from("returnControl") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_ReturnControlPayload(d, d.root)
-            out.push(ResponseStream_returnControl(v))
-            continue
-        }
-        if et == String.from("files") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_FilePart(d, d.root)
-            out.push(ResponseStream_files(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(ResponseStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_ResponseStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_ResponseStream(m: eventstream.Message) -> Result[ResponseStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("chunk") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_PayloadPart(d, d.root)
+        return Ok(ResponseStream_chunk(v))
+    }
+    if et == String.from("trace") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_TracePart(d, d.root)
+        return Ok(ResponseStream_trace(v))
+    }
+    if et == String.from("returnControl") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_ReturnControlPayload(d, d.root)
+        return Ok(ResponseStream_returnControl(v))
+    }
+    if et == String.from("files") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_FilePart(d, d.root)
+        return Ok(ResponseStream_files(v))
+    }
+    Ok(ResponseStream_Unknown(et))
 }
 
 fn es_FlowResponseStream(body: List[u8]) -> Result[List[FlowResponseStream], client.Error] {
@@ -10008,46 +10292,47 @@ fn es_FlowResponseStream(body: List[u8]) -> Result[List[FlowResponseStream], cli
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("flowOutputEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_FlowOutputEvent(d, d.root)
-            out.push(FlowResponseStream_flowOutputEvent(v))
-            continue
-        }
-        if et == String.from("flowCompletionEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_FlowCompletionEvent(d, d.root)
-            out.push(FlowResponseStream_flowCompletionEvent(v))
-            continue
-        }
-        if et == String.from("flowTraceEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_FlowTraceEvent(d, d.root)
-            out.push(FlowResponseStream_flowTraceEvent(v))
-            continue
-        }
-        if et == String.from("flowMultiTurnInputRequestEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_FlowMultiTurnInputRequestEvent(d, d.root)
-            out.push(FlowResponseStream_flowMultiTurnInputRequestEvent(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(FlowResponseStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_FlowResponseStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_FlowResponseStream(m: eventstream.Message) -> Result[FlowResponseStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("flowOutputEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_FlowOutputEvent(d, d.root)
+        return Ok(FlowResponseStream_flowOutputEvent(v))
+    }
+    if et == String.from("flowCompletionEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_FlowCompletionEvent(d, d.root)
+        return Ok(FlowResponseStream_flowCompletionEvent(v))
+    }
+    if et == String.from("flowTraceEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_FlowTraceEvent(d, d.root)
+        return Ok(FlowResponseStream_flowTraceEvent(v))
+    }
+    if et == String.from("flowMultiTurnInputRequestEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_FlowMultiTurnInputRequestEvent(d, d.root)
+        return Ok(FlowResponseStream_flowMultiTurnInputRequestEvent(v))
+    }
+    Ok(FlowResponseStream_Unknown(et))
 }
 
 fn es_InlineAgentResponseStream(body: List[u8]) -> Result[List[InlineAgentResponseStream], client.Error] {
@@ -10064,46 +10349,47 @@ fn es_InlineAgentResponseStream(body: List[u8]) -> Result[List[InlineAgentRespon
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("chunk") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_InlineAgentPayloadPart(d, d.root)
-            out.push(InlineAgentResponseStream_chunk(v))
-            continue
-        }
-        if et == String.from("trace") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_InlineAgentTracePart(d, d.root)
-            out.push(InlineAgentResponseStream_trace(v))
-            continue
-        }
-        if et == String.from("returnControl") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_InlineAgentReturnControlPayload(d, d.root)
-            out.push(InlineAgentResponseStream_returnControl(v))
-            continue
-        }
-        if et == String.from("files") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_InlineAgentFilePart(d, d.root)
-            out.push(InlineAgentResponseStream_files(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(InlineAgentResponseStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_InlineAgentResponseStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_InlineAgentResponseStream(m: eventstream.Message) -> Result[InlineAgentResponseStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("chunk") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_InlineAgentPayloadPart(d, d.root)
+        return Ok(InlineAgentResponseStream_chunk(v))
+    }
+    if et == String.from("trace") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_InlineAgentTracePart(d, d.root)
+        return Ok(InlineAgentResponseStream_trace(v))
+    }
+    if et == String.from("returnControl") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_InlineAgentReturnControlPayload(d, d.root)
+        return Ok(InlineAgentResponseStream_returnControl(v))
+    }
+    if et == String.from("files") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_InlineAgentFilePart(d, d.root)
+        return Ok(InlineAgentResponseStream_files(v))
+    }
+    Ok(InlineAgentResponseStream_Unknown(et))
 }
 
 fn es_OptimizedPromptStream(body: List[u8]) -> Result[List[OptimizedPromptStream], client.Error] {
@@ -10120,28 +10406,31 @@ fn es_OptimizedPromptStream(body: List[u8]) -> Result[List[OptimizedPromptStream
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("optimizedPromptEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_OptimizedPromptEvent(d, d.root)
-            out.push(OptimizedPromptStream_optimizedPromptEvent(v))
-            continue
-        }
-        if et == String.from("analyzePromptEvent") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_AnalyzePromptEvent(d, d.root)
-            out.push(OptimizedPromptStream_analyzePromptEvent(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(OptimizedPromptStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_OptimizedPromptStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_OptimizedPromptStream(m: eventstream.Message) -> Result[OptimizedPromptStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("optimizedPromptEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_OptimizedPromptEvent(d, d.root)
+        return Ok(OptimizedPromptStream_optimizedPromptEvent(v))
+    }
+    if et == String.from("analyzePromptEvent") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_AnalyzePromptEvent(d, d.root)
+        return Ok(OptimizedPromptStream_analyzePromptEvent(v))
+    }
+    Ok(OptimizedPromptStream_Unknown(et))
 }
 
 fn es_RetrieveAndGenerateStreamResponseOutput(body: List[u8]) -> Result[List[RetrieveAndGenerateStreamResponseOutput], client.Error] {
@@ -10158,37 +10447,39 @@ fn es_RetrieveAndGenerateStreamResponseOutput(body: List[u8]) -> Result[List[Ret
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("output") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_RetrieveAndGenerateOutputEvent(d, d.root)
-            out.push(RetrieveAndGenerateStreamResponseOutput_output(v))
-            continue
-        }
-        if et == String.from("citation") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_CitationEvent(d, d.root)
-            out.push(RetrieveAndGenerateStreamResponseOutput_citation(v))
-            continue
-        }
-        if et == String.from("guardrail") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_GuardrailEvent(d, d.root)
-            out.push(RetrieveAndGenerateStreamResponseOutput_guardrail(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(RetrieveAndGenerateStreamResponseOutput_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_RetrieveAndGenerateStreamResponseOutput(m)?)
     }
     Ok(out)
+}
+
+fn ev_RetrieveAndGenerateStreamResponseOutput(m: eventstream.Message) -> Result[RetrieveAndGenerateStreamResponseOutput, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("output") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_RetrieveAndGenerateOutputEvent(d, d.root)
+        return Ok(RetrieveAndGenerateStreamResponseOutput_output(v))
+    }
+    if et == String.from("citation") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_CitationEvent(d, d.root)
+        return Ok(RetrieveAndGenerateStreamResponseOutput_citation(v))
+    }
+    if et == String.from("guardrail") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_GuardrailEvent(d, d.root)
+        return Ok(RetrieveAndGenerateStreamResponseOutput_guardrail(v))
+    }
+    Ok(RetrieveAndGenerateStreamResponseOutput_Unknown(et))
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"builtIn\":\"AWS::Region\",\"required\":false,\"documentation\":\"The AWS region used to dispatch the request.\",\"type\":\"string\"}},\"UseDualStack\":{{\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false,\"documentation\":\"When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.\",\"type\":\"boolean\"}},\"UseFIPS\":{{\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false,\"documentation\":\"When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.\",\"type\":\"boolean\"}},\"Endpoint\":{{\"builtIn\":\"SDK::Endpoint\",\"required\":false,\"documentation\":\"Override the endpoint used to send this request\",\"type\":\"string\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}},\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-agent-runtime-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS and DualStack are enabled, but this partition does not support one or both\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}}],\"rules\":[{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-agent-runtime-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS is enabled but this partition does not support FIPS\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-agent-runtime.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"DualStack is enabled but this partition does not support DualStack\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-agent-runtime.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Invalid Configuration: Missing Region\",\"type\":\"error\"}}],\"type\":\"tree\"}}]}}"

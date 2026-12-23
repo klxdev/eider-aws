@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Lex Runtime Service client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -691,8 +692,7 @@ pub fn get_session(c: Client, input: GetSessionRequest) -> Result[GetSessionResp
     Ok(out)
 }
 
-/// Sends user input (text or speech) to Amazon Lex.
-pub fn post_content(c: Client, input: PostContentRequest) -> Result[PostContentResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_post_content(input: PostContentRequest) -> client.Request uses io {
     let mut req = client.request("PostContent")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -724,6 +724,95 @@ pub fn post_content(c: Client, input: PostContentRequest) -> Result[PostContentR
     req.body = input.input_stream.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
     req.unsigned_payload = true
+    req
+}
+
+/// What `open_post_content` returns: the output with `audio_stream` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type PostContentStream = { head: PostContentResponse, body: streaming.Body }
+
+/// `post_content`, returning once the response's head is there, with `audio_stream` read as it arrives.
+pub fn open_post_content(c: Client, input: PostContentRequest) -> Result[PostContentStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_post_content(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_PostContentResponse()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-intent-name") {
+        Some(h) => { out.intent_name = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-nlu-intent-confidence") {
+        Some(h) => { out.nlu_intent_confidence = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-alternative-intents") {
+        Some(h) => { out.alternative_intents = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-slots") {
+        Some(h) => { out.slots = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-attributes") {
+        Some(h) => { out.session_attributes = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-sentiment") {
+        Some(h) => { out.sentiment_response = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-message") {
+        Some(h) => { out.message = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-encoded-message") {
+        Some(h) => { out.encoded_message = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-message-format") {
+        Some(h) => { out.message_format = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-dialog-state") {
+        Some(h) => { out.dialog_state = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-slot-to-elicit") {
+        Some(h) => { out.slot_to_elicit = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-input-transcript") {
+        Some(h) => { out.input_transcript = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-encoded-input-transcript") {
+        Some(h) => { out.encoded_input_transcript = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.audio_stream = resp.body.copy()
+    match client.header_of(resp, "x-amz-lex-bot-version") {
+        Some(h) => { out.bot_version = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-id") {
+        Some(h) => { out.session_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-active-contexts") {
+        Some(h) => { out.active_contexts = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(PostContentStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Sends user input (text or speech) to Amazon Lex.
+pub fn post_content(c: Client, input: PostContentRequest) -> Result[PostContentResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_post_content(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PostContentResponse()
     match client.header_of(resp, "Content-Type") {
@@ -824,8 +913,7 @@ pub fn post_text(c: Client, input: PostTextRequest) -> Result[PostTextResponse, 
     Ok(out)
 }
 
-/// Creates a new session or modifies an existing session with an Amazon Lex bot.
-pub fn put_session(c: Client, input: PutSessionRequest) -> Result[PutSessionResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_put_session(input: PutSessionRequest) -> client.Request uses io {
     let mut req = client.request("PutSession")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -845,6 +933,71 @@ pub fn put_session(c: Client, input: PutSessionRequest) -> Result[PutSessionResp
     js_PutSessionRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// What `open_put_session` returns: the output with `audio_stream` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type PutSessionStream = { head: PutSessionResponse, body: streaming.Body }
+
+/// `put_session`, returning once the response's head is there, with `audio_stream` read as it arrives.
+pub fn open_put_session(c: Client, input: PutSessionRequest) -> Result[PutSessionStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_session(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_PutSessionResponse()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-intent-name") {
+        Some(h) => { out.intent_name = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-slots") {
+        Some(h) => { out.slots = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-session-attributes") {
+        Some(h) => { out.session_attributes = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-message") {
+        Some(h) => { out.message = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-encoded-message") {
+        Some(h) => { out.encoded_message = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-message-format") {
+        Some(h) => { out.message_format = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-dialog-state") {
+        Some(h) => { out.dialog_state = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-slot-to-elicit") {
+        Some(h) => { out.slot_to_elicit = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.audio_stream = resp.body.copy()
+    match client.header_of(resp, "x-amz-lex-session-id") {
+        Some(h) => { out.session_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-lex-active-contexts") {
+        Some(h) => { out.active_contexts = Some(String.from_bytes(codec.parse_blob(h)).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(PutSessionStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Creates a new session or modifies an existing session with an Amazon Lex bot.
+pub fn put_session(c: Client, input: PutSessionRequest) -> Result[PutSessionResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_put_session(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PutSessionResponse()
     match client.header_of(resp, "Content-Type") {

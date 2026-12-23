@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Glacier client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -1986,8 +1987,7 @@ pub fn get_data_retrieval_policy(c: Client, input: GetDataRetrievalPolicyInput) 
     Ok(out)
 }
 
-/// This operation downloads the output of the job you initiated using InitiateJob.
-pub fn get_job_output(c: Client, input: GetJobOutputInput) -> Result[GetJobOutputOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_job_output(input: GetJobOutputInput) -> client.Request uses io {
     let mut req = client.request("GetJobOutput")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -2003,6 +2003,48 @@ pub fn get_job_output(c: Client, input: GetJobOutputInput) -> Result[GetJobOutpu
         Some(x) => req.header("Range", x.copy().bytes())
         None => {}
     }
+    req
+}
+
+/// What `open_get_job_output` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetJobOutputStream = { head: GetJobOutputOutput, body: streaming.Body }
+
+/// `get_job_output`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_get_job_output(c: Client, input: GetJobOutputInput) -> Result[GetJobOutputStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_job_output(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetJobOutputOutput()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "x-amz-sha256-tree-hash") {
+        Some(h) => { out.checksum = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.status = resp.status
+    match client.header_of(resp, "Content-Range") {
+        Some(h) => { out.content_range = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Accept-Ranges") {
+        Some(h) => { out.accept_ranges = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-archive-description") {
+        Some(h) => { out.archive_description = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetJobOutputStream(out, streaming.body(opened.body, stop)))
+}
+
+/// This operation downloads the output of the job you initiated using InitiateJob.
+pub fn get_job_output(c: Client, input: GetJobOutputInput) -> Result[GetJobOutputOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_job_output(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetJobOutputOutput()
     out.body = resp.body.copy()

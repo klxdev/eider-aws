@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Polly client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -1176,8 +1177,7 @@ pub fn start_speech_synthesis_task(c: Client, input: StartSpeechSynthesisTaskInp
     Ok(out)
 }
 
-/// Synthesizes UTF-8 input, plain text or SSML, to a stream of bytes.
-pub fn synthesize_speech(c: Client, input: SynthesizeSpeechInput) -> Result[SynthesizeSpeechOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_synthesize_speech(input: SynthesizeSpeechInput) -> client.Request uses io {
     let mut req = client.request("SynthesizeSpeech")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -1187,6 +1187,35 @@ pub fn synthesize_speech(c: Client, input: SynthesizeSpeechInput) -> Result[Synt
     js_SynthesizeSpeechInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// What `open_synthesize_speech` returns: the output with `audio_stream` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type SynthesizeSpeechStream = { head: SynthesizeSpeechOutput, body: streaming.Body }
+
+/// `synthesize_speech`, returning once the response's head is there, with `audio_stream` read as it arrives.
+pub fn open_synthesize_speech(c: Client, input: SynthesizeSpeechInput) -> Result[SynthesizeSpeechStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_synthesize_speech(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_SynthesizeSpeechOutput()
+    out.audio_stream = resp.body.copy()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amzn-RequestCharacters") {
+        Some(h) => { out.request_characters = (codec.parse_i64(h) as i32) }
+        None => {}
+    }
+    Ok(SynthesizeSpeechStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Synthesizes UTF-8 input, plain text or SSML, to a stream of bytes.
+pub fn synthesize_speech(c: Client, input: SynthesizeSpeechInput) -> Result[SynthesizeSpeechOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_synthesize_speech(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_SynthesizeSpeechOutput()
     out.audio_stream = resp.body.copy()

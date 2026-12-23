@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A SageMakerTrainingSessionRuntime client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -1094,8 +1095,7 @@ pub fn sample_training_session(c: Client, input: SampleTrainingSessionInput) -> 
     Ok(out)
 }
 
-/// Streams inference responses from the model associated with the specified training session.
-pub fn sample_training_session_with_response_stream(c: Client, input: SampleTrainingSessionWithResponseStreamInput) -> Result[SampleTrainingSessionWithResponseStreamOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_sample_training_session_with_response_stream(input: SampleTrainingSessionWithResponseStreamInput) -> client.Request uses io {
     let mut req = client.request("SampleTrainingSessionWithResponseStream")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -1122,6 +1122,31 @@ pub fn sample_training_session_with_response_stream(c: Client, input: SampleTrai
         }
         None => {}
     }
+    req
+}
+
+/// What `open_sample_training_session_with_response_stream` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type SampleTrainingSessionWithResponseStream = { head: SampleTrainingSessionWithResponseStreamOutput, body: streaming.Body }
+
+/// `sample_training_session_with_response_stream`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_sample_training_session_with_response_stream(c: Client, input: SampleTrainingSessionWithResponseStreamInput) -> Result[SampleTrainingSessionWithResponseStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_sample_training_session_with_response_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_SampleTrainingSessionWithResponseStreamOutput()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.body = resp.body.copy()
+    Ok(SampleTrainingSessionWithResponseStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Streams inference responses from the model associated with the specified training session.
+pub fn sample_training_session_with_response_stream(c: Client, input: SampleTrainingSessionWithResponseStreamInput) -> Result[SampleTrainingSessionWithResponseStreamOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_sample_training_session_with_response_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_SampleTrainingSessionWithResponseStreamOutput()
     match client.header_of(resp, "Content-Type") {

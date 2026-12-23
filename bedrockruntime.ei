@@ -14,6 +14,7 @@ import smithy.xml
 import aws.client as runtime
 import aws.partitions
 import smithy.eventstream
+import aws.streaming
 
 /// A Bedrock Runtime client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -4772,8 +4773,7 @@ pub fn converse(c: Client, input: ConverseRequest) -> Result[ConverseResponse, c
     Ok(out)
 }
 
-/// Sends messages to the specified Amazon Bedrock model and returns the response in a stream.
-pub fn converse_stream(c: Client, input: ConverseStreamRequest) -> Result[ConverseStreamResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_converse_stream(input: ConverseStreamRequest) -> client.Request uses io {
     let mut req = client.request("ConverseStream")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -4785,6 +4785,49 @@ pub fn converse_stream(c: Client, input: ConverseStreamRequest) -> Result[Conver
     js_ConverseStreamRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// The events of `open_converse_stream`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `stream` is empty).
+pub type ConverseStream = { head: ConverseStreamResponse, events: streaming.Events }
+
+impl ConverseStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[ConverseStreamOutput], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[ConverseStreamOutput], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_ConverseStreamOutput(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `converse_stream`, returning once the response's head is there, with `stream` read as it arrives.
+pub fn open_converse_stream(c: Client, input: ConverseStreamRequest) -> Result[ConverseStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_converse_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_ConverseStreamResponse()
+    out.stream = es_ConverseStreamOutput(resp.body.copy())?
+    Ok(ConverseStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Sends messages to the specified Amazon Bedrock model and returns the response in a stream.
+pub fn converse_stream(c: Client, input: ConverseStreamRequest) -> Result[ConverseStreamResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_converse_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_ConverseStreamResponse()
     out.stream = es_ConverseStreamOutput(resp.body.copy())?
@@ -4920,8 +4963,7 @@ pub fn invoke_model(c: Client, input: InvokeModelRequest) -> Result[InvokeModelR
     Ok(out)
 }
 
-/// Invoke the specified Amazon Bedrock model to run inference using the prompt and inference parameters provided in the request body.
-pub fn invoke_model_with_response_stream(c: Client, input: InvokeModelWithResponseStreamRequest) -> Result[InvokeModelWithResponseStreamResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_invoke_model_with_response_stream(input: InvokeModelWithResponseStreamRequest) -> client.Request uses io {
     let mut req = client.request("InvokeModelWithResponseStream")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -4972,6 +5014,61 @@ pub fn invoke_model_with_response_stream(c: Client, input: InvokeModelWithRespon
         }
         None => {}
     }
+    req
+}
+
+/// The events of `open_invoke_model_with_response_stream`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `body` is empty).
+pub type InvokeModelWithResponseStream = { head: InvokeModelWithResponseStreamResponse, events: streaming.Events }
+
+impl InvokeModelWithResponseStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[ResponseStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[ResponseStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_ResponseStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `invoke_model_with_response_stream`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_invoke_model_with_response_stream(c: Client, input: InvokeModelWithResponseStreamRequest) -> Result[InvokeModelWithResponseStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_model_with_response_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_InvokeModelWithResponseStreamResponse()
+    out.body = es_ResponseStream(resp.body.copy())?
+    match client.header_of(resp, "X-Amzn-Bedrock-Content-Type") {
+        Some(h) => { out.content_type = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    match client.header_of(resp, "X-Amzn-Bedrock-PerformanceConfig-Latency") {
+        Some(h) => { out.performance_config_latency = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "X-Amzn-Bedrock-Service-Tier") {
+        Some(h) => { out.service_tier = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(InvokeModelWithResponseStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// Invoke the specified Amazon Bedrock model to run inference using the prompt and inference parameters provided in the request body.
+pub fn invoke_model_with_response_stream(c: Client, input: InvokeModelWithResponseStreamRequest) -> Result[InvokeModelWithResponseStreamResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_model_with_response_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeModelWithResponseStreamResponse()
     out.body = es_ResponseStream(resp.body.copy())?
@@ -5093,64 +5190,63 @@ fn es_ConverseStreamOutput(body: List[u8]) -> Result[List[ConverseStreamOutput],
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("messageStart") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_MessageStartEvent(d, d.root)
-            out.push(ConverseStreamOutput_messageStart(v))
-            continue
-        }
-        if et == String.from("contentBlockStart") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_ContentBlockStartEvent(d, d.root)
-            out.push(ConverseStreamOutput_contentBlockStart(v))
-            continue
-        }
-        if et == String.from("contentBlockDelta") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_ContentBlockDeltaEvent(d, d.root)
-            out.push(ConverseStreamOutput_contentBlockDelta(v))
-            continue
-        }
-        if et == String.from("contentBlockStop") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_ContentBlockStopEvent(d, d.root)
-            out.push(ConverseStreamOutput_contentBlockStop(v))
-            continue
-        }
-        if et == String.from("messageStop") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_MessageStopEvent(d, d.root)
-            out.push(ConverseStreamOutput_messageStop(v))
-            continue
-        }
-        if et == String.from("metadata") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_ConverseStreamMetadataEvent(d, d.root)
-            out.push(ConverseStreamOutput_metadata(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(ConverseStreamOutput_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_ConverseStreamOutput(m)?)
     }
     Ok(out)
+}
+
+fn ev_ConverseStreamOutput(m: eventstream.Message) -> Result[ConverseStreamOutput, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("messageStart") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_MessageStartEvent(d, d.root)
+        return Ok(ConverseStreamOutput_messageStart(v))
+    }
+    if et == String.from("contentBlockStart") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_ContentBlockStartEvent(d, d.root)
+        return Ok(ConverseStreamOutput_contentBlockStart(v))
+    }
+    if et == String.from("contentBlockDelta") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_ContentBlockDeltaEvent(d, d.root)
+        return Ok(ConverseStreamOutput_contentBlockDelta(v))
+    }
+    if et == String.from("contentBlockStop") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_ContentBlockStopEvent(d, d.root)
+        return Ok(ConverseStreamOutput_contentBlockStop(v))
+    }
+    if et == String.from("messageStop") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_MessageStopEvent(d, d.root)
+        return Ok(ConverseStreamOutput_messageStop(v))
+    }
+    if et == String.from("metadata") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_ConverseStreamMetadataEvent(d, d.root)
+        return Ok(ConverseStreamOutput_metadata(v))
+    }
+    Ok(ConverseStreamOutput_Unknown(et))
 }
 
 fn es_ResponseStream(body: List[u8]) -> Result[List[ResponseStream], client.Error] {
@@ -5167,19 +5263,23 @@ fn es_ResponseStream(body: List[u8]) -> Result[List[ResponseStream], client.Erro
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("chunk") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_PayloadPart(d, d.root)
-            out.push(ResponseStream_chunk(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(ResponseStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_ResponseStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_ResponseStream(m: eventstream.Message) -> Result[ResponseStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("chunk") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_PayloadPart(d, d.root)
+        return Ok(ResponseStream_chunk(v))
+    }
+    Ok(ResponseStream_Unknown(et))
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"builtIn\":\"AWS::Region\",\"required\":false,\"documentation\":\"The AWS region used to dispatch the request.\",\"type\":\"string\"}},\"UseDualStack\":{{\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false,\"documentation\":\"When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.\",\"type\":\"boolean\"}},\"UseFIPS\":{{\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false,\"documentation\":\"When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.\",\"type\":\"boolean\"}},\"Endpoint\":{{\"builtIn\":\"SDK::Endpoint\",\"required\":false,\"documentation\":\"Override the endpoint used to send this request\",\"type\":\"string\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"error\":\"Invalid Configuration: FIPS and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"error\":\"Invalid Configuration: Dualstack and custom endpoint are not supported\",\"type\":\"error\"}},{{\"conditions\":[],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}},\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Region\"}}]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"aws.partition\",\"argv\":[{{\"ref\":\"Region\"}}],\"assign\":\"PartitionResult\"}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}},{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}}]}},{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-runtime-fips.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS and DualStack are enabled, but this partition does not support one or both\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseFIPS\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsFIPS\"]}},true]}}],\"rules\":[{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-runtime-fips.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"FIPS is enabled but this partition does not support FIPS\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[{{\"ref\":\"UseDualStack\"}},true]}}],\"rules\":[{{\"conditions\":[{{\"fn\":\"booleanEquals\",\"argv\":[true,{{\"fn\":\"getAttr\",\"argv\":[{{\"ref\":\"PartitionResult\"}},\"supportsDualStack\"]}}]}}],\"rules\":[{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-runtime.{{Region}}.{{PartitionResult#dualStackDnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"DualStack is enabled but this partition does not support DualStack\",\"type\":\"error\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"rules\":[{{\"conditions\":[],\"endpoint\":{{\"url\":\"https://bedrock-runtime.{{Region}}.{{PartitionResult#dnsSuffix}}\",\"properties\":{{}},\"headers\":{{}}}},\"type\":\"endpoint\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}}],\"type\":\"tree\"}},{{\"conditions\":[],\"error\":\"Invalid Configuration: Missing Region\",\"type\":\"error\"}}],\"type\":\"tree\"}}]}}"

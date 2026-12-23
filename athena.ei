@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Athena client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -5359,8 +5360,7 @@ pub fn get_query_execution(c: Client, input: GetQueryExecutionInput) -> Result[G
     Ok(out)
 }
 
-/// Returns query results as a raw binary stream for a single query execution specified by QueryExecutionId.
-pub fn get_query_result_stream(c: Client, input: GetQueryResultStreamInput) -> Result[GetQueryResultStreamOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_query_result_stream(input: GetQueryResultStreamInput) -> client.Request uses io {
     let mut req = client.request("GetQueryResultStream")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -5372,6 +5372,39 @@ pub fn get_query_result_stream(c: Client, input: GetQueryResultStreamInput) -> R
         Some(x) => req.header("Range", x.copy().bytes())
         None => {}
     }
+    req
+}
+
+/// What `open_get_query_result_stream` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetQueryResultStream = { head: GetQueryResultStreamOutput, body: streaming.Body }
+
+/// `get_query_result_stream`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_get_query_result_stream(c: Client, input: GetQueryResultStreamInput) -> Result[GetQueryResultStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_query_result_stream(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetQueryResultStreamOutput()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Range") {
+        Some(h) => { out.content_range = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Accept-Ranges") {
+        Some(h) => { out.accept_ranges = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetQueryResultStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Returns query results as a raw binary stream for a single query execution specified by QueryExecutionId.
+pub fn get_query_result_stream(c: Client, input: GetQueryResultStreamInput) -> Result[GetQueryResultStreamOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_query_result_stream(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetQueryResultStreamOutput()
     out.body = resp.body.copy()

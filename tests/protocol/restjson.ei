@@ -14,6 +14,7 @@ import smithy.xml
 import aws.client as runtime
 import aws.partitions
 import smithy.eventstream
+import aws.streaming
 
 /// A Rest Json Protocol client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -5562,24 +5563,112 @@ pub fn operation_with_nested_structure(c: Client, input: OperationWithNestedStru
     Ok(out)
 }
 
-pub fn output_stream(c: Client) -> Result[OutputStreamOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_output_stream() -> client.Request uses io {
     let mut req = client.request("OutputStream")
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/OutputStream")
     req.path = path
+    req
+}
+
+/// The events of `open_output_stream`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `stream` is empty).
+pub type OutputStream = { head: OutputStreamOutput, events: streaming.Events }
+
+impl OutputStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[EventStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[EventStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_EventStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `output_stream`, returning once the response's head is there, with `stream` read as it arrives.
+pub fn open_output_stream(c: Client) -> Result[OutputStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_output_stream()
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_OutputStreamOutput()
+    out.stream = es_EventStream(resp.body.copy())?
+    Ok(OutputStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+pub fn output_stream(c: Client) -> Result[OutputStreamOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_output_stream()
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_OutputStreamOutput()
     out.stream = es_EventStream(resp.body.copy())?
     Ok(out)
 }
 
-pub fn output_stream_with_initial_response(c: Client) -> Result[OutputStreamWithInitialResponseOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_output_stream_with_initial_response() -> client.Request uses io {
     let mut req = client.request("OutputStreamWithInitialResponse")
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/OutputStreamWithInitialResponse")
     req.path = path
+    req
+}
+
+/// The events of `open_output_stream_with_initial_response`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `stream` is empty).
+pub type OutputStreamWithInitialResponseStream = { head: OutputStreamWithInitialResponseOutput, events: streaming.Events }
+
+impl OutputStreamWithInitialResponseStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[EventStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[EventStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_EventStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `output_stream_with_initial_response`, returning once the response's head is there, with `stream` read as it arrives.
+pub fn open_output_stream_with_initial_response(c: Client) -> Result[OutputStreamWithInitialResponseStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_output_stream_with_initial_response()
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_OutputStreamWithInitialResponseOutput()
+    match client.header_of(resp, "initial-response-member") {
+        Some(h) => { out.initial_response_member = String.from_bytes(h).unwrap_or(String.from("")) }
+        None => {}
+    }
+    out.stream = es_EventStream(resp.body.copy())?
+    Ok(OutputStreamWithInitialResponseStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+pub fn output_stream_with_initial_response(c: Client) -> Result[OutputStreamWithInitialResponseOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_output_stream_with_initial_response()
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_OutputStreamWithInitialResponseOutput()
     match client.header_of(resp, "initial-response-member") {
@@ -5825,8 +5914,7 @@ pub fn sparse_json_maps(c: Client, input: SparseJsonMapsInputOutput) -> Result[S
     Ok(out)
 }
 
-/// This examples serializes a streaming blob shape in the request body.
-pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[StreamingTraitsInputOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_streaming_traits(input: StreamingTraitsInputOutput) -> client.Request uses io {
     let mut req = client.request("StreamingTraits")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -5838,6 +5926,31 @@ pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[
     }
     req.body = input.blob.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req
+}
+
+/// What `open_streaming_traits` returns: the output with `blob` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type StreamingTraitsStream = { head: StreamingTraitsInputOutput, body: streaming.Body }
+
+/// `streaming_traits`, returning once the response's head is there, with `blob` read as it arrives.
+pub fn open_streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[StreamingTraitsStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_StreamingTraitsInputOutput()
+    match client.header_of(resp, "X-Foo") {
+        Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.blob = resp.body.copy()
+    Ok(StreamingTraitsStream(out, streaming.body(opened.body, stop)))
+}
+
+/// This examples serializes a streaming blob shape in the request body.
+pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[StreamingTraitsInputOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_StreamingTraitsInputOutput()
     match client.header_of(resp, "X-Foo") {
@@ -5871,8 +5984,7 @@ pub fn streaming_traits_require_length(c: Client, input: StreamingTraitsRequireL
     Ok(())
 }
 
-/// This examples serializes a streaming media-typed blob shape in the request body.
-pub fn streaming_traits_with_media_type(c: Client, input: StreamingTraitsWithMediaTypeInputOutput) -> Result[StreamingTraitsWithMediaTypeInputOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_streaming_traits_with_media_type(input: StreamingTraitsWithMediaTypeInputOutput) -> client.Request uses io {
     let mut req = client.request("StreamingTraitsWithMediaType")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -5884,6 +5996,31 @@ pub fn streaming_traits_with_media_type(c: Client, input: StreamingTraitsWithMed
     }
     req.body = input.blob.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("text/plain")) }
+    req
+}
+
+/// What `open_streaming_traits_with_media_type` returns: the output with `blob` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type StreamingTraitsWithMediaTypeStream = { head: StreamingTraitsWithMediaTypeInputOutput, body: streaming.Body }
+
+/// `streaming_traits_with_media_type`, returning once the response's head is there, with `blob` read as it arrives.
+pub fn open_streaming_traits_with_media_type(c: Client, input: StreamingTraitsWithMediaTypeInputOutput) -> Result[StreamingTraitsWithMediaTypeStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits_with_media_type(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_StreamingTraitsWithMediaTypeInputOutput()
+    match client.header_of(resp, "X-Foo") {
+        Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.blob = resp.body.copy()
+    Ok(StreamingTraitsWithMediaTypeStream(out, streaming.body(opened.body, stop)))
+}
+
+/// This examples serializes a streaming media-typed blob shape in the request body.
+pub fn streaming_traits_with_media_type(c: Client, input: StreamingTraitsWithMediaTypeInputOutput) -> Result[StreamingTraitsWithMediaTypeInputOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits_with_media_type(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_StreamingTraitsWithMediaTypeInputOutput()
     match client.header_of(resp, "X-Foo") {
@@ -6185,72 +6322,70 @@ fn es_EventStream(body: List[u8]) -> Result[List[EventStream], client.Error] {
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestJson1, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("headers") {
-            let mut v = zero_HeadersEvent()
-            let x = eventstream.header_text(m, "stringHeader")
-            if !x.is_empty() { v.string_header = Some(x) }
-            out.push(EventStream_headers(v))
-            continue
-        }
-        if et == String.from("blobPayload") {
-            let mut v = zero_BlobPayloadEvent()
-            v.payload = Some(m.payload.copy())
-            out.push(EventStream_blobPayload(v))
-            continue
-        }
-        if et == String.from("stringPayload") {
-            let mut v = zero_StringPayloadEvent()
-            v.payload = Some(String.from_bytes(m.payload.copy()).unwrap_or(String.from("")))
-            out.push(EventStream_stringPayload(v))
-            continue
-        }
-        if et == String.from("structurePayload") {
-            let mut v = zero_StructurePayloadEvent()
-            let pd = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            v.payload = Some(jd_PayloadStructure(pd, pd.root))
-            out.push(EventStream_structurePayload(v))
-            continue
-        }
-        if et == String.from("unionPayload") {
-            let mut v = zero_UnionPayloadEvent()
-            let pd = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            v.payload = Some(jd_PayloadUnion(pd, pd.root))
-            out.push(EventStream_unionPayload(v))
-            continue
-        }
-        if et == String.from("headersAndExplicitPayload") {
-            let mut v = zero_HeadersAndExplicitPayloadEvent()
-            let pd = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            v.payload = Some(jd_PayloadStructure(pd, pd.root))
-            let x = eventstream.header_text(m, "header")
-            if !x.is_empty() { v.header = Some(x) }
-            out.push(EventStream_headersAndExplicitPayload(v))
-            continue
-        }
-        if et == String.from("headersAndImplicitPayload") {
-            let d = match codec.j_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            let mut v = jd_HeadersAndImplicitPayloadEvent(d, d.root)
-            let x = eventstream.header_text(m, "header")
-            if !x.is_empty() { v.header = Some(x) }
-            out.push(EventStream_headersAndImplicitPayload(v))
-            continue
-        }
-        if et != String.from("initial-response") { out.push(EventStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_EventStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_EventStream(m: eventstream.Message) -> Result[EventStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("headers") {
+        let mut v = zero_HeadersEvent()
+        let x = eventstream.header_text(m, "stringHeader")
+        if !x.is_empty() { v.string_header = Some(x) }
+        return Ok(EventStream_headers(v))
+    }
+    if et == String.from("blobPayload") {
+        let mut v = zero_BlobPayloadEvent()
+        v.payload = Some(m.payload.copy())
+        return Ok(EventStream_blobPayload(v))
+    }
+    if et == String.from("stringPayload") {
+        let mut v = zero_StringPayloadEvent()
+        v.payload = Some(String.from_bytes(m.payload.copy()).unwrap_or(String.from("")))
+        return Ok(EventStream_stringPayload(v))
+    }
+    if et == String.from("structurePayload") {
+        let mut v = zero_StructurePayloadEvent()
+        let pd = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        v.payload = Some(jd_PayloadStructure(pd, pd.root))
+        return Ok(EventStream_structurePayload(v))
+    }
+    if et == String.from("unionPayload") {
+        let mut v = zero_UnionPayloadEvent()
+        let pd = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        v.payload = Some(jd_PayloadUnion(pd, pd.root))
+        return Ok(EventStream_unionPayload(v))
+    }
+    if et == String.from("headersAndExplicitPayload") {
+        let mut v = zero_HeadersAndExplicitPayloadEvent()
+        let pd = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        v.payload = Some(jd_PayloadStructure(pd, pd.root))
+        let x = eventstream.header_text(m, "header")
+        if !x.is_empty() { v.header = Some(x) }
+        return Ok(EventStream_headersAndExplicitPayload(v))
+    }
+    if et == String.from("headersAndImplicitPayload") {
+        let d = match codec.j_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        let mut v = jd_HeadersAndImplicitPayloadEvent(d, d.root)
+        let x = eventstream.header_text(m, "header")
+        if !x.is_empty() { v.header = Some(x) }
+        return Ok(EventStream_headersAndImplicitPayload(v))
+    }
+    Ok(EventStream_Unknown(et))
 }
 
 const RULES: str = "{{\"version\":\"1.0\",\"parameters\":{{\"Region\":{{\"type\":\"String\",\"builtIn\":\"AWS::Region\"}},\"UseFIPS\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseFIPS\",\"required\":true,\"default\":false}},\"UseDualStack\":{{\"type\":\"Boolean\",\"builtIn\":\"AWS::UseDualStack\",\"required\":true,\"default\":false}},\"Endpoint\":{{\"type\":\"String\",\"builtIn\":\"SDK::Endpoint\"}}}},\"rules\":[{{\"conditions\":[{{\"fn\":\"isSet\",\"argv\":[{{\"ref\":\"Endpoint\"}}]}}],\"endpoint\":{{\"url\":{{\"ref\":\"Endpoint\"}}}},\"type\":\"endpoint\"}},{{\"conditions\":[],\"error\":\"this service has no endpoint rules: configure an endpoint\",\"type\":\"error\"}}]}}"

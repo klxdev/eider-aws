@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A MediaStore Data client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -236,8 +237,7 @@ pub fn describe_object(c: Client, input: DescribeObjectRequest) -> Result[Descri
     Ok(out)
 }
 
-/// Downloads the object at the specified path.
-pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_object(input: GetObjectRequest) -> client.Request uses io {
     let mut req = client.request("GetObject")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -248,6 +248,52 @@ pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectRespons
         Some(x) => req.header("Range", x.copy().bytes())
         None => {}
     }
+    req
+}
+
+/// What `open_get_object` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetObjectStream = { head: GetObjectResponse, body: streaming.Body }
+
+/// `get_object`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetObjectResponse()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "Cache-Control") {
+        Some(h) => { out.cache_control = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Range") {
+        Some(h) => { out.content_range = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Length") {
+        Some(h) => { out.content_length = Some(codec.parse_i64(h)) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Last-Modified") {
+        Some(h) => { out.last_modified = Some(codec.parse_ts(h).unwrap_or(time.unix(0))) }
+        None => {}
+    }
+    out.status_code = resp.status
+    Ok(GetObjectStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Downloads the object at the specified path.
+pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectResponse()
     out.body = resp.body.copy()

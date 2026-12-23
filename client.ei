@@ -484,8 +484,9 @@ const MAX_ERROR_BODY: usize = 1048576
 /// head is there, with the body unread. Refusals and connection failures are retried as
 /// `invoke` retries them; nothing is retried once the body has begun. The caller reads the
 /// body to its end or closes it; `stop.cancel()` ends its reads from another task.
-pub fn open(c: Config, svc: Service, req: Request, stop: pool.Cancel) -> Result[pool.Opened, Error] uses net, io, clock, threads, fs {
-    let ep = endpoint(c, svc, req)?
+pub fn open(c: Config, svc: Service, req0: Request, stop: pool.Cancel) -> Result[pool.Opened, Error] uses net, io, clock, threads, fs {
+    let ep = endpoint(c, svc, req0)?
+    let req = compressed(c, req0)
     let base = if req.host_prefix.is_empty() { ep.url.copy() } else { with_host_prefix(ep.url.copy(), req.host_prefix.copy()) }
     let url = join_url(base, req.path.copy(), req.query.copy())
     let (signing_name, signing_region, double) = auth_of(ep.properties, svc, c.region.copy())
@@ -499,7 +500,17 @@ pub fn open(c: Config, svc: Service, req: Request, stop: pool.Cancel) -> Result[
         }
         let o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
         match c.open_with {
-            Some(f) => { return checked(svc, f(unsigned(o)?)?) }
+            Some(f) => {
+                let r = f(unsigned(o)?)?
+                match bucket_region(c, svc, r.head.status, r.head.headers) {
+                    Some(region) => {
+                        r.body.close()
+                        return open(in_region(c, region), svc, req0, stop)
+                    }
+                    None => {}
+                }
+                return checked(svc, r)
+            }
             None => {}
         }
         match c.send_with {
@@ -513,8 +524,16 @@ pub fn open(c: Config, svc: Service, req: Request, stop: pool.Cancel) -> Result[
         }
         let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
         sg.s3 = svc.s3 || !double
+        if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
         let (err, cost) = match transport.open(c.http, o, Some(sg), c.timeout, stop) {
             Ok(r) => {
+                match bucket_region(c, svc, r.head.status, r.head.headers) {
+                    Some(region) => {
+                        r.body.close()
+                        return open(in_region(c, region), svc, req0, stop)
+                    }
+                    None => {}
+                }
                 match checked(svc, r) {
                     Ok(x) => {
                         give(c.quota, 1)

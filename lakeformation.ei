@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A LakeFormation client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -6423,8 +6424,7 @@ pub fn get_temporary_glue_table_credentials(c: Client, input: GetTemporaryGlueTa
     Ok(out)
 }
 
-/// Returns the work units resulting from the query.
-pub fn get_work_unit_results(c: Client, input: GetWorkUnitResultsRequest) -> Result[GetWorkUnitResultsResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_work_unit_results(input: GetWorkUnitResultsRequest) -> client.Request uses io {
     let mut req = client.request("GetWorkUnitResults")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -6437,6 +6437,27 @@ pub fn get_work_unit_results(c: Client, input: GetWorkUnitResultsRequest) -> Res
     let mut hp = String.from("")
     hp.push_str("data-")
     req.host_prefix = hp
+    req
+}
+
+/// What `open_get_work_unit_results` returns: the output with `result_stream` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetWorkUnitResultsStream = { head: GetWorkUnitResultsResponse, body: streaming.Body }
+
+/// `get_work_unit_results`, returning once the response's head is there, with `result_stream` read as it arrives.
+pub fn open_get_work_unit_results(c: Client, input: GetWorkUnitResultsRequest) -> Result[GetWorkUnitResultsStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_work_unit_results(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetWorkUnitResultsResponse()
+    out.result_stream = resp.body.copy()
+    Ok(GetWorkUnitResultsStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Returns the work units resulting from the query.
+pub fn get_work_unit_results(c: Client, input: GetWorkUnitResultsRequest) -> Result[GetWorkUnitResultsResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_work_unit_results(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetWorkUnitResultsResponse()
     out.result_stream = resp.body.copy()

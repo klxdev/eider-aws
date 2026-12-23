@@ -1,0 +1,203 @@
+// `open_<operation>` of the REST protocols: S3 SelectObjectContent and Lambda
+// InvokeWithResponseStream give each event as it arrives, S3 GetObject its body piece by piece
+// (`aws.streaming`). The body is handed out in place of the network, each read printed.
+
+import core.sys
+import std.bytes
+import std.stream
+import std.strings
+import std.sync
+import std.time
+import http
+import http.pool
+import smithy.client as client
+import smithy.eventstream
+import aws.client as runtime
+import aws.streaming
+import aws.transport
+import aws.tests.protocol.check
+import aws.s3
+import aws.lambda_
+
+fn event(kind: str, header: str, name: str, payload: str) -> List[u8] {
+    let mut h: List[eventstream.Header] = List.new()
+    h.push(eventstream.string_header(":message-type", sys.lit(kind)))
+    h.push(eventstream.string_header(header, sys.lit(name)))
+    eventstream.encode(eventstream.Message(h, sys.lit(payload)))
+}
+
+/// The pieces a body hands out; an empty one is a read that times out; then the body ends.
+fn body_of(pieces: List[List[u8]]) -> pool.Incoming uses io {
+    let left = sync.lock(pieces)
+    let pull = |_max: usize, _dl: time.Deadline| -> Result[List[u8], stream.Error] {
+        let next = left.modify(|inout l: List[List[u8]]| -> Option[List[u8]] {
+            if l.len() == 0 { return None }
+            Some(l.remove(0))
+        })
+        match next {
+            None => {
+                print("  read: end")
+                Ok(List.new())
+            }
+            Some(x) => {
+                if x.len() == 0 {
+                    print("  read: nothing in time")
+                    return Err(stream.error(stream.TimedOut, "timed out"))
+                }
+                print("  read")
+                Ok(x)
+            }
+        }
+    }
+    pool.Incoming(http.Body(pull), || -> () { print("  closed") })
+}
+
+fn opened(status: i32, name: str, value: str, pieces: List[List[u8]]) -> Result[pool.Opened, runtime.Error] uses io {
+    let mut head = http.response(status)
+    head.headers.push(transport.header(name, sys.lit(value)))
+    Ok(pool.Opened(head, body_of(pieces)))
+}
+
+fn text(b: Option[List[u8]]) -> String { strings.trim(String.from_bytes(b.unwrap_or(List.new())).unwrap()) }
+
+// ---- S3 SelectObjectContent
+
+fn records(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    print("{o.method} {o.url}")
+    let a = event("event", ":event-type", "Records", "a,b\n")
+    let mut b = event("event", ":event-type", "Cont", "")
+    bytes.append(inout b, event("event", ":event-type", "Records", "c,d\n"))
+    let mut c = event("event", ":event-type", "Stats", "<Stats><BytesScanned>8</BytesScanned><BytesReturned>4</BytesReturned></Stats>")
+    bytes.append(inout c, event("event", ":event-type", "End", ""))
+    opened(200, "x-amz-request-id", "r1", List[a, bytes.slice(b, 0, 30), List.new(), bytes.slice(b, 30, b.len()), c])
+}
+
+fn failing(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    opened(200, "x-amz-request-id", "r1", List[event("event", ":event-type", "Records", "a,b\n"), event("exception", ":exception-type", "InternalError", ""), event("event", ":event-type", "End", "")])
+}
+
+fn cut(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let e = event("event", ":event-type", "Records", "a,b\n")
+    opened(200, "x-amz-request-id", "r1", List[e, bytes.slice(e, 0, e.len() - 2)])
+}
+
+fn denied(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    opened(403, "x-amz-request-id", "r1", List["<Error><Code>AccessDenied</Code>".bytes(), "<Message>no</Message></Error>".bytes()])
+}
+
+fn select(what: str, open: runtime.Opener) uses net, io, clock, threads, fs {
+    print("-- select: {what}")
+    let c = s3.new(check.config().with_opener(open)).unwrap()
+    let input = s3.new_select_object_content_request(String.from("bucket"), String.from("key"), String.from("select * from s3object"), String.from("SQL"), s3.new_input_serialization(), s3.new_output_serialization())
+    let mut st = match s3.open_select_object_content(c, input) {
+        Ok(x) => x
+        Err(e) => {
+            print("refused: {client.error_text(e)}")
+            return
+        }
+    }
+    while true {
+        match st.next() {
+            Ok(Some(e)) => match e {
+                s3.SelectObjectContentEventStream_Records(r) => { let t = text(r.payload)
+                    print("records {t}") }
+                s3.SelectObjectContentEventStream_Stats(s) => print("stats {s.details.unwrap().bytes_scanned.unwrap_or(0)}")
+                s3.SelectObjectContentEventStream_Cont => print("cont")
+                s3.SelectObjectContentEventStream_End => print("end")
+                _ => print("other")
+            }
+            Ok(None) => {
+                print("over")
+                return
+            }
+            Err(e) => {
+                print("error: {client.error_text(e)}")
+                if !streaming.timed_out(e) {
+                    let after = st.next().unwrap().is_none()
+                    print("then none: {after}")
+                    return
+                }
+            }
+        }
+    }
+}
+
+// ---- Lambda InvokeWithResponseStream
+
+fn invoked(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    print("{o.method} {o.url}")
+    opened(200, "X-Amz-Executed-Version", "7", List[event("event", ":event-type", "PayloadChunk", "hel"), event("event", ":event-type", "PayloadChunk", "lo"), event("event", ":event-type", "InvokeComplete", "{{\"ErrorCode\":\"Unhandled\",\"LogResult\":\"bG9n\"}}")])
+}
+
+fn invoke(first_only: bool) uses net, io, clock, threads, fs {
+    print("-- lambda, first event only: {first_only}")
+    let c = lambda_.new(check.config().with_opener(invoked)).unwrap()
+    let mut st = lambda_.open_invoke_with_response_stream(c, lambda_.new_invoke_with_response_stream_request(String.from("fn"))).unwrap()
+    let version = st.head.executed_version.unwrap_or(String.from("-"))
+    print("status {st.head.status_code} version {version}")
+    while true {
+        match st.next().unwrap() {
+            Some(lambda_.InvokeWithResponseStreamResponseEvent_PayloadChunk(p)) => {
+                let t = text(p.payload)
+                print("chunk {t}")
+                if first_only {
+                    st.close()
+                    let after = st.next().unwrap().is_none()
+                    print("then none: {after}")
+                    return
+                }
+            }
+            Some(lambda_.InvokeWithResponseStreamResponseEvent_InvokeComplete(d)) => {
+                let code = d.error_code.unwrap_or(String.from("-"))
+                print("complete {code}")
+            }
+            Some(lambda_.InvokeWithResponseStreamResponseEvent_Unknown(n)) => print("unknown {n}")
+            None => {
+                print("over")
+                return
+            }
+        }
+    }
+}
+
+// ---- S3 GetObject
+
+/// The first request is told that the bucket is in another region; the second gets the object.
+fn object(o: transport.Outgoing, asked: sync.Lock[i32]) -> Result[pool.Opened, runtime.Error] uses io {
+    print("{o.method} {o.url}")
+    let n = asked.modify(|inout x: i32| -> i32 {
+        x += 1
+        x
+    })
+    if n == 1 {
+        return opened(301, "x-amz-bucket-region", "eu-west-1", List["<Error><Code>PermanentRedirect</Code></Error>".bytes()])
+    }
+    opened(200, "Content-Length", "10", List["01234".bytes(), "56789".bytes()])
+}
+
+fn get() uses net, io, clock, threads, fs {
+    print("-- get_object, from another region")
+    let asked = sync.lock(0 as i32)
+    let c = s3.new(check.config().with_opener(|o: transport.Outgoing| -> Result[pool.Opened, runtime.Error] { object(o, asked) })).unwrap()
+    let mut got = s3.open_get_object(c, s3.new_get_object_request(String.from("bucket"), String.from("key"))).unwrap()
+    let n = got.head.content_length.unwrap_or(-1)
+    let empty = got.head.body.len() == 0
+    print("content-length {n}, head.body empty: {empty}")
+    while true {
+        let b = got.body.read(65536).unwrap()
+        if b.len() == 0 { break }
+        let t = String.from_bytes(b).unwrap()
+        print("piece {t}")
+    }
+    got.body.close()
+}
+
+fn main() uses net, io, clock, threads, fs {
+    select("events as they arrive", records)
+    select("an exception", failing)
+    select("cut off", cut)
+    select("refused", denied)
+    invoke(false)
+    invoke(true)
+    get()
+}

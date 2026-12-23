@@ -1,0 +1,67 @@
+-- select: events as they arrive
+POST https://bucket.example.com/key?select=&select-type=2
+  read
+records a,b
+  read
+  read: nothing in time
+error: transport: event stream: timed out waiting for the next event
+  read
+cont
+records c,d
+  read
+stats 8
+end
+  read: end
+  closed
+over
+-- select: an exception
+  read
+records a,b
+  read
+  closed
+error: InternalError (HTTP 200)
+then none: true
+-- select: cut off
+  read
+records a,b
+  read
+  read: end
+  closed
+error: decoding the response: event stream: the stream ended inside a message
+then none: true
+-- select: refused
+  read
+  read
+  read: end
+  closed
+refused: AccessDenied: no (HTTP 403, request r1)
+-- lambda, first event only: false
+POST https://example.com/2021-11-15/functions/fn/response-streaming-invocations
+status 200 version 7
+  read
+chunk hel
+  read
+chunk lo
+  read
+complete Unhandled
+  read: end
+  closed
+over
+-- lambda, first event only: true
+POST https://example.com/2021-11-15/functions/fn/response-streaming-invocations
+status 200 version 7
+  read
+chunk hel
+  closed
+then none: true
+-- get_object, from another region
+GET https://bucket.example.com/key?x-id=GetObject
+  closed
+GET https://bucket.example.com/key?x-id=GetObject
+content-length 10, head.body empty: true
+  read
+piece 01234
+  read
+piece 56789
+  read: end
+  closed

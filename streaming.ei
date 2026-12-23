@@ -1,7 +1,10 @@
-//! aws.streaming: an event stream (`application/vnd.amazon.eventstream`) read as it arrives.
-//! The generated `...Stream` types (CloudWatch Logs' `StartLiveTail`, `GetLogObject`) sit on
-//! `Events`: one message at a time, nothing kept but the message being read, so a stream may
-//! go on for as long as the service likes. A `Cancel` stops one from another task.
+//! aws.streaming: responses read as they arrive.
+//! - `Events`, an event stream (`application/vnd.amazon.eventstream`): the generated `...Stream`
+//!   types (CloudWatch Logs' `start_live_tail`, S3's `open_select_object_content`) sit on it. One
+//!   message at a time, nothing kept but the message being read, so a stream may go on for as
+//!   long as the service likes.
+//! - `Body`, the bytes of a streamed blob (S3's `open_get_object`): a `std.stream.Reader`.
+//! A `Cancel` stops either from another task.
 
 import core.sys
 import std.bytes
@@ -20,6 +23,28 @@ pub const MAX_MESSAGE: usize = 16908288
 pub type Cancel = pool.Cancel
 
 pub fn canceller() -> Cancel { pool.canceller() }
+
+/// A response body read as it arrives, a `stream.Reader`: 1 to `max` bytes a read, empty at the
+/// end. A read waits at most the client's timeout; one that timed out (`stream.TimedOut`) can be
+/// repeated, any other error ends the body. Read it to its end or `close` it.
+pub type Body = { from: pool.Incoming, stop: Cancel }
+
+/// The body of an opened response. `stop` is the one it was opened with.
+pub fn body(from: pool.Incoming, stop: Cancel) -> Body { Body(from, stop) }
+
+impl stream.Reader for Body {
+    fn read(inout self, max: usize) -> Result[List[u8], stream.Error] uses io { self.from.read(max) }
+    fn read_by(inout self, max: usize, dl: time.Deadline) -> Result[List[u8], stream.Error] uses io, clock { self.from.read_by(max, dl) }
+}
+
+impl Body {
+    /// The handle that ends this body's reads from another task.
+    fn canceller(self) -> Cancel { self.stop }
+
+    /// Gives up what has not been read, with its connection; from the task that reads. Safe to
+    /// call twice, or after the end.
+    fn close(self) uses io, clock, threads { self.from.close() }
+}
 
 /// One response's events. `next` and `next_by` return them in order and None at the end; an
 /// `exception` or `error` message and a body that stops inside a message are errors. After

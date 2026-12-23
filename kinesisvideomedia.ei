@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Kinesis Video Media client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -101,8 +102,7 @@ fn jd_GetMediaOutput(d: json.Doc, id: u32) -> GetMediaOutput {
     )
 }
 
-/// Use this API to retrieve media content from a Kinesis video stream.
-pub fn get_media(c: Client, input: GetMediaInput) -> Result[GetMediaOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_media(input: GetMediaInput) -> client.Request uses io {
     let mut req = client.request("GetMedia")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -112,6 +112,31 @@ pub fn get_media(c: Client, input: GetMediaInput) -> Result[GetMediaOutput, clie
     js_GetMediaInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req
+}
+
+/// What `open_get_media` returns: the output with `payload` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetMediaStream = { head: GetMediaOutput, body: streaming.Body }
+
+/// `get_media`, returning once the response's head is there, with `payload` read as it arrives.
+pub fn open_get_media(c: Client, input: GetMediaInput) -> Result[GetMediaStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_media(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetMediaOutput()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.payload = resp.body.copy()
+    Ok(GetMediaStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Use this API to retrieve media content from a Kinesis video stream.
+pub fn get_media(c: Client, input: GetMediaInput) -> Result[GetMediaOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_media(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetMediaOutput()
     match client.header_of(resp, "Content-Type") {

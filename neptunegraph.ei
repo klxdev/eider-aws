@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Neptune Graph client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -2370,8 +2371,7 @@ pub fn delete_private_graph_endpoint(c: Client, input: DeletePrivateGraphEndpoin
     Ok(out)
 }
 
-/// Execute an openCypher query.
-pub fn execute_query(c: Client, input: ExecuteQueryInput) -> Result[ExecuteQueryOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_execute_query(input: ExecuteQueryInput) -> client.Request uses io {
     let mut req = client.request("ExecuteQuery")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -2387,6 +2387,27 @@ pub fn execute_query(c: Client, input: ExecuteQueryInput) -> Result[ExecuteQuery
     hp.push_str(".")
     req.host_prefix = hp
     req.param("ApiType", endpoints.Str(String.from("DataPlane")))
+    req
+}
+
+/// What `open_execute_query` returns: the output with `payload` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type ExecuteQueryStream = { head: ExecuteQueryOutput, body: streaming.Body }
+
+/// `execute_query`, returning once the response's head is there, with `payload` read as it arrives.
+pub fn open_execute_query(c: Client, input: ExecuteQueryInput) -> Result[ExecuteQueryStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_execute_query(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_ExecuteQueryOutput()
+    out.payload = resp.body.copy()
+    Ok(ExecuteQueryStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Execute an openCypher query.
+pub fn execute_query(c: Client, input: ExecuteQueryInput) -> Result[ExecuteQueryOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_execute_query(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_ExecuteQueryOutput()
     out.payload = resp.body.copy()

@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A Medical Imaging client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -1377,8 +1378,7 @@ pub fn get_datastore(c: Client, input: GetDatastoreRequest) -> Result[GetDatasto
     Ok(out)
 }
 
-/// Get an image frame (pixel data) for an image set.
-pub fn get_image_frame(c: Client, input: GetImageFrameRequest) -> Result[GetImageFrameResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_image_frame(input: GetImageFrameRequest) -> client.Request uses io {
     let mut req = client.request("GetImageFrame")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -1395,6 +1395,31 @@ pub fn get_image_frame(c: Client, input: GetImageFrameRequest) -> Result[GetImag
     let mut hp = String.from("")
     hp.push_str("runtime-")
     req.host_prefix = hp
+    req
+}
+
+/// What `open_get_image_frame` returns: the output with `image_frame_blob` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetImageFrameStream = { head: GetImageFrameResponse, body: streaming.Body }
+
+/// `get_image_frame`, returning once the response's head is there, with `image_frame_blob` read as it arrives.
+pub fn open_get_image_frame(c: Client, input: GetImageFrameRequest) -> Result[GetImageFrameStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_image_frame(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetImageFrameResponse()
+    out.image_frame_blob = resp.body.copy()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetImageFrameStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Get an image frame (pixel data) for an image set.
+pub fn get_image_frame(c: Client, input: GetImageFrameRequest) -> Result[GetImageFrameResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_image_frame(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetImageFrameResponse()
     out.image_frame_blob = resp.body.copy()
@@ -1432,8 +1457,7 @@ pub fn get_image_set(c: Client, input: GetImageSetRequest) -> Result[GetImageSet
     Ok(out)
 }
 
-/// Get metadata attributes for an image set.
-pub fn get_image_set_metadata(c: Client, input: GetImageSetMetadataRequest) -> Result[GetImageSetMetadataResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_image_set_metadata(input: GetImageSetMetadataRequest) -> client.Request uses io {
     let mut req = client.request("GetImageSetMetadata")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -1450,6 +1474,35 @@ pub fn get_image_set_metadata(c: Client, input: GetImageSetMetadataRequest) -> R
     let mut hp = String.from("")
     hp.push_str("runtime-")
     req.host_prefix = hp
+    req
+}
+
+/// What `open_get_image_set_metadata` returns: the output with `image_set_metadata_blob` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetImageSetMetadataStream = { head: GetImageSetMetadataResponse, body: streaming.Body }
+
+/// `get_image_set_metadata`, returning once the response's head is there, with `image_set_metadata_blob` read as it arrives.
+pub fn open_get_image_set_metadata(c: Client, input: GetImageSetMetadataRequest) -> Result[GetImageSetMetadataStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_image_set_metadata(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetImageSetMetadataResponse()
+    out.image_set_metadata_blob = resp.body.copy()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Encoding") {
+        Some(h) => { out.content_encoding = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetImageSetMetadataStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Get metadata attributes for an image set.
+pub fn get_image_set_metadata(c: Client, input: GetImageSetMetadataRequest) -> Result[GetImageSetMetadataResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_image_set_metadata(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetImageSetMetadataResponse()
     out.image_set_metadata_blob = resp.body.copy()

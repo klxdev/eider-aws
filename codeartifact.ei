@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A codeartifact client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -2822,8 +2823,7 @@ pub fn get_domain_permissions_policy(c: Client, input: GetDomainPermissionsPolic
     Ok(out)
 }
 
-/// Returns an asset (or file) that is in a package.
-pub fn get_package_version_asset(c: Client, input: GetPackageVersionAssetRequest) -> Result[GetPackageVersionAssetResult, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_package_version_asset(input: GetPackageVersionAssetRequest) -> client.Request uses io {
     let mut req = client.request("GetPackageVersionAsset")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -2847,6 +2847,39 @@ pub fn get_package_version_asset(c: Client, input: GetPackageVersionAssetRequest
         Some(x) => req.query.push(codec.query_pair(String.from("revision"), x.copy()))
         None => {}
     }
+    req
+}
+
+/// What `open_get_package_version_asset` returns: the output with `asset` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetPackageVersionAssetStream = { head: GetPackageVersionAssetResult, body: streaming.Body }
+
+/// `get_package_version_asset`, returning once the response's head is there, with `asset` read as it arrives.
+pub fn open_get_package_version_asset(c: Client, input: GetPackageVersionAssetRequest) -> Result[GetPackageVersionAssetStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_package_version_asset(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetPackageVersionAssetResult()
+    out.asset = resp.body.copy()
+    match client.header_of(resp, "X-AssetName") {
+        Some(h) => { out.asset_name = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "X-PackageVersion") {
+        Some(h) => { out.package_version = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "X-PackageVersionRevision") {
+        Some(h) => { out.package_version_revision = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetPackageVersionAssetStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Returns an asset (or file) that is in a package.
+pub fn get_package_version_asset(c: Client, input: GetPackageVersionAssetRequest) -> Result[GetPackageVersionAssetResult, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_package_version_asset(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetPackageVersionAssetResult()
     out.asset = resp.body.copy()

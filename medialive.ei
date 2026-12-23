@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A MediaLive client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -22829,8 +22830,7 @@ pub fn describe_input_device(c: Client, input: DescribeInputDeviceRequest) -> Re
     Ok(out)
 }
 
-/// Get the latest thumbnail data for the input device.
-pub fn describe_input_device_thumbnail(c: Client, input: DescribeInputDeviceThumbnailRequest) -> Result[DescribeInputDeviceThumbnailResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_describe_input_device_thumbnail(input: DescribeInputDeviceThumbnailRequest) -> client.Request uses io {
     let mut req = client.request("DescribeInputDeviceThumbnail")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -22839,6 +22839,43 @@ pub fn describe_input_device_thumbnail(c: Client, input: DescribeInputDeviceThum
     path.push_str("/thumbnailData")
     req.path = path
     req.header("accept", input.accept.copy().bytes())
+    req
+}
+
+/// What `open_describe_input_device_thumbnail` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type DescribeInputDeviceThumbnailStream = { head: DescribeInputDeviceThumbnailResponse, body: streaming.Body }
+
+/// `describe_input_device_thumbnail`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_describe_input_device_thumbnail(c: Client, input: DescribeInputDeviceThumbnailRequest) -> Result[DescribeInputDeviceThumbnailStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_describe_input_device_thumbnail(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_DescribeInputDeviceThumbnailResponse()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Length") {
+        Some(h) => { out.content_length = Some(codec.parse_i64(h)) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Last-Modified") {
+        Some(h) => { out.last_modified = Some(codec.parse_ts(h).unwrap_or(time.unix(0))) }
+        None => {}
+    }
+    Ok(DescribeInputDeviceThumbnailStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Get the latest thumbnail data for the input device.
+pub fn describe_input_device_thumbnail(c: Client, input: DescribeInputDeviceThumbnailRequest) -> Result[DescribeInputDeviceThumbnailResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_describe_input_device_thumbnail(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_DescribeInputDeviceThumbnailResponse()
     out.body = resp.body.copy()

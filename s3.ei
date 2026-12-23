@@ -14,6 +14,7 @@ import smithy.xml
 import aws.client as runtime
 import aws.partitions
 import smithy.eventstream
+import aws.streaming
 
 /// A S3 client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -10035,8 +10036,7 @@ pub fn get_bucket_website(c: Client, input: GetBucketWebsiteRequest) -> Result[G
     Ok(out)
 }
 
-/// Retrieves an object from Amazon S3.
-pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_object(input: GetObjectRequest) -> client.Request uses io {
     let mut req = client.request("GetObject")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -10122,6 +10122,211 @@ pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectOutput,
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
+    req
+}
+
+/// What `open_get_object` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetObjectStream = { head: GetObjectOutput, body: streaming.Body }
+
+/// `get_object`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetObjectOutput()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "x-amz-delete-marker") {
+        Some(h) => { out.delete_marker = Some(bytes.eq(h, sys.lit("true"))) }
+        None => {}
+    }
+    match client.header_of(resp, "accept-ranges") {
+        Some(h) => { out.accept_ranges = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-expiration") {
+        Some(h) => { out.expiration = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-restore") {
+        Some(h) => { out.restore = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Last-Modified") {
+        Some(h) => { out.last_modified = Some(codec.parse_ts(h).unwrap_or(time.unix(0))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Length") {
+        Some(h) => { out.content_length = Some(codec.parse_i64(h)) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32") {
+        Some(h) => { out.checksum_crc32 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32c") {
+        Some(h) => { out.checksum_crc32_c = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc64nvme") {
+        Some(h) => { out.checksum_crc64_nvme = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha1") {
+        Some(h) => { out.checksum_sha1 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha256") {
+        Some(h) => { out.checksum_sha256 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha512") {
+        Some(h) => { out.checksum_sha512 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-md5") {
+        Some(h) => { out.checksum_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash64") {
+        Some(h) => { out.checksum_xxhash64 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash3") {
+        Some(h) => { out.checksum_xxhash3 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash128") {
+        Some(h) => { out.checksum_xxhash128 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-type") {
+        Some(h) => { out.checksum_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-missing-meta") {
+        Some(h) => { out.missing_meta = Some((codec.parse_i64(h) as i32)) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-version-id") {
+        Some(h) => { out.version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Cache-Control") {
+        Some(h) => { out.cache_control = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Disposition") {
+        Some(h) => { out.content_disposition = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Encoding") {
+        Some(h) => { out.content_encoding = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Language") {
+        Some(h) => { out.content_language = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Range") {
+        Some(h) => { out.content_range = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Type") {
+        Some(h) => { out.content_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Expires") {
+        Some(h) => { out.expires = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-website-redirect-location") {
+        Some(h) => { out.website_redirect_location = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption") {
+        Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    let mut prefixed_metadata: Map[String, String] = Map.deterministic()
+    for h in resp.headers {
+        let ln = codec.lower(h.name.copy())
+        if bytes.starts_with(ln, sys.lit("x-amz-meta-")) {
+            prefixed_metadata.insert(String.from_bytes(bytes.slice(ln, 11, ln.len())).unwrap_or(String.from("")), String.from_bytes(h.value.copy()).unwrap_or(String.from("")))
+        }
+    }
+    out.metadata = Some(prefixed_metadata)
+    match client.header_of(resp, "x-amz-server-side-encryption-customer-algorithm") {
+        Some(h) => { out.sse_customer_algorithm = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-customer-key-MD5") {
+        Some(h) => { out.sse_customer_key_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-aws-kms-key-id") {
+        Some(h) => { out.ssekms_key_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-bucket-key-enabled") {
+        Some(h) => { out.bucket_key_enabled = Some(bytes.eq(h, sys.lit("true"))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-storage-class") {
+        Some(h) => { out.storage_class = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-replication-status") {
+        Some(h) => { out.replication_status = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-mp-parts-count") {
+        Some(h) => { out.parts_count = Some((codec.parse_i64(h) as i32)) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-tagging-count") {
+        Some(h) => { out.tag_count = Some((codec.parse_i64(h) as i32)) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-lock-mode") {
+        Some(h) => { out.object_lock_mode = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-lock-retain-until-date") {
+        Some(h) => { out.object_lock_retain_until_date = Some(codec.parse_ts(h).unwrap_or(time.unix(0))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-lock-legal-hold") {
+        Some(h) => { out.object_lock_legal_hold_status = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-lock-event-hold") {
+        Some(h) => { out.object_lock_event_hold = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-lock-event-hold-duration-days") {
+        Some(h) => { out.object_lock_event_hold_duration_days = Some((codec.parse_i64(h) as i32)) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-object-lock-event-hold-duration-years") {
+        Some(h) => { out.object_lock_event_hold_duration_years = Some((codec.parse_i64(h) as i32)) }
+        None => {}
+    }
+    Ok(GetObjectStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Retrieves an object from Amazon S3.
+pub fn get_object(c: Client, input: GetObjectRequest) -> Result[GetObjectOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectOutput()
     out.body = resp.body.copy()
@@ -10348,8 +10553,7 @@ pub fn get_object_acl(c: Client, input: GetObjectAclRequest) -> Result[GetObject
     Ok(out)
 }
 
-/// Retrieves an annotation from an Amazon S3 object.
-pub fn get_object_annotation(c: Client, input: GetObjectAnnotationRequest) -> Result[GetObjectAnnotationOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_object_annotation(input: GetObjectAnnotationRequest) -> client.Request uses io {
     let mut req = client.request("GetObjectAnnotation")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -10377,6 +10581,99 @@ pub fn get_object_annotation(c: Client, input: GetObjectAnnotationRequest) -> Re
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
+    req
+}
+
+/// What `open_get_object_annotation` returns: the output with `annotation_payload` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetObjectAnnotationStream = { head: GetObjectAnnotationOutput, body: streaming.Body }
+
+/// `get_object_annotation`, returning once the response's head is there, with `annotation_payload` read as it arrives.
+pub fn open_get_object_annotation(c: Client, input: GetObjectAnnotationRequest) -> Result[GetObjectAnnotationStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object_annotation(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetObjectAnnotationOutput()
+    out.annotation_payload = resp.body.copy()
+    match client.header_of(resp, "x-amz-object-version-id") {
+        Some(h) => { out.object_version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Last-Modified") {
+        Some(h) => { out.last_modified = Some(codec.parse_ts(h).unwrap_or(time.unix(0))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Length") {
+        Some(h) => { out.content_length = Some(codec.parse_i64(h)) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32") {
+        Some(h) => { out.checksum_crc32 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32c") {
+        Some(h) => { out.checksum_crc32_c = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc64nvme") {
+        Some(h) => { out.checksum_crc64_nvme = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha1") {
+        Some(h) => { out.checksum_sha1 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha256") {
+        Some(h) => { out.checksum_sha256 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha512") {
+        Some(h) => { out.checksum_sha512 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-md5") {
+        Some(h) => { out.checksum_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash64") {
+        Some(h) => { out.checksum_xxhash64 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash3") {
+        Some(h) => { out.checksum_xxhash3 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash128") {
+        Some(h) => { out.checksum_xxhash128 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-type") {
+        Some(h) => { out.checksum_type = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption") {
+        Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-replication-status") {
+        Some(h) => { out.replication_status = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetObjectAnnotationStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Retrieves an annotation from an Amazon S3 object.
+pub fn get_object_annotation(c: Client, input: GetObjectAnnotationRequest) -> Result[GetObjectAnnotationOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object_annotation(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectAnnotationOutput()
     out.annotation_payload = resp.body.copy()
@@ -10649,8 +10946,7 @@ pub fn get_object_tagging(c: Client, input: GetObjectTaggingRequest) -> Result[G
     Ok(out)
 }
 
-/// This operation is not supported for directory buckets.
-pub fn get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[GetObjectTorrentOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_object_torrent(input: GetObjectTorrentRequest) -> client.Request uses io {
     let mut req = client.request("GetObjectTorrent")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -10667,6 +10963,31 @@ pub fn get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[G
         None => {}
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
+    req
+}
+
+/// What `open_get_object_torrent` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetObjectTorrentStream = { head: GetObjectTorrentOutput, body: streaming.Body }
+
+/// `get_object_torrent`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[GetObjectTorrentStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object_torrent(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetObjectTorrentOutput()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetObjectTorrentStream(out, streaming.body(opened.body, stop)))
+}
+
+/// This operation is not supported for directory buckets.
+pub fn get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[GetObjectTorrentOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_object_torrent(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetObjectTorrentOutput()
     out.body = resp.body.copy()
@@ -10677,8 +10998,7 @@ pub fn get_object_torrent(c: Client, input: GetObjectTorrentRequest) -> Result[G
     Ok(out)
 }
 
-/// Retrieves a single part of an in-progress or completed multipart upload.
-pub fn get_part(c: Client, input: GetPartRequest) -> Result[GetPartOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_part(input: GetPartRequest) -> client.Request uses io {
     let mut req = client.request("GetPart")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -10706,6 +11026,111 @@ pub fn get_part(c: Client, input: GetPartRequest) -> Result[GetPartOutput, clien
     }
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
     req.param("Key", endpoints.Str(input.key.copy()))
+    req
+}
+
+/// What `open_get_part` returns: the output with `body` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetPartStream = { head: GetPartOutput, body: streaming.Body }
+
+/// `get_part`, returning once the response's head is there, with `body` read as it arrives.
+pub fn open_get_part(c: Client, input: GetPartRequest) -> Result[GetPartStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_part(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetPartOutput()
+    out.body = resp.body.copy()
+    match client.header_of(resp, "accept-ranges") {
+        Some(h) => { out.accept_ranges = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Length") {
+        Some(h) => { out.content_length = Some(codec.parse_i64(h)) }
+        None => {}
+    }
+    match client.header_of(resp, "ETag") {
+        Some(h) => { out.e_tag = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-multipart-upload-status") {
+        Some(h) => { out.multipart_upload_status = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32") {
+        Some(h) => { out.checksum_crc32 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc32c") {
+        Some(h) => { out.checksum_crc32_c = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-crc64nvme") {
+        Some(h) => { out.checksum_crc64_nvme = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha1") {
+        Some(h) => { out.checksum_sha1 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha256") {
+        Some(h) => { out.checksum_sha256 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-sha512") {
+        Some(h) => { out.checksum_sha512 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-md5") {
+        Some(h) => { out.checksum_md5 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash64") {
+        Some(h) => { out.checksum_xxhash64 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash3") {
+        Some(h) => { out.checksum_xxhash3 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-checksum-xxhash128") {
+        Some(h) => { out.checksum_xxhash128 = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-version-id") {
+        Some(h) => { out.version_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "Content-Range") {
+        Some(h) => { out.content_range = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption") {
+        Some(h) => { out.server_side_encryption = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-aws-kms-key-id") {
+        Some(h) => { out.ssekms_key_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-server-side-encryption-bucket-key-enabled") {
+        Some(h) => { out.bucket_key_enabled = Some(bytes.eq(h, sys.lit("true"))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-storage-class") {
+        Some(h) => { out.storage_class = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-request-charged") {
+        Some(h) => { out.request_charged = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(GetPartStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Retrieves a single part of an in-progress or completed multipart upload.
+pub fn get_part(c: Client, input: GetPartRequest) -> Result[GetPartOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_part(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetPartOutput()
     out.body = resp.body.copy()
@@ -13426,8 +13851,7 @@ pub fn restore_object(c: Client, input: RestoreObjectRequest) -> Result[RestoreO
     Ok(out)
 }
 
-/// This operation is not supported for directory buckets.
-pub fn select_object_content(c: Client, input: SelectObjectContentRequest) -> Result[SelectObjectContentOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_select_object_content(input: SelectObjectContentRequest) -> client.Request uses io {
     let mut req = client.request("SelectObjectContent")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -13460,6 +13884,49 @@ pub fn select_object_content(c: Client, input: SelectObjectContentRequest) -> Re
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
+    req
+}
+
+/// The events of `open_select_object_content`, as they arrive (`aws.streaming`): call `next` until it returns
+/// None, and `close` to stop before that. Each read waits at most the client's timeout.
+/// `head` is the output's other members (its `payload` is empty).
+pub type SelectObjectContentStream = { head: SelectObjectContentOutput, events: streaming.Events }
+
+impl SelectObjectContentStream {
+    /// The next event, waiting for it; None once the service has ended the stream.
+    fn next(inout self) -> Result[Option[SelectObjectContentEventStream], client.Error] uses io, clock, threads {
+        self.next_by(time.never())
+    }
+
+    /// `next`, giving up at `dl` with an error `streaming.timed_out` knows; the stream stays open.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[SelectObjectContentEventStream], client.Error] uses io, clock, threads {
+        match self.events.next_by(dl)? {
+            Some(m) => Ok(Some(ev_SelectObjectContentEventStream(m)?))
+            None => Ok(None)
+        }
+    }
+
+    /// The handle that ends this stream from another task (`next` then returns None).
+    fn canceller(self) -> streaming.Cancel { self.events.canceller() }
+
+    /// Stops reading and gives up the connection; safe to call twice, from the reading task.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// `select_object_content`, returning once the response's head is there, with `payload` read as it arrives.
+pub fn open_select_object_content(c: Client, input: SelectObjectContentRequest) -> Result[SelectObjectContentStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_select_object_content(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_SelectObjectContentOutput()
+    out.payload = es_SelectObjectContentEventStream(resp.body.copy())?
+    Ok(SelectObjectContentStream(out, streaming.events(opened.body, c.svc.protocol, stop)))
+}
+
+/// This operation is not supported for directory buckets.
+pub fn select_object_content(c: Client, input: SelectObjectContentRequest) -> Result[SelectObjectContentOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_select_object_content(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_SelectObjectContentOutput()
     out.payload = es_SelectObjectContentEventStream(resp.body.copy())?
@@ -14129,44 +14596,44 @@ fn es_SelectObjectContentEventStream(body: List[u8]) -> Result[List[SelectObject
         if mt == String.from("exception") {
             return Err(client.stream_error(client.RestXml, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
         }
-        let et = eventstream.header_text(m, ":event-type")
-        if et == String.from("Records") {
-            let mut v = zero_RecordsEvent()
-            v.payload = Some(m.payload.copy())
-            out.push(SelectObjectContentEventStream_Records(v))
-            continue
-        }
-        if et == String.from("Stats") {
-            let mut v = zero_StatsEvent()
-            let pd = match codec.x_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            v.details = Some(xd_Stats(pd, xml.root(pd)))
-            out.push(SelectObjectContentEventStream_Stats(v))
-            continue
-        }
-        if et == String.from("Progress") {
-            let mut v = zero_ProgressEvent()
-            let pd = match codec.x_parse(m.payload.copy()) {
-                Ok(x) => x
-                Err(e) => return Err(client.Decode(e))
-            }
-            v.details = Some(xd_Progress(pd, xml.root(pd)))
-            out.push(SelectObjectContentEventStream_Progress(v))
-            continue
-        }
-        if et == String.from("Cont") {
-            out.push(SelectObjectContentEventStream_Cont)
-            continue
-        }
-        if et == String.from("End") {
-            out.push(SelectObjectContentEventStream_End)
-            continue
-        }
-        if et != String.from("initial-response") { out.push(SelectObjectContentEventStream_Unknown(et)) }
+        if eventstream.header_text(m, ":event-type") == String.from("initial-response") { continue }
+        out.push(ev_SelectObjectContentEventStream(m)?)
     }
     Ok(out)
+}
+
+fn ev_SelectObjectContentEventStream(m: eventstream.Message) -> Result[SelectObjectContentEventStream, client.Error] {
+    let et = eventstream.header_text(m, ":event-type")
+    if et == String.from("Records") {
+        let mut v = zero_RecordsEvent()
+        v.payload = Some(m.payload.copy())
+        return Ok(SelectObjectContentEventStream_Records(v))
+    }
+    if et == String.from("Stats") {
+        let mut v = zero_StatsEvent()
+        let pd = match codec.x_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        v.details = Some(xd_Stats(pd, xml.root(pd)))
+        return Ok(SelectObjectContentEventStream_Stats(v))
+    }
+    if et == String.from("Progress") {
+        let mut v = zero_ProgressEvent()
+        let pd = match codec.x_parse(m.payload.copy()) {
+            Ok(x) => x
+            Err(e) => return Err(client.Decode(e))
+        }
+        v.details = Some(xd_Progress(pd, xml.root(pd)))
+        return Ok(SelectObjectContentEventStream_Progress(v))
+    }
+    if et == String.from("Cont") {
+        return Ok(SelectObjectContentEventStream_Cont)
+    }
+    if et == String.from("End") {
+        return Ok(SelectObjectContentEventStream_End)
+    }
+    Ok(SelectObjectContentEventStream_Unknown(et))
 }
 
 /// Waits for BucketExists. Polls `head_bucket` (5 to 120 s apart) for at most `max_wait_secs`.

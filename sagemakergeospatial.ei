@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A SageMaker Geospatial client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -2648,8 +2649,7 @@ pub fn get_raster_data_collection(c: Client, input: GetRasterDataCollectionInput
     Ok(out)
 }
 
-/// Gets a web mercator tile for the given Earth Observation job.
-pub fn get_tile(c: Client, input: GetTileInput) -> Result[GetTileOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_tile(input: GetTileInput) -> client.Request uses io {
     let mut req = client.request("GetTile")
     req.method = String.from("GET")
     let mut path = String.from("")
@@ -2689,6 +2689,27 @@ pub fn get_tile(c: Client, input: GetTileInput) -> Result[GetTileOutput, client.
         Some(x) => req.query.push(codec.query_pair(String.from("ExecutionRoleArn"), x.copy()))
         None => {}
     }
+    req
+}
+
+/// What `open_get_tile` returns: the output with `binary_file` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetTileStream = { head: GetTileOutput, body: streaming.Body }
+
+/// `get_tile`, returning once the response's head is there, with `binary_file` read as it arrives.
+pub fn open_get_tile(c: Client, input: GetTileInput) -> Result[GetTileStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_tile(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetTileOutput()
+    out.binary_file = resp.body.copy()
+    Ok(GetTileStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Gets a web mercator tile for the given Earth Observation job.
+pub fn get_tile(c: Client, input: GetTileInput) -> Result[GetTileOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_tile(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetTileOutput()
     out.binary_file = resp.body.copy()

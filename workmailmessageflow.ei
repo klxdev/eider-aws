@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A WorkMailMessageFlow client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -114,14 +115,34 @@ fn jd_PutRawMessageContentResponse(d: json.Doc, id: u32) -> PutRawMessageContent
     )
 }
 
-/// Retrieves the raw content of an in-transit email message, in MIME format.
-pub fn get_raw_message_content(c: Client, input: GetRawMessageContentRequest) -> Result[GetRawMessageContentResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_get_raw_message_content(input: GetRawMessageContentRequest) -> client.Request uses io {
     let mut req = client.request("GetRawMessageContent")
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/messages/")
     path.append(codec.label(input.message_id.copy(), false))
     req.path = path
+    req
+}
+
+/// What `open_get_raw_message_content` returns: the output with `message_content` empty, and in its place `body` to read
+/// (`aws.streaming`), to its end or until `close`.
+pub type GetRawMessageContentStream = { head: GetRawMessageContentResponse, body: streaming.Body }
+
+/// `get_raw_message_content`, returning once the response's head is there, with `message_content` read as it arrives.
+pub fn open_get_raw_message_content(c: Client, input: GetRawMessageContentRequest) -> Result[GetRawMessageContentStream, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_raw_message_content(input)
+    let stop = streaming.canceller()
+    let opened = runtime.open(c.cfg, c.svc, req, stop)?
+    let resp = client.Response(opened.head.status, opened.head.headers.copy(), List.new())
+    let mut out = zero_GetRawMessageContentResponse()
+    out.message_content = resp.body.copy()
+    Ok(GetRawMessageContentStream(out, streaming.body(opened.body, stop)))
+}
+
+/// Retrieves the raw content of an in-transit email message, in MIME format.
+pub fn get_raw_message_content(c: Client, input: GetRawMessageContentRequest) -> Result[GetRawMessageContentResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_get_raw_message_content(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetRawMessageContentResponse()
     out.message_content = resp.body.copy()
