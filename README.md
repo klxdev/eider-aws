@@ -27,7 +27,7 @@ eider.toml:
 ```toml
 [deps.aws]
 git = "https://github.com/klxdev/eider-aws.git"
-rev = "main"            # until the first release
+version = "0.10.0"
 uses = ["clock", "fs", "io", "net", "threads"]
 
 [deps.crypto]
@@ -87,7 +87,7 @@ fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.
   `client.code(e)` gives the error code (`ResourceNotFoundException`, `NoSuchKey`), and
   `client.error_text(e)` a line for logs. To `match` on the variants themselves, add
   eider-smithy to your own package (`[deps.smithy]`, as above for `aws`, with its git URL
-  `https://github.com/klxdev/eider-smithy.git`, `rev = "main"` and `uses = ["clock", "io"]`)
+  `https://github.com/klxdev/eider-smithy.git`, `version = "0.10.0"` and `uses = ["clock", "io"]`)
   and `import smithy.client`.
 - **Pagination**: `<op>_pages(c, input, max_pages)` follows the operation's tokens.
 - **Waiters**: `wait_<name>(c, input, max_wait_secs)`, such as `dynamodb.wait_table_exists`

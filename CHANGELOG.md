@@ -3,7 +3,7 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
-## Unreleased (0.10.0)
+## 0.10.0
 
 Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).
 

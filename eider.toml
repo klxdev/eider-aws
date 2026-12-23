@@ -21,7 +21,7 @@ version = "0.10.0"
 # request, response and error types the generated modules use
 [deps.smithy]
 git = "https://github.com/klxdev/eider-smithy.git"
-rev = "main"
+version = "0.10.0"
 uses = ["clock", "io"]
 
 # gzip for @requestCompression (CloudWatch's PutMetricData); the codecs are pure, the grant
