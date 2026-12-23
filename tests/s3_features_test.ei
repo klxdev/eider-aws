@@ -132,7 +132,7 @@ fn uploads() uses net, io, clock, threads, fs {
     let mut body: List[u8] = List.new()
     for i in (0 as usize)..5243880 { body.push((i % 251) as u8) }
     print("multipart upload")
-    match s3_transfer.upload(s3_with(multipart), "bucket", "big", body.copy(), s3_transfer.MIN_PART_SIZE) {
+    match s3_transfer.upload(s3_with(multipart), String.from("bucket"), String.from("big"), body.copy(), s3_transfer.MIN_PART_SIZE) {
         Ok(etag) => print("  etag {etag}")
         Err(e) => {
             let t = client.error_text(e)
@@ -142,7 +142,7 @@ fn uploads() uses net, io, clock, threads, fs {
     print("multipart upload of a file")
     let path = sys.lit("target/s3_features.bin")
     fs.write(path, body).unwrap()
-    match s3_transfer.upload_file(s3_with(multipart), "bucket", "big", path, s3_transfer.MIN_PART_SIZE) {
+    match s3_transfer.upload_file(s3_with(multipart), String.from("bucket"), String.from("big"), path, s3_transfer.MIN_PART_SIZE) {
         Ok(etag) => print("  etag {etag}")
         Err(e) => {
             let t = client.error_text(e)
@@ -150,7 +150,7 @@ fn uploads() uses net, io, clock, threads, fs {
         }
     }
     print("a part fails")
-    match s3_transfer.upload(s3_with(failing_part), "bucket", "big", body, s3_transfer.MIN_PART_SIZE) {
+    match s3_transfer.upload(s3_with(failing_part), String.from("bucket"), String.from("big"), body, s3_transfer.MIN_PART_SIZE) {
         Ok(etag) => print("  etag {etag}")
         Err(e) => {
             let t = client.error_text(e)
@@ -161,17 +161,17 @@ fn uploads() uses net, io, clock, threads, fs {
 
 fn downloads() uses net, io, clock, threads, fs {
     print("ranged download")
-    let got = s3_transfer.download(s3_with(ranged), "bucket", "key", 4).unwrap()
+    let got = s3_transfer.download(s3_with(ranged), String.from("bucket"), String.from("key"), 4).unwrap()
     let text = String.from_bytes(got).unwrap()
     print("  {text}")
     print("ranged download to a file")
     let path = sys.lit("target/s3_features.out")
-    let n = s3_transfer.download_file(s3_with(ranged), "bucket", "key", path, 4).unwrap()
+    let n = s3_transfer.download_file(s3_with(ranged), String.from("bucket"), String.from("key"), path, 4).unwrap()
     let saved = String.from_bytes(fs.read(path).unwrap()).unwrap()
     print("  {n} bytes: {saved}")
     print("a range fails")
     let lost = sys.lit("target/s3_features.lost")
-    match s3_transfer.download_file(s3_with(cut_off), "bucket", "key", lost, 4) {
+    match s3_transfer.download_file(s3_with(cut_off), String.from("bucket"), String.from("key"), lost, 4) {
         Ok(size) => print("  {size} bytes")
         Err(e) => {
             let t = client.error_text(e)

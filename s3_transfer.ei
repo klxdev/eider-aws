@@ -20,33 +20,33 @@ pub const MAX_PARTS: i64 = 10000
 
 /// Puts `body` at `bucket`/`key`: one `PutObject` up to `part_size` bytes, else a multipart
 /// upload. The result is the object's ETag (empty if S3 sent none).
-pub fn upload(c: s3.Client, bucket: str, key: str, body: List[u8], part_size: usize) -> Result[String, client.Error] uses net, io, clock, threads, fs {
+pub fn upload(c: s3.Client, bucket: String, key: String, body: List[u8], part_size: usize) -> Result[String, client.Error] uses net, io, clock, threads, fs {
     let size = body.len() as i64
     let part = part_of(size, part_size)?
     if size <= part {
-        let mut put = s3.new_put_object_request(String.from(bucket), String.from(key))
+        let mut put = s3.new_put_object_request(bucket.copy(), key.copy())
         put.body = Some(body.copy())
         return Ok(tag(s3.put_object(c, put)?.e_tag))
     }
-    let id = start(c, bucket, key)?
+    let id = start(c, bucket.copy(), key.copy())?
     let mut parts: List[s3.CompletedPart] = List.new()
     let mut at: i64 = 0
     while at < size {
         let end = if at + part < size { at + part } else { size }
-        match send(c, bucket, key, id.copy(), parts.len() as i32 + 1, bytes.slice(body, at as usize, end as usize)) {
+        match send(c, bucket.copy(), key.copy(), id.copy(), parts.len() as i32 + 1, bytes.slice(body, at as usize, end as usize)) {
             Ok(p) => parts.push(p)
             Err(e) => {
-                abort(c, bucket, key, id)
+                abort(c, bucket.copy(), key.copy(), id)
                 return Err(e)
             }
         }
         at = end
     }
-    finish(c, bucket, key, id, parts)
+    finish(c, bucket.copy(), key.copy(), id, parts)
 }
 
 /// `upload` of the file at `path`, read a part at a time.
-pub fn upload_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_size: usize) -> Result[String, client.Error] uses net, io, clock, threads, fs {
+pub fn upload_file(c: s3.Client, bucket: String, key: String, path: List[u8], part_size: usize) -> Result[String, client.Error] uses net, io, clock, threads, fs {
     let size = match fs.stat(path) {
         Ok(s) => s.size
         Err(m) => return Err(client.Invalid(m))
@@ -57,9 +57,9 @@ pub fn upload_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_siz
             Ok(d) => d
             Err(m) => return Err(client.Invalid(m))
         }
-        return upload(c, bucket, key, data, part_size)
+        return upload(c, bucket.copy(), key.copy(), data, part_size)
     }
-    let id = start(c, bucket, key)?
+    let id = start(c, bucket.copy(), key.copy())?
     let mut parts: List[s3.CompletedPart] = List.new()
     let mut at: i64 = 0
     while at < size {
@@ -67,7 +67,7 @@ pub fn upload_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_siz
         let sent = match fs.read_range(path, at, want) {
             Ok(d) => {
                 if d.len() as i64 == want {
-                    send(c, bucket, key, id.copy(), parts.len() as i32 + 1, d)
+                    send(c, bucket.copy(), key.copy(), id.copy(), parts.len() as i32 + 1, d)
                 } else {
                     Err(client.Invalid(String.from("the file got shorter while it was uploaded")))
                 }
@@ -77,24 +77,24 @@ pub fn upload_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_siz
         match sent {
             Ok(p) => parts.push(p)
             Err(e) => {
-                abort(c, bucket, key, id)
+                abort(c, bucket.copy(), key.copy(), id)
                 return Err(e)
             }
         }
         at += want
     }
-    finish(c, bucket, key, id, parts)
+    finish(c, bucket.copy(), key.copy(), id, parts)
 }
 
 /// The object at `bucket`/`key`, read in ranges of `part_size` bytes. Every range must be of
 /// the same version (`If-Match`), so an object replaced meanwhile is an error.
-pub fn download(c: s3.Client, bucket: str, key: str, part_size: usize) -> Result[List[u8], client.Error] uses net, io, clock, threads, fs {
-    let (size, etag) = head(c, bucket, key)?
+pub fn download(c: s3.Client, bucket: String, key: String, part_size: usize) -> Result[List[u8], client.Error] uses net, io, clock, threads, fs {
+    let (size, etag) = head(c, bucket.copy(), key.copy())?
     let part = step(part_size)?
     let mut out: List[u8] = List.new()
     let mut at: i64 = 0
     while at < size {
-        let got = range(c, bucket, key, etag.copy(), at, part, size)?
+        let got = range(c, bucket.copy(), key.copy(), etag.copy(), at, part, size)?
         at += got.len() as i64
         bytes.append(inout out, got)
     }
@@ -104,8 +104,8 @@ pub fn download(c: s3.Client, bucket: str, key: str, part_size: usize) -> Result
 /// `download` into the file at `path` (replaced), a part at a time; the result is the size.
 /// The parts go to `<path>.part`, renamed over `path` once all have arrived and removed if the
 /// download fails.
-pub fn download_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_size: usize) -> Result[i64, client.Error] uses net, io, clock, threads, fs {
-    let (size, etag) = head(c, bucket, key)?
+pub fn download_file(c: s3.Client, bucket: String, key: String, path: List[u8], part_size: usize) -> Result[i64, client.Error] uses net, io, clock, threads, fs {
+    let (size, etag) = head(c, bucket.copy(), key.copy())?
     let part = step(part_size)?
     let mut tmp = path.copy()
     bytes.append(inout tmp, sys.lit(".part"))
@@ -113,7 +113,7 @@ pub fn download_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_s
         Ok(_) => {}
         Err(m) => return Err(client.Invalid(m))
     }
-    match fill(c, bucket, key, etag, tmp.copy(), path, part, size) {
+    match fill(c, bucket.copy(), key.copy(), etag, tmp.copy(), path, part, size) {
         Ok(_) => Ok(size)
         Err(e) => {
             // best effort: the error that led here is the one reported
@@ -124,10 +124,10 @@ pub fn download_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_s
 }
 
 /// `download_file`'s parts into `tmp`, then `tmp` renamed over `path`.
-fn fill(c: s3.Client, bucket: str, key: str, etag: Option[String], tmp: List[u8], path: List[u8], part: i64, size: i64) -> Result[bool, client.Error] uses net, io, clock, threads, fs {
+fn fill(c: s3.Client, bucket: String, key: String, etag: Option[String], tmp: List[u8], path: List[u8], part: i64, size: i64) -> Result[bool, client.Error] uses net, io, clock, threads, fs {
     let mut at: i64 = 0
     while at < size {
-        let got = range(c, bucket, key, etag.copy(), at, part, size)?
+        let got = range(c, bucket.copy(), key.copy(), etag.copy(), at, part, size)?
         at += got.len() as i64
         match fs.append(tmp.copy(), got) {
             Ok(_) => {}
@@ -160,16 +160,16 @@ fn tag(e: Option[String]) -> String {
     }
 }
 
-fn start(c: s3.Client, bucket: str, key: str) -> Result[String, client.Error] uses net, io, clock, threads, fs {
-    let out = s3.create_multipart_upload(c, s3.new_create_multipart_upload_request(String.from(bucket), String.from(key)))?
+fn start(c: s3.Client, bucket: String, key: String) -> Result[String, client.Error] uses net, io, clock, threads, fs {
+    let out = s3.create_multipart_upload(c, s3.new_create_multipart_upload_request(bucket.copy(), key.copy()))?
     match out.upload_id {
         Some(id) => Ok(id.copy())
         None => Err(client.Decode(String.from("CreateMultipartUpload sent no UploadId")))
     }
 }
 
-fn send(c: s3.Client, bucket: str, key: str, id: String, number: i32, data: List[u8]) -> Result[s3.CompletedPart, client.Error] uses net, io, clock, threads, fs {
-    let mut req = s3.new_upload_part_request(String.from(bucket), String.from(key), number, id)
+fn send(c: s3.Client, bucket: String, key: String, id: String, number: i32, data: List[u8]) -> Result[s3.CompletedPart, client.Error] uses net, io, clock, threads, fs {
+    let mut req = s3.new_upload_part_request(bucket.copy(), key.copy(), number, id)
     req.body = Some(data)
     let out = s3.upload_part(c, req)?
     let mut p = s3.new_completed_part()
@@ -178,36 +178,36 @@ fn send(c: s3.Client, bucket: str, key: str, id: String, number: i32, data: List
     Ok(p)
 }
 
-fn finish(c: s3.Client, bucket: str, key: str, id: String, parts: List[s3.CompletedPart]) -> Result[String, client.Error] uses net, io, clock, threads, fs {
-    let mut req = s3.new_complete_multipart_upload_request(String.from(bucket), String.from(key), id.copy())
+fn finish(c: s3.Client, bucket: String, key: String, id: String, parts: List[s3.CompletedPart]) -> Result[String, client.Error] uses net, io, clock, threads, fs {
+    let mut req = s3.new_complete_multipart_upload_request(bucket.copy(), key.copy(), id.copy())
     let mut done = s3.new_completed_multipart_upload()
     done.parts = Some(parts)
     req.multipart_upload = Some(done)
     match s3.complete_multipart_upload(c, req) {
         Ok(out) => Ok(tag(out.e_tag))
         Err(e) => {
-            abort(c, bucket, key, id)
+            abort(c, bucket.copy(), key.copy(), id)
             Err(e)
         }
     }
 }
 
 /// Best effort: the error that led here is the one reported.
-fn abort(c: s3.Client, bucket: str, key: str, id: String) uses net, io, clock, threads, fs {
-    let _unused = s3.abort_multipart_upload(c, s3.new_abort_multipart_upload_request(String.from(bucket), String.from(key), id))
+fn abort(c: s3.Client, bucket: String, key: String, id: String) uses net, io, clock, threads, fs {
+    let _unused = s3.abort_multipart_upload(c, s3.new_abort_multipart_upload_request(bucket.copy(), key.copy(), id))
 }
 
-fn head(c: s3.Client, bucket: str, key: str) -> Result[(i64, Option[String]), client.Error] uses net, io, clock, threads, fs {
-    let h = s3.head_object(c, s3.new_head_object_request(String.from(bucket), String.from(key)))?
+fn head(c: s3.Client, bucket: String, key: String) -> Result[(i64, Option[String]), client.Error] uses net, io, clock, threads, fs {
+    let h = s3.head_object(c, s3.new_head_object_request(bucket.copy(), key.copy()))?
     match h.content_length {
         Some(n) => Ok((n, h.e_tag.copy()))
         None => Err(client.Decode(String.from("HeadObject sent no Content-Length")))
     }
 }
 
-fn range(c: s3.Client, bucket: str, key: str, etag: Option[String], at: i64, part: i64, size: i64) -> Result[List[u8], client.Error] uses net, io, clock, threads, fs {
+fn range(c: s3.Client, bucket: String, key: String, etag: Option[String], at: i64, part: i64, size: i64) -> Result[List[u8], client.Error] uses net, io, clock, threads, fs {
     let last = if at + part < size { at + part - 1 } else { size - 1 }
-    let mut req = s3.new_get_object_request(String.from(bucket), String.from(key))
+    let mut req = s3.new_get_object_request(bucket.copy(), key.copy())
     req.range = Some("bytes={at}-{last}")
     req.if_match = etag.copy()
     let got = s3.get_object(c, req)?.body

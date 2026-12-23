@@ -163,8 +163,8 @@ import aws.s3
 import aws.s3_transfer
 
 fn backup(c: s3.Client) -> Result[i64, client.Error] uses net, io, clock, threads, fs {
-    s3_transfer.upload_file(c, "my-bucket", "db.dump", sys.lit("db.dump"), s3_transfer.PART_SIZE)?
-    s3_transfer.download_file(c, "my-bucket", "db.dump", sys.lit("restored.dump"), s3_transfer.PART_SIZE)
+    s3_transfer.upload_file(c, String.from("my-bucket"), String.from("db.dump"), sys.lit("db.dump"), s3_transfer.PART_SIZE)?
+    s3_transfer.download_file(c, String.from("my-bucket"), String.from("db.dump"), sys.lit("restored.dump"), s3_transfer.PART_SIZE)
 }
 ```
 

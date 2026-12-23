@@ -1,0 +1,64 @@
+// Live check, not run by scripts/test.sh: aws.s3_transfer's multipart upload and ranged
+// download (an 11 MiB object, three parts) and an in-200 copy, in a bucket named
+// eider-aws-test-<id> that is deleted at the end.
+import core.sys
+import std.fs
+import aws.client
+import aws.s3
+import aws.s3_transfer
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL  {what}: {m}")
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let id = String.from_bytes(client.token().bytes().slice(0, 8)).unwrap()
+    let mut name = String.from("eider-aws-test-")
+    name.append(id)
+    let s = s3.new(client.load().unwrap()).unwrap()
+    match s3.create_bucket(s, s3.new_create_bucket_request(name.copy())) {
+        Ok(_) => print("ok    s3 create bucket")
+        Err(e) => {
+            fail("s3 create bucket", e)
+            return
+        }
+    }
+    let mut body: List[u8] = List.new()
+    for i in (0 as usize)..11534336 { body.push((i % 251) as u8) }
+    let path = sys.lit("target/live_transfer.bin")
+    let back = sys.lit("target/live_transfer.back")
+    fs.write(path, body.copy()).unwrap()
+    match s3_transfer.upload_file(s, name.copy(), String.from("big"), path, s3_transfer.MIN_PART_SIZE) {
+        Ok(etag) => print("ok    multipart upload (etag {etag})")
+        Err(e) => fail("multipart upload", e)
+    }
+    match s3_transfer.download(s, name.copy(), String.from("big"), s3_transfer.PART_SIZE) {
+        Ok(got) => {
+            if got == body { print("ok    ranged download (same bytes)") } else { print("FAIL  ranged download differs") }
+        }
+        Err(e) => fail("ranged download", e)
+    }
+    match s3_transfer.download_file(s, name.copy(), String.from("big"), back, s3_transfer.MIN_PART_SIZE) {
+        Ok(n) => {
+            if fs.read(back).unwrap() == body { print("ok    ranged download to a file ({n} bytes)") } else { print("FAIL  downloaded file differs") }
+        }
+        Err(e) => fail("ranged download to a file", e)
+    }
+    let mut source = name.copy()
+    source.push_str("/big")
+    match s3.copy_object(s, s3.new_copy_object_request(name.copy(), source, String.from("copy"))) {
+        Ok(_) => print("ok    copy object")
+        Err(e) => fail("copy object", e)
+    }
+    for key in [String.from("big"), String.from("copy")] {
+        match s3.delete_object(s, s3.new_delete_object_request(name.copy(), key.copy())) {
+            Ok(_) => print("ok    delete {key}")
+            Err(e) => fail("delete object", e)
+        }
+    }
+    match s3.delete_bucket(s, s3.new_delete_bucket_request(name.copy())) {
+        Ok(_) => print("ok    s3 delete bucket")
+        Err(e) => fail("s3 delete bucket", e)
+    }
+}
