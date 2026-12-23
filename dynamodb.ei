@@ -7675,6 +7675,9 @@ pub fn batch_get_item(c: Client, input: BatchGetItemInput) -> Result[BatchGetIte
     let mut w = json.writer()
     js_BatchGetItemInput(inout w, input)
     req.body = w.out
+    let mut cp_resource_arn_list: List[endpoints.Value] = List.new()
+    for (k, _) in input.request_items.entries() { cp_resource_arn_list.push(endpoints.Str(k.copy())) }
+    req.param("ResourceArnList", endpoints.Arr(cp_resource_arn_list))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
@@ -7691,6 +7694,9 @@ pub fn batch_write_item(c: Client, input: BatchWriteItemInput) -> Result[BatchWr
     let mut w = json.writer()
     js_BatchWriteItemInput(inout w, input)
     req.body = w.out
+    let mut cp_resource_arn_list: List[endpoints.Value] = List.new()
+    for (k, _) in input.request_items.entries() { cp_resource_arn_list.push(endpoints.Str(k.copy())) }
+    req.param("ResourceArnList", endpoints.Arr(cp_resource_arn_list))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
@@ -8202,6 +8208,7 @@ pub fn import_table(c: Client, input: ImportTableInput) -> Result[ImportTableOut
     let mut w = json.writer()
     js_ImportTableInput(inout w, input)
     req.body = w.out
+    req.param("ResourceArn", endpoints.Str(input.table_creation_parameters.table_name.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
@@ -8677,6 +8684,11 @@ pub fn transact_get_items(c: Client, input: TransactGetItemsInput) -> Result[Tra
     let mut w = json.writer()
     js_TransactGetItemsInput(inout w, input)
     req.body = w.out
+    let mut cp_resource_arn_list: List[endpoints.Value] = List.new()
+    for e1_0 in input.transact_items {
+        cp_resource_arn_list.push(endpoints.Str(e1_0.get.table_name.copy()))
+    }
+    req.param("ResourceArnList", endpoints.Arr(cp_resource_arn_list))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x
@@ -8695,6 +8707,34 @@ pub fn transact_write_items(c: Client, input: TransactWriteItemsInput) -> Result
     let mut w = json.writer()
     js_TransactWriteItemsInput(inout w, input)
     req.body = w.out
+    let mut cp_resource_arn_list: List[endpoints.Value] = List.new()
+    for e1_0 in input.transact_items {
+        match e1_0.condition_check {
+            Some(v2_0) => {
+                cp_resource_arn_list.push(endpoints.Str(v2_0.table_name.copy()))
+            }
+            None => {}
+        }
+        match e1_0.put {
+            Some(v2_0) => {
+                cp_resource_arn_list.push(endpoints.Str(v2_0.table_name.copy()))
+            }
+            None => {}
+        }
+        match e1_0.delete {
+            Some(v2_0) => {
+                cp_resource_arn_list.push(endpoints.Str(v2_0.table_name.copy()))
+            }
+            None => {}
+        }
+        match e1_0.update {
+            Some(v2_0) => {
+                cp_resource_arn_list.push(endpoints.Str(v2_0.table_name.copy()))
+            }
+            None => {}
+        }
+    }
+    req.param("ResourceArnList", endpoints.Arr(cp_resource_arn_list))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body) {
         Ok(x) => x

@@ -1,0 +1,16 @@
+error in a 200
+  InternalError: try again (HTTP 200)
+wrong region
+  ok
+multipart upload
+  etag "whole-2"
+multipart upload of a file
+  etag "whole-2"
+a part fails
+  AccessDenied (HTTP 403)
+ranged download
+  0123456789
+ranged download to a file
+  10 bytes: 0123456789
+operationContextParams
+  invalid request: https://123456789012.ddb.us-east-1.amazonaws.com/

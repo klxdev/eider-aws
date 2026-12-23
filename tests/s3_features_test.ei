@@ -1,0 +1,192 @@
+// S3's special cases through the generated client, the network replaced by `with_sender`: an
+// error inside a 200, the wrong-region redirect, multipart uploads and ranged downloads
+// (aws.s3_transfer), and DynamoDB's `operationContextParams`.
+
+import core.sys
+import std.bytes
+import std.fs
+import http
+import aws.config
+import smithy.client as client
+import aws.client as runtime
+import aws.transport
+import aws.tests.protocol.check
+import aws.s3
+import aws.s3_transfer
+import aws.dynamodb
+
+fn header(o: transport.Outgoing, name: str) -> String {
+    for h in o.headers {
+        if bytes.eq(h.name, sys.lit(name)) { return String.from_bytes(h.value.copy()).unwrap() }
+    }
+    String.from("")
+}
+
+fn has(u: String, part: str) -> bool { bytes.find(u.bytes(), sys.lit(part), 0).is_some() }
+
+fn one(name: str, value: str) -> List[http.Header] {
+    let mut h: List[http.Header] = List.new()
+    h.push(check.h(name, value))
+    h
+}
+
+fn xml(body: str) -> Result[runtime.Response, runtime.Error] { check.response(200, List.new(), sys.lit(body)) }
+
+fn late_error(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    xml("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<Error><Code>InternalError</Code><Message>try again</Message></Error>")
+}
+
+// A sender is pure (it can't print), so it answers a wrong request with an error.
+fn wrong(msg: String) -> Result[runtime.Response, runtime.Error] { Err(client.Invalid(msg)) }
+
+fn redirect(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    if has(o.url.copy(), "eu-west-1") { return check.response(200, List.new(), List.new()) }
+    check.response(301, one("x-amz-bucket-region", "eu-west-1"), List.new())
+}
+
+fn multipart(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let url = o.url.copy()
+    let n = o.body.len()
+    if has(url.copy(), "partNumber=1") {
+        if n != 5242880 { return wrong("part 1 has {n} bytes") }
+        return check.response(200, one("ETag", "\"p1\""), List.new())
+    }
+    if has(url.copy(), "partNumber=2") {
+        if n != 1000 { return wrong("part 2 has {n} bytes") }
+        return check.response(200, one("ETag", "\"p2\""), List.new())
+    }
+    if has(url, "?uploads") {
+        return xml("<InitiateMultipartUploadResult><UploadId>u1</UploadId></InitiateMultipartUploadResult>")
+    }
+    if o.method == String.from("DELETE") { return check.response(204, List.new(), List.new()) }
+    let body = String.from_bytes(o.body.copy()).unwrap()
+    let both = has(body.copy(), "<PartNumber>1</PartNumber>") && has(body, "<PartNumber>2</PartNumber>")
+    if !both { return wrong(String.from("CompleteMultipartUpload doesn't list both parts")) }
+    xml("<CompleteMultipartUploadResult><ETag>\"whole-2\"</ETag></CompleteMultipartUploadResult>")
+}
+
+fn failing_part(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    if has(o.url.copy(), "partNumber=2") { return check.response(403, List.new(), sys.lit("<Error><Code>AccessDenied</Code></Error>")) }
+    multipart(o)
+}
+
+fn ranged(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    if o.method == String.from("HEAD") {
+        let mut h = one("Content-Length", "10")
+        h.push(check.h("ETag", "\"v1\""))
+        return check.response(200, h, List.new())
+    }
+    let range = header(o, "Range")
+    if header(o, "If-Match") != String.from("\"v1\"") { return wrong(String.from("no If-Match")) }
+    let body = if range == String.from("bytes=0-3") {
+        "0123"
+    } else if range == String.from("bytes=4-7") {
+        "4567"
+    } else if range == String.from("bytes=8-9") {
+        "89"
+    } else {
+        return wrong("unexpected Range {range}")
+    }
+    check.response(206, List.new(), sys.lit(body))
+}
+
+// fails with the URL, to show it
+fn batch(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] { wrong(o.url.copy()) }
+
+fn s3_with(send: runtime.Sender) -> s3.Client uses fs { s3.new(check.config().with_sender(send)).unwrap() }
+
+fn copies() uses net, io, clock, threads, fs {
+    print("error in a 200")
+    let c = s3_with(late_error)
+    let input = s3.new_copy_object_request(String.from("bucket"), String.from("src/key"), String.from("key"))
+    match s3.copy_object(c, input) {
+        Ok(_) => print("  ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+}
+
+fn moved() uses net, io, clock, threads, fs {
+    print("wrong region")
+    // no fixed endpoint: the region has to show in the URL
+    let cfg = runtime.from_env(config.vars_only(check.vars())).unwrap().with_sender(redirect)
+    let c = s3.new(cfg).unwrap()
+    match s3.head_bucket(c, s3.new_head_bucket_request(String.from("bucket"))) {
+        Ok(_) => print("  ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+}
+
+fn uploads() uses net, io, clock, threads, fs {
+    let mut body: List[u8] = List.new()
+    for i in (0 as usize)..5243880 { body.push((i % 251) as u8) }
+    print("multipart upload")
+    match s3_transfer.upload(s3_with(multipart), "bucket", "big", body.copy(), s3_transfer.MIN_PART_SIZE) {
+        Ok(etag) => print("  etag {etag}")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+    print("multipart upload of a file")
+    let path = sys.lit("target/s3_features.bin")
+    fs.write(path, body).unwrap()
+    match s3_transfer.upload_file(s3_with(multipart), "bucket", "big", path, s3_transfer.MIN_PART_SIZE) {
+        Ok(etag) => print("  etag {etag}")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+    print("a part fails")
+    match s3_transfer.upload(s3_with(failing_part), "bucket", "big", body, s3_transfer.MIN_PART_SIZE) {
+        Ok(etag) => print("  etag {etag}")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+}
+
+fn downloads() uses net, io, clock, threads, fs {
+    print("ranged download")
+    let got = s3_transfer.download(s3_with(ranged), "bucket", "key", 4).unwrap()
+    let text = String.from_bytes(got).unwrap()
+    print("  {text}")
+    print("ranged download to a file")
+    let path = sys.lit("target/s3_features.out")
+    let n = s3_transfer.download_file(s3_with(ranged), "bucket", "key", path, 4).unwrap()
+    let saved = String.from_bytes(fs.read(path).unwrap()).unwrap()
+    print("  {n} bytes: {saved}")
+}
+
+fn tables() uses net, io, clock, threads, fs {
+    print("operationContextParams")
+    // with account-based endpoints asked for, the table ARNs (operationContextParams) pick the URL
+    let mut vars = check.vars()
+    vars.insert(String.from("AWS_ACCOUNT_ID_ENDPOINT_MODE"), String.from("preferred"))
+    let c = dynamodb.new(runtime.from_env(config.vars_only(vars)).unwrap().with_sender(batch)).unwrap()
+    let mut items: Map[String, dynamodb.KeysAndAttributes] = Map.deterministic()
+    items.insert(String.from("arn:aws:dynamodb:us-east-1:123456789012:table/t"), dynamodb.new_keys_and_attributes())
+    let input = dynamodb.BatchGetItemInput(items, None)
+    match dynamodb.batch_get_item(c, input) {
+        Ok(_) => print("  ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    copies()
+    moved()
+    uploads()
+    downloads()
+    tables()
+}

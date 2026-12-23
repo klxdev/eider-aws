@@ -138,6 +138,10 @@ impl Config {
     }
 }
 
+fn in_region(c: Config, region: String) -> Config {
+    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with)
+}
+
 fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {
     let mut name = svc.signing_name.copy()
     let mut reg = region.copy()
@@ -207,6 +211,14 @@ pub fn endpoint(c: Config, svc: Service, req: Request) -> Result[endpoints.Endpo
             }
             None => {}
         }
+    }
+    // only when set: DynamoDB's account-based endpoints (`preferred`, `required`)
+    match config.setting(c.env, "AWS_ACCOUNT_ID_ENDPOINT_MODE", "account_id_endpoint_mode") {
+        Some(v) => {
+            names.push(String.from("AccountIdEndpointMode"))
+            vals.push(endpoints.Str(v.copy()))
+        }
+        None => {}
     }
     for i in 0..req.ep_names.len() {
         names.push(req.ep_names[i].copy())
@@ -406,7 +418,14 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
                     Err(t) => return Err(sc.Transport(transport.error_text(t)))
                 }
                 let r = f(out)?
-                if r.status < 400 { return Ok(r) }
+                if r.status < 300 && !error_in_success(svc, req.op.copy(), r.body) { return Ok(r) }
+                match bucket_region(c, svc, r.status, r.headers) {
+                    Some(region) => {
+                        return invoke(in_region(c, region), svc, req0)
+                    }
+                    None => {}
+                }
+                if r.status >= 300 && r.status < 400 && r.status != 301 { return Ok(r) }
                 return Err(sc.error_of(svc.protocol, r.status, r.headers, r.body))
             }
             None => {}
@@ -416,7 +435,15 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
         if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
         let (err, cost) = match transport.send(c.http, o, Some(sg), c.timeout) {
             Ok(r) => {
-                if r.status < 400 {
+                let failed_late = r.status < 300 && error_in_success(svc, req.op.copy(), r.body)
+                match bucket_region(c, svc, r.status, r.headers) {
+                    Some(region) => {
+                        // once: the second call's region is the one the header names
+                        return invoke(in_region(c, region), svc, req0)
+                    }
+                    None => {}
+                }
+                if r.status < 400 && r.status != 301 && !failed_late {
                     give(c.quota, 1)
                     return Ok(sc.Response(r.status, r.headers.copy(), r.body.copy()))
                 }
@@ -431,7 +458,8 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
                     c.creds.cache.update(|_o: Option[identity.Credentials]| -> Option[identity.Credentials] None)
                     continue
                 }
-                if !(throttling(code.copy()) || transient(code, r.status)) { return Err(e) }
+                let status = if failed_late { 500 } else { r.status }
+                if !(throttling(code.copy()) || transient(code, status)) { return Err(e) }
                 (e, 5 as i64)
             }
             Err(t) => (sc.Transport(transport.error_text(t)), 10 as i64)
@@ -442,6 +470,42 @@ pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error]
         attempt += 1
     }
     Err(sc.Invalid(String.from("unreachable")))
+}
+
+/// S3 answers some copies and `CompleteMultipartUpload` with `200` and an `<Error>` document
+/// when they fail after the response has started.
+fn error_in_success(svc: Service, op: String, body: List[u8]) -> bool {
+    if !svc.s3 { return false }
+    if !(op == String.from("CopyObject") || op == String.from("UploadPartCopy") || op == String.from("CompleteMultipartUpload")) { return false }
+    let mut at = skip_space(body, 0)
+    if bytes.starts_with(bytes.slice(body, at, body.len()), sys.lit("<?xml")) {
+        match bytes.find(body, sys.lit("?>"), at) {
+            Some(k) => { at = skip_space(body, k + 2) }
+            None => return false
+        }
+    }
+    let rest = bytes.slice(body, at, body.len())
+    bytes.starts_with(rest, sys.lit("<Error>")) || bytes.starts_with(rest, sys.lit("<Error "))
+}
+
+fn skip_space(b: List[u8], from: usize) -> usize {
+    let mut i = from
+    while i < b.len() && (b[i] == 32 || b[i] == 9 || b[i] == 10 || b[i] == 13) { i += 1 }
+    i
+}
+
+/// The bucket's region when S3 says the request went to the wrong one: a `301` or `400` with
+/// an `x-amz-bucket-region` header naming another region.
+fn bucket_region(c: Config, svc: Service, status: i32, headers: List[http.Header]) -> Option[String] {
+    if !svc.s3 || !(status == 301 || status == 400) { return None }
+    for h in headers {
+        if http.eq_ci_s(h.name, "x-amz-bucket-region") {
+            let r = txt(h.value.copy())
+            if r.is_empty() || r == c.region { return None }
+            return Some(r)
+        }
+    }
+    None
 }
 
 fn txt(b: List[u8]) -> String {
