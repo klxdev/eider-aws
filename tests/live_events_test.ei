@@ -1,0 +1,271 @@
+// Event streams read as they arrive (CloudWatch Logs StartLiveTail, `aws.streaming`): the
+// body is given piece by piece in place of the network, and each step says what was read.
+
+import core.sys
+import std.bytes
+import std.stream
+import std.sync
+import std.time
+import http
+import http.pool
+import smithy.client as client
+import smithy.codec
+import smithy.eventstream
+import aws.client as runtime
+import aws.streaming
+import aws.transport
+import aws.tests.protocol.check
+import aws.logs
+
+fn event(kind: str, header: str, name: str, payload: str) -> List[u8] {
+    let mut h: List[eventstream.Header] = List.new()
+    h.push(eventstream.string_header(":message-type", sys.lit(kind)))
+    h.push(eventstream.string_header(header, sys.lit(name)))
+    eventstream.encode(eventstream.Message(h, sys.lit(payload)))
+}
+
+fn start() -> List[u8] { event("event", ":event-type", "sessionStart", "{{\"sessionId\":\"s1\"}}") }
+
+fn update(text: str) -> List[u8] {
+    let mut p = String.from("{{\"sessionMetadata\":{{\"sampled\":false}},\"sessionResults\":[{{\"message\":\"")
+    p.push_str(text)
+    p.push_str("\",\"timestamp\":7}}]}}")
+    let mut h: List[eventstream.Header] = List.new()
+    h.push(eventstream.string_header(":message-type", sys.lit("event")))
+    h.push(eventstream.string_header(":event-type", sys.lit("sessionUpdate")))
+    eventstream.encode(eventstream.Message(h, p.bytes()))
+}
+
+fn header_of(hs: List[http.Header], name: str) -> String {
+    for h in hs {
+        if http.eq_ci_s(h.name, name) { return String.from_bytes(h.value.copy()).unwrap() }
+    }
+    String.from("-")
+}
+
+fn part(b: List[u8], from: usize, to: usize) -> List[u8] { bytes.slice(b, from, to) }
+
+/// The pieces a body hands out; an empty piece is a read that times out; after the last,
+/// the body ends. Prints each read, and `closed`.
+fn body_of(pieces: List[List[u8]]) -> pool.Incoming uses io {
+    let left = sync.lock(pieces)
+    let pull = |_max: usize, _dl: time.Deadline| -> Result[List[u8], stream.Error] {
+        let next = left.modify(|inout l: List[List[u8]]| -> Option[List[u8]] {
+            if l.len() == 0 { return None }
+            let x = l[0].copy()
+            let mut rest: List[List[u8]] = List.new()
+            for i in (1 as usize)..l.len() { rest.push(l[i].copy()) }
+            l = rest
+            Some(x)
+        })
+        match next {
+            None => {
+                print("  read: end")
+                Ok(List.new())
+            }
+            Some(x) => {
+                if x.len() == 0 {
+                    print("  read: nothing in time")
+                    return Err(stream.error(stream.TimedOut, "timed out"))
+                }
+                let n = x.len()
+                print("  read: {n} bytes")
+                Ok(x)
+            }
+        }
+    }
+    pool.Incoming(http.Body(pull), || -> () { print("  closed") })
+}
+
+fn opened(status: i32, pieces: List[List[u8]]) -> Result[pool.Opened, runtime.Error] uses io {
+    let mut head = http.response(status)
+    head.headers.push(transport.header("x-amzn-requestid", sys.lit("r1")))
+    Ok(pool.Opened(head, body_of(pieces)))
+}
+
+/// Three messages, cut wherever the network might cut them, and a pause inside the third.
+fn split(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    print("{o.method} {o.url}")
+    let target = header_of(o.headers, "x-amz-target")
+    print("target {target}")
+    let a = start()
+    let b = update("one")
+    let c = update("two")
+    let mut mid = part(a, 5, a.len())
+    bytes.append(inout mid, b.copy())
+    bytes.append(inout mid, part(c, 0, 20))
+    opened(200, List[part(a, 0, 5), mid, List.new(), part(c, 20, c.len())])
+}
+
+fn show(e: logs.StartLiveTailResponseStream) uses io {
+    match e {
+        logs.StartLiveTailResponseStream_sessionStart(s) => {
+            let id = s.session_id.unwrap_or(String.from("-"))
+            print("session {id}")
+        }
+        logs.StartLiveTailResponseStream_sessionUpdate(u) => {
+            for r in u.session_results.unwrap_or(List.new()) {
+                let m = r.message.unwrap_or(String.from("-"))
+                print("event {m} at {r.timestamp.unwrap_or(0)}")
+            }
+        }
+        logs.StartLiveTailResponseStream_Unknown(n) => print("unknown {n}")
+        _ => print("other")
+    }
+}
+
+fn tail(open: runtime.Opener) uses net, io, clock, threads, fs {
+    let c = logs.new(check.config().with_opener(open).with_max_attempts(1)).unwrap()
+    let mut s = match logs.start_live_tail(c, request(String.from("arn:aws:logs:us-east-1:123456789012:log-group:g"))) {
+        Ok(x) => x
+        Err(e) => {
+            let m = client.error_text(e)
+            print("open: {m}")
+            return
+        }
+    }
+    let mut waits = 0
+    while true {
+        match s.next_by(time.after(time.seconds(1))) {
+            Ok(Some(e)) => show(e)
+            Ok(None) => {
+                print("ended")
+                break
+            }
+            Err(e) => {
+                if streaming.timed_out(e) && waits < 3 {
+                    waits += 1
+                    print("waited")
+                    continue
+                }
+                let m = client.error_text(e)
+                print("error: {m}")
+                break
+            }
+        }
+    }
+    s.close()
+    match s.next() {
+        Ok(None) => print("after close: none")
+        _ => print("after close: something")
+    }
+}
+
+fn exception(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let mut b = update("one")
+    bytes.append(inout b, event("exception", ":exception-type", "SessionTimeoutException", "{{\"message\":\"session over\"}}"))
+    bytes.append(inout b, update("never"))
+    opened(200, List[b])
+}
+
+fn errored(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let mut h: List[eventstream.Header] = List.new()
+    h.push(eventstream.string_header(":message-type", sys.lit("error")))
+    h.push(eventstream.string_header(":error-code", sys.lit("InternalError")))
+    h.push(eventstream.string_header(":error-message", sys.lit("broke")))
+    opened(200, List[eventstream.encode(eventstream.Message(h, List.new()))])
+}
+
+fn truncated(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let a = update("one")
+    let b = update("cut")
+    opened(200, List[a, part(b, 0, b.len() - 3)])
+}
+
+fn damaged(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let mut a = update("one")
+    let at = a.len() - 6
+    a[at] = 63
+    opened(200, List[a])
+}
+
+fn huge(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    // a prelude that names 2 GiB, with a right checksum: refused before any of it is read
+    let mut p = List[127 as u8, 255, 255, 255, 0, 0, 0, 0]
+    let crc = codec.crc32(p.copy())
+    for i in 0..4 { p.push(((crc >> ((3 - i) as u32 * 8)) & 0xFF) as u8) }
+    opened(200, List[p])
+}
+
+fn refused(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    opened(400, List[sys.lit("{{\"__type\":\"ResourceNotFoundException\",\"message\":\"no such group\"}}")])
+}
+
+fn busy(o: transport.Outgoing) -> Result[pool.Opened, runtime.Error] uses io {
+    let attempt = header_of(o.headers, "amz-sdk-request")
+    print("{attempt}")
+    opened(503, List[sys.lit("{{}}")])
+}
+
+fn whole(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut b = start()
+    bytes.append(inout b, update("one"))
+    check.response(200, List.new(), b)
+}
+
+fn request(group: String) -> logs.StartLiveTailRequest {
+    let mut r = logs.new_start_live_tail_request()
+    r.log_group_identifiers = List[group]
+    r
+}
+
+fn main() uses net, io, clock, threads, fs {
+    print("-- in pieces")
+    tail(split)
+    print("-- exception")
+    tail(exception)
+    print("-- error message")
+    tail(errored)
+    print("-- truncated")
+    tail(truncated)
+    print("-- damaged")
+    tail(damaged)
+    print("-- too long")
+    tail(huge)
+    print("-- refused")
+    tail(refused)
+    print("-- retried")
+    let c = logs.new(check.config().with_opener(busy).with_max_attempts(2)).unwrap()
+    match logs.start_live_tail(c, request(String.from("g"))) {
+        Ok(_) => print("opened")
+        Err(e) => {
+            let m = client.error_text(e)
+            print("open: {m}")
+        }
+    }
+    print("-- with_sender")
+    let c2 = logs.new(check.config().with_sender(whole)).unwrap()
+    let mut s = logs.start_live_tail(c2, request(String.from("g"))).unwrap()
+    while true {
+        match s.next() {
+            Ok(Some(e)) => show(e)
+            _ => break
+        }
+    }
+    print("-- cancelled")
+    let c4 = logs.new(check.config().with_opener(split)).unwrap()
+    let mut s4 = logs.start_live_tail(c4, request(String.from("g"))).unwrap()
+    match s4.next() {
+        Ok(Some(e)) => show(e)
+        _ => print("none")
+    }
+    let stop = s4.canceller()
+    stop.cancel()
+    match s4.next() {
+        Ok(None) => print("after cancel: none")
+        _ => print("after cancel: something")
+    }
+    print("-- close early")
+    let c3 = logs.new(check.config().with_opener(exception)).unwrap()
+    let mut s3 = logs.start_live_tail(c3, request(String.from("g"))).unwrap()
+    match s3.next() {
+        Ok(Some(e)) => show(e)
+        _ => print("none")
+    }
+    s3.close()
+    s3.close()
+    match s3.next() {
+        Ok(None) => print("after close: none")
+        _ => print("after close: something")
+    }
+}

@@ -9,6 +9,10 @@ with (`eider` in eider.toml), the PATCH its own.
   GetRecords). Its `AttributeValue` is its own type, not `aws.dynamodb`'s.
 - Live checks of DynamoDB and SQS values against real AWS (`live/dynamodb_full.ei`,
   `live/sqs_full.ei`).
+- CloudWatch Logs `start_live_tail`: events are delivered as they arrive, with `next`,
+  `next_by`, `close` and a `canceller` for other tasks (`aws.streaming`); `get_log_object`
+  works the same way. `client.open` and `Config.with_opener` are new.
+- Needs eider-http 0.10.1 (`pool.Client.open_cancellable`).
 
 ## 0.10.0
 

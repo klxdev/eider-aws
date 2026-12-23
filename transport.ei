@@ -129,13 +129,28 @@ pub fn signed(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result
 
 /// Signs `o` (when `sign` is given) and sends it before `timeout`. Any status is an Ok.
 pub fn send(c: pool.Client, o: Outgoing, sign: Option[Signing], timeout: time.Duration) -> Result[http.Response, Error] uses net, io, clock, threads {
+    let call = prepared(o, sign, timeout)?
+    match c.send(call) {
+        Ok(r) => Ok(r)
+        Err(e) => Err(Transport(e))
+    }
+}
+
+/// `send`, returning as soon as the response's head is there, with the body still to be read
+/// (`timeout` covers the head, then each read).
+pub fn open(c: pool.Client, o: Outgoing, sign: Option[Signing], timeout: time.Duration, stop: pool.Cancel) -> Result[pool.Opened, Error] uses net, io, clock, threads {
+    let call = prepared(o, sign, timeout)?
+    match c.open_cancellable(call, stop) {
+        Ok(r) => Ok(r)
+        Err(e) => Err(Transport(e))
+    }
+}
+
+fn prepared(o: Outgoing, sign: Option[Signing], timeout: time.Duration) -> Result[pool.Call, Error] uses clock {
     let s = signed(o, sign, time.now_utc())?
     let mut call = pool.call("GET", s.url.bytes()).with_timeout(timeout).with_max_redirects(0)
     call.method = s.method.bytes()
     for h in s.headers { call.headers.push(h.copy()) }
     call.body = s.body.copy()
-    match c.send(call) {
-        Ok(r) => Ok(r)
-        Err(e) => Err(Transport(e))
-    }
+    Ok(call)
 }

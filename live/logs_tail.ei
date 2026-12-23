@@ -1,0 +1,151 @@
+// Live check, not run by scripts/test.sh: CloudWatch Logs StartLiveTail. Creates a log group
+// named eider-aws-test-<id>, tails it while another task writes events one a second, says when
+// each arrived, stops the stream from another task and deletes the group. A live tail is
+// billed by the minute; this one lasts seconds.
+import core.sys
+import std.task
+import std.time
+import aws.client
+import aws.logs
+import aws.streaming
+
+const EVENTS: i64 = 5
+
+fn wall_ms() -> i64 uses clock { time.now_utc().unix_nanos() / 1000000 }
+
+fn say(what: str, r: Result[(), client.Error]) uses io {
+    match r {
+        Ok(_) => print("ok    {what}")
+        Err(e) => {
+            let m = client.error_text(e)
+            print("FAIL  {what}: {m}")
+        }
+    }
+}
+
+fn write(group: String, stream_name: String, t0: i64) -> i32 uses io, net, clock, threads, fs {
+    let c = logs.new(client.load().unwrap()).unwrap()
+    // the session needs a moment before it hears of new events
+    time.sleep_ms(3000)
+    for i in 1..EVENTS + 1 {
+        let text = "event number {i}"
+        let mut put = logs.new_put_log_events_request(group.copy(), stream_name.copy())
+        put.log_events = List[logs.new_input_log_event(wall_ms(), text)]
+        match logs.put_log_events(c, put) {
+            Ok(_) => {
+                let ms = wall_ms() - t0
+                print("      wrote {i} at {ms} ms")
+            }
+            Err(e) => say("put", Err(e))
+        }
+        time.sleep_ms(1500)
+    }
+    0
+}
+
+fn arn_of(c: logs.Client, group: String) -> Option[String] uses io, net, clock, threads, fs {
+    let mut q = logs.new_describe_log_groups_request()
+    q.log_group_name_prefix = Some(group)
+    match logs.describe_log_groups(c, q) {
+        Ok(out) => {
+            for g in out.log_groups.unwrap_or(List.new()) { return g.log_group_arn }
+            None
+        }
+        Err(_) => None
+    }
+}
+
+fn tail(c: logs.Client, group: String, stream_name: String, arn: String) uses io, net, clock, threads, fs {
+    let mut input = logs.new_start_live_tail_request()
+    input.log_group_identifiers = List[arn]
+    let t0 = wall_ms()
+    let mut s = match logs.start_live_tail(c, input) {
+        Ok(x) => x
+        Err(e) => { say("start_live_tail", Err(e)); return }
+    }
+    print("ok    start_live_tail")
+    let g = group.copy()
+    let n = stream_name.copy()
+    let writer = spawn(|| -> i32 { write(g, n, t0) })
+    let give_up = time.after(time.seconds(45))
+    let mut seen: i64 = 0
+    let mut updates = 0
+    while seen < EVENTS && !give_up.expired() {
+        match s.next_by(give_up) {
+            Ok(Some(e)) => match e {
+                logs.StartLiveTailResponseStream_sessionStart(x) => {
+                    let ms = wall_ms() - t0
+                    print("ok    sessionStart at {ms} ms")
+                }
+                logs.StartLiveTailResponseStream_sessionUpdate(u) => {
+                    updates += 1
+                    for r in u.session_results.unwrap_or(List.new()) {
+                        seen += 1
+                        let text = r.message.unwrap_or(String.from("-"))
+                        let ms = wall_ms() - t0
+                        let late = wall_ms() - r.timestamp.unwrap_or(0)
+                        print("ok    got `{text}` at {ms} ms, {late} ms after it was made")
+                    }
+                }
+                _ => print("FAIL  an unexpected event")
+            }
+            Ok(None) => {
+                print("FAIL  the stream ended")
+                break
+            }
+            Err(e) => {
+                say("next", Err(e))
+                break
+            }
+        }
+    }
+    print("ok    {seen} of {EVENTS} events, {updates} updates, the stream still open")
+    let j = writer.join()
+    // stop from another task while this one waits
+    let stop = s.canceller()
+    let canceller = spawn(|| -> i64 {
+        time.sleep_ms(2500)
+        let at = wall_ms()
+        stop.cancel()
+        at
+    })
+    let mut rest = 0
+    while true {
+        match s.next() {
+            Ok(Some(_)) => { rest += 1 }
+            Ok(None) => break
+            Err(e) => {
+                say("next while stopping", Err(e))
+                break
+            }
+        }
+    }
+    let done = wall_ms()
+    let ms = done - canceller.join()
+    print("ok    stopped from another task: ended {ms} ms after cancel, after {rest} more updates")
+    s.close()
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    let stream_name = String.from("tail")
+    let c = logs.new(client.load().unwrap()).unwrap()
+    match logs.create_log_group(c, logs.new_create_log_group_request(name.copy())) {
+        Ok(_) => print("ok    create log group {name}")
+        Err(e) => { say("create log group", Err(e)); return }
+    }
+    match logs.create_log_stream(c, logs.new_create_log_stream_request(name.copy(), stream_name.copy())) {
+        Ok(_) => {
+            match arn_of(c, name.copy()) {
+                Some(arn) => tail(c, name.copy(), stream_name.copy(), arn)
+                None => print("FAIL  no ARN for the group")
+            }
+        }
+        Err(e) => say("create log stream", Err(e))
+    }
+    match logs.delete_log_group(c, logs.new_delete_log_group_request(name.copy())) {
+        Ok(_) => print("ok    delete log group {name}")
+        Err(e) => say("delete log group", Err(e))
+    }
+}
