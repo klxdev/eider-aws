@@ -1,0 +1,377 @@
+//! aws.dynamodb_item: your types as DynamoDB items and back, through `std.serialization`.
+//!
+//! ```
+//! @[derive(Serialize, Deserialize)]
+//! type User = { id: String, visits: i64, email: Option[String], tags: Set[String] }
+//!
+//! put.item = dynamodb_item.to_item(user)?
+//! let user: User = dynamodb_item.from_item(got.item.unwrap())?
+//! ```
+//!
+//! Strings, dates and times (RFC 3339) become `S`, numbers `N`, bytes (`serialization.Bytes`) `B`, booleans
+//! `BOOL`, lists `L`, records and maps `M`, and a `Set` `SS`, `NS` or `BS`. A record's or map's absent option is left
+//! out (an index key can't be `NULL`); in a list it is `NULL`. Reading takes `NULL` and a missing
+//! attribute for `None`, and a set where a list is asked for. Numbers keep what the type can
+//! hold: 64-bit integers exactly, an `f64` its 17 digits of DynamoDB's 38. The names in the item follow
+//! `@[serialization(name = "..", rename_all = "..")]`.
+
+import core.sys
+import std.bytes
+import std.serialization
+import std.strings
+import std.time
+import json
+import smithy.client
+import smithy.codec
+import aws.dynamodb
+
+/// An item: its attributes by name.
+pub type Item = Map[String, dynamodb.AttributeValue]
+
+/// A DynamoDB set of strings, numbers or bytes. DynamoDB has no empty sets: one is left out, and
+/// a missing one read as empty. In any other format a `Set` is a list.
+pub type Set[T] = { items: List[T] }
+
+pub fn set[T](items: List[T]) -> Set[T] { Set(items) }
+
+const FORMAT: str = "dynamodb"
+
+/// The variant name a `Set` goes through the data model as (no field of a record has it).
+const SET: str = "\u{e000}set"
+
+impl[T: serialization.Serialize] serialization.Serialize for Set[T] {
+    fn serialize[S: serialization.Serializer](self, inout s: S) -> Result[(), serialization.Error] {
+        if s.format() != FORMAT { return self.items.serialize(inout s) }
+        s.begin_variant(sys.lit(SET), List.new(), 1)?
+        s.field(sys.lit("items"))?
+        self.items.serialize(inout s)?
+        s.end_variant()
+    }
+}
+
+impl[T: serialization.Deserialize] serialization.Deserialize for Set[T] {
+    fn deserialize[D: serialization.Deserializer](d: D) -> Result[Set[T], serialization.Error] {
+        if d.kind() != serialization.KList { return Err(serialization.expected(d, "a set")) }
+        let mut items: List[T] = List.new()
+        for i in 0..d.len() { items.push(T.deserialize(d.at(i)?)?) }
+        Ok(Set(items))
+    }
+    fn missing() -> Option[Set[T]] { Some(Set(List.new())) }
+}
+
+fn why(e: serialization.Error) -> String {
+    let t = txt(serialization.error_text(e))
+    "DynamoDB item: {t}"
+}
+
+fn wrong(e: serialization.Error) -> client.Error { client.Invalid(why(e)) }
+
+// ------------------------------------------------------------------ to an item
+
+/// `x`, a record or a map, as an item.
+pub fn to_item[T: serialization.Serialize](x: T) -> Result[Item, client.Error] {
+    match to_attribute(x)? {
+        dynamodb.AttributeValue_M(m) => Ok(m)
+        _ => Err(client.Invalid(String.from("DynamoDB item: only a record or a map can be an item")))
+    }
+}
+
+/// `x` as one attribute value (a key, a value of an expression).
+pub fn to_attribute[T: serialization.Serialize](x: T) -> Result[dynamodb.AttributeValue, client.Error] {
+    let mut w = Writer(serialization.ValueSerializer(List.new(), None, false))
+    match x.serialize(inout w) {
+        Ok(_) => {}
+        Err(e) => return Err(wrong(e))
+    }
+    match w.to.out {
+        Some(v) => match attribute(v, List.new()) {
+            Ok(Some(a)) => Ok(a)
+            Ok(None) => Err(client.Invalid(String.from("DynamoDB item: an empty set can't be stored")))
+            Err(e) => Err(wrong(e))
+        }
+        None => Err(client.Invalid(String.from("DynamoDB item: nothing was written")))
+    }
+}
+
+/// `serialization.ValueSerializer` under this format's name.
+type Writer = { to: serialization.ValueSerializer }
+
+impl serialization.Serializer for Writer {
+    fn format(self) -> str { FORMAT }
+    fn bool(inout self, v: bool) -> Result[(), serialization.Error] { self.to.bool(v) }
+    fn int(inout self, v: i64) -> Result[(), serialization.Error] { self.to.int(v) }
+    fn uint(inout self, v: u64) -> Result[(), serialization.Error] { self.to.uint(v) }
+    fn float(inout self, v: f64) -> Result[(), serialization.Error] { self.to.float(v) }
+    fn string(inout self, v: List[u8]) -> Result[(), serialization.Error] { self.to.string(v) }
+    fn bytes(inout self, v: List[u8]) -> Result[(), serialization.Error] { self.to.bytes(v) }
+    fn time(inout self, v: time.DateTime) -> Result[(), serialization.Error] { self.to.time(v) }
+    fn none(inout self) -> Result[(), serialization.Error] { self.to.none() }
+    fn begin_list(inout self, len: usize) -> Result[(), serialization.Error] { self.to.begin_list(len) }
+    fn end_list(inout self) -> Result[(), serialization.Error] { self.to.end_list() }
+    fn begin_map(inout self, len: usize) -> Result[(), serialization.Error] { self.to.begin_map(len) }
+    fn key(inout self, k: List[u8]) -> Result[(), serialization.Error] { self.to.key(k) }
+    fn end_map(inout self) -> Result[(), serialization.Error] { self.to.end_map() }
+    fn begin_record(inout self, len: usize) -> Result[(), serialization.Error] { self.to.begin_record(len) }
+    fn field(inout self, name: List[u8]) -> Result[(), serialization.Error] { self.to.field(name) }
+    fn end_record(inout self) -> Result[(), serialization.Error] { self.to.end_record() }
+    fn begin_variant(inout self, name: List[u8], tag: List[u8], len: usize) -> Result[(), serialization.Error] { self.to.begin_variant(name, tag, len) }
+    fn end_variant(inout self) -> Result[(), serialization.Error] { self.to.end_variant() }
+    fn merge_next(inout self) -> Result[(), serialization.Error] { self.to.merge_next() }
+}
+
+fn txt(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("")) }
+
+/// None: nothing to store (an empty set).
+fn attribute(v: serialization.Value, path: List[u8]) -> Result[Option[dynamodb.AttributeValue], serialization.Error] {
+    match v {
+        serialization.VNull => Ok(Some(dynamodb.AttributeValue_NULL(true)))
+        serialization.VBool(b) => Ok(Some(dynamodb.AttributeValue_BOOL(b)))
+        serialization.VInt(n) => Ok(Some(dynamodb.AttributeValue_N("{n}")))
+        serialization.VUint(n) => Ok(Some(dynamodb.AttributeValue_N("{n}")))
+        serialization.VFloat(f) => {
+            // (NaN is the one that differs from itself; an infinity minus itself is NaN)
+            let d = f - f
+            if d != d { return Err(serialization.error_at(path, "DynamoDB has no NaN or infinity".bytes())) }
+            Ok(Some(dynamodb.AttributeValue_N("{f}")))
+        }
+        serialization.VStr(s) => Ok(Some(dynamodb.AttributeValue_S(txt(s))))
+        serialization.VBytes(b) => Ok(Some(dynamodb.AttributeValue_B(b)))
+        serialization.VTime(t) => Ok(Some(dynamodb.AttributeValue_S(t.rfc3339())))
+        serialization.VList(xs) => {
+            let mut out: List[dynamodb.AttributeValue] = List.new()
+            for i in 0..xs.len() {
+                match attribute(xs[i], serialization.path_index(path, i))? {
+                    Some(a) => out.push(a)
+                    None => return Err(serialization.error_at(serialization.path_index(path, i), "an empty set can't be stored in a list".bytes()))
+                }
+            }
+            Ok(Some(dynamodb.AttributeValue_L(out)))
+        }
+        serialization.VMap(es) => {
+            if es.len() == 1 && es[0].key == sys.lit(SET) { return set_of(es[0].value, path) }
+            let mut out: Item = Map.deterministic()
+            for e in es {
+                match e.value {
+                    serialization.VNull => {}
+                    _ => match attribute(e.value, serialization.path_field(path, e.key))? {
+                        Some(a) => { out.insert(txt(e.key), a) }
+                        None => {}
+                    }
+                }
+            }
+            Ok(Some(dynamodb.AttributeValue_M(out)))
+        }
+    }
+}
+
+fn set_of(v: serialization.Value, path: List[u8]) -> Result[Option[dynamodb.AttributeValue], serialization.Error] {
+    let xs = match serialization.member(v, "items") {
+        Some(serialization.VList(xs)) => xs
+        _ => List.new()
+    }
+    if xs.len() == 0 { return Ok(None) }
+    let mut texts: List[String] = List.new()
+    let mut numbers: List[String] = List.new()
+    let mut blobs: List[List[u8]] = List.new()
+    for i in 0..xs.len() {
+        match attribute(xs[i], serialization.path_index(path, i))? {
+            Some(dynamodb.AttributeValue_S(x)) => texts.push(x)
+            Some(dynamodb.AttributeValue_N(x)) => numbers.push(x)
+            Some(dynamodb.AttributeValue_B(x)) => blobs.push(x)
+            _ => {}
+        }
+    }
+    if texts.len() == xs.len() { return Ok(Some(dynamodb.AttributeValue_SS(texts))) }
+    if numbers.len() == xs.len() { return Ok(Some(dynamodb.AttributeValue_NS(numbers))) }
+    if blobs.len() == xs.len() { return Ok(Some(dynamodb.AttributeValue_BS(blobs))) }
+    Err(serialization.error_at(path, "a DynamoDB set holds strings, numbers or bytes".bytes()))
+}
+
+// ------------------------------------------------------------------ from an item
+
+/// The item as a `T`. Attributes `T` has no field for are ignored.
+pub fn from_item[T: serialization.Deserialize](item: Item) -> Result[T, client.Error] { from_attribute(dynamodb.AttributeValue_M(item)) }
+
+/// One attribute value as a `T`.
+pub fn from_attribute[T: serialization.Deserialize](v: dynamodb.AttributeValue) -> Result[T, client.Error] {
+    match T.deserialize(Reader(v, List.new())) {
+        Ok(x) => Ok(x)
+        Err(e) => Err(client.Decode(why(e)))
+    }
+}
+
+/// A cursor on an attribute value.
+type Reader = { v: dynamodb.AttributeValue, path: List[u8] }
+
+fn whole(n: String) -> bool {
+    for c in n.bytes() { if c == 46 || c == 69 || c == 101 { return false } }
+    true
+}
+
+impl serialization.Deserializer for Reader {
+    fn format(self) -> str { FORMAT }
+    fn path(self) -> List[u8] { self.path.copy() }
+    fn kind(self) -> serialization.Kind {
+        match self.v {
+            dynamodb.AttributeValue_S(_) => serialization.KStr
+            dynamodb.AttributeValue_N(n) => if whole(n) { serialization.KInt } else { serialization.KFloat }
+            dynamodb.AttributeValue_B(_) => serialization.KBytes
+            dynamodb.AttributeValue_SS(_) => serialization.KList
+            dynamodb.AttributeValue_NS(_) => serialization.KList
+            dynamodb.AttributeValue_BS(_) => serialization.KList
+            dynamodb.AttributeValue_L(_) => serialization.KList
+            dynamodb.AttributeValue_M(_) => serialization.KMap
+            dynamodb.AttributeValue_BOOL(_) => serialization.KBool
+            dynamodb.AttributeValue_NULL(_) => serialization.KNull
+            dynamodb.AttributeValue_Unknown(_) => serialization.KNull
+        }
+    }
+    fn read_bool(self) -> Result[bool, serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_BOOL(b) => Ok(b)
+            _ => Err(serialization.expected(self, "a boolean"))
+        }
+    }
+    fn read_i64(self) -> Result[i64, serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_N(n) => {
+                let b = n.bytes()
+                let negative = b.len() > 0 && b[0] == 45
+                match bytes.parse_u64(if negative { bytes.slice(b, 1, b.len()) } else { b }) {
+                    Some(u) => {
+                        if negative && u == 9223372036854775808 { return Ok(-9223372036854775807 - 1) }
+                        if u > 9223372036854775807 { return Err(serialization.fail(self, "the number is out of range")) }
+                        Ok(if negative { -(u as i64) } else { u as i64 })
+                    }
+                    None => Err(if whole(n) { serialization.fail(self, "the number is out of range") } else { serialization.expected(self, "an integer") })
+                }
+            }
+            _ => Err(serialization.expected(self, "an integer"))
+        }
+    }
+    fn read_u64(self) -> Result[u64, serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_N(n) => match bytes.parse_u64(n.bytes()) {
+                Some(u) => Ok(u)
+                None => Err(if whole(n) { serialization.fail(self, "the number is out of range") } else { serialization.expected(self, "an integer") })
+            }
+            _ => Err(serialization.expected(self, "an integer"))
+        }
+    }
+    fn read_f64(self) -> Result[f64, serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_N(n) => match strings.parse_f64(n) {
+                Ok(f) => Ok(f)
+                Err(_) => Err(serialization.expected(self, "a number"))
+            }
+            _ => Err(serialization.expected(self, "a number"))
+        }
+    }
+    fn read_string(self) -> Result[List[u8], serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_S(s) => Ok(s.bytes())
+            _ => Err(serialization.expected(self, "a string"))
+        }
+    }
+    fn read_bytes(self) -> Result[List[u8], serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_B(b) => Ok(b)
+            _ => Err(serialization.expected(self, "bytes"))
+        }
+    }
+    fn read_time(self) -> Result[time.DateTime, serialization.Error] {
+        match self.v {
+            dynamodb.AttributeValue_S(s) => match time.parse_rfc3339(s.bytes()) {
+                Ok(t) => Ok(t)
+                Err(_) => Err(serialization.expected(self, "a time (RFC 3339)"))
+            }
+            _ => Err(serialization.expected(self, "a time (RFC 3339)"))
+        }
+    }
+    fn len(self) -> usize {
+        match self.v {
+            dynamodb.AttributeValue_L(xs) => xs.len()
+            dynamodb.AttributeValue_SS(xs) => xs.len()
+            dynamodb.AttributeValue_NS(xs) => xs.len()
+            dynamodb.AttributeValue_BS(xs) => xs.len()
+            dynamodb.AttributeValue_M(m) => m.len()
+            _ => 0
+        }
+    }
+    fn at(self, i: usize) -> Result[Reader, serialization.Error] {
+        if i >= self.len() { return Err(serialization.fail(self, "no such element")) }
+        let p = serialization.path_index(self.path, i)
+        match self.v {
+            dynamodb.AttributeValue_L(xs) => Ok(Reader(xs[i].copy(), p))
+            dynamodb.AttributeValue_SS(xs) => Ok(Reader(dynamodb.AttributeValue_S(xs[i].copy()), p))
+            dynamodb.AttributeValue_NS(xs) => Ok(Reader(dynamodb.AttributeValue_N(xs[i].copy()), p))
+            dynamodb.AttributeValue_BS(xs) => Ok(Reader(dynamodb.AttributeValue_B(xs[i].copy()), p))
+            _ => Err(serialization.expected(self, "a list"))
+        }
+    }
+    fn get(self, key: List[u8]) -> Option[Reader] {
+        match self.v {
+            dynamodb.AttributeValue_M(m) => match m.get(txt(key)) {
+                Some(x) => Some(Reader(x.copy(), serialization.path_field(self.path, key)))
+                None => None
+            }
+            _ => None
+        }
+    }
+    fn key_at(self, i: usize) -> List[u8] {
+        match self.v {
+            dynamodb.AttributeValue_M(m) => m.keys()[i].bytes()
+            _ => List.new()
+        }
+    }
+    fn value_at(self, i: usize) -> Reader {
+        let k = self.key_at(i)
+        match self.get(k) {
+            Some(r) => r
+            None => Reader(dynamodb.AttributeValue_NULL(true), self.path.copy())
+        }
+    }
+}
+
+// ------------------------------------------------------------------ JSON
+
+/// An item in DynamoDB's JSON (`{"id": {"S": "1"}}`), as Lambda gets it in a stream's event and an
+/// error or an export carries it. None: not an object of attribute values.
+pub fn item_of_json(d: json.Doc, id: u32) -> Option[Item] {
+    if json.kind(d, id) != json.OBJECT { return None }
+    let mut out: Item = Map.deterministic()
+    for i in 0..json.len(d, id) {
+        match attribute_of_json(d, json.val_at(d, id, i)?) {
+            Some(v) => { out.insert(txt(json.as_str(d, json.key_at(d, id, i)?)?), v) }
+            None => return None
+        }
+    }
+    Some(out)
+}
+
+/// One attribute value in DynamoDB's JSON (`{"N": "5"}`).
+pub fn attribute_of_json(d: json.Doc, id: u32) -> Option[dynamodb.AttributeValue] {
+    if json.kind(d, id) != json.OBJECT || json.len(d, id) != 1 { return None }
+    let k = txt(json.as_str(d, json.key_at(d, id, 0)?)?)
+    let v = json.val_at(d, id, 0)?
+    let b = k.bytes()
+    if b == "S".bytes() { return Some(dynamodb.AttributeValue_S(txt(json.as_str(d, v)?))) }
+    if b == "N".bytes() { return Some(dynamodb.AttributeValue_N(txt(json.as_str(d, v)?))) }
+    if b == "B".bytes() { return Some(dynamodb.AttributeValue_B(codec.j_blob(d, v))) }
+    if b == "BOOL".bytes() { return Some(dynamodb.AttributeValue_BOOL(json.as_bool(d, v)?)) }
+    if b == "NULL".bytes() { return Some(dynamodb.AttributeValue_NULL(json.as_bool(d, v)?)) }
+    if b == "M".bytes() { return Some(dynamodb.AttributeValue_M(item_of_json(d, v)?)) }
+    if json.kind(d, v) != json.ARRAY { return Some(dynamodb.AttributeValue_Unknown(k)) }
+    let mut texts: List[String] = List.new()
+    let mut blobs: List[List[u8]] = List.new()
+    let mut values: List[dynamodb.AttributeValue] = List.new()
+    for i in 0..json.len(d, v) {
+        let x = json.at(d, v, i)?
+        if b == "L".bytes() { values.push(attribute_of_json(d, x)?) } else if b == "BS".bytes() { blobs.push(codec.j_blob(d, x)) } else { texts.push(txt(json.as_str(d, x)?)) }
+    }
+    if b == "L".bytes() { return Some(dynamodb.AttributeValue_L(values)) }
+    if b == "SS".bytes() { return Some(dynamodb.AttributeValue_SS(texts)) }
+    if b == "NS".bytes() { return Some(dynamodb.AttributeValue_NS(texts)) }
+    if b == "BS".bytes() { return Some(dynamodb.AttributeValue_BS(blobs)) }
+    Some(dynamodb.AttributeValue_Unknown(k))
+}

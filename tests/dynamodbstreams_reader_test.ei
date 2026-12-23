@@ -1,0 +1,222 @@
+// aws.dynamodbstreams_reader against a stream kept in memory, in place of the network: shards that end
+// and have children, order, expired iterators, a reader resumed from its positions, one that starts
+// at the newest change, errors, and a stream that is disabled.
+
+import core.sys
+import std.bytes
+import std.sync
+import std.time
+import http
+import json
+import smithy.client
+import aws.client as runtime
+import aws.dynamodb_item
+import aws.dynamodbstreams as ds
+import aws.dynamodbstreams_reader as reader
+import aws.transport
+import aws.tests.protocol.check
+
+type Part = { id: String, parent: String, numbers: List[i64], closed: bool }
+
+/// `expire`: the next GetRecords finds its iterator expired; `fail`: or the service broken.
+type World = { parts: List[Part], disabled: bool, expire: bool, fail: bool, calls: i32, trimmed: i64 }
+
+fn part(id: str, parent: str, numbers: List[i64], closed: bool) -> Part { Part(String.from(id), String.from(parent), numbers, closed) }
+
+fn field(d: json.Doc, name: str) -> String {
+    match json.field(d, d.root, name) {
+        Some(v) => String.from_bytes(json.as_str(d, v).unwrap_or(List.new())).unwrap()
+        None => String.from("")
+    }
+}
+
+fn number(s: String) -> i64 {
+    let mut n: i64 = 0
+    for c in s.bytes() { n = n * 10 + (c - 48) as i64 }
+    n
+}
+
+fn refuse(code: str) -> Result[runtime.Response, runtime.Error] { check.response(400, List.new(), "{{\"__type\":\"{code}\",\"message\":\"-\"}}".bytes()) }
+
+/// Records of time 1000 + their number.
+fn service(o: transport.Outgoing, w: sync.Lock[World]) -> Result[runtime.Response, runtime.Error] uses io {
+    let mut op = String.from("?")
+    for h in o.headers { if http.eq_ci_s(h.name, "x-amz-target") { op = String.from_bytes(h.value).unwrap() } }
+    let d = json.parse(o.body).unwrap()
+    w.modify(|inout x: World| -> Result[runtime.Response, runtime.Error] {
+        x.calls += 1
+        if bytes.ends_with(op.bytes(), sys.lit(".DescribeStream")) {
+            // one shard a page
+            let from = field(d, "ExclusiveStartShardId")
+            let mut i: usize = 0
+            if !from.is_empty() {
+                while x.parts[i].id != from { i += 1 }
+                i += 1
+            }
+            let status = if x.disabled { "DISABLED" } else { "ENABLED" }
+            if i >= x.parts.len() { return check.response(200, List.new(), "{{\"StreamDescription\":{{\"StreamStatus\":\"{status}\",\"Shards\":[]}}}}".bytes()) }
+            let p = x.parts[i].copy()
+            let parent = if p.parent.is_empty() { String.from("") } else { ",\"ParentShardId\":\"{p.parent}\"" }
+            let end = if p.closed { ",\"EndingSequenceNumber\":\"99\"" } else { "" }
+            let last = if i + 1 < x.parts.len() { ",\"LastEvaluatedShardId\":\"{p.id}\"" } else { String.from("") }
+            return check.response(200, List.new(), "{{\"StreamDescription\":{{\"StreamStatus\":\"{status}\",\"Shards\":[{{\"ShardId\":\"{p.id}\",\"SequenceNumberRange\":{{\"StartingSequenceNumber\":\"1\"{end}}}{parent}}}]{last}}}}}".bytes())
+        }
+        if bytes.ends_with(op.bytes(), sys.lit(".GetShardIterator")) {
+            let id = field(d, "ShardId")
+            let how = field(d, "ShardIteratorType")
+            let seq = field(d, "SequenceNumber")
+            print("  iterator for {id}: {how} {seq}")
+            let mut at: i64 = 0
+            if how == String.from("AFTER_SEQUENCE_NUMBER") {
+                at = number(seq)
+                if at < x.trimmed { return refuse("TrimmedDataAccessException") }
+            }
+            if how == String.from("LATEST") {
+                for p in x.parts { if p.id == id { for n in p.numbers { at = n } } }
+            }
+            return check.response(200, List.new(), "{{\"ShardIterator\":\"{id}/{at}\"}}".bytes())
+        }
+        // GetRecords: two at most
+        if x.expire {
+            x.expire = false
+            return refuse("ExpiredIteratorException")
+        }
+        if x.fail {
+            x.fail = false
+            return refuse("InternalServerError")
+        }
+        let it = field(d, "ShardIterator")
+        let slash = bytes.find(it.bytes(), sys.lit("/"), 0).unwrap()
+        let id = String.from_bytes(bytes.slice(it.bytes(), 0, slash)).unwrap()
+        let mut at = number(String.from_bytes(bytes.slice(it.bytes(), slash + 1, it.bytes().len())).unwrap())
+        let mut out = String.from("")
+        let mut k = 0
+        let mut more = false
+        let mut closed = false
+        for p in x.parts {
+            if p.id != id { continue }
+            closed = p.closed
+            for n in p.numbers {
+                if n <= at || n <= x.trimmed { continue }
+                if k == 2 {
+                    more = true
+                    break
+                }
+                if k > 0 { out.push_str(",") }
+                out.append("{{\"eventName\":\"INSERT\",\"dynamodb\":{{\"SequenceNumber\":\"{n}\",\"ApproximateCreationDateTime\":{1000 + n},\"Keys\":{{\"id\":{{\"N\":\"{n}\"}}}}}}}}")
+                k += 1
+                at = n
+            }
+        }
+        let next = if closed && !more { String.from("") } else { ",\"NextShardIterator\":\"{id}/{at}\"" }
+        check.response(200, List.new(), "{{\"Records\":[{out}]{next}}}".bytes())
+    })
+}
+
+fn show(s: reader.Step) uses io {
+    match s {
+        reader.Records(b) => {
+            let mut t = String.from("")
+            for r in b.records {
+                let key = reader.item(r.dynamodb.unwrap().keys.unwrap())
+                let n = dynamodb_item.from_attribute[i64](key.get(String.from("id")).unwrap()).unwrap()
+                t.append(" {n}")
+            }
+            print("{b.shard_id}:{t}")
+        }
+        reader.Quiet => print("quiet")
+        reader.Ended => print("ended")
+    }
+}
+
+/// Steps until the reader has nothing more now.
+fn all(inout r: reader.Reader) uses net, io, clock, threads, fs {
+    while true {
+        match r.next_by(time.after_ms(60)) {
+            Ok(s) => {
+                show(s)
+                match s {
+                    reader.Records(_) => {}
+                    _ => return
+                }
+            }
+            Err(e) => {
+                print("error: {client.error_text(e)}")
+            }
+        }
+    }
+}
+
+fn positions(r: reader.Reader) uses io {
+    for p in r.positions() {
+        let a = p.after.unwrap_or(String.from("-"))
+        print("  {p.shard_id} after {a}, done {p.done}")
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let w = sync.lock(World(List[part("b1", "a", List[4, 6], false), part("a", "", List[1, 2, 3], true), part("b2", "a", List[5], false), part("c", "gone", List[7], false)], false, false, false, 0, 0))
+    let c = ds.new(check.config().with_sender(|o: transport.Outgoing| -> Result[runtime.Response, runtime.Error] { service(o, w) })).unwrap()
+    let arn = String.from("arn")
+    let quick = |r: reader.Reader| -> reader.Reader { r.with_pause(time.millis(20)) }
+
+    print("from the oldest: a parent before its children")
+    let mut r = quick(reader.open(c, arn, reader.Oldest).unwrap())
+    all(inout r)
+    positions(r)
+
+    print("more, with an expired iterator and an error on the way")
+    w.modify(|inout x: World| -> () {
+        x.parts[0].numbers.push(8)
+        x.expire = true
+        x.fail = true
+    })
+    all(inout r)
+
+    print("b2 is closed and has a child")
+    w.modify(|inout x: World| -> () {
+        x.parts[2].numbers.push(9)
+        x.parts[2].closed = true
+        x.parts.push(part("d", "b2", List[10], false))
+    })
+    all(inout r)
+    let saved = r.positions()
+
+    print("resumed later: a, whose changes are all old, is no longer listed")
+    w.modify(|inout x: World| -> () {
+        x.parts[0].numbers.push(11)
+        let mut kept: List[Part] = List.new()
+        for p in x.parts { if p.id != String.from("a") { kept.push(p.copy()) } }
+        x.parts = kept
+    })
+    let mut q = quick(reader.resume(c, arn, saved).unwrap())
+    all(inout q)
+    positions(q)
+
+    print("resumed too late: what is left of b1")
+    w.modify(|inout x: World| -> () {
+        x.trimmed = 12
+        for i in 0..x.parts.len() {
+            if x.parts[i].id == String.from("b1") {
+                x.parts[i].numbers.push(12)
+                x.parts[i].numbers.push(13)
+            }
+        }
+    })
+    let mut late = quick(reader.resume(c, arn, saved).unwrap())
+    all(inout late)
+
+    print("from the newest: only what comes after")
+    let mut n = quick(reader.open(c, arn, reader.Newest).unwrap())
+    all(inout n)
+    w.modify(|inout x: World| -> () { for i in 0..x.parts.len() { if x.parts[i].id == String.from("c") { x.parts[i].numbers.push(2000000000) } } })
+    all(inout n)
+
+    print("disabled")
+    w.modify(|inout x: World| -> () {
+        x.disabled = true
+        for i in 0..x.parts.len() { x.parts[i].closed = true }
+    })
+    let mut e = quick(reader.resume(c, arn, n.positions()).unwrap())
+    all(inout e)
+}

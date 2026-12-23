@@ -1,0 +1,42 @@
+60 writes to two tables
+  call 1: 25 entries, 25 done, consistent false
+  call 2: 25 entries, 25 done, consistent false
+  call 3: 10 entries, 10 done, consistent false
+written
+calls 3, done 60, distinct 60
+10 done of each call
+  call 1: 25 entries, 10 done, consistent false
+  call 2: 25 entries, 10 done, consistent false
+  call 3: 25 entries, 10 done, consistent false
+  call 4: 25 entries, 10 done, consistent false
+written
+calls 6, done 60, distinct 60
+an error at the third call
+  call 1: 25 entries, 20 done, consistent false
+  call 2: 25 entries, 20 done, consistent false
+  call 3: 20 entries, 0 done, consistent false
+ResourceNotFoundException: no table (HTTP 400); left: 20
+calls 3, done 40, distinct 40
+nothing gets through
+  call 1: 25 entries, 0 done, consistent false
+  call 2: 25 entries, 0 done, consistent false
+  call 3: 25 entries, 0 done, consistent false
+  call 4: 25 entries, 0 done, consistent false
+ProvisionedThroughputExceededException: the whole batch was left unprocessed 8 times in a row (HTTP 200); left: 60
+calls 8, done 0, distinct 0
+250 keys, 70 done of each call
+  call 1: 100 entries, 70 done, consistent true
+  call 2: 100 entries, 70 done, consistent true
+  call 3: 100 entries, 70 done, consistent true
+  call 4: 40 entries, 40 done, consistent true
+got 250, distinct 250
+  call 1: 100 entries, 70 done, consistent true
+  call 2: 100 entries, 0 done, consistent true
+ResourceNotFoundException: no table (HTTP 400); got 70, left 180, consistent true
+-- a canceled transaction
+none: -
+condition: The conditional request failed
+other NewOne: -
+item 1 was 5 five
+item 2
+another error has none: true

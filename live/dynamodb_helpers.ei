@@ -1,0 +1,166 @@
+// Live check, not run by scripts/test.sh: aws.dynamodb_item, dynamodb_batch, dynamodb_transact and
+// dynamodbstreams_reader against a real table with a stream. Creates one on-demand table named
+// eider-aws-test-<random> and deletes it, also when checks fail.
+import std.time
+import aws.client
+import aws.dynamodb
+import aws.dynamodb_batch
+import aws.dynamodb_item
+import aws.dynamodb_transact
+import aws.dynamodbstreams
+import aws.dynamodbstreams_reader as reader
+
+@[derive(Serialize, Deserialize)]
+type Row = { id: i64, name: String, note: Option[String], score: f64, tags: dynamodb_item.Set[String], at: time.DateTime }
+
+@[derive(Serialize)]
+type Key = { id: i64 }
+
+fn check(what: str, ok: bool) uses io {
+    if ok { print("ok    {what}") } else { print("FAIL  {what}") }
+}
+
+fn row(i: i64) -> Row { Row(i, "row {i}", if i % 2 == 0 { Some(String.from("even")) } else { None }, 0.1 * (i as f64), dynamodb_item.set(if i % 3 == 0 { List.new() } else { List["t{i}", String.from("all")] }), time.unix(1700000000 + i).utc()) }
+
+fn same(a: Row, b: Row) -> bool {
+    a.id == b.id && a.name == b.name && a.note == b.note && a.score == b.score && a.tags.items.len() == b.tags.items.len() && a.at.rfc3339() == b.at.rfc3339()
+}
+
+fn go(table: String) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let cfg = client.load().unwrap()
+    let c = dynamodb.new(cfg).unwrap()
+    let mut d = dynamodb.new_describe_table_input(table.copy())
+    dynamodb.wait_table_exists(c, d, 120)?
+    let arn = dynamodb.describe_table(c, d)?.table.unwrap().latest_stream_arn.unwrap()
+    let streams = dynamodbstreams.new(cfg).unwrap()
+    let mut newest = reader.open(streams, arn.copy(), reader.Newest)?
+    let early = newest.positions()
+
+    let mut writes: List[dynamodb.WriteRequest] = List.new()
+    for i in 0..(130 as i64) { writes.push(dynamodb_batch.put(dynamodb_item.to_item(row(i))?)) }
+    let mut req: Map[String, List[dynamodb.WriteRequest]] = Map.new()
+    req.insert(table.copy(), writes)
+    match dynamodb_batch.write(c, req) {
+        Ok(_) => print("ok    130 items written")
+        Err(f) => return Err(f.error)
+    }
+    let mut ks = dynamodb.new_keys_and_attributes()
+    ks.consistent_read = Some(true)
+    for i in 0..(131 as i64) { ks.keys.push(dynamodb_item.to_item(Key(i))?) }
+    let mut get: Map[String, dynamodb.KeysAndAttributes] = Map.new()
+    get.insert(table.copy(), ks)
+    match dynamodb_batch.get(c, get) {
+        Ok(m) => {
+            let items = m.get(table.copy()).unwrap()
+            let mut right = 0
+            for x in items {
+                let r: Row = dynamodb_item.from_item(x)?
+                if same(r, row(r.id)) { right += 1 }
+            }
+            check("130 items read back, the same", items.len() == 130 && right == 130)
+        }
+        Err(f) => return Err(f.error)
+    }
+
+    // a transaction whose second item fails its condition
+    let mut a = dynamodb.new_transact_write_item()
+    let mut p = dynamodb.new_put(table.copy())
+    p.item = dynamodb_item.to_item(row(500))?
+    a.put = Some(p)
+    let mut b = dynamodb.new_transact_write_item()
+    let mut q = dynamodb.new_put(table.copy())
+    q.item = dynamodb_item.to_item(row(5))?
+    q.condition_expression = Some(String.from("attribute_not_exists(id)"))
+    q.return_values_on_condition_check_failure = Some(String.from("ALL_OLD"))
+    b.put = Some(q)
+    let mut t = dynamodb.new_transact_write_items_input()
+    t.transact_items = List[a, b]
+    match dynamodb.transact_write_items(c, t) {
+        Ok(_) => check("a transaction that can't be done", false)
+        Err(e) => {
+            let all = dynamodb_transact.reasons(e).unwrap_or(List.new())
+            let f = dynamodb_transact.failed(e)
+            check("two reasons, one failed", all.len() == 2 && f.len() == 1)
+            for (i, r) in f {
+                let cond = match r.why { dynamodb_transact.ConditionalCheckFailed => true, _ => false }
+                check("the second, for its condition, with the item as it was", i == 1 && cond && same(dynamodb_item.from_item[Row](r.item.unwrap())?, row(5)))
+            }
+        }
+    }
+
+    let read = |what: str, r0: reader.Reader| -> Result[(), client.Error] {
+        let mut r = r0.with_pause(time.millis(300))
+        let mut seen: Map[i64, bool] = Map.new()
+        let mut n = 0
+        let dl = time.after(time.seconds(60))
+        while seen.len() < 130 && !dl.expired() {
+            match r.next_by(dl)? {
+                reader.Records(x) => {
+                    for z in x.records {
+                        let v: Row = dynamodb_item.from_item(reader.item(z.dynamodb.unwrap().new_image.unwrap()))?
+                        if same(v, row(v.id)) {
+                            n += 1
+                            seen.insert(v.id, true)
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        let k = r.positions().len()
+        print("{what}, {k} shards:")
+        check("130 changes, each once", n == 130 && seen.len() == 130)
+        // nothing more
+        let rest = match r.next_by(time.after(time.seconds(3)))? { reader.Quiet => true, _ => false }
+        check("and then quiet", rest)
+        let mut again = reader.resume(streams, arn.copy(), r.positions())?
+        let none = match again.next_by(time.after(time.seconds(3)))? { reader.Quiet => true, _ => false }
+        check("resumed: nothing twice", none)
+        Ok(())
+    }
+    read("the stream from the newest", newest)?
+    read("the stream from the oldest", reader.open(streams, arn.copy(), reader.Oldest)?)?
+    read("resumed from before the first change", reader.resume(streams, arn.copy(), early)?)?
+
+    let mut off = dynamodb.new_update_table_input(table.copy())
+    off.stream_specification = Some(dynamodb.new_stream_specification(false))
+    let _u = dynamodb.update_table(c, off)?
+    let mut last = reader.open(streams, arn.copy(), reader.Oldest)?
+    let dl = time.after(time.seconds(90))
+    let mut ended = false
+    while !ended && !dl.expired() { ended = match last.next_by(dl)? { reader.Ended => true, _ => false } }
+    check("a disabled stream ends", ended)
+    dynamodb.wait_table_exists(c, d, 60)
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let c = dynamodb.new(client.load().unwrap()).unwrap()
+    let mut table = String.from("eider-aws-test-")
+    table.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    let mut input = dynamodb.new_create_table_input(table.copy())
+    input.attribute_definitions = Some(List[dynamodb.new_attribute_definition(String.from("id"), String.from("N"))])
+    input.key_schema = Some(List[dynamodb.new_key_schema_element(String.from("id"), String.from("HASH"))])
+    input.billing_mode = Some(String.from("PAY_PER_REQUEST"))
+    let mut st = dynamodb.new_stream_specification(true)
+    st.stream_view_type = Some(String.from("NEW_IMAGE"))
+    input.stream_specification = Some(st)
+    match dynamodb.create_table(c, input) {
+        Ok(_) => print("ok    create table {table}")
+        Err(e) => {
+            print("FAIL  create table: {client.error_text(e)}")
+            return
+        }
+    }
+    match go(table.copy()) {
+        Ok(_) => {}
+        Err(e) => print("FAIL  {client.error_text(e)}")
+    }
+    match dynamodb.delete_table(c, dynamodb.new_delete_table_input(table.copy())) {
+        Ok(_) => {}
+        Err(e) => print("FAIL  delete table: {client.error_text(e)}")
+    }
+    match dynamodb.wait_table_not_exists(c, dynamodb.new_describe_table_input(table), 120) {
+        Ok(_) => print("ok    table deleted")
+        Err(e) => print("FAIL  table not deleted: {client.error_text(e)}")
+    }
+}

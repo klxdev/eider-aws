@@ -1,0 +1,155 @@
+// aws.dynamodb_item: records as DynamoDB items and back: every kind of value, what is left out, sets,
+// numbers at their limits, enums, renamed fields, errors with the path to the value, and
+// DynamoDB's own JSON.
+
+import core.sys
+import std.serialization
+import std.time
+import json
+import smithy.client
+import aws.dynamodb
+import aws.dynamodb_item
+
+@[derive(Serialize, Deserialize)]
+type Address = { street: String, zip: Option[String] }
+
+@[derive(Serialize, Deserialize)]
+type Shape = | Point | Circle(r: f64)
+
+@[derive(Serialize, Deserialize)]
+@[serialization(rename_all = "camelCase")]
+type User = {
+    user_id: String,
+    visits: i64,
+    big: u64,
+    score: f64,
+    active: bool,
+    email: Option[String],
+    phone: Option[String],
+    home: Address,
+    others: List[Address],
+    counts: Map[String, i32],
+    maybe: List[Option[i32]],
+    tags: dynamodb_item.Set[String],
+    lucky: dynamodb_item.Set[i64],
+    none_yet: dynamodb_item.Set[String],
+    photo: serialization.Bytes,
+    since: time.DateTime,
+    shape: Shape,
+    other_shape: Shape,
+}
+
+fn show(v: dynamodb.AttributeValue) -> String {
+    match v {
+        dynamodb.AttributeValue_S(s) => "S({s})"
+        dynamodb.AttributeValue_N(s) => "N({s})"
+        dynamodb.AttributeValue_B(b) => "B({b.len()} bytes)"
+        dynamodb.AttributeValue_BOOL(b) => "BOOL({b})"
+        dynamodb.AttributeValue_NULL(b) => "NULL({b})"
+        dynamodb.AttributeValue_SS(x) => "SS({x})"
+        dynamodb.AttributeValue_NS(x) => "NS({x})"
+        dynamodb.AttributeValue_BS(x) => "BS({x.len()} blobs)"
+        dynamodb.AttributeValue_L(xs) => {
+            let mut o = String.from("L[")
+            for i in 0..xs.len() {
+                if i > 0 { o.push_str(", ") }
+                o.append(show(xs[i]))
+            }
+            o.push_str("]")
+            o
+        }
+        dynamodb.AttributeValue_M(m) => {
+            let mut o = String.from("M(")
+            let mut first = true
+            for (k, x) in m.entries() {
+                if !first { o.push_str(", ") }
+                first = false
+                o.append(k)
+                o.push_str(": ")
+                o.append(show(x))
+            }
+            o.push_str(")")
+            o
+        }
+        dynamodb.AttributeValue_Unknown(n) => "Unknown({n})"
+    }
+}
+
+fn user() -> User {
+    let mut counts: Map[String, i32] = Map.deterministic()
+    counts.insert(String.from("a"), -1)
+    counts.insert(String.from("b"), 2)
+    User(String.from("u1"), -9223372036854775807 - 1, 18446744073709551615, 0.1, true, None, Some(String.from("")),
+         Address(String.from("Main St"), None), List[Address(String.from("Side St"), Some(String.from("123")))], counts,
+         List[Some(1), None], dynamodb_item.set(List[String.from("x"), String.from("y")]), dynamodb_item.set(List[7, 13]), dynamodb_item.set(List.new()),
+         serialization.Bytes(List[0, 255]), time.parse_rfc3339("2026-12-23T10:20:30+01:00".bytes()).unwrap(), Point, Circle(2.5))
+}
+
+@[derive(Deserialize)]
+type Visits = { visits: i32 }
+
+@[derive(Serialize)]
+type Bad = { inner: List[f64] }
+
+@[derive(Serialize)]
+type Mixed = { s: dynamodb_item.Set[bool] }
+
+fn visits(v: dynamodb.AttributeValue) uses io {
+    let mut m: dynamodb_item.Item = Map.new()
+    m.insert(String.from("visits"), v)
+    let r: Result[Visits, client.Error] = dynamodb_item.from_item(m)
+    match r {
+        Ok(x) => print("visits {x.visits}")
+        Err(e) => print("{client.error_text(e)}")
+    }
+}
+
+fn main() uses io {
+    let item = dynamodb_item.to_item(user()).unwrap()
+    for (k, v) in item.entries() {
+        let t = show(v)
+        print("{k}: {t}")
+    }
+    let back = dynamodb_item.from_item[User](item).unwrap()
+    let again = show(dynamodb.AttributeValue_M(dynamodb_item.to_item(back).unwrap())) == show(dynamodb.AttributeValue_M(item))
+    print("read back the same: {again}")
+    print("absent email: {back.email.is_none()}, empty set: {back.none_yet.items.len()}")
+
+    print("-- numbers")
+    for f in [1.0, 100000000000000000000.0, 0.000001, -2.5] {
+        let t = show(dynamodb_item.to_attribute(f).unwrap())
+        let x = dynamodb_item.from_attribute[f64](dynamodb_item.to_attribute(f).unwrap()).unwrap()
+        let same = x == f
+        print("{t} {same}")
+    }
+    visits(dynamodb.AttributeValue_N(String.from("2147483648")))
+    visits(dynamodb.AttributeValue_N(String.from("99999999999999999999")))
+    visits(dynamodb.AttributeValue_N(String.from("1.5")))
+    visits(dynamodb.AttributeValue_N(String.from("-3")))
+    visits(dynamodb.AttributeValue_S(String.from("3")))
+    visits(dynamodb.AttributeValue_NULL(true))
+
+    print("-- what can't be an item")
+    for r in [dynamodb_item.to_item(5 as i32), dynamodb_item.to_item(Bad(List[1.0, 1.0 / 0.0])), dynamodb_item.to_item(Mixed(dynamodb_item.set(List[true])))] {
+        match r {
+            Ok(_) => print("ok?")
+            Err(e) => print("{client.error_text(e)}")
+        }
+    }
+
+    print("-- a set in another format is a list")
+    let v = serialization.to_value(dynamodb_item.set(List[1 as i32, 2])).unwrap()
+    match v {
+        serialization.VList(xs) => print("a list of {xs.len()}")
+        _ => print("something else")
+    }
+
+    print("-- DynamoDB's JSON")
+    let text = r#"{"s": {"S": "x"}, "n": {"N": "1"}, "b": {"B": "AAE="}, "l": {"L": [{"BOOL": true}, {"NULL": true}]}, "m": {"M": {"a": {"SS": ["p", "q"]}}}, "ns": {"NS": ["1", "2"]}, "bs": {"BS": ["AA=="]}}"#
+    let d = json.parse(text.bytes()).unwrap()
+    let t = show(dynamodb.AttributeValue_M(dynamodb_item.item_of_json(d, d.root).unwrap()))
+    print("{t}")
+    let e = json.parse(r#"{"s": "x"}"#.bytes()).unwrap()
+    let none = dynamodb_item.item_of_json(e, e.root).is_none()
+    print("plain JSON is none: {none}")
+}

@@ -1,0 +1,92 @@
+//! aws.dynamodb_transact: why a transaction was canceled. `transact_write_items` and
+//! `transact_get_items` fail as a whole with `TransactionCanceledException`, whose text lists a code
+//! for every item in the request's order; `reasons` gives them as values.
+//!
+//! ```
+//! match dynamodb.transact_write_items(c, input) {
+//!     Ok(_) => {}
+//!     Err(e) => {
+//!         for (i, r) in dynamodb_transact.failed(e) {
+//!             // r.why is e.g. ConditionalCheckFailed, r.item the item as it was (when asked for)
+//!         }
+//!     }
+//! }
+//! ```
+
+import core.sys
+import json
+import smithy.client
+import aws.dynamodb_item
+
+/// What stopped one item of a canceled transaction. `NoReason`: nothing, another item did.
+pub type Why =
+    | NoReason
+    | ConditionalCheckFailed
+    | ItemCollectionSizeLimitExceeded
+    | TransactionConflict
+    | ProvisionedThroughputExceeded
+    | ThrottlingError
+    | ValidationError
+    | OtherReason(code: String)
+
+/// One item's reason: `why`, DynamoDB's message, and the item as it was, for a failed condition whose request had
+/// `return_values_on_condition_check_failure` set to `ALL_OLD`.
+pub type Reason = { why: Why, message: Option[String], item: Option[dynamodb_item.Item] }
+
+/// The reasons of a canceled transaction, one for each item of the request, in its order. None: `e` is
+/// another error.
+pub fn reasons(e: client.Error) -> Option[List[Reason]] {
+    let body = match e {
+        client.ServiceError(code, _, _, _, body) => {
+            if code != String.from("TransactionCanceledException") { return None }
+            body
+        }
+        _ => return None
+    }
+    let d = match json.parse(body) {
+        Ok(x) => x
+        Err(_) => return None
+    }
+    let list = json.field(d, d.root, "CancellationReasons")?
+    let mut out: List[Reason] = List.new()
+    for i in 0..json.len(d, list) {
+        let r = json.at(d, list, i)?
+        let item = match json.field(d, r, "Item") {
+            Some(x) => dynamodb_item.item_of_json(d, x)
+            None => None
+        }
+        out.push(Reason(why(text(d, r, "Code").unwrap_or(String.from("None"))), text(d, r, "Message"), item))
+    }
+    Some(out)
+}
+
+/// The items that stopped the transaction: their places in the request and their reasons. Empty for any
+/// other error.
+pub fn failed(e: client.Error) -> List[(usize, Reason)] {
+    let mut out: List[(usize, Reason)] = List.new()
+    let all = reasons(e).unwrap_or(List.new())
+    for i in 0..all.len() {
+        match all[i].why {
+            NoReason => {}
+            _ => out.push((i, all[i].copy()))
+        }
+    }
+    out
+}
+
+fn why(code: String) -> Why {
+    for (name, w) in [("None", NoReason), ("ConditionalCheckFailed", ConditionalCheckFailed), ("ItemCollectionSizeLimitExceeded", ItemCollectionSizeLimitExceeded),
+                      ("TransactionConflict", TransactionConflict), ("ProvisionedThroughputExceeded", ProvisionedThroughputExceeded), ("ThrottlingError", ThrottlingError),
+                      ("ValidationError", ValidationError)] {
+        if code == String.from(name) { return w }
+    }
+    OtherReason(code)
+}
+
+fn text(d: json.Doc, id: u32, name: str) -> Option[String] {
+    let v = json.field(d, id, name)?
+    match String.from_bytes(json.as_str(d, v)?) {
+        Ok(s) => Some(s)
+        Err(_) => None
+    }
+}

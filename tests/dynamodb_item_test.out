@@ -1,0 +1,38 @@
+tags: SS(["x", "y"])
+counts: M(b: N(2), a: N(-1))
+shape: S(Point)
+lucky: NS(["7", "13"])
+home: M(street: S(Main St))
+photo: B(2 bytes)
+otherShape: M(Circle: M(r: N(2.5)))
+since: S(2026-12-23T10:20:30+01:00)
+big: N(18446744073709551615)
+score: N(0.1)
+userId: S(u1)
+active: BOOL(true)
+others: L[M(zip: S(123), street: S(Side St))]
+visits: N(-9223372036854775808)
+phone: S()
+maybe: L[N(1), NULL(true)]
+read back the same: true
+absent email: true, empty set: 0
+-- numbers
+N(1.0) true
+N(1e20) true
+N(1e-6) true
+N(-2.5) true
+decoding the response: DynamoDB item: visits: expected an i32, the number is out of range
+decoding the response: DynamoDB item: visits: the number is out of range
+decoding the response: DynamoDB item: visits: expected an integer, found a number
+visits -3
+decoding the response: DynamoDB item: visits: expected an integer, found a string
+decoding the response: DynamoDB item: visits: expected an integer, found null
+-- what can't be an item
+invalid request: DynamoDB item: only a record or a map can be an item
+invalid request: DynamoDB item: inner[1]: DynamoDB has no NaN or infinity
+invalid request: DynamoDB item: s: a DynamoDB set holds strings, numbers or bytes
+-- a set in another format is a list
+a list of 2
+-- DynamoDB's JSON
+M(b: B(2 bytes), n: N(1), l: L[BOOL(true), NULL(true)], m: M(a: SS(["p", "q"])), ns: NS(["1", "2"]), s: S(x), bs: BS(1 blobs))
+plain JSON is none: true

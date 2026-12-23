@@ -1,0 +1,284 @@
+//! aws.dynamodbstreams_reader: every change in a DynamoDB stream, from one task. A stream is a
+//! changing tree of shards, each a queue that is closed after some hours and followed by its children;
+//! `Reader` finds them, reads a shard's parent to its end before the shard (so the changes to one item
+//! come in order), and gets new iterators when they expire.
+//!
+//! ```
+//! let mut r = dynamodbstreams_reader.open(c, arn, dynamodbstreams_reader.Oldest)?
+//! while true {
+//!     match r.next_by(time.after(time.seconds(10)))? {
+//!         dynamodbstreams_reader.Records(b) => { ...; save(r.positions()) }
+//!         dynamodbstreams_reader.Quiet => {}          // nothing by then; go on
+//!         dynamodbstreams_reader.Ended => break       // the stream is disabled and read to its end
+//!     }
+//! }
+//! ```
+//!
+//! `resume` goes on from saved `positions`: every change after them comes, and none twice when they
+//! were saved after each batch. DynamoDB keeps changes for 24 hours: older ones are gone, also for a
+//! reader that falls that far behind. There is no sharing of a stream's shards among processes here
+//! (Lambda, or Kinesis with its client library, does that).
+
+import std.time
+import smithy.client
+import aws.dynamodb
+import aws.dynamodb_item
+import aws.dynamodbstreams as ds
+
+/// Where a new reader starts: at the oldest change the stream still has, or with the changes made
+/// after `open`.
+pub type Start = | Oldest | Newest
+
+/// How far a shard has been read: `after`, the last sequence number returned; before there is one,
+/// `since` for a reader that started at `Newest`. `done`: to its end.
+pub type Position = { shard_id: String, after: Option[String], since: Option[time.Timestamp], done: bool }
+
+/// Some of one shard's changes, in order.
+pub type Batch = { shard_id: String, records: List[ds.Record] }
+
+pub type Step = | Records(batch: Batch) | Quiet | Ended
+
+type Shard = { id: String, parent: Option[String], after: Option[String], since: Option[time.Timestamp], done: bool, iterator: Option[String], next_ms: i64, listed: bool }
+
+pub type Reader = { c: ds.Client, arn: String, shards: List[Shard], turn: usize, list_ms: i64, enabled: bool, pause_ms: i64 }
+
+/// How often the shards are listed when nothing calls for it sooner.
+const LIST_MS: i64 = 60000
+
+/// And when a shard has ended: its children may take a moment to be listed.
+const CHILDREN_MS: i64 = 2000
+
+/// A reader of the stream `arn` (a table's `latest_stream_arn`).
+pub fn open(c: ds.Client, arn: String, start: Start) -> Result[Reader, client.Error] uses net, io, clock, threads, fs {
+    let mut r = Reader(c, arn, List.new(), 0, 0, true, 500)
+    let closed = r.list()?
+    match start {
+        Oldest => {}
+        Newest => {
+            // (the records' times are whole seconds)
+            let now = time.unix(time.unix_seconds())
+            for i in 0..r.shards.len() {
+                if closed.contains(r.shards[i].id) {
+                    r.shards[i].done = true
+                } else {
+                    r.shards[i].since = Some(now)
+                    r.shards[i].iterator = Some(iterator(c, r.arn.copy(), r.shards[i].id.copy(), "LATEST", None)?)
+                }
+            }
+        }
+    }
+    Ok(r)
+}
+
+/// A reader that goes on after `positions` (what `Reader.positions` gave). Shards that are not
+/// among them are new and read from their start.
+pub fn resume(c: ds.Client, arn: String, positions: List[Position]) -> Result[Reader, client.Error] uses net, io, clock, threads, fs {
+    let mut r = Reader(c, arn, List.new(), 0, 0, true, 500)
+    for p in positions { r.shards.push(Shard(p.shard_id.copy(), None, p.after.copy(), p.since, p.done, None, 0, false)) }
+    let _closed = r.list()?
+    Ok(r)
+}
+
+/// A record's keys or images with `aws.dynamodb`'s values, for `dynamodb_item.from_item`.
+pub fn item(image: Map[String, ds.AttributeValue]) -> dynamodb_item.Item {
+    let mut out: dynamodb_item.Item = Map.deterministic()
+    for (k, v) in image.entries() { out.insert(k.copy(), value(v)) }
+    out
+}
+
+fn value(v: ds.AttributeValue) -> dynamodb.AttributeValue {
+    match v {
+        ds.AttributeValue_S(x) => dynamodb.AttributeValue_S(x.copy())
+        ds.AttributeValue_N(x) => dynamodb.AttributeValue_N(x.copy())
+        ds.AttributeValue_B(x) => dynamodb.AttributeValue_B(x.copy())
+        ds.AttributeValue_SS(x) => dynamodb.AttributeValue_SS(x.copy())
+        ds.AttributeValue_NS(x) => dynamodb.AttributeValue_NS(x.copy())
+        ds.AttributeValue_BS(x) => dynamodb.AttributeValue_BS(x.copy())
+        ds.AttributeValue_M(x) => dynamodb.AttributeValue_M(item(x))
+        ds.AttributeValue_L(xs) => {
+            let mut out: List[dynamodb.AttributeValue] = List.new()
+            for x in xs { out.push(value(x)) }
+            dynamodb.AttributeValue_L(out)
+        }
+        ds.AttributeValue_NULL(x) => dynamodb.AttributeValue_NULL(x)
+        ds.AttributeValue_BOOL(x) => dynamodb.AttributeValue_BOOL(x)
+        ds.AttributeValue_Unknown(x) => dynamodb.AttributeValue_Unknown(x.copy())
+    }
+}
+
+impl Reader {
+    /// How long to leave a shard alone that had nothing new (500 ms). DynamoDB allows five reads of a shard a second.
+    fn with_pause(self, d: time.Duration) -> Reader { Reader(self.c, self.arn.copy(), self.shards.copy(), self.turn, self.list_ms, self.enabled, d.ns / 1000000) }
+
+    /// How far each shard has been read, for `resume`. It counts every record `next_by` has returned, so
+    /// save it once those are dealt with.
+    fn positions(self) -> List[Position] {
+        let mut out: List[Position] = List.new()
+        for s in self.shards {
+            // a shard not begun needs no position
+            if s.done || s.after.is_some() || s.since.is_some() { out.push(Position(s.id.copy(), s.after.copy(), s.since, s.done)) }
+        }
+        out
+    }
+
+    /// The next changes, waiting until `dl` for some. After an error the reader is where it was: it
+    /// can be called again.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Step, client.Error] uses net, io, clock, threads, fs {
+        while true {
+            if self.enabled && time.mono_ms() >= self.list_ms { let _closed = self.list()? }
+            let n = self.shards.len()
+            let mut wake = self.list_ms
+            let mut open = false
+            for k in 0..n {
+                let i = (self.turn + k) % n
+                if self.shards[i].done { continue }
+                open = true
+                if self.waits(i) { continue }
+                if self.shards[i].next_ms <= time.mono_ms() {
+                    let records = self.read(i)?
+                    if records.len() > 0 {
+                        // the others first, next time
+                        self.turn = (i + 1) % n
+                        return Ok(Records(Batch(self.shards[i].id.copy(), records)))
+                    }
+                }
+                if self.shards[i].done {
+                    // its children, which wait for it, are next
+                    wake = 0
+                } else if self.shards[i].next_ms < wake {
+                    wake = self.shards[i].next_ms
+                }
+            }
+            if !open && !self.enabled { return Ok(Ended) }
+            if dl.expired() { return Ok(Quiet) }
+            let ms = wake - time.mono_ms()
+            if ms > 0 { time.sleep_until(dl.earlier(time.after_ms(ms))) }
+        }
+        Ok(Ended)
+    }
+
+    /// Whether shard `i`'s parent is still being read.
+    fn waits(self, i: usize) -> bool {
+        match self.shards[i].parent {
+            Some(p) => {
+                for s in self.shards { if s.id == p { return !s.done } }
+                false
+            }
+            None => false
+        }
+    }
+
+    /// One read of shard `i`: its next records, perhaps none.
+    fn read(inout self, i: usize) -> Result[List[ds.Record], client.Error] uses net, io, clock, threads, fs {
+        let it = match self.shards[i].iterator {
+            Some(x) => x.copy()
+            None => {
+                let how = if self.shards[i].after.is_some() { "AFTER_SEQUENCE_NUMBER" } else { "TRIM_HORIZON" }
+                match iterator(self.c, self.arn.copy(), self.shards[i].id.copy(), how, self.shards[i].after.copy()) {
+                    Ok(x) => x
+                    Err(e) => {
+                        if !is(e, "TrimmedDataAccessException") { return Err(e) }
+                        // what came after is gone: on with the oldest there is
+                        self.shards[i].after = None
+                        iterator(self.c, self.arn.copy(), self.shards[i].id.copy(), "TRIM_HORIZON", None)?
+                    }
+                }
+            }
+        }
+        let out = match ds.get_records(self.c, ds.new_get_records_input(it)) {
+            Ok(x) => x
+            Err(e) => {
+                if !(is(e, "ExpiredIteratorException") || is(e, "TrimmedDataAccessException")) { return Err(e) }
+                self.shards[i].iterator = None
+                if is(e, "TrimmedDataAccessException") { self.shards[i].after = None }
+                return Ok(List.new())
+            }
+        }
+        self.shards[i].iterator = out.next_shard_iterator.copy()
+        let mut records: List[ds.Record] = List.new()
+        for r in out.records.unwrap_or(List.new()) {
+            match r.dynamodb {
+                Some(d) => {
+                    if d.sequence_number.is_some() { self.shards[i].after = d.sequence_number.copy() }
+                    if before(d.approximate_creation_date_time, self.shards[i].since) { continue }
+                }
+                None => {}
+            }
+            records.push(r.copy())
+        }
+        if out.next_shard_iterator.is_none() {
+            self.shards[i].done = true
+            self.list_ms = 0
+        }
+        if records.len() == 0 { self.shards[i].next_ms = time.mono_ms() + self.pause_ms }
+        Ok(records)
+    }
+
+    /// Lists the stream's shards; the ids of those that are closed.
+    fn list(inout self) -> Result[Map[String, bool], client.Error] uses net, io, clock, threads, fs {
+        for i in 0..self.shards.len() { self.shards[i].listed = false }
+        let mut closed: Map[String, bool] = Map.new()
+        let mut input = ds.new_describe_stream_input(self.arn.copy())
+        let mut waiting = false
+        while true {
+            let d = match ds.describe_stream(self.c, input)?.stream_description {
+                Some(x) => x
+                None => return Err(client.Decode(String.from("DescribeStream sent no description")))
+            }
+            self.enabled = d.stream_status.unwrap_or(String.from("")) != String.from("DISABLED")
+            for s in d.shards.unwrap_or(List.new()) {
+                let id = s.shard_id.unwrap_or(String.from(""))
+                match s.sequence_number_range {
+                    Some(r) => { if r.ending_sequence_number.is_some() { closed.insert(id.copy(), true) } }
+                    None => {}
+                }
+                let mut known = false
+                for i in 0..self.shards.len() {
+                    if self.shards[i].id == id {
+                        known = true
+                        self.shards[i].listed = true
+                        self.shards[i].parent = s.parent_shard_id.copy()
+                    }
+                }
+                if !known { self.shards.push(Shard(id, s.parent_shard_id.copy(), None, None, false, None, 0, true)) }
+            }
+            match d.last_evaluated_shard_id {
+                Some(x) => { input.exclusive_start_shard_id = Some(x.copy()) }
+                None => break
+            }
+        }
+        // DynamoDB forgets a shard once its last change is 24 hours old
+        let mut kept: List[Shard] = List.new()
+        for s in self.shards {
+            if !s.listed { continue }
+            if !s.done { waiting = true }
+            kept.push(s.copy())
+        }
+        self.shards = kept
+        self.turn = 0
+        let pause = if waiting { LIST_MS } else { CHILDREN_MS }
+        self.list_ms = time.mono_ms() + pause
+        Ok(closed)
+    }
+}
+
+fn before(t: Option[time.Timestamp], since: Option[time.Timestamp]) -> bool {
+    match since {
+        None => false
+        Some(s) => match t {
+            Some(x) => x.unix_seconds() < s.unix_seconds()
+            None => false
+        }
+    }
+}
+
+fn is(e: client.Error, code: str) -> bool { client.code(e).unwrap_or(String.from("")) == String.from(code) }
+
+fn iterator(c: ds.Client, arn: String, shard: String, how: str, after: Option[String]) -> Result[String, client.Error] uses net, io, clock, threads, fs {
+    let mut input = ds.new_get_shard_iterator_input(arn, shard, String.from(how))
+    input.sequence_number = after
+    match ds.get_shard_iterator(c, input)?.shard_iterator {
+        Some(x) => Ok(x)
+        None => Err(client.Decode(String.from("GetShardIterator sent no iterator")))
+    }
+}

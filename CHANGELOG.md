@@ -24,6 +24,13 @@ with (`eider` in eider.toml), the PATCH its own.
   `put_object_annotation_from` and `write_get_object_response_from`, and the five operations of
   other services whose payload need not be signed. S3 bodies are signed in chunks (`aws-chunked`,
   `sigv4.Chunks`) with their CRC-32 after them (eider-lang#286).
+- `aws.dynamodb_item`: types with `std.serialization`'s derives as DynamoDB items and back, sets
+  included, and items from DynamoDB's JSON (a Lambda stream event).
+- `aws.dynamodb_batch`: BatchWriteItem and BatchGetItem for any number of items, sending again what
+  DynamoDB leaves unprocessed.
+- `aws.dynamodb_transact`: the reasons of a `TransactionCanceledException` as values.
+- `aws.dynamodbstreams_reader`: a stream's changes from all its shards, parents before children,
+  with positions to resume from.
 - Timestream (`timestreamwrite`, `timestreamquery`): operations go to the endpoint the service's
   `DescribeEndpoints` gives, kept for as long as it says. They failed before.
 - S3: a request with a checksum of the caller's (`checksum_sha256` and the others) no longer gets a

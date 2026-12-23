@@ -1,0 +1,56 @@
+from the oldest: a parent before its children
+  iterator for a: TRIM_HORIZON 
+a: 1 2
+  iterator for c: TRIM_HORIZON 
+c: 7
+a: 3
+  iterator for b1: TRIM_HORIZON 
+b1: 4 6
+  iterator for b2: TRIM_HORIZON 
+b2: 5
+quiet
+  b1 after 6, done false
+  a after 3, done true
+  b2 after 5, done false
+  c after 7, done false
+more, with an expired iterator and an error on the way
+error: InternalServerError: - (HTTP 400)
+  iterator for c: AFTER_SEQUENCE_NUMBER 7
+b1: 8
+quiet
+b2 is closed and has a child
+b2: 9
+  iterator for d: TRIM_HORIZON 
+d: 10
+quiet
+resumed later: a, whose changes are all old, is no longer listed
+  iterator for b1: AFTER_SEQUENCE_NUMBER 8
+b1: 11
+  iterator for c: AFTER_SEQUENCE_NUMBER 7
+  iterator for d: AFTER_SEQUENCE_NUMBER 10
+quiet
+  b1 after 11, done false
+  b2 after 9, done true
+  c after 7, done false
+  d after 10, done false
+resumed too late: what is left of b1
+  iterator for b1: AFTER_SEQUENCE_NUMBER 8
+  iterator for b1: TRIM_HORIZON 
+b1: 13
+  iterator for c: AFTER_SEQUENCE_NUMBER 7
+  iterator for c: TRIM_HORIZON 
+  iterator for d: AFTER_SEQUENCE_NUMBER 10
+  iterator for d: TRIM_HORIZON 
+quiet
+from the newest: only what comes after
+  iterator for b1: LATEST 
+  iterator for c: LATEST 
+  iterator for d: LATEST 
+quiet
+c: 2000000000
+quiet
+disabled
+  iterator for b1: TRIM_HORIZON 
+  iterator for c: AFTER_SEQUENCE_NUMBER 2000000000
+  iterator for d: TRIM_HORIZON 
+ended

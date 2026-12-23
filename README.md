@@ -16,6 +16,11 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.config` | the environment and the shared `config` and `credentials` files |
 | `aws.partitions` | AWS's partitions, for the endpoint rules |
 | `aws.s3_transfer` | multipart uploads and ranged downloads of large S3 objects |
+| `aws.streaming` | event streams and bodies read as they arrive, and bodies sent as they are read |
+| `aws.dynamodb_item` | your types as DynamoDB items and back |
+| `aws.dynamodb_batch` | batch writes and reads of any size, unprocessed items sent again |
+| `aws.dynamodb_transact` | why a transaction was canceled, item by item |
+| `aws.dynamodbstreams_reader` | every change in a DynamoDB stream, across its shards |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
 | `aws.<service>` | a client for each of the 459 services AWS publishes a model for (20933 operations), generated from those models. The name is the model's directory in [api-models-aws](https://github.com/aws/api-models-aws) without dashes (`aws.route53`, `aws.secretsmanager`, `aws.apigateway`); `lambda` is `aws.lambda_` and CloudWatch Logs is `aws.logs` |
@@ -253,6 +258,37 @@ The call is not repeated on a mismatch, since SQS has already accepted the messa
 it out: sending again would put a second one in the queue, a batch's other entries are in the
 queue too, and received messages come back once their visibility timeout is over. MD5 finds
 accidental damage only; it is no protection against tampering.
+
+### DynamoDB
+
+`aws.dynamodb_item` turns a type with `std.serialization`'s derives into an item and back:
+
+```eider
+import std.serialization
+import smithy.client
+import aws.dynamodb
+import aws.dynamodb_item
+
+@[derive(Serialize, Deserialize)]
+type User = { id: String, visits: i64, email: Option[String], tags: dynamodb_item.Set[String] }
+
+fn save(c: dynamodb.Client, u: User) -> Result[dynamodb.PutItemOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut p = dynamodb.new_put_item_input(String.from("users"))
+    p.item = dynamodb_item.to_item(u)?
+    dynamodb.put_item(c, p)
+}
+
+fn user_of(item: dynamodb_item.Item) -> Result[User, client.Error] { dynamodb_item.from_item(item) }
+```
+
+An absent option is left out of the item, a `Set` is a DynamoDB set, and an attribute that doesn't fit is an error
+that names it (`visits: expected an integer, found a string`).
+
+`dynamodb_batch.write` and `get` take any number of items, send as many calls as it takes, and
+send again what DynamoDB leaves unprocessed; if that can't be finished, the error holds what is
+left. `dynamodb_transact.failed(e)` gives the items that stopped a transaction, each with its
+reason. `dynamodbstreams_reader` reads a stream's changes across its shards, in order for each item, and
+resumes from saved positions.
 
 ## Streaming
 

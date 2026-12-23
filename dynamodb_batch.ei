@@ -1,0 +1,170 @@
+//! aws.dynamodb_batch: BatchWriteItem and BatchGetItem for any number of items. DynamoDB takes
+//! 25 writes or 100 keys a call and may do only some of them, answering `200` with the rest as
+//! "unprocessed": a caller that doesn't look loses them. `write` and `get` send as many calls as
+//! it takes and send what was left again, with a growing pause while nothing gets through.
+//!
+//! When it can't be finished, the error says what is still to be done. The calls of one `write` are
+//! not a transaction, and DynamoDB refuses a batch that names an item twice.
+
+import std.random
+import std.time
+import smithy.client
+import aws.dynamodb
+import aws.dynamodb_item
+
+/// The most writes, and the most keys, DynamoDB takes in one call.
+pub const MAX_WRITES: usize = 25
+pub const MAX_KEYS: usize = 100
+
+/// How many calls in a row may get nothing done before `write` or `get` gives up. The pauses between them
+/// come to 11 seconds at most.
+pub const MAX_IDLE: u32 = 8
+
+/// A `write` that was not finished: why, and the writes that were not done, by table.
+pub type WriteFailed = { error: client.Error, left: Map[String, List[dynamodb.WriteRequest]] }
+
+/// A `get` that was not finished: why, the items read so far and the keys that were not read, by table.
+pub type GetFailed = { error: client.Error, got: Map[String, List[dynamodb_item.Item]], left: Map[String, dynamodb.KeysAndAttributes] }
+
+/// A put of `item`, for `write`.
+pub fn put(item: dynamodb_item.Item) -> dynamodb.WriteRequest {
+    let mut w = dynamodb.new_write_request()
+    w.put_request = Some(dynamodb.PutRequest(item))
+    w
+}
+
+/// A delete of the item with `key`, for `write`.
+pub fn delete(key: dynamodb_item.Item) -> dynamodb.WriteRequest {
+    let mut w = dynamodb.new_write_request()
+    w.delete_request = Some(dynamodb.DeleteRequest(key))
+    w
+}
+
+type Write = { table: String, request: dynamodb.WriteRequest }
+
+type Key = { table: String, key: dynamodb_item.Item }
+
+/// Does every write of `requests` (by table).
+pub fn write(c: dynamodb.Client, requests: Map[String, List[dynamodb.WriteRequest]]) -> Result[(), WriteFailed] uses net, io, clock, threads, fs {
+    let mut left: List[Write] = List.new()
+    for (t, rs) in requests.entries() {
+        for r in rs { left.push(Write(t.copy(), r.copy())) }
+    }
+    // left[at..] is still to be done; what a call leaves goes to the end, so that one busy table
+    // doesn't hold up the others
+    let mut at: usize = 0
+    let mut idle: u32 = 0
+    while at < left.len() {
+        let n = if left.len() - at < MAX_WRITES { left.len() - at } else { MAX_WRITES }
+        let mut input = dynamodb.new_batch_write_item_input()
+        input.request_items = writes(left, at, at + n)
+        match dynamodb.batch_write_item(c, input) {
+            Ok(out) => {
+                at += n
+                let before = left.len()
+                for (t, rs) in out.unprocessed_items.unwrap_or(Map.new()).entries() {
+                    for r in rs { left.push(Write(t.copy(), r.copy())) }
+                }
+                let undone = left.len() - before
+                idle = if undone < n { 0 } else { idle + 1 }
+                if undone > 0 {
+                    if idle >= MAX_IDLE { return Err(WriteFailed(stuck(), writes(left, at, left.len()))) }
+                    pause(idle)
+                }
+            }
+            Err(e) => return Err(WriteFailed(e, writes(left, at, left.len())))
+        }
+    }
+    Ok(())
+}
+
+fn writes(all: List[Write], from: usize, to: usize) -> Map[String, List[dynamodb.WriteRequest]] {
+    let mut out: Map[String, List[dynamodb.WriteRequest]] = Map.deterministic()
+    for i in from..to {
+        let mut l = out.get(all[i].table.copy()).unwrap_or(List.new()).copy()
+        l.push(all[i].request.copy())
+        out.insert(all[i].table.copy(), l)
+    }
+    out
+}
+
+/// Reads the items with the keys in `requests` (by table, with each table's projection and
+/// consistency). The items come in no particular order, and there is none for a key without an item.
+pub fn get(c: dynamodb.Client, requests: Map[String, dynamodb.KeysAndAttributes]) -> Result[Map[String, List[dynamodb_item.Item]], GetFailed] uses net, io, clock, threads, fs {
+    let mut left: List[Key] = List.new()
+    for (t, k) in requests.entries() {
+        for x in k.keys { left.push(Key(t.copy(), x.copy())) }
+    }
+    let mut got: List[Found] = List.new()
+    let mut at: usize = 0
+    let mut idle: u32 = 0
+    while at < left.len() {
+        let n = if left.len() - at < MAX_KEYS { left.len() - at } else { MAX_KEYS }
+        let mut input = dynamodb.new_batch_get_item_input()
+        input.request_items = keys(requests, left, at, at + n)
+        match dynamodb.batch_get_item(c, input) {
+            Ok(out) => {
+                for (t, items) in out.responses.unwrap_or(Map.new()).entries() {
+                    let mut k: usize = 0
+                    while k < got.len() && got[k].table != t { k += 1 }
+                    if k == got.len() { got.push(Found(t.copy(), List.new())) }
+                    for x in items { got[k].items.push(x.copy()) }
+                }
+                at += n
+                let before = left.len()
+                for (t, k) in out.unprocessed_keys.unwrap_or(Map.new()).entries() {
+                    for x in k.keys { left.push(Key(t.copy(), x.copy())) }
+                }
+                let undone = left.len() - before
+                idle = if undone < n { 0 } else { idle + 1 }
+                if undone > 0 {
+                    if idle >= MAX_IDLE { return Err(GetFailed(stuck(), by_table(got), keys(requests, left, at, left.len()))) }
+                    pause(idle)
+                }
+            }
+            Err(e) => return Err(GetFailed(e, by_table(got), keys(requests, left, at, left.len())))
+        }
+    }
+    Ok(by_table(got))
+}
+
+type Found = { table: String, items: List[dynamodb_item.Item] }
+
+fn by_table(got: List[Found]) -> Map[String, List[dynamodb_item.Item]] {
+    let mut out: Map[String, List[dynamodb_item.Item]] = Map.deterministic()
+    for f in got { out.insert(f.table.copy(), f.items.copy()) }
+    out
+}
+
+/// `left[from..to]` as a request, each table with its settings from `like`.
+fn keys(like: Map[String, dynamodb.KeysAndAttributes], left: List[Key], from: usize, to: usize) -> Map[String, dynamodb.KeysAndAttributes] {
+    let mut out: Map[String, dynamodb.KeysAndAttributes] = Map.deterministic()
+    for i in from..to {
+        let t = left[i].table.copy()
+        let mut k = match out.get(t.copy()) {
+            Some(x) => x.copy()
+            None => {
+                let mut fresh = match like.get(t.copy()) {
+                    Some(x) => x.copy()
+                    None => dynamodb.new_keys_and_attributes()
+                }
+                fresh.keys = List.new()
+                fresh
+            }
+        }
+        k.keys.push(left[i].key.copy())
+        out.insert(t, k)
+    }
+    out
+}
+
+fn stuck() -> client.Error {
+    client.ServiceError(String.from("ProvisionedThroughputExceededException"), "the whole batch was left unprocessed {MAX_IDLE} times in a row", 200, String.from(""), List.new())
+}
+
+/// Full jitter: up to 50 ms after a call that got something done, then doubling to 5 s.
+fn pause(idle: u32) uses io, clock {
+    let mut cap: u64 = 50
+    for _i in 0..idle { cap = if cap * 2 < 5000 { cap * 2 } else { 5000 } }
+    time.sleep_ms(random.below(cap + 1).unwrap_or(cap / 2) as i64)
+}

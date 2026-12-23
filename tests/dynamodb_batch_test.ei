@@ -1,0 +1,192 @@
+// aws.dynamodb_batch and aws.dynamodb_transact, with a function in place of the network that keeps a
+// table: batches are cut to DynamoDB's sizes, what it leaves unprocessed is sent again, and a batch
+// that can't be finished says what is left; the reasons of a canceled transaction.
+
+import core.sys
+import std.bytes
+import std.sync
+import http
+import json
+import smithy.client
+import aws.client as runtime
+import aws.dynamodb
+import aws.dynamodb_batch
+import aws.dynamodb_item
+import aws.dynamodb_transact
+import aws.transport
+import aws.tests.protocol.check
+
+@[derive(Serialize, Deserialize)]
+type Row = { id: i32, name: Option[String] }
+
+@[derive(Serialize)]
+type Key = { id: i32 }
+
+/// `calls` counts them; of each call `take` entries are done (at most all); call `fail_at` is an error.
+type Table = { calls: i32, take: usize, fail_at: i32, ids: List[i64] }
+
+fn id_of(d: json.Doc, item: u32) -> i64 {
+    let i = dynamodb_item.item_of_json(d, item).unwrap()
+    dynamodb_item.from_attribute[i64](i.get(String.from("id")).unwrap()).unwrap()
+}
+
+/// The entries of `RequestItems.<table>` past `take`, as the unprocessed part of the answer.
+fn service(o: transport.Outgoing, t: sync.Lock[Table]) -> Result[runtime.Response, runtime.Error] uses io {
+    let d = json.parse(o.body).unwrap()
+    let items = json.field(d, d.root, "RequestItems").unwrap()
+    let write = http.eq_s(o.headers[0].name, "x") || bytes.find(o.body, sys.lit("PutRequest"), 0).is_some() || bytes.find(o.body, sys.lit("DeleteRequest"), 0).is_some()
+    let (n, take, fail) = t.modify(|inout x: Table| -> (i32, usize, bool) {
+        x.calls += 1
+        (x.calls, x.take, x.calls == x.fail_at)
+    })
+    let mut size: usize = 0
+    let mut done: usize = 0
+    let mut left = String.from("")
+    let mut found = String.from("")
+    for i in 0..json.len(d, items) {
+        let name = String.from_bytes(json.as_str(d, json.key_at(d, items, i).unwrap()).unwrap()).unwrap()
+        let v = json.val_at(d, items, i).unwrap()
+        let list = if write { v } else { json.field(d, v, "Keys").unwrap() }
+        let mut mine = String.from("")
+        let mut here = String.from("")
+        for j in 0..json.len(d, list) {
+            let e = json.at(d, list, j).unwrap()
+            size += 1
+            if fail { continue }
+            let raw = String.from_bytes(json.write(d, e)).unwrap()
+            if done < take {
+                done += 1
+                if write {
+                    let what = json.val_at(d, e, 0).unwrap()
+                    let id = id_of(d, json.val_at(d, what, 0).unwrap())
+                    t.modify(|inout x: Table| -> () { x.ids.push(id) })
+                } else {
+                    if !here.is_empty() { here.push_str(",") }
+                    here.append(raw)
+                }
+            } else {
+                if !mine.is_empty() { mine.push_str(",") }
+                mine.append(raw)
+            }
+        }
+        if !mine.is_empty() {
+            if !left.is_empty() { left.push_str(",") }
+            left.append(if write { "\"{name}\":[{mine}]" } else { "\"{name}\":{{\"Keys\":[{mine}]}}" })
+        }
+        if !here.is_empty() {
+            if !found.is_empty() { found.push_str(",") }
+            found.append("\"{name}\":[{here}]")
+        }
+    }
+    let consistent = bytes.find(o.body, sys.lit("\"ConsistentRead\":true"), 0).is_some()
+    if n <= 4 { print("  call {n}: {size} entries, {done} done, consistent {consistent}") }
+    if fail { return check.response(400, List.new(), "{{\"__type\":\"ResourceNotFoundException\",\"message\":\"no table\"}}".bytes()) }
+    let field = if write { "UnprocessedItems" } else { "UnprocessedKeys" }
+    check.response(200, List.new(), "{{\"Responses\":{{{found}}},\"{field}\":{{{left}}}}}".bytes())
+}
+
+fn row(i: i32) -> dynamodb_item.Item { dynamodb_item.to_item(Row(i, None)).unwrap() }
+
+fn key(i: i32) -> dynamodb_item.Item { dynamodb_item.to_item(Key(i)).unwrap() }
+
+fn count(m: Map[String, List[dynamodb.WriteRequest]]) -> usize {
+    let mut n: usize = 0
+    for (_, l) in m.entries() { n += l.len() }
+    n
+}
+
+fn reason_name(w: dynamodb_transact.Why) -> String {
+    match w {
+        dynamodb_transact.NoReason => String.from("none")
+        dynamodb_transact.ConditionalCheckFailed => String.from("condition")
+        dynamodb_transact.TransactionConflict => String.from("conflict")
+        dynamodb_transact.OtherReason(c) => "other {c}"
+        _ => String.from("another")
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let t = sync.lock(Table(0, 1000, 0, List.new()))
+    let c = dynamodb.new(check.config().with_sender(|o: transport.Outgoing| -> Result[runtime.Response, runtime.Error] { service(o, t) })).unwrap()
+    let reset = |take: usize, fail_at: i32| -> () { t.modify(|inout x: Table| -> () { x = Table(0, take, fail_at, List.new()) }) }
+    let mut two: Map[String, List[dynamodb.WriteRequest]] = Map.deterministic()
+    let mut a: List[dynamodb.WriteRequest] = List.new()
+    let mut b: List[dynamodb.WriteRequest] = List.new()
+    for i in 0..(40 as i32) { a.push(dynamodb_batch.put(row(i))) }
+    for i in 40..(60 as i32) { b.push(dynamodb_batch.delete(key(i))) }
+    two.insert(String.from("a"), a)
+    two.insert(String.from("b"), b)
+
+    let run = |what: str| -> () {
+        print("{what}")
+        match dynamodb_batch.write(c, two) {
+            Ok(_) => print("written")
+            Err(f) => print("{client.error_text(f.error)}; left: {count(f.left)}")
+        }
+        let (calls, n, distinct) = t.modify(|inout x: Table| -> (i32, usize, usize) {
+            let mut seen: Map[i64, bool] = Map.new()
+            for i in x.ids { seen.insert(i, true) }
+            (x.calls, x.ids.len(), seen.len())
+        })
+        print("calls {calls}, done {n}, distinct {distinct}")
+    }
+    run("60 writes to two tables")
+    reset(10, 0)
+    run("10 done of each call")
+    reset(20, 3)
+    run("an error at the third call")
+    reset(0, 0)
+    run("nothing gets through")
+
+    print("250 keys, 70 done of each call")
+    reset(70, 0)
+    let mut ks: List[dynamodb_item.Item] = List.new()
+    for i in 0..(250 as i32) { ks.push(key(i)) }
+    let mut k = dynamodb.new_keys_and_attributes()
+    k.keys = ks
+    k.consistent_read = Some(true)
+    let mut req: Map[String, dynamodb.KeysAndAttributes] = Map.new()
+    req.insert(String.from("a"), k)
+    match dynamodb_batch.get(c, req) {
+        Ok(m) => {
+            let items = m.get(String.from("a")).unwrap()
+            let mut seen: Map[i32, bool] = Map.new()
+            for x in items { seen.insert(dynamodb_item.from_item[Row](x).unwrap().id, true) }
+            print("got {items.len()}, distinct {seen.len()}")
+        }
+        Err(f) => print("{client.error_text(f.error)}")
+    }
+    reset(70, 2)
+    match dynamodb_batch.get(c, req) {
+        Ok(_) => print("?")
+        Err(f) => {
+            let left = f.left.get(String.from("a")).unwrap()
+            let got = f.got.get(String.from("a")).unwrap().len()
+            print("{client.error_text(f.error)}; got {got}, left {left.keys.len()}, consistent {left.consistent_read.unwrap()}")
+        }
+    }
+
+    print("-- a canceled transaction")
+    let canceled = check.config().with_sender(|o: transport.Outgoing| -> Result[runtime.Response, runtime.Error] {
+        check.response(400, List.new(), r#"{"__type":"com.amazonaws.dynamodb.v20120810#TransactionCanceledException","Message":"Transaction cancelled, please refer cancellation reasons for specific reasons [None, ConditionalCheckFailed, NewOne]","CancellationReasons":[{"Code":"None"},{"Code":"ConditionalCheckFailed","Message":"The conditional request failed","Item":{"id":{"N":"5"},"name":{"S":"five"}}},{"Code":"NewOne"}]}"#.bytes())
+    })
+    match dynamodb.transact_write_items(dynamodb.new(canceled).unwrap(), dynamodb.new_transact_write_items_input()) {
+        Ok(_) => print("?")
+        Err(e) => {
+            for r in dynamodb_transact.reasons(e).unwrap() {
+                let n = reason_name(r.why)
+                let m = r.message.unwrap_or(String.from("-"))
+                print("{n}: {m}")
+            }
+            for (i, r) in dynamodb_transact.failed(e) {
+                match r.item {
+                    Some(x) => { let was = dynamodb_item.from_item[Row](x).unwrap()
+                        print("item {i} was {was.id} {was.name.unwrap()}") }
+                    None => print("item {i}")
+                }
+            }
+        }
+    }
+    let other = dynamodb_transact.reasons(client.Invalid(String.from("x"))).is_none()
+    print("another error has none: {other}")
+}
