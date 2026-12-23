@@ -3,6 +3,13 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## Unreleased
+
+- `aws.dynamodbstreams`: DynamoDB Streams (ListStreams, DescribeStream, GetShardIterator,
+  GetRecords). Its `AttributeValue` is its own type, not `aws.dynamodb`'s.
+- Live checks of DynamoDB and SQS values against real AWS (`live/dynamodb_full.ei`,
+  `live/sqs_full.ei`).
+
 ## 0.10.0
 
 Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).

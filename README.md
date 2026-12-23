@@ -18,7 +18,7 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.s3_transfer` | multipart uploads and ranged downloads of large S3 objects |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
-| `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_`, `aws.ec2` | service clients generated from AWS's Smithy models |
+| `aws.sts`, `aws.dynamodb`, `aws.dynamodbstreams`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_`, `aws.ec2` | service clients generated from AWS's Smithy models |
 
 ## Using it
 
@@ -245,7 +245,7 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
   input event stream are left out.
 - Parallel parts in `aws.s3_transfer`.
 - SigV4a (multi-region access points) and S3 Express directory buckets' session signing.
-- Services beyond the twelve above: add one to the services in eider-smithy's
+- Services beyond the thirteen above: add one to the services in eider-smithy's
   `tools/smithy-gen/aws.ei` and run `sh scripts/generate.sh`.
 
 ## How it's tested
@@ -255,7 +255,7 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
   reproduces the S3 reference's example signatures (`tests/sigv4_test.ei`).
 - `aws.credentials` passes the profile-chain, ECS and IMDS cases the Rust SDK's tests use
   (`tests/credentials_suite_test.ei`, from smithy-rs at a pinned commit).
-- The endpoint rules pass every service's own endpoint tests from its model, 1339 of them
+- The endpoint rules pass every service's own endpoint tests from its model, 1763 of them
   (`tests/endpoints_*_test.ei`); eider-smithy tests the engine itself.
 - Every client request and response case of Smithy's AWS protocol tests runs against generated
   clients (`tests/protocol_*_test.ei`); `tests/s3_features_test.ei` and

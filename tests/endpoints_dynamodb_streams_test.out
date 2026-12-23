@@ -1,0 +1,1216 @@
+case 000 For region af-south-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.af-south-1.amazonaws.com
+  props {}
+case 001 For region ap-east-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-east-1.amazonaws.com
+  props {}
+case 002 For region ap-northeast-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-northeast-1.amazonaws.com
+  props {}
+case 003 For region ap-northeast-2 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-northeast-2.amazonaws.com
+  props {}
+case 004 For region ap-northeast-3 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-northeast-3.amazonaws.com
+  props {}
+case 005 For region ap-south-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-south-1.amazonaws.com
+  props {}
+case 006 For region ap-southeast-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-southeast-1.amazonaws.com
+  props {}
+case 007 For region ap-southeast-2 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-southeast-2.amazonaws.com
+  props {}
+case 008 For region ap-southeast-3 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ap-southeast-3.amazonaws.com
+  props {}
+case 009 For region ca-central-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.ca-central-1.amazonaws.com
+  props {}
+case 010 For region eu-central-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.eu-central-1.amazonaws.com
+  props {}
+case 011 For region eu-north-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.eu-north-1.amazonaws.com
+  props {}
+case 012 For region eu-south-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.eu-south-1.amazonaws.com
+  props {}
+case 013 For region eu-west-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.eu-west-1.amazonaws.com
+  props {}
+case 014 For region eu-west-2 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.eu-west-2.amazonaws.com
+  props {}
+case 015 For region eu-west-3 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.eu-west-3.amazonaws.com
+  props {}
+case 016 For region me-south-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 017 For region sa-east-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.sa-east-1.amazonaws.com
+  props {}
+case 018 For region us-east-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 019 For region us-east-2 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-east-2.amazonaws.com
+  props {}
+case 020 For region us-west-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-west-1.amazonaws.com
+  props {}
+case 021 For region us-west-2 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-west-2.amazonaws.com
+  props {}
+case 022 For region us-east-1 with FIPS enabled and DualStack enabled
+  url https://streams-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 023 For region us-east-1 with FIPS enabled and DualStack disabled
+  url https://streams.dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 024 For region us-east-1 with FIPS disabled and DualStack enabled
+  url https://streams-dynamodb.us-east-1.api.aws
+  props {}
+case 025 For region cn-north-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 026 For region cn-northwest-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 027 For region cn-north-1 with FIPS enabled and DualStack enabled
+  url https://streams-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 028 For region cn-north-1 with FIPS enabled and DualStack disabled
+  url https://streams.dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 029 For region cn-north-1 with FIPS disabled and DualStack enabled
+  url https://streams-dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 030 For region us-gov-east-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 031 For region us-gov-east-1 with FIPS enabled and DualStack disabled
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 032 For region us-gov-west-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 033 For region us-gov-west-1 with FIPS enabled and DualStack disabled
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 034 For region us-gov-east-1 with FIPS enabled and DualStack enabled
+  url https://streams-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 035 For region us-gov-east-1 with FIPS disabled and DualStack enabled
+  url https://streams-dynamodb.us-gov-east-1.api.aws
+  props {}
+case 036 For region us-iso-east-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 037 For region us-iso-east-1 with FIPS enabled and DualStack disabled
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 038 For region us-isob-east-1 with FIPS disabled and DualStack disabled
+  url https://streams.dynamodb.us-isob-east-1.sc2s.sgov.gov
+  props {}
+case 039 For region us-isob-east-1 with FIPS enabled and DualStack disabled
+  url https://streams.dynamodb-fips.us-isob-east-1.sc2s.sgov.gov
+  props {}
+case 040 For custom endpoint with region set and fips disabled and dualstack disabled
+  url https://example.com
+  props {}
+case 041 For custom endpoint with region not set and fips disabled and dualstack disabled
+  url https://example.com
+  props {}
+case 042 For custom endpoint with fips enabled and dualstack disabled
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 043 For custom endpoint with fips disabled and dualstack enabled
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 044 Missing region
+  error Invalid Configuration: Missing Region
+case 045 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com}
+  url https://example.com
+  props {}
+case 046 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 047 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 048 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 049 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com}
+  url https://example.com
+  props {}
+case 050 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 051 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 052 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 053 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false, Endpoint=https://example.com}
+  url https://example.com
+  props {}
+case 054 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: Dualstack and custom endpoint are not supported
+case 055 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 056 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true, Endpoint=https://example.com}
+  error Invalid Configuration: FIPS and custom endpoint are not supported
+case 057 {Region=local, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.local.amazonaws.com
+  props {}
+case 058 {UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: Missing Region
+case 059 {Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false, StreamArn=arn:aws:dynamodb:us-east-1:not_an_account:table/T/stream/2024-01-01T00:00:00.000}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 060 {Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 061 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 062 {AccountId=, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  error Credentials-sourced account ID parameter is invalid
+case 063 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 064 {StreamArn=, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 065 {StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 066 {StreamArn=arn:aws:kinesis:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 067 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 068 {ShardIterator=arn:aws:dynamodb:af-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 069 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 070 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 071 {AccountId=111111111111, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 072 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 073 {AccountId=111111111111, StreamArn=arn:aws:kinesis:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 074 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:af-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 075 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.us-east-1.api.aws
+  props {}
+case 076 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.us-east-1.api.aws
+  props {}
+case 077 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.us-east-1.api.aws
+  props {}
+case 078 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.us-east-1.amazonaws.com
+  props {}
+case 079 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.us-east-1.amazonaws.com
+  props {}
+case 080 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.us-east-1.amazonaws.com
+  props {}
+case 081 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.us-east-1.api.aws
+  props {}
+case 082 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.us-east-1.api.aws
+  props {}
+case 083 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.us-east-1.api.aws
+  props {}
+case 084 {Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 085 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 086 {AccountId=, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 087 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 088 {StreamArn=, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 089 {StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 090 {StreamArn=arn:aws:kinesis:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 091 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 092 {ShardIterator=arn:aws:dynamodb:af-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 093 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 094 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 095 {AccountId=111111111111, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 096 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 097 {AccountId=111111111111, StreamArn=arn:aws:kinesis:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 098 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:af-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-east-1.amazonaws.com
+  props {}
+case 099 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-east-1.api.aws
+  props {}
+case 100 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-east-1.api.aws
+  props {}
+case 101 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-east-1.api.aws
+  props {}
+case 102 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 103 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 104 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-east-1.amazonaws.com
+  props {}
+case 105 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 106 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 107 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-east-1.api.aws
+  props {}
+case 108 {Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 109 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 110 {AccountId=, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Credentials-sourced account ID parameter is invalid
+case 111 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 112 {StreamArn=, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 113 {StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 114 {StreamArn=arn:aws:kinesis:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 115 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 116 {ShardIterator=arn:aws:dynamodb:af-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error AccountIdEndpointMode is required but no AccountID was provided or able to be loaded
+case 117 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 118 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 119 {AccountId=111111111111, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 120 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 121 {AccountId=111111111111, StreamArn=arn:aws:kinesis:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 122 {AccountId=111111111111, StreamArn=arn:aws:dynamodb:af-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, ShardIterator=arn:aws:dynamodb:af-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-east-1.amazonaws.com
+  props {}
+case 123 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.us-east-1.api.aws
+  props {}
+case 124 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.us-east-1.api.aws
+  props {}
+case 125 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.us-east-1.api.aws
+  props {}
+case 126 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.us-east-1.amazonaws.com
+  props {}
+case 127 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.us-east-1.amazonaws.com
+  props {}
+case 128 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.us-east-1.amazonaws.com
+  props {}
+case 129 {AccountId=111111111111, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.us-east-1.api.aws
+  props {}
+case 130 {StreamArn=arn:aws:dynamodb:us-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.us-east-1.api.aws
+  props {}
+case 131 {ShardIterator=arn:aws:dynamodb:us-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.us-east-1.api.aws
+  props {}
+case 132 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.eu-west-1.amazonaws.com
+  props {}
+case 133 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.eu-west-1.amazonaws.com
+  props {}
+case 134 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.eu-west-1.amazonaws.com
+  props {}
+case 135 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.eu-west-1.api.aws
+  props {}
+case 136 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.eu-west-1.api.aws
+  props {}
+case 137 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.eu-west-1.api.aws
+  props {}
+case 138 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.eu-west-1.amazonaws.com
+  props {}
+case 139 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.eu-west-1.amazonaws.com
+  props {}
+case 140 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.eu-west-1.amazonaws.com
+  props {}
+case 141 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.eu-west-1.api.aws
+  props {}
+case 142 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.eu-west-1.api.aws
+  props {}
+case 143 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.eu-west-1.api.aws
+  props {}
+case 144 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.eu-west-1.amazonaws.com
+  props {}
+case 145 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.eu-west-1.amazonaws.com
+  props {}
+case 146 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.eu-west-1.amazonaws.com
+  props {}
+case 147 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.eu-west-1.api.aws
+  props {}
+case 148 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.eu-west-1.api.aws
+  props {}
+case 149 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.eu-west-1.api.aws
+  props {}
+case 150 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.eu-west-1.amazonaws.com
+  props {}
+case 151 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.eu-west-1.amazonaws.com
+  props {}
+case 152 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.eu-west-1.amazonaws.com
+  props {}
+case 153 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.eu-west-1.api.aws
+  props {}
+case 154 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.eu-west-1.api.aws
+  props {}
+case 155 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.eu-west-1.api.aws
+  props {}
+case 156 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.eu-west-1.amazonaws.com
+  props {}
+case 157 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.eu-west-1.amazonaws.com
+  props {}
+case 158 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.eu-west-1.amazonaws.com
+  props {}
+case 159 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.eu-west-1.api.aws
+  props {}
+case 160 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.eu-west-1.api.aws
+  props {}
+case 161 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.eu-west-1.api.aws
+  props {}
+case 162 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.eu-west-1.amazonaws.com
+  props {}
+case 163 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.eu-west-1.amazonaws.com
+  props {}
+case 164 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.eu-west-1.amazonaws.com
+  props {}
+case 165 {AccountId=111111111111, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.eu-west-1.api.aws
+  props {}
+case 166 {StreamArn=arn:aws:dynamodb:eu-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.eu-west-1.api.aws
+  props {}
+case 167 {ShardIterator=arn:aws:dynamodb:eu-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=eu-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.eu-west-1.api.aws
+  props {}
+case 168 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-central-1.amazonaws.com
+  props {}
+case 169 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-central-1.amazonaws.com
+  props {}
+case 170 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-central-1.amazonaws.com
+  props {}
+case 171 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-central-1.api.aws
+  props {}
+case 172 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-central-1.api.aws
+  props {}
+case 173 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-central-1.api.aws
+  props {}
+case 174 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-central-1.amazonaws.com
+  props {}
+case 175 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-central-1.amazonaws.com
+  props {}
+case 176 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-central-1.amazonaws.com
+  props {}
+case 177 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-central-1.api.aws
+  props {}
+case 178 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-central-1.api.aws
+  props {}
+case 179 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-central-1.api.aws
+  props {}
+case 180 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-central-1.amazonaws.com
+  props {}
+case 181 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-central-1.amazonaws.com
+  props {}
+case 182 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-central-1.amazonaws.com
+  props {}
+case 183 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-central-1.api.aws
+  props {}
+case 184 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-central-1.api.aws
+  props {}
+case 185 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-central-1.api.aws
+  props {}
+case 186 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-central-1.amazonaws.com
+  props {}
+case 187 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-central-1.amazonaws.com
+  props {}
+case 188 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-central-1.amazonaws.com
+  props {}
+case 189 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-central-1.api.aws
+  props {}
+case 190 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-central-1.api.aws
+  props {}
+case 191 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-central-1.api.aws
+  props {}
+case 192 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 193 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 194 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 195 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 196 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 197 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 198 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 199 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 200 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 201 {AccountId=111111111111, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 202 {StreamArn=arn:aws:dynamodb:me-central-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 203 {ShardIterator=arn:aws:dynamodb:me-central-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-central-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 204 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 205 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 206 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 207 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-south-1.api.aws
+  props {}
+case 208 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-south-1.api.aws
+  props {}
+case 209 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-south-1.api.aws
+  props {}
+case 210 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-south-1.amazonaws.com
+  props {}
+case 211 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-south-1.amazonaws.com
+  props {}
+case 212 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-south-1.amazonaws.com
+  props {}
+case 213 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-south-1.api.aws
+  props {}
+case 214 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-south-1.api.aws
+  props {}
+case 215 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-south-1.api.aws
+  props {}
+case 216 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 217 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 218 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.me-south-1.amazonaws.com
+  props {}
+case 219 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-south-1.api.aws
+  props {}
+case 220 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-south-1.api.aws
+  props {}
+case 221 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.me-south-1.api.aws
+  props {}
+case 222 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-south-1.amazonaws.com
+  props {}
+case 223 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-south-1.amazonaws.com
+  props {}
+case 224 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.me-south-1.amazonaws.com
+  props {}
+case 225 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-south-1.api.aws
+  props {}
+case 226 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-south-1.api.aws
+  props {}
+case 227 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.me-south-1.api.aws
+  props {}
+case 228 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 229 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 230 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 231 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 232 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 233 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 234 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 235 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 236 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 237 {AccountId=111111111111, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 238 {StreamArn=arn:aws:dynamodb:me-south-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 239 {ShardIterator=arn:aws:dynamodb:me-south-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=me-south-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 240 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.cn-north-1.amazonaws.com.cn
+  props {}
+case 241 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.cn-north-1.amazonaws.com.cn
+  props {}
+case 242 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.cn-north-1.amazonaws.com.cn
+  props {}
+case 243 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 244 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 245 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 246 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 247 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 248 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 249 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 250 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 251 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 252 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 253 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 254 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.cn-north-1.amazonaws.com.cn
+  props {}
+case 255 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 256 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 257 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 258 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 259 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 260 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 261 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 262 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 263 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 264 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.cn-north-1.amazonaws.com.cn
+  props {}
+case 265 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.cn-north-1.amazonaws.com.cn
+  props {}
+case 266 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.cn-north-1.amazonaws.com.cn
+  props {}
+case 267 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 268 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 269 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 270 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 271 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 272 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.cn-north-1.amazonaws.com.cn
+  props {}
+case 273 {AccountId=111111111111, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 274 {StreamArn=arn:aws-cn:dynamodb:cn-north-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 275 {ShardIterator=arn:aws-cn:dynamodb:cn-north-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-north-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.cn-north-1.api.amazonwebservices.com.cn
+  props {}
+case 276 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 277 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 278 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 279 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 280 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 281 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 282 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 283 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 284 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 285 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 286 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 287 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 288 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 289 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 290 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 291 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 292 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 293 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 294 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 295 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 296 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 297 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 298 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 299 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 300 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 301 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 302 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 303 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 304 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 305 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 306 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 307 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 308 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.cn-northwest-1.amazonaws.com.cn
+  props {}
+case 309 {AccountId=111111111111, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 310 {StreamArn=arn:aws-cn:dynamodb:cn-northwest-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 311 {ShardIterator=arn:aws-cn:dynamodb:cn-northwest-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=cn-northwest-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.cn-northwest-1.api.amazonwebservices.com.cn
+  props {}
+case 312 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-gov-east-1.amazonaws.com
+  props {}
+case 313 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-gov-east-1.amazonaws.com
+  props {}
+case 314 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-gov-east-1.amazonaws.com
+  props {}
+case 315 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.us-gov-east-1.api.aws
+  props {}
+case 316 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.us-gov-east-1.api.aws
+  props {}
+case 317 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.us-gov-east-1.api.aws
+  props {}
+case 318 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 319 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 320 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 321 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.us-gov-east-1.api.aws
+  props {}
+case 322 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.us-gov-east-1.api.aws
+  props {}
+case 323 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.us-gov-east-1.api.aws
+  props {}
+case 324 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 325 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 326 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 327 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-gov-east-1.api.aws
+  props {}
+case 328 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-gov-east-1.api.aws
+  props {}
+case 329 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-gov-east-1.api.aws
+  props {}
+case 330 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 331 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 332 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-east-1.amazonaws.com
+  props {}
+case 333 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 334 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 335 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-gov-east-1.api.aws
+  props {}
+case 336 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-gov-east-1.amazonaws.com
+  props {}
+case 337 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-gov-east-1.amazonaws.com
+  props {}
+case 338 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-gov-east-1.amazonaws.com
+  props {}
+case 339 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.us-gov-east-1.api.aws
+  props {}
+case 340 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.us-gov-east-1.api.aws
+  props {}
+case 341 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.us-gov-east-1.api.aws
+  props {}
+case 342 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 343 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 344 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.us-gov-east-1.amazonaws.com
+  props {}
+case 345 {AccountId=111111111111, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.us-gov-east-1.api.aws
+  props {}
+case 346 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.us-gov-east-1.api.aws
+  props {}
+case 347 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.us-gov-east-1.api.aws
+  props {}
+case 348 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-gov-west-1.amazonaws.com
+  props {}
+case 349 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-gov-west-1.amazonaws.com
+  props {}
+case 350 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-gov-west-1.amazonaws.com
+  props {}
+case 351 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.us-gov-west-1.api.aws
+  props {}
+case 352 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.us-gov-west-1.api.aws
+  props {}
+case 353 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.us-gov-west-1.api.aws
+  props {}
+case 354 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 355 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 356 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 357 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.us-gov-west-1.api.aws
+  props {}
+case 358 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.us-gov-west-1.api.aws
+  props {}
+case 359 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.us-gov-west-1.api.aws
+  props {}
+case 360 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 361 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 362 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 363 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-gov-west-1.api.aws
+  props {}
+case 364 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-gov-west-1.api.aws
+  props {}
+case 365 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-gov-west-1.api.aws
+  props {}
+case 366 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 367 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 368 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb.us-gov-west-1.amazonaws.com
+  props {}
+case 369 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-gov-west-1.api.aws
+  props {}
+case 370 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-gov-west-1.api.aws
+  props {}
+case 371 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-gov-west-1.api.aws
+  props {}
+case 372 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-gov-west-1.amazonaws.com
+  props {}
+case 373 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://222222222222.streams-ddb.us-gov-west-1.amazonaws.com
+  props {}
+case 374 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  url https://333333333333.streams-ddb.us-gov-west-1.amazonaws.com
+  props {}
+case 375 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://111111111111.streams-ddb.us-gov-west-1.api.aws
+  props {}
+case 376 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://222222222222.streams-ddb.us-gov-west-1.api.aws
+  props {}
+case 377 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  url https://333333333333.streams-ddb.us-gov-west-1.api.aws
+  props {}
+case 378 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://111111111111.streams-ddb-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 379 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://222222222222.streams-ddb-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 380 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  url https://333333333333.streams-ddb-fips.us-gov-west-1.amazonaws.com
+  props {}
+case 381 {AccountId=111111111111, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://111111111111.streams-ddb-fips.us-gov-west-1.api.aws
+  props {}
+case 382 {StreamArn=arn:aws-us-gov:dynamodb:us-gov-west-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://222222222222.streams-ddb-fips.us-gov-west-1.api.aws
+  props {}
+case 383 {ShardIterator=arn:aws-us-gov:dynamodb:us-gov-west-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-gov-west-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  url https://333333333333.streams-ddb-fips.us-gov-west-1.api.aws
+  props {}
+case 384 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 385 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 386 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 387 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 388 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 389 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 390 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 391 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 392 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 393 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 394 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 395 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=preferred, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 396 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 397 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 398 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-east-1.c2s.ic.gov
+  props {}
+case 399 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 400 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 401 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=false, UseDualStack=true}
+  url https://streams-dynamodb.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 402 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 403 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 404 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=false}
+  url https://streams.dynamodb-fips.us-iso-east-1.c2s.ic.gov
+  props {}
+case 405 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 406 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 407 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=disabled, UseFIPS=true, UseDualStack=true}
+  url https://streams-dynamodb-fips.us-iso-east-1.api.aws.ic.gov
+  props {}
+case 408 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 409 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 410 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 411 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 412 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 413 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=false, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 414 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 415 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 416 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=false}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 417 {AccountId=111111111111, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 418 {StreamArn=arn:aws-iso:dynamodb:us-iso-east-1:222222222222:table/T/stream/2024-01-01T00:00:00.000, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 419 {ShardIterator=arn:aws-iso:dynamodb:us-iso-east-1:333333333333:table/T/stream/2024-01-01T00:00:00.000|1|AAAAAAAAAAIxyz, Region=us-iso-east-1, AccountIdEndpointMode=required, UseFIPS=true, UseDualStack=true}
+  error Invalid Configuration: AccountIdEndpointMode is required but account endpoints are not supported in this region
+case 420 {Region=us-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-new-1.amazonaws.com
+  props {}
+case 421 {Region=cn-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.cn-new-1.amazonaws.com.cn
+  props {}
+case 422 {Region=us-gov-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://111111111111.streams-ddb.us-gov-new-1.amazonaws.com
+  props {}
+case 423 {Region=us-iso-new-1, AccountIdEndpointMode=preferred, AccountId=111111111111, UseFIPS=false, UseDualStack=false}
+  url https://streams.dynamodb.us-iso-new-1.c2s.ic.gov
+  props {}

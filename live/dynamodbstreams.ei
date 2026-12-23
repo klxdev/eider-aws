@@ -1,0 +1,259 @@
+// Live check, not run by scripts/test.sh: writes to a table with a stream and reads the changes
+// back through DynamoDB Streams, comparing values. Creates one on-demand table named
+// eider-aws-test-<random> and deletes it, also when checks fail.
+import std.bytes
+import std.time
+import aws.client
+import aws.dynamodb
+import aws.dynamodbstreams as ds
+
+fn s(x: str) -> String { String.from(x) }
+
+fn check(what: str, ok: bool) uses io {
+    if ok { print("PASS {what}") } else { print("FAIL {what}") }
+}
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL {what}: {m}")
+}
+
+fn key(sk: str) -> Map[String, dynamodb.AttributeValue] {
+    let mut k: Map[String, dynamodb.AttributeValue] = Map.deterministic()
+    k.insert(s("pk"), dynamodb.AttributeValue_S(s("one")))
+    k.insert(s("sk"), dynamodb.AttributeValue_S(s(sk)))
+    k
+}
+
+fn item(sk: str, v: str) -> Map[String, dynamodb.AttributeValue] {
+    let mut k = key(sk)
+    k.insert(s("v"), dynamodb.AttributeValue_N(s(v)))
+    k.insert(s("text"), dynamodb.AttributeValue_S(s("héllo 漢字 <&> \"q\"")))
+    k.insert(s("b"), dynamodb.AttributeValue_B(List[0 as u8, 1, 255]))
+    let mut m: Map[String, dynamodb.AttributeValue] = Map.deterministic()
+    m.insert(s("l"), dynamodb.AttributeValue_L(List[dynamodb.AttributeValue_BOOL(true), dynamodb.AttributeValue_NULL(true), dynamodb.AttributeValue_SS(List[s("x")])]))
+    k.insert(s("m"), dynamodb.AttributeValue_M(m))
+    k
+}
+
+fn image_ok(img: Option[Map[String, ds.AttributeValue]], sk: str, v: str) -> bool {
+    let i = match img { Some(x) => x.copy(), None => return false }
+    if i.len() != 6 { return false }
+    let sk_ok = match i.get(s("sk")) { Some(ds.AttributeValue_S(x)) => x == s(sk), _ => false }
+    let v_ok = match i.get(s("v")) { Some(ds.AttributeValue_N(x)) => x == s(v), _ => false }
+    let t_ok = match i.get(s("text")) { Some(ds.AttributeValue_S(x)) => x == s("héllo 漢字 <&> \"q\""), _ => false }
+    let b_ok = match i.get(s("b")) { Some(ds.AttributeValue_B(x)) => bytes.eq(x, List[0 as u8, 1, 255]), _ => false }
+    let m_ok = match i.get(s("m")) {
+        Some(ds.AttributeValue_M(m)) => match m.get(s("l")) {
+            Some(ds.AttributeValue_L(l)) => {
+                if l.len() != 3 { return false }
+                let a = match l[0] { ds.AttributeValue_BOOL(x) => x, _ => false }
+                let n = match l[1] { ds.AttributeValue_NULL(x) => x, _ => false }
+                let ss = match l[2] { ds.AttributeValue_SS(x) => x.len() == 1 && x[0] == s("x"), _ => false }
+                a && n && ss
+            }
+            _ => false
+        }
+        _ => false
+    }
+    sk_ok && v_ok && t_ok && b_ok && m_ok
+}
+
+fn keys_ok(k: Option[Map[String, ds.AttributeValue]], sk: str) -> bool {
+    let m = match k { Some(x) => x.copy(), None => return false }
+    let ok = match m.get(s("sk")) { Some(ds.AttributeValue_S(x)) => x == s(sk), _ => false }
+    m.len() == 2 && ok
+}
+
+fn iterator(c: ds.Client, arn: String, shard: String, kind: str, seq: Option[String]) -> Option[String] uses net, io, clock, threads, fs {
+    let mut r = ds.new_get_shard_iterator_input(arn.copy(), shard.copy(), s(kind))
+    r.sequence_number = seq
+    match ds.get_shard_iterator(c, r) {
+        Ok(o) => o.shard_iterator.copy()
+        Err(e) => { fail("get_shard_iterator", e); None }
+    }
+}
+
+fn read(c: ds.Client, start: String, limit: i32, polls: i32, want: usize) -> List[ds.Record] uses net, io, clock, threads, fs {
+    let mut all: List[ds.Record] = List.new()
+    let mut it = start.copy()
+    for _i in 0..polls {
+        let mut r = ds.new_get_records_input(it.copy())
+        r.limit = Some(limit)
+        match ds.get_records(c, r) {
+            Ok(o) => {
+                for x in o.records.copy().unwrap_or(List.new()) { all.push(x.copy()) }
+                if all.len() >= want { break }
+                match o.next_shard_iterator {
+                    Some(n) => { it = n.copy() }
+                    None => break
+                }
+            }
+            Err(e) => { fail("get_records", e); break }
+        }
+        time.sleep_ms(500)
+    }
+    all
+}
+
+fn changes(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    let mut p = dynamodb.new_put_item_input(table.copy())
+    p.item = item("a", "1")
+    match dynamodb.put_item(db, p) { Ok(_) => {}
+        Err(e) => fail("put a", e) }
+    let mut u = dynamodb.new_update_item_input(table.copy())
+    u.key = key("a")
+    u.update_expression = Some(s("SET v = :v"))
+    let mut vals: Map[String, dynamodb.AttributeValue] = Map.deterministic()
+    vals.insert(s(":v"), dynamodb.AttributeValue_N(s("2")))
+    u.expression_attribute_values = Some(vals)
+    match dynamodb.update_item(db, u) { Ok(_) => {}
+        Err(e) => fail("update a", e) }
+    let mut p2 = dynamodb.new_put_item_input(table.copy())
+    p2.item = item("b", "7")
+    match dynamodb.put_item(db, p2) { Ok(_) => {}
+        Err(e) => fail("put b", e) }
+    let mut d = dynamodb.new_delete_item_input(table.copy())
+    d.key = key("a")
+    match dynamodb.delete_item(db, d) { Ok(_) => {}
+        Err(e) => fail("delete a", e) }
+}
+
+fn shards_of(c: ds.Client, arn: String) -> List[String] uses net, io, clock, threads, fs {
+    let mut out: List[String] = List.new()
+    match ds.describe_stream(c, ds.new_describe_stream_input(arn.copy())) {
+        Ok(o) => match o.stream_description {
+            Some(sd) => {
+                check("describe_stream: ENABLED, NEW_AND_OLD_IMAGES, 2 key elements", sd.stream_status.copy().unwrap_or(s("")) == s("ENABLED") && sd.stream_view_type.copy().unwrap_or(s("")) == s("NEW_AND_OLD_IMAGES") && sd.key_schema.copy().unwrap_or(List.new()).len() == 2)
+                check("describe_stream: creation time decoded", sd.creation_request_date_time.is_some())
+                for sh in sd.shards.copy().unwrap_or(List.new()) { out.push(sh.shard_id.copy().unwrap_or(s(""))) }
+            }
+            None => check("describe_stream has a description", false)
+        }
+        Err(e) => fail("describe_stream", e)
+    }
+    out
+}
+
+fn stream(c: ds.Client, table: String, arn: String) uses net, io, clock, threads, fs {
+    let mut ls = ds.new_list_streams_input()
+    ls.table_name = Some(table.copy())
+    match ds.list_streams(c, ls) {
+        Ok(o) => {
+            let l = o.streams.copy().unwrap_or(List.new())
+            check("list_streams finds the table's stream", l.len() == 1 && l[0].stream_arn.copy().unwrap_or(s("")) == arn)
+        }
+        Err(e) => fail("list_streams", e)
+    }
+    let shards = shards_of(c, arn)
+    print("shards {shards.len()}")
+    // the four changes share a partition key, so they are in one shard, in order
+    let mut found: List[ds.Record] = List.new()
+    let mut shard = s("")
+    for _try in 0..5 {
+        for sh in shards {
+            match iterator(c, arn, sh.copy(), "TRIM_HORIZON", None) {
+                Some(it) => {
+                    let got = read(c, it, 100, 6, 4)
+                    if got.len() > found.len() {
+                        found = got
+                        shard = sh.copy()
+                    }
+                }
+                None => {}
+            }
+            if found.len() >= 4 { break }
+        }
+        if found.len() >= 4 { break }
+    }
+    check("4 records", found.len() == 4)
+    if found.len() != 4 { return }
+    let names: List[str] = List["INSERT", "MODIFY", "INSERT", "REMOVE"]
+    let mut ordered = true
+    for i in (0 as usize)..4 {
+        if !(found[i].event_name.copy().unwrap_or(s("")) == s(names[i])) { ordered = false }
+        if !(found[i].event_source.copy().unwrap_or(s("")) == s("aws:dynamodb")) { ordered = false }
+    }
+    check("events in order: INSERT, MODIFY, INSERT, REMOVE", ordered)
+    let r0 = found[0].dynamodb.copy()
+    let r1 = found[1].dynamodb.copy()
+    let r2 = found[2].dynamodb.copy()
+    let r3 = found[3].dynamodb.copy()
+    match r0 {
+        Some(r) => check("INSERT: keys, new image, no old image", keys_ok(r.keys, "a") && image_ok(r.new_image, "a", "1") && r.old_image.is_none() && r.size_bytes.unwrap_or(0) > 0 && r.approximate_creation_date_time.is_some())
+        None => check("INSERT record", false)
+    }
+    match r1 {
+        Some(r) => check("MODIFY: old and new images", image_ok(r.old_image, "a", "1") && image_ok(r.new_image, "a", "2"))
+        None => check("MODIFY record", false)
+    }
+    match r2 {
+        Some(r) => check("second INSERT", keys_ok(r.keys, "b") && image_ok(r.new_image, "b", "7"))
+        None => check("second INSERT record", false)
+    }
+    match r3 {
+        Some(r) => check("REMOVE: old image, no new image", keys_ok(r.keys, "a") && image_ok(r.old_image, "a", "2") && r.new_image.is_none())
+        None => check("REMOVE record", false)
+    }
+    let seq = match found[1].dynamodb { Some(r) => r.sequence_number.copy(), None => None }
+    match iterator(c, arn, shard.copy(), "AFTER_SEQUENCE_NUMBER", seq.copy()) {
+        Some(it) => {
+            let got = read(c, it, 100, 6, 2)
+            check("AFTER_SEQUENCE_NUMBER starts at the third record", got.len() == 2 && got[0].event_id == found[2].event_id)
+        }
+        None => {}
+    }
+    match iterator(c, arn, shard.copy(), "AT_SEQUENCE_NUMBER", seq) {
+        Some(it) => {
+            let got = read(c, it, 1, 1, 1)
+            check("AT_SEQUENCE_NUMBER with limit 1", got.len() == 1 && got[0].event_id == found[1].event_id)
+        }
+        None => {}
+    }
+    match ds.get_records(c, ds.new_get_records_input(s("not-an-iterator-not-an-iterator-not-an-iterator"))) {
+        Ok(_) => check("bad iterator rejected", false)
+        Err(e) => {
+            let code = client.code(e).unwrap_or(s("?"))
+            print("bad iterator: {code}")
+            check("bad iterator: ValidationException", code == s("ValidationException"))
+        }
+    }
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let cfg = client.load().unwrap()
+    let db = dynamodb.new(cfg).unwrap()
+    let streams = ds.new(cfg).unwrap()
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    print("table {name}")
+    let mut ct = dynamodb.new_create_table_input(name.copy())
+    ct.attribute_definitions = Some(List[dynamodb.new_attribute_definition(s("pk"), s("S")), dynamodb.new_attribute_definition(s("sk"), s("S"))])
+    ct.key_schema = Some(List[dynamodb.new_key_schema_element(s("pk"), s("HASH")), dynamodb.new_key_schema_element(s("sk"), s("RANGE"))])
+    ct.billing_mode = Some(s("PAY_PER_REQUEST"))
+    ct.stream_specification = Some(dynamodb.StreamSpecification(true, Some(s("NEW_AND_OLD_IMAGES"))))
+    match dynamodb.create_table(db, ct) {
+        Ok(_) => {}
+        Err(e) => { fail("create", e); return }
+    }
+    match dynamodb.wait_table_exists(db, dynamodb.new_describe_table_input(name.copy()), 300) {
+        Ok(_) => match dynamodb.describe_table(db, dynamodb.new_describe_table_input(name.copy())) {
+            Ok(o) => {
+                let arn = match o.table { Some(t) => t.latest_stream_arn.copy().unwrap_or(s("")), None => s("") }
+                check("table has a stream", !arn.is_empty())
+                changes(db, name)
+                stream(streams, name, arn)
+            }
+            Err(e) => fail("describe table", e)
+        }
+        Err(e) => fail("wait", e)
+    }
+    match dynamodb.delete_table(db, dynamodb.new_delete_table_input(name.copy())) {
+        Ok(_) => print("deleted")
+        Err(e) => fail("delete", e)
+    }
+    match dynamodb.wait_table_not_exists(db, dynamodb.new_describe_table_input(name.copy()), 300) {
+        Ok(_) => print("gone")
+        Err(e) => fail("wait gone", e)
+    }
+}

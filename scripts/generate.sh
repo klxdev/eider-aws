@@ -1,5 +1,5 @@
 #!/bin/sh
-# Regenerate eider-aws's generated code with smithy-gen (eider-smithy's generator): the 11
+# Regenerate eider-aws's generated code with smithy-gen (eider-smithy's generator): the 13
 # service modules (sts.ei, dynamodb.ei, ...), the protocol test clients (tests/protocol/) and
 # their test programs (tests/protocol_*_test.ei and .out). Do not edit those by hand.
 #
