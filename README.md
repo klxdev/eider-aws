@@ -255,7 +255,7 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
   reproduces the S3 reference's example signatures (`tests/sigv4_test.ei`).
 - `aws.credentials` passes the profile-chain, ECS and IMDS cases the Rust SDK's tests use
   (`tests/credentials_suite_test.ei`, from smithy-rs at a pinned commit).
-- The endpoint rules pass every service's own endpoint tests from its model, 1339 of them
+- The endpoint rules pass every service's own endpoint tests from its model, 1763 of them
   (`tests/endpoints_*_test.ei`); eider-smithy tests the engine itself.
 - Every client request and response case of Smithy's AWS protocol tests runs against generated
   clients (`tests/protocol_*_test.ei`); `tests/s3_features_test.ei` and

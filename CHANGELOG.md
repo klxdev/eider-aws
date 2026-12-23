@@ -5,7 +5,11 @@ with (`eider` in eider.toml), the PATCH its own.
 
 ## Unreleased
 
-- A client for every service in api-models-aws: 459, up from 12. `eider-pkg fetch` takes about
+- `aws.dynamodbstreams`: DynamoDB Streams (ListStreams, DescribeStream, GetShardIterator,
+  GetRecords). Its `AttributeValue` is its own type, not `aws.dynamodb`'s.
+- Live checks of DynamoDB and SQS values against real AWS (`live/dynamodb_full.ei`,
+  `live/sqs_full.ei`).
+- A client for every service in api-models-aws: 459, up from 13. `eider-pkg fetch` takes about
   two minutes and 2 GB of memory with them, against 15 seconds before (#15).
 
 ## 0.10.0

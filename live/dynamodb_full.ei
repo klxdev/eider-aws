@@ -1,0 +1,736 @@
+// Live check, not run by scripts/test.sh: exercises DynamoDB data operations against a real
+// table and compares the values that come back. Creates one on-demand table named
+// eider-aws-test-<random> and deletes it, also when checks fail.
+import std.bytes
+import std.time
+import aws.client
+import smithy.client as sc
+import aws.dynamodb
+
+type Item = Map[String, dynamodb.AttributeValue]
+
+fn s(x: str) -> dynamodb.AttributeValue { dynamodb.AttributeValue_S(String.from(x)) }
+fn st(x: String) -> dynamodb.AttributeValue { dynamodb.AttributeValue_S(x) }
+fn n(x: str) -> dynamodb.AttributeValue { dynamodb.AttributeValue_N(String.from(x)) }
+
+fn check(what: str, ok: bool) uses io {
+    if ok { print("PASS {what}") } else { print("FAIL {what}") }
+}
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL {what}: {m}")
+}
+
+fn has(e: client.Error, needle: str) -> bool {
+    match e {
+        sc.ServiceError(_, _, _, _, body) => bytes.find(body, String.from(needle).bytes(), 0).is_some()
+        _ => false
+    }
+}
+
+fn is_code(e: client.Error, want: str) -> bool {
+    client.code(e).unwrap_or(String.from("?")) == String.from(want)
+}
+
+fn key(pk: str, sk: String) -> Item {
+    let mut k: Item = Map.deterministic()
+    k.insert(String.from("pk"), s(pk))
+    k.insert(String.from("sk"), st(sk))
+    k
+}
+
+fn strings_same_set(a: List[String], b: List[String]) -> bool {
+    if a.len() != b.len() { return false }
+    for x in a {
+        let mut found = false
+        for y in b { if x == y { found = true } }
+        if !found { return false }
+    }
+    true
+}
+
+fn blobs_same_set(a: List[List[u8]], b: List[List[u8]]) -> bool {
+    if a.len() != b.len() { return false }
+    for x in a {
+        let mut found = false
+        for y in b { if bytes.eq(x, y) { found = true } }
+        if !found { return false }
+    }
+    true
+}
+
+fn same(a: dynamodb.AttributeValue, b: dynamodb.AttributeValue) -> bool {
+    match a {
+        dynamodb.AttributeValue_S(x) => match b { dynamodb.AttributeValue_S(y) => x == y, _ => false }
+        dynamodb.AttributeValue_N(x) => match b { dynamodb.AttributeValue_N(y) => x == y, _ => false }
+        dynamodb.AttributeValue_B(x) => match b { dynamodb.AttributeValue_B(y) => bytes.eq(x, y), _ => false }
+        dynamodb.AttributeValue_SS(x) => match b { dynamodb.AttributeValue_SS(y) => strings_same_set(x, y), _ => false }
+        dynamodb.AttributeValue_NS(x) => match b { dynamodb.AttributeValue_NS(y) => strings_same_set(x, y), _ => false }
+        dynamodb.AttributeValue_BS(x) => match b { dynamodb.AttributeValue_BS(y) => blobs_same_set(x, y), _ => false }
+        dynamodb.AttributeValue_M(x) => match b { dynamodb.AttributeValue_M(y) => same_item(x, y), _ => false }
+        dynamodb.AttributeValue_L(x) => match b {
+            dynamodb.AttributeValue_L(y) => {
+                if x.len() != y.len() { return false }
+                for i in (0 as usize)..x.len() { if !same(x[i], y[i]) { return false } }
+                true
+            }
+            _ => false
+        }
+        dynamodb.AttributeValue_NULL(x) => match b { dynamodb.AttributeValue_NULL(y) => x == y, _ => false }
+        dynamodb.AttributeValue_BOOL(x) => match b { dynamodb.AttributeValue_BOOL(y) => x == y, _ => false }
+        _ => false
+    }
+}
+
+fn same_item(a: Item, b: Item) -> bool {
+    if a.len() != b.len() { return false }
+    for (k, v) in a.entries() {
+        match b.get(k) {
+            Some(w) => if !same(v, w) { return false }
+            None => return false
+        }
+    }
+    true
+}
+
+// the text of an S or N attribute, or "-"
+fn text(item: Item, name: str) -> String {
+    match item.get(String.from(name)) {
+        Some(dynamodb.AttributeValue_S(x)) => x.copy()
+        Some(dynamodb.AttributeValue_N(x)) => x.copy()
+        _ => String.from("-")
+    }
+}
+
+fn is(item: Item, name: str, want: str) -> bool { text(item, name) == String.from(want) }
+
+fn get(db: dynamodb.Client, table: String, k: Item) -> Result[Option[Item], client.Error] uses net, io, clock, threads, fs {
+    let mut g = dynamodb.new_get_item_input(table.copy())
+    g.key = k.copy()
+    g.consistent_read = Some(true)
+    match dynamodb.get_item(db, g) {
+        Ok(o) => Ok(o.item.copy())
+        Err(e) => Err(e)
+    }
+}
+
+fn types(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    let mut all: List[u8] = List.new()
+    for i in 0..256 { all.push(i as u8) }
+    let mut item = key("types", String.from("a"))
+    item.insert(String.from("s"), s("héllo 漢字 🎉 \"q\" \\ / <x>&amp; \n\t\r \u{1} end"))
+    item.insert(String.from("empty_s"), s(""))
+    item.insert(String.from("n38"), n("12345678901234567890123456789012345678"))
+    item.insert(String.from("ndec"), n("-0.1234567890123456789012345678901234567"))
+    item.insert(String.from("nmax"), n("9007199254740993"))
+    item.insert(String.from("nzero"), n("0"))
+    item.insert(String.from("b"), dynamodb.AttributeValue_B(all.copy()))
+    item.insert(String.from("empty_b"), dynamodb.AttributeValue_B(List.new()))
+    item.insert(String.from("ss"), dynamodb.AttributeValue_SS(List[String.from("a"), String.from("ü"), String.from("")]))
+    item.insert(String.from("ns"), dynamodb.AttributeValue_NS(List[String.from("1"), String.from("-2.5"), String.from("99999999999999999999")]))
+    item.insert(String.from("bs"), dynamodb.AttributeValue_BS(List[List[0 as u8, 255], all.copy()]))
+    item.insert(String.from("null"), dynamodb.AttributeValue_NULL(true))
+    item.insert(String.from("t"), dynamodb.AttributeValue_BOOL(true))
+    item.insert(String.from("f"), dynamodb.AttributeValue_BOOL(false))
+    item.insert(String.from("empty_m"), dynamodb.AttributeValue_M(Map.deterministic()))
+    item.insert(String.from("empty_l"), dynamodb.AttributeValue_L(List.new()))
+    let mut inner: Item = Map.deterministic()
+    inner.insert(String.from("ключ \"x\""), dynamodb.AttributeValue_L(List[n("1"), dynamodb.AttributeValue_L(List[s("deep"), dynamodb.AttributeValue_M(Map.deterministic())])]))
+    inner.insert(String.from("set"), dynamodb.AttributeValue_SS(List[String.from("z")]))
+    let mut outer: Item = Map.deterministic()
+    outer.insert(String.from("inner"), dynamodb.AttributeValue_M(inner))
+    item.insert(String.from("nested"), dynamodb.AttributeValue_L(List[dynamodb.AttributeValue_M(outer), dynamodb.AttributeValue_NULL(true)]))
+    let mut p = dynamodb.new_put_item_input(table.copy())
+    p.item = item.copy()
+    match dynamodb.put_item(db, p) {
+        Ok(_) => {}
+        Err(e) => { fail("types put", e); return }
+    }
+    match get(db, table, key("types", String.from("a"))) {
+        Ok(Some(got)) => {
+            check("types: attribute count", got.len() == item.len())
+            for (name, v) in item.entries() {
+                let ok = match got.get(name) { Some(w) => same(v, w), None => false }
+                if ok { print("PASS type {name}") } else {
+                    match got.get(name) {
+                        Some(dynamodb.AttributeValue_N(x)) => print("FAIL type {name} got {x}")
+                        _ => print("FAIL type {name}")
+                    }
+                }
+            }
+        }
+        Ok(None) => check("types get: item missing", false)
+        Err(e) => fail("types get", e)
+    }
+    // number normalisation is the service's: the value returned is equal, not the same text
+    let mut p2 = dynamodb.new_put_item_input(table.copy())
+    p2.item = key("types", String.from("num"))
+    p2.item.insert(String.from("a"), n("1.500"))
+    p2.item.insert(String.from("b"), n("1E+3"))
+    match dynamodb.put_item(db, p2) {
+        Ok(_) => match get(db, table, key("types", String.from("num"))) {
+            Ok(Some(got)) => check("numbers normalised 1.500->1.5, 1E+3->1000", is(got, "a", "1.5") && is(got, "b", "1000"))
+            _ => check("numbers normalised", false)
+        }
+        Err(e) => fail("numbers put", e)
+    }
+    let mut p3 = dynamodb.new_put_item_input(table.copy())
+    p3.item = key("types", String.from("bad"))
+    p3.item.insert(String.from("x"), dynamodb.AttributeValue_SS(List.new()))
+    match dynamodb.put_item(db, p3) {
+        Ok(_) => check("empty set rejected", false)
+        Err(e) => check("empty set rejected with ValidationException", is_code(e, "ValidationException"))
+    }
+}
+
+fn conditions_and_updates(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    let mut p = dynamodb.new_put_item_input(table.copy())
+    p.item = key("cond", String.from("a"))
+    p.item.insert(String.from("v"), n("1"))
+    p.item.insert(String.from("gone"), s("x"))
+    p.item.insert(String.from("tags"), dynamodb.AttributeValue_SS(List[String.from("a"), String.from("b")]))
+    p.item.insert(String.from("l"), dynamodb.AttributeValue_L(List[s("one")]))
+    p.condition_expression = Some(String.from("attribute_not_exists(pk)"))
+    match dynamodb.put_item(db, p) {
+        Ok(_) => check("conditional put on absent item", true)
+        Err(e) => fail("conditional put", e)
+    }
+    p.item.insert(String.from("v"), n("999"))
+    p.return_values_on_condition_check_failure = Some(String.from("ALL_OLD"))
+    match dynamodb.put_item(db, p) {
+        Ok(_) => check("conditional put rejected", false)
+        Err(e) => {
+            check("conditional put: ConditionalCheckFailedException", is_code(e, "ConditionalCheckFailedException"))
+            check("conditional failure body carries old Item", has(e, "\"Item\""))
+        }
+    }
+    match get(db, table, key("cond", String.from("a"))) {
+        Ok(Some(got)) => check("rejected put changed nothing", is(got, "v", "1"))
+        _ => check("rejected put changed nothing", false)
+    }
+
+    let mut u = dynamodb.new_update_item_input(table.copy())
+    u.key = key("cond", String.from("a"))
+    u.update_expression = Some(String.from("SET #v = #v + :one, fresh = if_not_exists(fresh, :f), l = list_append(l, :l) REMOVE gone ADD hits :five DELETE tags :del"))
+    u.condition_expression = Some(String.from("#v = :one"))
+    let mut names: Map[String, String] = Map.deterministic()
+    names.insert(String.from("#v"), String.from("v"))
+    u.expression_attribute_names = Some(names.copy())
+    let mut vals: Item = Map.deterministic()
+    vals.insert(String.from(":one"), n("1"))
+    vals.insert(String.from(":f"), s("new"))
+    vals.insert(String.from(":l"), dynamodb.AttributeValue_L(List[s("two")]))
+    vals.insert(String.from(":five"), n("5"))
+    vals.insert(String.from(":del"), dynamodb.AttributeValue_SS(List[String.from("a")]))
+    u.expression_attribute_values = Some(vals)
+    u.return_values = Some(String.from("ALL_NEW"))
+    match dynamodb.update_item(db, u) {
+        Ok(o) => {
+            let a = o.attributes.copy().unwrap_or(Map.deterministic())
+            check("update SET/if_not_exists/ADD/REMOVE", is(a, "v", "2") && is(a, "fresh", "new") && is(a, "hits", "5") && a.get(String.from("gone")).is_none())
+            let tags_ok = match a.get(String.from("tags")) { Some(w) => same(w, dynamodb.AttributeValue_SS(List[String.from("b")])), None => false }
+            let l_ok = match a.get(String.from("l")) { Some(w) => same(w, dynamodb.AttributeValue_L(List[s("one"), s("two")])), None => false }
+            check("update DELETE from set and list_append", tags_ok && l_ok)
+        }
+        Err(e) => fail("update", e)
+    }
+    match dynamodb.update_item(db, u) {
+        Ok(_) => check("update condition rejected", false)
+        Err(e) => check("update: ConditionalCheckFailedException", is_code(e, "ConditionalCheckFailedException"))
+    }
+    let modes: List[str] = List["UPDATED_OLD", "UPDATED_NEW", "ALL_OLD", "NONE"]
+    let mut want = 2
+    for mode in modes {
+        let mut u2 = dynamodb.new_update_item_input(table.copy())
+        u2.key = key("cond", String.from("a"))
+        u2.update_expression = Some(String.from("SET v = v + :one"))
+        let mut v2: Item = Map.deterministic()
+        v2.insert(String.from(":one"), n("1"))
+        u2.expression_attribute_values = Some(v2)
+        u2.return_values = Some(String.from(mode))
+        match dynamodb.update_item(db, u2) {
+            Ok(o) => {
+                let present = o.attributes.is_some()
+                let a = o.attributes.copy().unwrap_or(Map.deterministic())
+                let got = text(a, "v")
+                let size = a.len()
+                let before = "{want}"
+                let after_n = want + 1
+                let after = "{after_n}"
+                let ok = if mode == "UPDATED_OLD" { got == before && size == 1 }
+                    else if mode == "UPDATED_NEW" { got == after && size == 1 }
+                    else if mode == "ALL_OLD" { got == before && size > 3 }
+                    else { !present }
+                if ok { print("PASS return_values {mode}") } else { print("FAIL return_values {mode} got {got}") }
+            }
+            Err(e) => fail("return_values", e)
+        }
+        want += 1
+    }
+    let mut d = dynamodb.new_delete_item_input(table.copy())
+    d.key = key("cond", String.from("a"))
+    d.return_values = Some(String.from("ALL_OLD"))
+    match dynamodb.delete_item(db, d) {
+        Ok(o) => check("delete_item ALL_OLD returns the item", is(o.attributes.copy().unwrap_or(Map.deterministic()), "v", "6"))
+        Err(e) => fail("delete_item", e)
+    }
+    match get(db, table, key("cond", String.from("a"))) {
+        Ok(o) => check("get of a deleted item is None", o.is_none())
+        Err(e) => fail("get deleted", e)
+    }
+}
+
+// writes every request, resending what comes back unprocessed; returns (calls, resent)
+fn write_all(db: dynamodb.Client, table: String, reqs: List[dynamodb.WriteRequest]) -> Result[(i64, i64), client.Error] uses net, io, clock, threads, fs {
+    let mut pending = reqs.copy()
+    let mut calls: i64 = 0
+    let mut resent: i64 = 0
+    let mut at: usize = 0
+    while at < pending.len() {
+        let mut chunk: List[dynamodb.WriteRequest] = List.new()
+        while at < pending.len() && chunk.len() < 25 {
+            chunk.push(pending[at].copy())
+            at += 1
+        }
+        let mut b = dynamodb.new_batch_write_item_input()
+        b.request_items.insert(table.copy(), chunk)
+        match dynamodb.batch_write_item(db, b) {
+            Ok(o) => {
+                calls += 1
+                let left = o.unprocessed_items.copy().unwrap_or(Map.deterministic())
+                match left.get(table) {
+                    Some(rest) => {
+                        for r in rest {
+                            pending.push(r.copy())
+                            resent += 1
+                        }
+                        if rest.len() > 0 { time.sleep_ms(1000) }
+                    }
+                    None => {}
+                }
+            }
+            Err(e) => return Err(e)
+        }
+        if calls > 200 { break }
+    }
+    Ok((calls, resent))
+}
+
+fn put_req(item: Item) -> dynamodb.WriteRequest {
+    let mut p = dynamodb.new_put_request()
+    p.item = item
+    let mut w = dynamodb.new_write_request()
+    w.put_request = Some(p)
+    w
+}
+
+// sort keys 100..159 so that string order is number order
+fn page_sk(i: i64) -> String {
+    let k = 100 + i
+    "{k}"
+}
+
+fn batch_and_pages(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    let mut reqs: List[dynamodb.WriteRequest] = List.new()
+    for i in 0..60 {
+        let mut it = key("page", page_sk(i as i64))
+        it.insert(String.from("i"), dynamodb.AttributeValue_N("{i}"))
+        // the index sorts by number: 2 before 10
+        it.insert(String.from("gpk"), s("g"))
+        it.insert(String.from("gsk"), dynamodb.AttributeValue_N("{i}"))
+        reqs.push(put_req(it))
+    }
+    let mut over = dynamodb.new_batch_write_item_input()
+    let mut first26: List[dynamodb.WriteRequest] = List.new()
+    for i in (0 as usize)..26 { first26.push(reqs[i].copy()) }
+    over.request_items.insert(table.copy(), first26)
+    match dynamodb.batch_write_item(db, over) {
+        Ok(_) => check("batch of 26 rejected", false)
+        Err(e) => check("batch of 26 rejected with ValidationException", is_code(e, "ValidationException"))
+    }
+    match write_all(db, table, reqs) {
+        Ok((calls, resent)) => {
+            print("batch write: {calls} calls, {resent} resent")
+            check("batch write of 60 items", calls >= 3)
+        }
+        Err(e) => { fail("batch write", e); return }
+    }
+
+    let mut keys: List[Item] = List.new()
+    for i in 0..60 { keys.push(key("page", page_sk(i as i64))) }
+    let mut ka = dynamodb.new_keys_and_attributes()
+    ka.keys = keys
+    ka.consistent_read = Some(true)
+    let mut bg = dynamodb.new_batch_get_item_input()
+    bg.request_items.insert(table.copy(), ka)
+    match dynamodb.batch_get_item(db, bg) {
+        Ok(o) => {
+            let r = o.responses.copy().unwrap_or(Map.deterministic())
+            let got = match r.get(table) { Some(l) => l.copy(), None => List.new() }
+            let mut sum: i64 = 0
+            for it in got {
+                for i in 0..60 { if text(it, "i") == "{i}" { sum += i as i64 } }
+            }
+            check("batch get of 60 items returns each once", got.len() == 60 && sum == 1770)
+        }
+        Err(e) => fail("batch get", e)
+    }
+
+    for forward in List[true, false] {
+        let mut q = dynamodb.new_query_input(table.copy())
+        q.key_condition_expression = Some(String.from("pk = :p"))
+        let mut vals: Item = Map.deterministic()
+        vals.insert(String.from(":p"), s("page"))
+        q.expression_attribute_values = Some(vals)
+        q.limit = Some(7)
+        q.scan_index_forward = Some(forward)
+        q.consistent_read = Some(true)
+        match dynamodb.query_pages(db, q, 100) {
+            Ok(pages) => {
+                let np = pages.len()
+                let mut at: i64 = 0
+                let mut ordered = true
+                for pg in pages {
+                    for it in pg.items.copy().unwrap_or(List.new()) {
+                        let want = if forward { at } else { 59 - at }
+                        if !(text(it, "sk") == page_sk(want)) { ordered = false }
+                        at += 1
+                    }
+                }
+                if ordered && at == 60 && np >= 9 { print("PASS query limit 7 forward={forward}: 60 in order over {np} pages") } else { print("FAIL query limit 7 forward={forward}: {at} items over {np} pages") }
+            }
+            Err(e) => fail("query pages", e)
+        }
+    }
+
+    let mut q = dynamodb.new_query_input(table.copy())
+    q.key_condition_expression = Some(String.from("pk = :p AND sk BETWEEN :a AND :b"))
+    q.filter_expression = Some(String.from("i >= :m"))
+    let mut vals: Item = Map.deterministic()
+    vals.insert(String.from(":p"), s("page"))
+    vals.insert(String.from(":a"), s("110"))
+    vals.insert(String.from(":b"), s("119"))
+    vals.insert(String.from(":m"), n("15"))
+    q.expression_attribute_values = Some(vals)
+    match dynamodb.query(db, q) {
+        Ok(o) => check("query between + filter: count 5, scanned 10", o.count == 5 && o.scanned_count == 10)
+        Err(e) => fail("query filter", e)
+    }
+    q.select = Some(String.from("COUNT"))
+    match dynamodb.query(db, q) {
+        Ok(o) => check("query select COUNT has no items", o.count == 5 && o.items.copy().unwrap_or(List.new()).len() == 0)
+        Err(e) => fail("query count", e)
+    }
+
+    // the index is eventually consistent
+    let mut ok = false
+    for _try in 0..20 {
+        let mut gq = dynamodb.new_query_input(table.copy())
+        gq.index_name = Some(String.from("gsi"))
+        gq.key_condition_expression = Some(String.from("gpk = :g AND gsk < :n"))
+        let mut gv: Item = Map.deterministic()
+        gv.insert(String.from(":g"), s("g"))
+        gv.insert(String.from(":n"), n("12"))
+        gq.expression_attribute_values = Some(gv)
+        gq.limit = Some(5)
+        match dynamodb.query_pages(db, gq, 20) {
+            Ok(pages) => {
+                let mut at: i64 = 0
+                let mut ordered = true
+                for pg in pages {
+                    for it in pg.items.copy().unwrap_or(List.new()) {
+                        if !(text(it, "gsk") == "{at}") { ordered = false }
+                        at += 1
+                    }
+                }
+                if ordered && at == 12 { ok = true }
+            }
+            Err(e) => { fail("gsi query", e); break }
+        }
+        if ok { break }
+        time.sleep_ms(1000)
+    }
+    check("GSI query: 12 items in numeric order, paginated", ok)
+    let mut cq = dynamodb.new_query_input(table.copy())
+    cq.index_name = Some(String.from("gsi"))
+    cq.key_condition_expression = Some(String.from("gpk = :g"))
+    let mut cv: Item = Map.deterministic()
+    cv.insert(String.from(":g"), s("g"))
+    cq.expression_attribute_values = Some(cv)
+    cq.consistent_read = Some(true)
+    match dynamodb.query(db, cq) {
+        Ok(_) => check("consistent read on GSI rejected", false)
+        Err(e) => check("consistent read on GSI: ValidationException", is_code(e, "ValidationException"))
+    }
+
+    let mut sc1 = dynamodb.new_scan_input(table.copy())
+    sc1.filter_expression = Some(String.from("pk = :p"))
+    let mut sv: Item = Map.deterministic()
+    sv.insert(String.from(":p"), s("page"))
+    sc1.expression_attribute_values = Some(sv)
+    sc1.limit = Some(9)
+    sc1.consistent_read = Some(true)
+    match dynamodb.scan_pages(db, sc1, 200) {
+        Ok(pages) => {
+            let np = pages.len()
+            let mut total: usize = 0
+            for pg in pages { total += pg.items.copy().unwrap_or(List.new()).len() }
+            check("scan limit 9 with filter: 60 over several pages", total == 60 && np >= 7)
+        }
+        Err(e) => fail("scan pages", e)
+    }
+    let mut total: usize = 0
+    for seg in 0..3 {
+        let mut ps = sc1.copy()
+        ps.total_segments = Some(3)
+        ps.segment = Some(seg as i32)
+        match dynamodb.scan_pages(db, ps, 200) {
+            Ok(pages) => { for pg in pages { total += pg.items.copy().unwrap_or(List.new()).len() } }
+            Err(e) => fail("segment scan", e)
+        }
+    }
+    check("parallel scan segments add up to 60", total == 60)
+}
+
+fn big(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    let mut block = String.from("")
+    for _i in 0..10 { block.append(String.from("0123456789")) }
+    let mut body = String.from("")
+    for _i in 0..3990 { body.append(block.copy()) }
+    let mut reqs: List[dynamodb.WriteRequest] = List.new()
+    for i in 0..45 {
+        let mut it = key("big", page_sk(i as i64))
+        it.insert(String.from("body"), st(body.copy()))
+        reqs.push(put_req(it))
+    }
+    match get(db, table, key("big", page_sk(0))) {
+        Ok(_) => {}
+        Err(e) => fail("big pre-get", e)
+    }
+    match write_all(db, table, reqs) {
+        Ok((calls, resent)) => print("big batch write: {calls} calls, {resent} resent")
+        Err(e) => { fail("big batch write", e); return }
+    }
+    match get(db, table, key("big", page_sk(44))) {
+        Ok(Some(got)) => check("399 KB item round-trips", text(got, "body") == body)
+        Ok(None) => check("399 KB item round-trips (missing)", false)
+        Err(e) => fail("big get", e)
+    }
+    let mut huge = body.copy()
+    for _i in 0..200 { huge.append(block.copy()) }
+    let mut p = dynamodb.new_put_item_input(table.copy())
+    p.item = key("big", String.from("huge"))
+    p.item.insert(String.from("body"), st(huge))
+    match dynamodb.put_item(db, p) {
+        Ok(_) => check("item over 400 KB rejected", false)
+        Err(e) => check("item over 400 KB: ValidationException", is_code(e, "ValidationException"))
+    }
+
+    // 45 x 399 KB is over the 16 MB a BatchGetItem may answer: keys come back unprocessed
+    let mut keys: List[Item] = List.new()
+    for i in 0..45 { keys.push(key("big", page_sk(i as i64))) }
+    let mut ka = dynamodb.new_keys_and_attributes()
+    ka.keys = keys
+    let mut req: Map[String, dynamodb.KeysAndAttributes] = Map.deterministic()
+    req.insert(table.copy(), ka)
+    let mut got: usize = 0
+    let mut calls = 0
+    let mut unprocessed: usize = 0
+    let mut intact = true
+    while req.len() > 0 && calls < 20 {
+        let mut bg = dynamodb.new_batch_get_item_input()
+        bg.request_items = req.copy()
+        match dynamodb.batch_get_item(db, bg) {
+            Ok(o) => {
+                calls += 1
+                let r = o.responses.copy().unwrap_or(Map.deterministic())
+                match r.get(table) {
+                    Some(l) => {
+                        for it in l {
+                            got += 1
+                            if !(text(it, "body") == body) { intact = false }
+                        }
+                    }
+                    None => {}
+                }
+                req = o.unprocessed_keys.copy().unwrap_or(Map.deterministic())
+                match req.get(table) {
+                    Some(rest) => { unprocessed += rest.keys.len() }
+                    None => {}
+                }
+            }
+            Err(e) => { fail("big batch get", e); break }
+        }
+    }
+    print("big batch get: {calls} calls, {unprocessed} keys reported unprocessed")
+    check("BatchGetItem unprocessed keys resent until all 45 arrive", got == 45 && intact && calls > 1 && unprocessed > 0)
+
+    // the service cuts a page at 1 MB
+    let mut q = dynamodb.new_query_input(table.copy())
+    q.key_condition_expression = Some(String.from("pk = :p"))
+    let mut vals: Item = Map.deterministic()
+    vals.insert(String.from(":p"), s("big"))
+    q.expression_attribute_values = Some(vals)
+    q.consistent_read = Some(true)
+    match dynamodb.query_pages(db, q, 100) {
+        Ok(pages) => {
+            let np = pages.len()
+            let mut total: usize = 0
+            for pg in pages { total += pg.items.copy().unwrap_or(List.new()).len() }
+            check("query over 1 MB pages: all 45", total == 45 && np >= 15)
+        }
+        Err(e) => fail("big query", e)
+    }
+    match dynamodb.query_pages(db, q, 2) {
+        Ok(pages) => {
+            let np = pages.len()
+            let more = pages[pages.len() - 1].last_evaluated_key.is_some()
+            check("query_pages stops at max_pages and leaves last_evaluated_key", np == 2 && more)
+        }
+        Err(e) => fail("max_pages", e)
+    }
+}
+
+fn tput(table: String, sk: str, v: str, cond: Option[String]) -> dynamodb.TransactWriteItem {
+    let mut p = dynamodb.new_put(table)
+    p.item = key("tx", String.from(sk))
+    p.item.insert(String.from("v"), dynamodb.AttributeValue_N(String.from(v)))
+    p.condition_expression = cond
+    let mut w = dynamodb.new_transact_write_item()
+    w.put = Some(p)
+    w
+}
+
+fn transactions(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    let mut t = dynamodb.new_transact_write_items_input()
+    t.transact_items.push(tput(table.copy(), "a", "1", None))
+    t.transact_items.push(tput(table.copy(), "b", "2", None))
+    t.transact_items.push(tput(table.copy(), "c", "3", None))
+    match dynamodb.transact_write_items(db, t) {
+        Ok(_) => check("transact put 3", true)
+        Err(e) => { fail("transact put", e); return }
+    }
+    let mut u = dynamodb.new_update(String.from("SET v = :n"), table.copy())
+    u.key = key("tx", String.from("a"))
+    let mut uv: Item = Map.deterministic()
+    uv.insert(String.from(":n"), n("10"))
+    u.expression_attribute_values = Some(uv)
+    let mut uw = dynamodb.new_transact_write_item()
+    uw.update = Some(u)
+    let mut del = dynamodb.new_delete(table.copy())
+    del.key = key("tx", String.from("b"))
+    let mut dw = dynamodb.new_transact_write_item()
+    dw.delete = Some(del)
+    let mut cc = dynamodb.new_condition_check(table.copy(), String.from("attribute_exists(pk)"))
+    cc.key = key("tx", String.from("c"))
+    let mut cw = dynamodb.new_transact_write_item()
+    cw.condition_check = Some(cc)
+    let mut t2 = dynamodb.new_transact_write_items_input()
+    t2.transact_items = List[uw, dw, cw]
+    t2.client_request_token = Some(client.token())
+    match dynamodb.transact_write_items(db, t2) {
+        Ok(_) => check("transact update+delete+condition_check", true)
+        Err(e) => fail("transact mixed", e)
+    }
+    match dynamodb.transact_write_items(db, t2) {
+        Ok(_) => check("same client_request_token is idempotent", true)
+        Err(e) => fail("transact idempotent", e)
+    }
+    let mut t3 = dynamodb.new_transact_write_items_input()
+    t3.client_request_token = t2.client_request_token.copy()
+    t3.transact_items.push(tput(table.copy(), "z", "1", None))
+    match dynamodb.transact_write_items(db, t3) {
+        Ok(_) => check("token reuse with other items rejected", false)
+        Err(e) => check("token reuse: IdempotentParameterMismatchException", is_code(e, "IdempotentParameterMismatchException"))
+    }
+
+    let mut t4 = dynamodb.new_transact_write_items_input()
+    t4.transact_items.push(tput(table.copy(), "d", "4", None))
+    t4.transact_items.push(tput(table.copy(), "a", "99", Some(String.from("attribute_not_exists(pk)"))))
+    match dynamodb.transact_write_items(db, t4) {
+        Ok(_) => check("transaction cancelled", false)
+        Err(e) => {
+            check("cancel: TransactionCanceledException", is_code(e, "TransactionCanceledException"))
+            check("cancel reasons readable from the error body", has(e, "\"CancellationReasons\"") && has(e, "\"None\"") && has(e, "\"ConditionalCheckFailed\""))
+            let msg = client.error_text(e)
+            print("cancel message: {msg}")
+        }
+    }
+    let mut tg = dynamodb.new_transact_get_items_input()
+    for sk in List["a", "b", "c", "d"] {
+        let mut g = dynamodb.new_get(table.copy())
+        g.key = key("tx", String.from(sk))
+        tg.transact_items.push(dynamodb.new_transact_get_item(g))
+    }
+    match dynamodb.transact_get_items(db, tg) {
+        Ok(o) => {
+            let r = o.responses.copy().unwrap_or(List.new())
+            let mut got = String.from("")
+            for x in r {
+                got.append(text(x.item.copy().unwrap_or(Map.deterministic()), "v"))
+                got.append(String.from(","))
+            }
+            check("transact get: a=10, b deleted, c=3, d not written", got == String.from("10,-,3,-,"))
+        }
+        Err(e) => fail("transact get", e)
+    }
+}
+
+fn errors(db: dynamodb.Client, table: String) uses net, io, clock, threads, fs {
+    match get(db, String.from("eider-aws-test-does-not-exist"), key("x", String.from("y"))) {
+        Ok(_) => check("missing table", false)
+        Err(e) => check("missing table: ResourceNotFoundException", is_code(e, "ResourceNotFoundException"))
+    }
+    match dynamodb.create_table(db, table_input(table.copy())) {
+        Ok(_) => check("create existing table", false)
+        Err(e) => check("create existing table: ResourceInUseException", is_code(e, "ResourceInUseException"))
+    }
+    match get(db, table, Map.deterministic()) {
+        Ok(_) => check("empty key", false)
+        Err(e) => check("empty key: ValidationException with a message", is_code(e, "ValidationException") && has(e, "essage"))
+    }
+}
+
+fn table_input(name: String) -> dynamodb.CreateTableInput {
+    let mut ct = dynamodb.new_create_table_input(name)
+    ct.attribute_definitions = Some(List[dynamodb.new_attribute_definition(String.from("pk"), String.from("S")), dynamodb.new_attribute_definition(String.from("sk"), String.from("S")), dynamodb.new_attribute_definition(String.from("gpk"), String.from("S")), dynamodb.new_attribute_definition(String.from("gsk"), String.from("N"))])
+    ct.key_schema = Some(List[dynamodb.new_key_schema_element(String.from("pk"), String.from("HASH")), dynamodb.new_key_schema_element(String.from("sk"), String.from("RANGE"))])
+    let mut pr = dynamodb.new_projection()
+    pr.projection_type = Some(String.from("ALL"))
+    let mut gsi = dynamodb.new_global_secondary_index(String.from("gsi"), pr)
+    gsi.key_schema = List[dynamodb.new_key_schema_element(String.from("gpk"), String.from("HASH")), dynamodb.new_key_schema_element(String.from("gsk"), String.from("RANGE"))]
+    ct.global_secondary_indexes = Some(List[gsi])
+    ct.billing_mode = Some(String.from("PAY_PER_REQUEST"))
+    ct
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let db = dynamodb.new(client.load().unwrap()).unwrap()
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    print("table {name}")
+    match dynamodb.create_table(db, table_input(name.copy())) {
+        Ok(_) => {}
+        Err(e) => { fail("create", e); return }
+    }
+    match dynamodb.wait_table_exists(db, dynamodb.new_describe_table_input(name.copy()), 300) {
+        Ok(_) => {
+            types(db, name)
+            conditions_and_updates(db, name)
+            batch_and_pages(db, name)
+            transactions(db, name)
+            errors(db, name)
+            big(db, name)
+        }
+        Err(e) => fail("wait", e)
+    }
+    match dynamodb.delete_table(db, dynamodb.new_delete_table_input(name.copy())) {
+        Ok(_) => print("deleted")
+        Err(e) => fail("delete", e)
+    }
+    match dynamodb.wait_table_not_exists(db, dynamodb.new_describe_table_input(name.copy()), 300) {
+        Ok(_) => print("gone")
+        Err(e) => fail("wait gone", e)
+    }
+}

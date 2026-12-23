@@ -1,0 +1,485 @@
+// Live check, not run by scripts/test.sh: exercises SQS against real queues and compares
+// what is received with what was sent. Creates queues named eider-aws-test-<random>-* and
+// deletes them, also when checks fail.
+import std.bytes
+import std.time
+import aws.client
+import aws.sqs
+
+fn s(x: str) -> String { String.from(x) }
+
+fn check(what: str, ok: bool) uses io {
+    if ok { print("PASS {what}") } else { print("FAIL {what}") }
+}
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL {what}: {m}")
+}
+
+fn code_of(e: client.Error) -> String { client.code(e).unwrap_or(String.from("?")) }
+
+fn attrs1(k: str, v: str) -> Map[String, String] {
+    let mut m: Map[String, String] = Map.deterministic()
+    m.insert(s(k), s(v))
+    m
+}
+
+fn create(q: sqs.Client, name: String, attrs: Map[String, String]) -> Option[String] uses net, io, clock, threads, fs {
+    let mut r = sqs.new_create_queue_request(name)
+    r.attributes = Some(attrs)
+    match sqs.create_queue(q, r) {
+        Ok(o) => o.queue_url.copy()
+        Err(e) => { fail("create queue", e); None }
+    }
+}
+
+fn receive(q: sqs.Client, url: String, max: i32, wait: i32, vis: Option[i32]) -> List[sqs.Message] uses net, io, clock, threads, fs {
+    let mut r = sqs.new_receive_message_request(url.copy())
+    r.max_number_of_messages = Some(max)
+    r.wait_time_seconds = Some(wait)
+    r.visibility_timeout = vis
+    r.message_attribute_names = Some(List[s("All")])
+    r.message_system_attribute_names = Some(List[s("All")])
+    match sqs.receive_message(q, r) {
+        Ok(o) => o.messages.copy().unwrap_or(List.new())
+        Err(e) => { fail("receive", e); List.new() }
+    }
+}
+
+// receives until `want` messages arrived or several polls came back empty
+fn drain(q: sqs.Client, url: String, want: usize) -> List[sqs.Message] uses net, io, clock, threads, fs {
+    let mut all: List[sqs.Message] = List.new()
+    let mut empty = 0
+    while all.len() < want && empty < 4 {
+        let got = receive(q, url, 10, 2, None)
+        if got.len() == 0 { empty += 1 }
+        for m in got {
+            delete(q, url, m.receipt_handle.copy().unwrap_or(s("")))
+            all.push(m.copy())
+        }
+    }
+    all
+}
+
+fn delete(q: sqs.Client, url: String, handle: String) uses net, io, clock, threads, fs {
+    match sqs.delete_message(q, sqs.new_delete_message_request(url.copy(), handle)) {
+        Ok(_) => {}
+        Err(e) => fail("delete message", e)
+    }
+}
+
+fn body_of(m: sqs.Message) -> String { m.body.copy().unwrap_or(s("")) }
+
+fn sys_attr(m: sqs.Message, name: str) -> String {
+    match m.attributes {
+        Some(a) => match a.get(s(name)) { Some(v) => v.copy(), None => s("") }
+        None => s("")
+    }
+}
+
+fn attr_of(m: sqs.Message, name: str) -> Option[sqs.MessageAttributeValue] {
+    match m.message_attributes {
+        Some(a) => match a.get(s(name)) { Some(v) => Some(v.copy()), None => None }
+        None => None
+    }
+}
+
+fn round_trip(q: sqs.Client, url: String, what: str, body: String) uses net, io, clock, threads, fs {
+    match sqs.send_message(q, sqs.new_send_message_request(url.copy(), body.copy())) {
+        Ok(_) => {
+            let got = drain(q, url, 1)
+            check(what, got.len() == 1 && body_of(got[0]) == body)
+        }
+        Err(e) => fail(what, e)
+    }
+}
+
+fn filled(n: i64) -> String {
+    let mut block = s("")
+    for _i in 0..64 { block.append(s("abcdefgh01234567")) }
+    let mut out = s("")
+    for _i in 0..n { out.append(block.copy()) }
+    out
+}
+
+fn standard(q: sqs.Client, url: String) uses net, io, clock, threads, fs {
+    round_trip(q, url, "XML/JSON special characters body", s("<a b=\"1\">&amp; </a> ]]> {{\"k\":\"v\\n\"}} \\ / ' % + =&;"))
+    round_trip(q, url, "unicode body", s("héllo 漢字 🎉 ñ \u{2028} \u{fffd}"))
+    round_trip(q, url, "whitespace body (tab, LF, CR, leading/trailing)", s("  \t a\r\n b\n  "))
+    round_trip(q, url, "256 KiB body", filled(256))
+    match sqs.send_message(q, sqs.new_send_message_request(url.copy(), filled(1025))) {
+        Ok(_) => check("body over 1 MiB rejected", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("over 1 MiB: {c}")
+            check("body over 1 MiB rejected", true)
+        }
+    }
+    match sqs.send_message(q, sqs.new_send_message_request(url.copy(), s("bad \u{1} char"))) {
+        Ok(_) => check("control character rejected", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("control character: {c}")
+            check("control character rejected: InvalidMessageContents", c == s("InvalidMessageContents"))
+        }
+    }
+
+    let mut bin: List[u8] = List.new()
+    for i in 0..256 { bin.push(i as u8) }
+    let mut r = sqs.new_send_message_request(url.copy(), s("with attributes"))
+    let mut ma: Map[String, sqs.MessageAttributeValue] = Map.deterministic()
+    let mut a = sqs.new_message_attribute_value(s("String"))
+    a.string_value = Some(s("héllo <&> \"q\""))
+    ma.insert(s("str"), a)
+    let mut b = sqs.new_message_attribute_value(s("Number"))
+    b.string_value = Some(s("12345678901234567890.5"))
+    ma.insert(s("num"), b)
+    let mut c = sqs.new_message_attribute_value(s("Binary"))
+    c.binary_value = Some(bin.copy())
+    ma.insert(s("bin"), c)
+    let mut d = sqs.new_message_attribute_value(s("String.custom"))
+    d.string_value = Some(s("x"))
+    ma.insert(s("custom"), d)
+    r.message_attributes = Some(ma)
+    match sqs.send_message(q, r) {
+        Ok(o) => {
+            let got = drain(q, url, 1)
+            if got.len() != 1 { check("attributes message received", false) } else {
+                let m = got[0].copy()
+                check("message id matches send", m.message_id.copy().unwrap_or(s("a")) == o.message_id.copy().unwrap_or(s("b")))
+                check("MD5 of body returned equals the send's", m.md5_of_body.copy().unwrap_or(s("a")) == o.md5_of_message_body.copy().unwrap_or(s("b")))
+                check("String attribute", match attr_of(m, "str") { Some(v) => v.data_type == s("String") && v.string_value.copy().unwrap_or(s("")) == s("héllo <&> \"q\""), None => false })
+                check("Number attribute", match attr_of(m, "num") { Some(v) => v.data_type == s("Number") && v.string_value.copy().unwrap_or(s("")) == s("12345678901234567890.5"), None => false })
+                check("Binary attribute", match attr_of(m, "bin") { Some(v) => v.data_type == s("Binary") && bytes.eq(v.binary_value.copy().unwrap_or(List.new()), bin), None => false })
+                check("custom-typed attribute", match attr_of(m, "custom") { Some(v) => v.data_type == s("String.custom") && v.string_value.copy().unwrap_or(s("")) == s("x"), None => false })
+                check("system attributes: receive count 1", sys_attr(m, "ApproximateReceiveCount") == s("1"))
+            }
+        }
+        Err(e) => fail("send with attributes", e)
+    }
+}
+
+fn batches(q: sqs.Client, url: String) uses net, io, clock, threads, fs {
+    let mut b = sqs.new_send_message_batch_request(url.copy())
+    for i in 0..9 { b.entries.push(sqs.new_send_message_batch_request_entry("id{i}", "batch {i}")) }
+    b.entries.push(sqs.new_send_message_batch_request_entry(s("bad"), s("bad \u{1}")))
+    match sqs.send_message_batch(q, b) {
+        Ok(o) => {
+            check("send batch: 9 succeed, 1 fails", o.successful.len() == 9 && o.failed.len() == 1)
+            check("send batch: failed entry has id, code, sender_fault", o.failed.len() == 1 && o.failed[0].id == s("bad") && o.failed[0].sender_fault && !o.failed[0].code.is_empty())
+        }
+        Err(e) => fail("send batch", e)
+    }
+    let mut over = sqs.new_send_message_batch_request(url.copy())
+    for i in 0..11 { over.entries.push(sqs.new_send_message_batch_request_entry("id{i}", s("x"))) }
+    match sqs.send_message_batch(q, over) {
+        Ok(_) => check("batch of 11 rejected", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("batch of 11: {c}")
+            check("batch of 11 rejected", true)
+        }
+    }
+
+    // hold them, then delete all in batches, with one bogus handle
+    let mut held: List[sqs.Message] = List.new()
+    let mut empty = 0
+    while held.len() < 9 && empty < 4 {
+        let got = receive(q, url, 10, 2, Some(60))
+        if got.len() == 0 { empty += 1 }
+        for m in got { held.push(m.copy()) }
+    }
+    let mut seen = 0
+    for i in 0..9 {
+        for m in held { if body_of(m) == "batch {i}" { seen += 1 } }
+    }
+    check("batch bodies all received once", held.len() == 9 && seen == 9)
+    if held.len() != 9 { return }
+
+    let mut vb = sqs.ChangeMessageVisibilityBatchRequest(url.copy(), List.new())
+    for i in (0 as usize)..3 {
+        vb.entries.push(sqs.ChangeMessageVisibilityBatchRequestEntry("v{i}", held[i].receipt_handle.copy().unwrap_or(s("")), Some(0)))
+    }
+    vb.entries.push(sqs.ChangeMessageVisibilityBatchRequestEntry(s("bogus"), s("not-a-handle"), Some(0)))
+    match sqs.change_message_visibility_batch(q, vb) {
+        Ok(o) => check("visibility batch: 3 succeed, bogus fails", o.successful.len() == 3 && o.failed.len() == 1 && o.failed[0].id == s("bogus"))
+        Err(e) => fail("visibility batch", e)
+    }
+    let back = drain(q, url, 3)
+    check("visibility 0 makes the 3 messages visible again (and deletes them)", back.len() == 3)
+
+    let mut db = sqs.new_delete_message_batch_request(url.copy())
+    for i in (3 as usize)..9 {
+        db.entries.push(sqs.new_delete_message_batch_request_entry("d{i}", held[i].receipt_handle.copy().unwrap_or(s(""))))
+    }
+    db.entries.push(sqs.new_delete_message_batch_request_entry(s("bogus"), s("not-a-handle")))
+    match sqs.delete_message_batch(q, db) {
+        Ok(o) => {
+            check("delete batch: 6 succeed, 1 fails", o.successful.len() == 6 && o.failed.len() == 1)
+            if o.failed.len() == 1 {
+                let c = o.failed[0].code.copy()
+                print("delete batch failed entry code: {c}")
+                check("delete batch: failed entry is the bogus one", o.failed[0].id == s("bogus"))
+            }
+        }
+        Err(e) => fail("delete batch", e)
+    }
+    match sqs.delete_message(q, sqs.new_delete_message_request(url.copy(), s("not-a-handle"))) {
+        Ok(_) => check("bogus receipt handle rejected", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("bogus handle: {c}")
+            check("bogus receipt handle: ReceiptHandleIsInvalid", c == s("ReceiptHandleIsInvalid"))
+        }
+    }
+}
+
+fn timing(q: sqs.Client, url: String) uses net, io, clock, threads, fs {
+    match sqs.send_message(q, sqs.new_send_message_request(url.copy(), s("vis"))) {
+        Ok(_) => {}
+        Err(e) => fail("send", e)
+    }
+    let first = receive(q, url, 1, 5, Some(30))
+    check("received for visibility test", first.len() == 1)
+    if first.len() == 1 {
+        check("hidden while invisible", receive(q, url, 1, 1, None).len() == 0)
+        let h = first[0].receipt_handle.copy().unwrap_or(s(""))
+        match sqs.change_message_visibility(q, sqs.new_change_message_visibility_request(url.copy(), h, 0)) {
+            Ok(_) => {}
+            Err(e) => fail("change visibility", e)
+        }
+        let again = receive(q, url, 1, 5, None)
+        check("visible again after change to 0, receive count 2", again.len() == 1 && sys_attr(again[0], "ApproximateReceiveCount") == s("2"))
+        for m in again { delete(q, url, m.receipt_handle.copy().unwrap_or(s(""))) }
+    }
+
+    let t0 = time.now_utc()
+    let none = receive(q, url, 1, 20, None)
+    let ms = time.now_utc().since(t0).ns / 1000000
+    print("empty long poll of 20 s took {ms} ms")
+    check("20 s long poll on an empty queue waits and returns nothing", none.len() == 0 && ms >= 19000 && ms < 30000)
+
+    let mut r = sqs.new_send_message_request(url.copy(), s("delayed"))
+    r.delay_seconds = Some(8)
+    let t1 = time.now_utc()
+    match sqs.send_message(q, r) {
+        Ok(_) => {
+            check("delayed message not visible at once", receive(q, url, 1, 1, None).len() == 0)
+            let got = receive(q, url, 1, 20, None)
+            let waited = time.now_utc().since(t1).ns / 1000000
+            print("delay 8 s: arrived after {waited} ms")
+            check("delayed message arrives after the delay", got.len() == 1 && body_of(got[0]) == s("delayed") && waited >= 7000)
+            for m in got { delete(q, url, m.receipt_handle.copy().unwrap_or(s(""))) }
+        }
+        Err(e) => fail("send delayed", e)
+    }
+}
+
+fn arn_of(q: sqs.Client, url: String) -> String uses net, io, clock, threads, fs {
+    let mut r = sqs.new_get_queue_attributes_request(url.copy())
+    r.attribute_names = Some(List[s("All")])
+    match sqs.get_queue_attributes(q, r) {
+        Ok(o) => match o.attributes {
+            Some(a) => match a.get(s("QueueArn")) { Some(v) => v.copy(), None => s("") }
+            None => s("")
+        }
+        Err(e) => { fail("get attributes", e); s("") }
+    }
+}
+
+fn redrive(q: sqs.Client, url: String, dlq: String) uses net, io, clock, threads, fs {
+    let arn = arn_of(q, dlq)
+    let mut policy = s("{{\"deadLetterTargetArn\":\"")
+    policy.append(arn)
+    policy.append(s("\",\"maxReceiveCount\":\"2\"}}"))
+    let mut attrs: Map[String, String] = Map.deterministic()
+    attrs.insert(s("RedrivePolicy"), policy)
+    match sqs.set_queue_attributes(q, sqs.SetQueueAttributesRequest(url.copy(), attrs)) {
+        Ok(_) => {}
+        Err(e) => { fail("set redrive policy", e); return }
+    }
+    // attribute changes take a while to apply
+    time.sleep_ms(60000)
+    match sqs.send_message(q, sqs.new_send_message_request(url.copy(), s("poison"))) {
+        Ok(_) => {}
+        Err(e) => fail("send", e)
+    }
+    let mut receives = 0
+    for _i in 0..6 {
+        let got = receive(q, url, 1, 3, Some(0))
+        receives += got.len() as i32
+        if got.len() == 0 && receives > 0 { break }
+    }
+    print("redrive: received {receives} times before it left")
+    let dead = receive(q, dlq, 1, 10, None)
+    check("message moved to the dead-letter queue", dead.len() == 1 && body_of(dead[0]) == s("poison"))
+    for m in dead {
+        check("dead-letter message names its source", !sys_attr(m, "DeadLetterQueueSourceArn").is_empty())
+        delete(q, dlq, m.receipt_handle.copy().unwrap_or(s("")))
+    }
+    match sqs.list_dead_letter_source_queues(q, sqs.new_list_dead_letter_source_queues_request(dlq.copy())) {
+        Ok(o) => check("list_dead_letter_source_queues names the source", o.queue_urls.len() == 1 && o.queue_urls[0] == url)
+        Err(e) => fail("list dead letter sources", e)
+    }
+}
+
+fn fifo_send(q: sqs.Client, url: String, body: String, group: str, dedup: Option[String]) -> Result[sqs.SendMessageResult, client.Error] uses net, io, clock, threads, fs {
+    let mut r = sqs.new_send_message_request(url.copy(), body)
+    r.message_group_id = Some(s(group))
+    r.message_deduplication_id = dedup
+    sqs.send_message(q, r)
+}
+
+fn fifo(q: sqs.Client, url: String) uses net, io, clock, threads, fs {
+    let mut first_id = s("")
+    for i in 0..15 {
+        match fifo_send(q, url, "m{i}", "g1", Some("d{i}")) {
+            Ok(o) => {
+                if i == 0 { first_id = o.message_id.copy().unwrap_or(s("")) }
+                if i == 0 { check("FIFO send returns a sequence number", o.sequence_number.is_some()) }
+            }
+            Err(e) => fail("fifo send", e)
+        }
+    }
+    match fifo_send(q, url, s("duplicate"), "g1", Some(s("d0"))) {
+        Ok(o) => check("duplicate deduplication id returns the first message id", o.message_id.copy().unwrap_or(s("?")) == first_id)
+        Err(e) => fail("fifo duplicate", e)
+    }
+    let got = drain(q, url, 16)
+    let mut ordered = got.len() == 15
+    if ordered {
+        for i in (0 as usize)..15 {
+            if !(body_of(got[i]) == "m{i}") { ordered = false }
+            if !(sys_attr(got[i], "MessageGroupId") == s("g1")) { ordered = false }
+        }
+    }
+    let count = got.len()
+    print("fifo received {count}")
+    check("FIFO: 15 in order, duplicate not delivered", ordered)
+    match sqs.send_message(q, sqs.new_send_message_request(url.copy(), s("no group"))) {
+        Ok(_) => check("FIFO send without group id rejected", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("no group id: {c}")
+            check("FIFO send without group id rejected", true)
+        }
+    }
+    match sqs.set_queue_attributes(q, sqs.SetQueueAttributesRequest(url.copy(), attrs1("ContentBasedDeduplication", "true"))) {
+        Ok(_) => {}
+        Err(e) => fail("set content dedup", e)
+    }
+    time.sleep_ms(60000)
+    let mut b = sqs.new_send_message_batch_request(url.copy())
+    let bodies: List[str] = List["same", "same", "other"]
+    let mut i = 0
+    for body in bodies {
+        let mut en = sqs.new_send_message_batch_request_entry("e{i}", s(body))
+        en.message_group_id = Some(s("g2"))
+        b.entries.push(en)
+        i += 1
+    }
+    match sqs.send_message_batch(q, b) {
+        Ok(o) => check("FIFO batch send accepted", o.successful.len() == 3)
+        Err(e) => fail("fifo batch", e)
+    }
+    let dd = drain(q, url, 3)
+    check("content-based deduplication drops the identical body", dd.len() == 2 && body_of(dd[0]) == s("same") && body_of(dd[1]) == s("other"))
+}
+
+fn errors(q: sqs.Client, prefix: String, url: String) uses net, io, clock, threads, fs {
+    let mut missing = prefix.copy()
+    missing.append(s("-nope"))
+    match sqs.get_queue_url(q, sqs.new_get_queue_url_request(missing)) {
+        Ok(_) => check("missing queue", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("missing queue: {c}")
+            check("missing queue: QueueDoesNotExist", c == s("QueueDoesNotExist"))
+        }
+    }
+    let mut std_name = prefix.copy()
+    std_name.append(s("-std"))
+    match sqs.get_queue_url(q, sqs.new_get_queue_url_request(std_name.copy())) {
+        Ok(o) => check("get_queue_url returns the url", o.queue_url.copy().unwrap_or(s("")) == url)
+        Err(e) => fail("get url", e)
+    }
+    let mut again = sqs.new_create_queue_request(std_name)
+    again.attributes = Some(attrs1("VisibilityTimeout", "99"))
+    match sqs.create_queue(q, again) {
+        Ok(_) => check("create with different attributes rejected", false)
+        Err(e) => {
+            let c = code_of(e)
+            print("conflicting create: {c}")
+            check("create with different attributes: QueueNameExists", c == s("QueueNameExists"))
+        }
+    }
+    let mut lr = sqs.new_list_queues_request()
+    lr.queue_name_prefix = Some(prefix.copy())
+    lr.max_results = Some(1)
+    let mut n: usize = 0
+    let mut np: usize = 0
+    // new queues take a moment to show up in listings
+    for _try in 0..6 {
+        match sqs.list_queues_pages(q, lr.copy(), 10) {
+            Ok(pages) => {
+                np = pages.len()
+                n = 0
+                for p in pages { n += p.queue_urls.copy().unwrap_or(List.new()).len() }
+            }
+            Err(e) => fail("list queues", e)
+        }
+        if n == 3 { break }
+        time.sleep_ms(10000)
+    }
+    print("list_queues: {n} queues over {np} pages")
+    check("list_queues paginates over the 3 queues", n == 3 && np >= 3)
+    match sqs.purge_queue(q, sqs.new_purge_queue_request(url.copy())) {
+        Ok(_) => check("purge queue", true)
+        Err(e) => fail("purge", e)
+    }
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let q = sqs.new(client.load().unwrap()).unwrap()
+    let mut prefix = String.from("eider-aws-test-")
+    prefix.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    print("queues {prefix}-*")
+    let mut std_name = prefix.copy()
+    std_name.append(s("-std"))
+    let mut dlq_name = prefix.copy()
+    dlq_name.append(s("-dlq"))
+    let mut fifo_name = prefix.copy()
+    fifo_name.append(s("-q.fifo"))
+    let mut fifo_attrs: Map[String, String] = Map.deterministic()
+    fifo_attrs.insert(s("FifoQueue"), s("true"))
+    let std_q = create(q, std_name, Map.deterministic())
+    let dlq = create(q, dlq_name, Map.deterministic())
+    let fq = create(q, fifo_name, fifo_attrs)
+    match std_q {
+        Some(u) => {
+            standard(q, u)
+            batches(q, u)
+            timing(q, u)
+            match dlq {
+                Some(d) => redrive(q, u, d)
+                None => {}
+            }
+            errors(q, prefix, u)
+        }
+        None => {}
+    }
+    match fq {
+        Some(u) => fifo(q, u)
+        None => {}
+    }
+    for x in List[std_q.copy(), dlq.copy(), fq.copy()] {
+        match x {
+            Some(u) => match sqs.delete_queue(q, sqs.new_delete_queue_request(u.copy())) {
+                Ok(_) => print("deleted")
+                Err(e) => fail("delete queue", e)
+            }
+            None => {}
+        }
+    }
+}
