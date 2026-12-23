@@ -10,6 +10,7 @@ import aws.client as runtime
 import aws.transport
 import aws.tests.protocol.check
 import aws.s3
+import aws.lambda_
 
 fn event(kind: str, header: str, name: str, payload: str) -> List[u8] {
     let mut h: List[eventstream.Header] = List.new()
@@ -66,8 +67,44 @@ fn select(send: runtime.Sender) uses net, io, clock, threads, fs {
     }
 }
 
+fn invoked(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    let mut body = event("event", ":event-type", "PayloadChunk", "hel")
+    bytes.append(inout body, event("event", ":event-type", "PayloadChunk", "lo"))
+    bytes.append(inout body, event("event", ":event-type", "InvokeComplete", "{{\"ErrorCode\":\"Unhandled\",\"LogResult\":\"bG9n\"}}"))
+    check.response(200, List.new(), body)
+}
+
+fn invoke() uses net, io, clock, threads, fs {
+    print("lambda")
+    let c = lambda_.new(check.config().with_sender(invoked)).unwrap()
+    match lambda_.invoke_with_response_stream(c, lambda_.new_invoke_with_response_stream_request(String.from("fn"))) {
+        Ok(out) => {
+            print("status {out.status_code}")
+            for e in out.event_stream {
+                match e {
+                    lambda_.InvokeWithResponseStreamResponseEvent_PayloadChunk(p) => {
+                        let text = String.from_bytes(p.payload.unwrap_or(List.new())).unwrap()
+                        print("chunk {text}")
+                    }
+                    lambda_.InvokeWithResponseStreamResponseEvent_InvokeComplete(d) => {
+                        let code = d.error_code.unwrap_or(String.from("-"))
+                        let log = d.log_result.unwrap_or(String.from("-"))
+                        print("complete {code} {log}")
+                    }
+                    lambda_.InvokeWithResponseStreamResponseEvent_Unknown(n) => print("unknown {n}")
+                }
+            }
+        }
+        Err(e) => {
+            let t = client.error_text(e)
+            print("error {t}")
+        }
+    }
+}
+
 fn main() uses net, io, clock, threads, fs {
     select(records)
     select(failing)
     select(cut)
+    invoke()
 }

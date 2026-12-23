@@ -5,3 +5,8 @@ unknown New
 end
 InternalError (HTTP 200)
 decoding the response: event stream: a message's lengths are wrong
+lambda
+status 200
+chunk hel
+chunk lo
+complete Unhandled bG9n
