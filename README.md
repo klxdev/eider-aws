@@ -18,7 +18,9 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.s3_transfer` | multipart uploads and ranged downloads of large S3 objects |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
-| `aws.sts`, `aws.dynamodb`, `aws.s3`, `aws.sqs`, `aws.sns`, `aws.kms`, `aws.secretsmanager`, `aws.ssm`, `aws.logs`, `aws.eventbridge`, `aws.lambda_`, `aws.ec2` | service clients generated from AWS's Smithy models |
+| `aws.<service>` | a client for each of the 459 services AWS publishes a model for (20933 operations), generated from those models. The name is the model's directory in [api-models-aws](https://github.com/aws/api-models-aws) without dashes (`aws.route53`, `aws.secretsmanager`, `aws.apigateway`); `lambda` is `aws.lambda_` and CloudWatch Logs is `aws.logs` |
+
+Every module type-checks; most have not been called against AWS. Only the modules a program imports are compiled into it.
 
 ## Using it
 
@@ -245,8 +247,6 @@ accepts. `client.load()` reads them like any other profile; nothing in the code 
   input event stream are left out.
 - Parallel parts in `aws.s3_transfer`.
 - SigV4a (multi-region access points) and S3 Express directory buckets' session signing.
-- Services beyond the twelve above: add one to the services in eider-smithy's
-  `tools/smithy-gen/aws.ei` and run `sh scripts/generate.sh`.
 
 ## How it's tested
 

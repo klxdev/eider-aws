@@ -3,6 +3,11 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## Unreleased
+
+- A client for every service in api-models-aws: 459, up from 12. `eider-pkg fetch` takes about
+  two minutes and 2 GB of memory with them, against 15 seconds before (#15).
+
 ## 0.10.0
 
 Needs Eider 0.10.3 or newer (the endpoint rules use `std.regex`).
