@@ -1,0 +1,63 @@
+// Live check, not run by scripts/test.sh: S3 SelectObjectContent's event stream, in a bucket
+// named eider-aws-test-<id> that is deleted. AWS offers S3 Select only to accounts that have
+// used it before; other accounts get an error from the select call.
+import aws.client
+import aws.s3
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL  {what}: {m}")
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    let c = s3.new(client.load().unwrap()).unwrap()
+    match s3.create_bucket(c, s3.new_create_bucket_request(name.copy())) {
+        Ok(_) => print("ok    s3 create bucket")
+        Err(e) => {
+            fail("s3 create bucket", e)
+            return
+        }
+    }
+    let mut put = s3.new_put_object_request(name.copy(), String.from("t.csv"))
+    let csv = String.from("name,n\nann,1\nbob,2\n")
+    put.body = Some(csv.bytes())
+    match s3.put_object(c, put) {
+        Ok(_) => print("ok    s3 put object")
+        Err(e) => fail("s3 put object", e)
+    }
+    let mut input = s3.new_input_serialization()
+    let mut in_csv = s3.new_csv_input()
+    in_csv.file_header_info = Some(String.from("USE"))
+    input.csv = Some(in_csv)
+    let mut output = s3.new_output_serialization()
+    output.csv = Some(s3.new_csv_output())
+    let q = String.from("SELECT s.name FROM S3Object s")
+    let req = s3.new_select_object_content_request(name.copy(), String.from("t.csv"), q, String.from("SQL"), input, output)
+    match s3.select_object_content(c, req) {
+        Ok(o) => {
+            let mut records: List[u8] = List.new()
+            for ev in o.payload {
+                match ev {
+                    s3.SelectObjectContentEventStream_Records(r) => {
+                        for b in r.payload.copy().unwrap_or(List.new()) { records.push(b) }
+                    }
+                    _ => {}
+                }
+            }
+            let want = String.from("ann\nbob\n")
+            let events = o.payload.len()
+            if records == want.bytes() { print("ok    select object content ({events} events)") } else { print("FAIL  select object content: other records") }
+        }
+        Err(e) => fail("select object content", e)
+    }
+    match s3.delete_object(c, s3.new_delete_object_request(name.copy(), String.from("t.csv"))) {
+        Ok(_) => print("ok    delete object")
+        Err(e) => fail("delete object", e)
+    }
+    match s3.delete_bucket(c, s3.new_delete_bucket_request(name.copy())) {
+        Ok(_) => print("ok    delete bucket")
+        Err(e) => fail("delete bucket", e)
+    }
+}

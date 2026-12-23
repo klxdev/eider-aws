@@ -1,0 +1,33 @@
+// Live check, not run by scripts/test.sh: read-only EC2 (ec2Query) calls. Creates nothing.
+import aws.client
+import aws.ec2
+
+fn fail(what: str, e: client.Error) uses io {
+    let m = client.error_text(e)
+    print("FAIL  {what}: {m}")
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let c = ec2.new(client.load().unwrap()).unwrap()
+    match ec2.describe_regions(c, ec2.new_describe_regions_request()) {
+        Ok(o) => {
+            let n = o.regions.copy().unwrap_or(List.new()).len()
+            if n > 0 { print("ok    ec2 describe regions ({n})") } else { print("FAIL  ec2 describe regions: none") }
+        }
+        Err(e) => fail("ec2 describe regions", e)
+    }
+    match ec2.describe_availability_zones(c, ec2.new_describe_availability_zones_request()) {
+        Ok(o) => {
+            let n = o.availability_zones.copy().unwrap_or(List.new()).len()
+            if n > 0 { print("ok    ec2 describe availability zones ({n})") } else { print("FAIL  ec2 describe availability zones: none") }
+        }
+        Err(e) => fail("ec2 describe availability zones", e)
+    }
+    match ec2.describe_instances(c, ec2.new_describe_instances_request()) {
+        Ok(o) => {
+            let n = o.reservations.copy().unwrap_or(List.new()).len()
+            print("ok    ec2 describe instances ({n} reservations)")
+        }
+        Err(e) => fail("ec2 describe instances", e)
+    }
+}

@@ -1,0 +1,45 @@
+// Live check, not run by scripts/test.sh: a client set to us-east-1 reaches a bucket in
+// us-west-2 (S3's wrong-region retry). The bucket is named eider-aws-test-<id> and deleted.
+import aws.client
+import aws.s3
+
+fn say(what: str, ok: bool, m: String) uses io {
+    if ok { print("ok    {what}") } else { print("FAIL  {what}: {m}") }
+}
+
+fn done[T](what: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => say(what, true, String.from(""))
+        Err(e) => say(what, false, client.error_text(e))
+    }
+}
+
+fn main() uses io, fs, net, clock, threads {
+    let mut name = String.from("eider-aws-test-")
+    name.append(String.from_bytes(client.token().bytes().slice(0, 8)).unwrap())
+    let cfg = client.load().unwrap()
+    let west = s3.new(cfg.with_region("us-west-2")).unwrap()
+    let east = s3.new(cfg.with_region("us-east-1")).unwrap()
+    let mut create = s3.new_create_bucket_request(name.copy())
+    let mut where_ = s3.new_create_bucket_configuration()
+    where_.location_constraint = Some(String.from("us-west-2"))
+    create.create_bucket_configuration = Some(where_)
+    match s3.create_bucket(west, create) {
+        Ok(_) => print("ok    s3 create bucket in us-west-2")
+        Err(e) => {
+            say("s3 create bucket", false, client.error_text(e))
+            return
+        }
+    }
+    let mut put = s3.new_put_object_request(name.copy(), String.from("k"))
+    let body = String.from("across regions")
+    put.body = Some(body.bytes())
+    done("put from us-east-1", s3.put_object(east, put))
+    match s3.get_object(east, s3.new_get_object_request(name.copy(), String.from("k"))) {
+        Ok(o) => say("get from us-east-1", o.body == body.bytes(), String.from("another body"))
+        Err(e) => say("get from us-east-1", false, client.error_text(e))
+    }
+    done("head bucket from us-east-1", s3.head_bucket(east, s3.new_head_bucket_request(name.copy())))
+    done("delete object", s3.delete_object(west, s3.new_delete_object_request(name.copy(), String.from("k"))))
+    done("delete bucket", s3.delete_bucket(west, s3.new_delete_bucket_request(name.copy())))
+}
