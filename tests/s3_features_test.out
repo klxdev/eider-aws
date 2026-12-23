@@ -12,5 +12,8 @@ ranged download
   0123456789
 ranged download to a file
   10 bytes: 0123456789
+a range fails
+  AccessDenied (HTTP 403)
+  .part left: false
 operationContextParams
   invalid request: https://123456789012.ddb.us-east-1.amazonaws.com/

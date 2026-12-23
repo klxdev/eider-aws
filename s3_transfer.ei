@@ -102,7 +102,8 @@ pub fn download(c: s3.Client, bucket: str, key: str, part_size: usize) -> Result
 }
 
 /// `download` into the file at `path` (replaced), a part at a time; the result is the size.
-/// The parts go to `<path>.part`, renamed over `path` once all have arrived.
+/// The parts go to `<path>.part`, renamed over `path` once all have arrived and removed if the
+/// download fails.
 pub fn download_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_size: usize) -> Result[i64, client.Error] uses net, io, clock, threads, fs {
     let (size, etag) = head(c, bucket, key)?
     let part = step(part_size)?
@@ -112,17 +113,29 @@ pub fn download_file(c: s3.Client, bucket: str, key: str, path: List[u8], part_s
         Ok(_) => {}
         Err(m) => return Err(client.Invalid(m))
     }
+    match fill(c, bucket, key, etag, tmp.copy(), path, part, size) {
+        Ok(_) => Ok(size)
+        Err(e) => {
+            // best effort: the error that led here is the one reported
+            let _unused = fs.remove_all(tmp)
+            Err(e)
+        }
+    }
+}
+
+/// `download_file`'s parts into `tmp`, then `tmp` renamed over `path`.
+fn fill(c: s3.Client, bucket: str, key: str, etag: Option[String], tmp: List[u8], path: List[u8], part: i64, size: i64) -> Result[bool, client.Error] uses net, io, clock, threads, fs {
     let mut at: i64 = 0
     while at < size {
         let got = range(c, bucket, key, etag.copy(), at, part, size)?
         at += got.len() as i64
-        match fs.append(tmp, got) {
+        match fs.append(tmp.copy(), got) {
             Ok(_) => {}
             Err(m) => return Err(client.Invalid(m))
         }
     }
     match fs.rename(tmp, path) {
-        Ok(_) => Ok(size)
+        Ok(_) => Ok(true)
         Err(m) => Err(client.Invalid(m))
     }
 }

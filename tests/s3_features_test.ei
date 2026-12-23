@@ -70,6 +70,12 @@ fn failing_part(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error
     multipart(o)
 }
 
+// `ranged`, but the second range is refused
+fn cut_off(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    if header(o, "Range") == String.from("bytes=4-7") { return check.response(403, List.new(), sys.lit("<Error><Code>AccessDenied</Code></Error>")) }
+    ranged(o)
+}
+
 fn ranged(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
     if o.method == String.from("HEAD") {
         let mut h = one("Content-Length", "10")
@@ -163,6 +169,17 @@ fn downloads() uses net, io, clock, threads, fs {
     let n = s3_transfer.download_file(s3_with(ranged), "bucket", "key", path, 4).unwrap()
     let saved = String.from_bytes(fs.read(path).unwrap()).unwrap()
     print("  {n} bytes: {saved}")
+    print("a range fails")
+    let lost = sys.lit("target/s3_features.lost")
+    match s3_transfer.download_file(s3_with(cut_off), "bucket", "key", lost, 4) {
+        Ok(size) => print("  {size} bytes")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("  {t}")
+        }
+    }
+    let left = fs.exists(sys.lit("target/s3_features.lost.part"))
+    print("  .part left: {left}")
 }
 
 fn tables() uses net, io, clock, threads, fs {
