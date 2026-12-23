@@ -18,7 +18,7 @@ import aws.tests.protocol.check
 
 type Part = { id: String, parent: String, numbers: List[i64], closed: bool }
 
-/// `expire`: the next GetRecords finds its iterator expired; `fail`: or the service broken.
+/// `expire`: b1's next GetRecords finds its iterator expired; `fail`: or the service broken.
 type World = { parts: List[Part], disabled: bool, expire: bool, fail: bool, calls: i32, trimmed: i64 }
 
 fn part(id: str, parent: str, numbers: List[i64], closed: bool) -> Part { Part(String.from(id), String.from(parent), numbers, closed) }
@@ -77,11 +77,12 @@ fn service(o: transport.Outgoing, w: sync.Lock[World]) -> Result[runtime.Respons
             return check.response(200, List.new(), "{{\"ShardIterator\":\"{id}/{at}\"}}".bytes())
         }
         // GetRecords: two at most
-        if x.expire {
+        let b1 = bytes.starts_with(field(d, "ShardIterator").bytes(), sys.lit("b1/"))
+        if x.expire && b1 {
             x.expire = false
             return refuse("ExpiredIteratorException")
         }
-        if x.fail {
+        if x.fail && b1 {
             x.fail = false
             return refuse("InternalServerError")
         }

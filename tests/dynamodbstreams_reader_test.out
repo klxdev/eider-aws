@@ -14,8 +14,9 @@ quiet
   b2 after 5, done false
   c after 7, done false
 more, with an expired iterator and an error on the way
+  iterator for b1: AFTER_SEQUENCE_NUMBER 6
 error: InternalServerError: - (HTTP 400)
-  iterator for c: AFTER_SEQUENCE_NUMBER 7
+  iterator for b1: AFTER_SEQUENCE_NUMBER 6
 b1: 8
 quiet
 b2 is closed and has a child
