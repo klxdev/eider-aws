@@ -3177,7 +3177,7 @@ pub fn get_recommendations(c: Client, input: GetRecommendationsRequest) -> Resul
         Some(x) => req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(x as i64)))
         None => {}
     }
-    req.query.push(codec.query_pair(String.from("waitTimeSeconds"), codec.int_text(input.wait_time_seconds as i64)))
+    if input.wait_time_seconds != 0 { req.query.push(codec.query_pair(String.from("waitTimeSeconds"), codec.int_text(input.wait_time_seconds as i64))) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x

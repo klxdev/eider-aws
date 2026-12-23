@@ -2189,7 +2189,7 @@ pub fn list_plugins(c: Client, input: ListPluginsRequest) -> Result[ListPluginsR
     let mut path = String.from("")
     path.push_str("/plugins")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -2251,7 +2251,7 @@ pub fn list_template_step_groups(c: Client, input: ListTemplateStepGroupsRequest
     path.push_str("/templatestepgroups/")
     path.append(codec.label(input.template_id.copy(), false))
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -2295,7 +2295,7 @@ pub fn list_template_steps(c: Client, input: ListTemplateStepsRequest) -> Result
     let mut path = String.from("")
     path.push_str("/templatesteps")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -2341,7 +2341,7 @@ pub fn list_templates(c: Client, input: ListMigrationWorkflowTemplatesRequest) -
     let mut path = String.from("")
     path.push_str("/migrationworkflowtemplates")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -2393,7 +2393,7 @@ pub fn list_workflow_step_groups(c: Client, input: ListWorkflowStepGroupsRequest
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
     }
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     req.query.push(codec.query_pair(String.from("workflowId"), input.workflow_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
@@ -2442,7 +2442,7 @@ pub fn list_workflow_steps(c: Client, input: ListWorkflowStepsRequest) -> Result
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
     }
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2482,7 +2482,7 @@ pub fn list_workflows(c: Client, input: ListMigrationWorkflowsRequest) -> Result
     let mut path = String.from("")
     path.push_str("/migrationworkflows")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}

@@ -3474,7 +3474,7 @@ pub fn list_data_set_revisions(c: Client, input: ListDataSetRevisionsRequest) ->
     path.append(codec.label(input.data_set_id.copy(), false))
     path.push_str("/revisions")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -3518,7 +3518,7 @@ pub fn list_data_sets(c: Client, input: ListDataSetsRequest) -> Result[ListDataS
     let mut path = String.from("")
     path.push_str("/v1/data-sets")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -3570,7 +3570,7 @@ pub fn list_event_actions(c: Client, input: ListEventActionsRequest) -> Result[L
         Some(x) => req.query.push(codec.query_pair(String.from("eventSourceId"), x.copy()))
         None => {}
     }
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -3618,7 +3618,7 @@ pub fn list_jobs(c: Client, input: ListJobsRequest) -> Result[ListJobsResponse, 
         Some(x) => req.query.push(codec.query_pair(String.from("dataSetId"), x.copy()))
         None => {}
     }
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
@@ -3725,7 +3725,7 @@ pub fn list_revision_assets(c: Client, input: ListRevisionAssetsRequest) -> Resu
     path.append(codec.label(input.revision_id.copy(), false))
     path.push_str("/assets")
     req.path = path
-    req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64)))
+    if input.max_results != 0 { req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(input.max_results as i64))) }
     match input.next_token {
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
