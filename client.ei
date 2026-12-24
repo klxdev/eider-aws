@@ -35,7 +35,7 @@ import smithy.rules as endpoints
 import aws.identity
 import aws.transport
 
-pub const VERSION: str = "0.10.0"
+pub const VERSION: str = "0.10.1"
 
 /// The protocol-neutral types the generated modules use, from eider-smithy's
 /// `smithy.client`: a call's `Error`, the `Request` a protocol layer builds, the `Response`.

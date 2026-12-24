@@ -3,14 +3,22 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
-## Unreleased
+## 0.10.1
 
+Works with Eider 0.10.3 and newer. Eider 0.10.6 is recommended: it fetches this package in about
+18 seconds the first time and 4 after that, and older versions take about two minutes, every time.
+
+- **Breaking** for code that builds a `client.Config` record itself rather than with
+  `client.load()` or the `with_` functions: the record has new fields.
 - `aws.dynamodbstreams`: DynamoDB Streams (ListStreams, DescribeStream, GetShardIterator,
   GetRecords). Its `AttributeValue` is its own type, not `aws.dynamodb`'s.
 - Live checks of DynamoDB and SQS values against real AWS (`live/dynamodb_full.ei`,
   `live/sqs_full.ei`).
-- A client for every service in api-models-aws: 459, up from 13. `eider-pkg fetch` takes about
-  two minutes and 2 GB of memory with them, against 15 seconds before (#15).
+- A client for every service in api-models-aws: 459, up from 12, with 20,937 of their
+  20,949 operations. Left out are those with an input event stream (Transcribe streaming,
+  Bedrock's bidirectional stream) and event streams over rpcv2Cbor. Most services have had one
+  read-only call against AWS or none (#15). `iotdataplane` can't connect: its endpoint takes
+  TLS 1.2 only (#16).
 - CloudWatch Logs `start_live_tail`: events are delivered as they arrive, with `next`,
   `next_by`, `close` and a `canceller` for other tasks (`aws.streaming`); `get_log_object`
   works the same way. `client.open` and `Config.with_opener` are new.
@@ -39,7 +47,7 @@ with (`eider` in eider.toml), the PATCH its own.
 - SQS: `send_message`, `send_message_batch` and `receive_message` check the MD5 checksums SQS
   returns (body, attributes, system attributes); a mismatch is an error.
   `Config.with_message_checksums(false)` turns it off.
-- Needs eider-http 0.10.2 (`pool.Call.with_source`).
+- Needs eider-smithy 0.10.1 and eider-http 0.10.2, which fixes a hang in the HTTP/2 client.
 
 ## 0.10.0
 
