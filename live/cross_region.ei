@@ -1,0 +1,51 @@
+//! Copies from another region on real AWS, of snapshots that don't exist: nothing is created. `AWS_ACCOUNT_ID` is
+//! the account. AWS looks for the snapshot before it reads the presigned URL, so this shows that the calls are
+//! understood, and not that the URL is good. `cross_region urls` prints the calls' bodies instead of sending them, for
+//! `scripts/copy-urls.py`, which fetches the URLs: the source region refuses one with a wrong signature.
+
+import std.bytes
+import std.env
+import aws.client
+import aws.docdb
+import aws.ec2
+import aws.neptune
+import aws.rds
+import aws.transport
+import smithy.client as sc
+
+fn print_body(o: transport.Outgoing) -> Result[sc.Response, sc.Error] uses io {
+    let b = String.from_bytes(o.body.copy()).unwrap()
+    print("BODY {b}")
+    Err(sc.Invalid(String.from("not sent")))
+}
+
+fn show[T](what: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => print("{what}: ok, which it should not be")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("{what}: {t}")
+        }
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let mut cfg = client.load().unwrap()
+    if env.args().len() > 1 {
+        cfg = cfg.with_sender(|o: transport.Outgoing| -> Result[sc.Response, sc.Error] print_body(o))
+    }
+    let account = String.from_bytes(env.get("AWS_ACCOUNT_ID".bytes()).unwrap_or(List.new())).unwrap()
+    let e = ec2.new(cfg).unwrap()
+    let cs = ec2.new_copy_snapshot_request(String.from("us-west-2"), String.from("snap-0123456789abcdef0"))
+    show("ec2", ec2.copy_snapshot(e, cs))
+
+    let id = String.from("eider-aws-test-none")
+    let snapshot = "arn:aws:rds:us-west-2:{account}:snapshot:eider-aws-test-none"
+    let cluster = "arn:aws:rds:us-west-2:{account}:cluster-snapshot:eider-aws-test-none"
+    let r = rds.new(cfg).unwrap()
+    let m = rds.new_copy_db_snapshot_message(snapshot, id.copy())
+    show("rds", rds.copy_db_snapshot(r, m))
+    show("rds cluster", rds.copy_db_cluster_snapshot(r, rds.new_copy_db_cluster_snapshot_message(cluster.copy(), id.copy())))
+    show("neptune", neptune.copy_db_cluster_snapshot(neptune.new(cfg).unwrap(), neptune.new_copy_db_cluster_snapshot_message(cluster.copy(), id.copy())))
+    show("docdb", docdb.copy_db_cluster_snapshot(docdb.new(cfg).unwrap(), docdb.new_copy_db_cluster_snapshot_message(cluster, id)))
+}

@@ -1,0 +1,206 @@
+  https://ec2.us-east-1.amazonaws.com/
+    Action: CopySnapshot
+    Version: 2016-11-15
+    Description: a b+c/ü
+    Encrypted: true
+    SourceRegion: us-west-2
+    SourceSnapshotId: snap-1
+    DestinationRegion: us-east-1
+    PresignedUrl: https://ec2.us-west-2.amazonaws.com/
+      Action: CopySnapshot
+      Version: 2016-11-15
+      Description: a b+c/ü
+      Encrypted: true
+      SourceRegion: us-west-2
+      SourceSnapshotId: snap-1
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/us-west-2/ec2/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+ec2: ok
+  https://ec2.us-east-1.amazonaws.com/
+    Action: CopySnapshot
+    Version: 2016-11-15
+    Description: a b+c/ü
+    Encrypted: true
+    SourceRegion: us-west-2
+    SourceSnapshotId: snap-1
+    DestinationRegion: us-east-1
+    PresignedUrl: https://ec2.us-west-2.amazonaws.com/
+      Action: CopySnapshot
+      Version: 2016-11-15
+      Description: a b+c/ü
+      Encrypted: true
+      SourceRegion: us-west-2
+      SourceSnapshotId: snap-1
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/us-west-2/ec2/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+ec2, the destination is where the call goes: ok
+  https://ec2.us-east-1.amazonaws.com/
+    Action: CopySnapshot
+    Version: 2016-11-15
+    Description: a b+c/ü
+    DestinationRegion: elsewhere
+    Encrypted: true
+    PresignedUrl: https://given/
+      a: b
+    SourceRegion: us-west-2
+    SourceSnapshotId: snap-1
+ec2, a URL of the caller's: ok
+ec2, no region: invalid request: source_region is not a region's name
+  https://rds.us-east-1.amazonaws.com/
+    Action: CopyDBSnapshot
+    Version: 2014-10-31
+    SourceDBSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    TargetDBSnapshotIdentifier: t
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: CopyDBSnapshot
+      Version: 2014-10-31
+      SourceDBSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      TargetDBSnapshotIdentifier: t
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+rds: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CopyDBSnapshot
+    Version: 2014-10-31
+    SourceDBSnapshotIdentifier: arn:aws:rds:us-east-1:123456789012:snapshot:s
+    TargetDBSnapshotIdentifier: t
+rds, same region: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CopyDBSnapshot
+    Version: 2014-10-31
+    SourceDBSnapshotIdentifier: s
+    TargetDBSnapshotIdentifier: t
+rds, a name: ok
+rds, no region: invalid request: the region in the source's ARN is not a region's name
+  https://rds.us-east-1.amazonaws.com/
+    Action: CopyDBClusterSnapshot
+    Version: 2014-10-31
+    SourceDBClusterSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    TargetDBClusterSnapshotIdentifier: t
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: CopyDBClusterSnapshot
+      Version: 2014-10-31
+      SourceDBClusterSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      TargetDBClusterSnapshotIdentifier: t
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+rds cluster snapshot: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CreateDBCluster
+    Version: 2014-10-31
+    DBClusterIdentifier: c
+    Engine: mysql
+rds cluster: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CreateDBCluster
+    Version: 2014-10-31
+    DBClusterIdentifier: c
+    Engine: mysql
+    ReplicationSourceIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: CreateDBCluster
+      Version: 2014-10-31
+      DBClusterIdentifier: c
+      Engine: mysql
+      ReplicationSourceIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+rds cluster replica: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CreateDBInstanceReadReplica
+    Version: 2014-10-31
+    DBInstanceIdentifier: i
+    SourceDBInstanceIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: CreateDBInstanceReadReplica
+      Version: 2014-10-31
+      DBInstanceIdentifier: i
+      SourceDBInstanceIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+rds read replica: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: StartDBInstanceAutomatedBackupsReplication
+    Version: 2014-10-31
+    SourceDBInstanceArn: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: StartDBInstanceAutomatedBackupsReplication
+      Version: 2014-10-31
+      SourceDBInstanceArn: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+rds backups: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CopyDBClusterSnapshot
+    Version: 2014-10-31
+    SourceDBClusterSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    TargetDBClusterSnapshotIdentifier: t
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: CopyDBClusterSnapshot
+      Version: 2014-10-31
+      SourceDBClusterSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      TargetDBClusterSnapshotIdentifier: t
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+neptune: ok
+  https://rds.us-east-1.amazonaws.com/
+    Action: CopyDBClusterSnapshot
+    Version: 2014-10-31
+    SourceDBClusterSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+    TargetDBClusterSnapshotIdentifier: t
+    PreSignedUrl: https://rds.eu-west-1.amazonaws.com/
+      Action: CopyDBClusterSnapshot
+      Version: 2014-10-31
+      SourceDBClusterSnapshotIdentifier: arn:aws:rds:eu-west-1:123456789012:snapshot:s
+      TargetDBClusterSnapshotIdentifier: t
+      DestinationRegion: us-east-1
+      X-Amz-Algorithm: AWS4-HMAC-SHA256
+      X-Amz-Credential: AKIDEXAMPLE/(date)/eu-west-1/rds/aws4_request
+      X-Amz-Date: 16 characters
+      X-Amz-SignedHeaders: host
+      X-Amz-Expires: 3600
+      X-Amz-Signature: 64 characters
+docdb: ok
+ec2 signature: fb6501b4c358201a6378ceb042790d77030c3287aed682cc84340b61a2016455
+ec2 signature, session token: af4ab3a56b9eed1afc581d6b35f3fd24c4581643b741bf68429ce8b732bd0038
+rds signature: 23e0584ae2c8c789bf51b1bc495e4ef85e1176011c0fb95482f9fbe4189d60ed

@@ -17,6 +17,9 @@ with (`eider` in eider.toml), the PATCH its own.
   Bedrock and Agent Registry. Bedrock also takes an API key from `AWS_BEARER_TOKEN_BEDROCK`. **Breaking** for code that builds
   a `client.Config` record itself: it has a new field.
 - `route53` takes the IDs it returns (`/hostedzone/Z...`).
+- Copies from another region make their own presigned URL (`aws.cross_region`), as AWS's SDKs do: EC2 `copy_snapshot`, and
+  the snapshot copies, replicas and backup replication of RDS, Neptune and DocumentDB, when the source is an ARN in another region.
+- Machine Learning's `predict` goes to the endpoint in its input.
 - Live checks of 82 more services, one read-only call each (`scripts/live-lists.py . <dir> reads`), and
   `live/service_rules.ei`.
 - Operations with an event stream each way, the ten that were left out: Transcribe streaming (four), Polly

@@ -30,6 +30,7 @@ import compression.gzip
 import json
 import aws.config
 import aws.credentials
+import aws.cross_region
 import smithy.client as sc
 import smithy.rules as endpoints
 import aws.identity
@@ -418,7 +419,44 @@ fn user_agent(c: Config, svc: Service) -> List[u8] {
 /// Sends `req` to `svc` with `c`'s settings: endpoint, signing, retries. Ok for a 2xx or
 /// 3xx answer; a 4xx or 5xx is a `ServiceError`.
 pub fn invoke(c: Config, svc: Service, req0: Request) -> Result[Response, Error] uses net, io, clock, threads, fs {
-    calling(c, svc, req0, None, false, None)
+    match cross_region.needed(svc.id.copy(), req0.op.copy(), c.region.copy(), req0.body) {
+        Ok(None) => calling(c, svc, req0, None, false, predict_endpoint(svc, req0))
+        Ok(Some(copy)) => calling(c, svc, with_copy_url(c, svc, req0, copy)?, None, false, None)
+        Err(m) => Err(sc.Invalid(m))
+    }
+}
+
+/// Machine Learning's `Predict` goes to the endpoint in its own input, the model's.
+fn predict_endpoint(svc: Service, req: Request) -> Option[String] {
+    if svc.id != String.from("Machine Learning") || req.op != String.from("Predict") { return None }
+    let d = match json.parse(req.body) {
+        Ok(d) => d
+        Err(_) => return None
+    }
+    match json.field(d, d.root, "PredictEndpoint") {
+        Some(n) => match json.as_str(d, n) {
+            Some(u) => if u.len() > 0 { Some(txt(u)) } else { None }
+            None => None
+        }
+        None => None
+    }
+}
+
+/// `req` with the presigned URL a copy from another region needs (`aws.cross_region`).
+fn with_copy_url(c: Config, svc: Service, req: Request, copy: cross_region.Copy) -> Result[Request, Error] uses net, io, clock, threads, fs {
+    let ep = endpoint(in_region(c, copy.source_region.copy()), svc, req)?
+    let (name, region, _) = auth_of(ep.properties, svc, copy.source_region.copy())
+    let (_, host, path) = match transport.split_url(ep.url.copy()) {
+        Ok(x) => x
+        Err(e) => return Err(sc.Endpoint(transport.error_text(e)))
+    }
+    let creds = match credentials.resolve(c.creds) {
+        Ok(x) => x
+        Err(m) => return Err(sc.Auth(m))
+    }
+    let mut out = req.copy()
+    out.body = cross_region.with_url(req.body, copy, ep.url.copy(), host, path, c.region.copy(), creds, region, name, time.now_utc())
+    Ok(out)
 }
 
 /// `invoke` with a body read from `src` while it is sent (the generated `<operation>_from`), in place of

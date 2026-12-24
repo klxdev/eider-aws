@@ -21,6 +21,7 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.dynamodb_batch` | batch writes and reads of any size, unprocessed items sent again |
 | `aws.dynamodb_transact` | why a transaction was canceled, item by item |
 | `aws.dynamodbstreams_reader` | every change in a DynamoDB stream, across its shards |
+| `aws.cross_region` | The presigned URL in snapshot copies from another region (`client.invoke` uses it) |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
 | `aws.<service>` | a client for each of the 459 services AWS publishes a model for (20,937 operations), generated from those models. The name is the model's directory in [api-models-aws](https://github.com/aws/api-models-aws) without dashes (`aws.route53`, `aws.secretsmanager`, `aws.apigateway`); `lambda` is `aws.lambda_` and CloudWatch Logs is `aws.logs` |
@@ -185,6 +186,13 @@ fn backup(c: s3.Client) -> Result[i64, client.Error] uses net, io, clock, thread
 
 This snippet names `client.Error` from `smithy.client`, so it needs the `[deps.smithy]` above.
 `sigv4.presign` makes presigned URLs.
+
+### Copies between regions
+
+A snapshot copied or replicated from another region needs a presigned URL for the source region. The SDK makes it: for EC2's
+`copy_snapshot` from `source_region`, and for RDS, Neptune and DocumentDB from the region in the source's ARN. A
+URL set in the input (`presigned_url`, `pre_signed_url`) is used as it is. An encrypted secondary cluster of a global
+database has no source ARN to read the region from, and still needs one from the caller.
 
 ### Running on Lambda
 

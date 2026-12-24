@@ -26,6 +26,10 @@ route53: ok
 route53 change: ok
   GET https://route53.amazonaws.com/2013-04-01/hostedzone?delegationsetid=N1
 route53 delegation set: ok
+  POST https://realtime.machinelearning.us-east-1.amazonaws.com/
+machinelearning predict: ok
+  POST https://machinelearning.us-east-1.amazonaws.com/
+machinelearning predict: ok
   POST https://cognito-idp.us-east-1.amazonaws.com/
 cognito sign_up: ok
 cognito describe_user_pool: credentials: no credentials found (environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are not set; profile: No profiles were defined; web identity: AWS_WEB_IDENTITY_TOKEN_FILE and AWS_ROLE_ARN are not set; container: No environment variables were set to configure ECS provider (AWS_CONTAINER_CREDENTIALS_RELATIVE_URI or AWS_CONTAINER_CREDENTIALS_FULL_URI); IMDS: IMDS is disabled (AWS_EC2_METADATA_DISABLED))

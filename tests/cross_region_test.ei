@@ -1,0 +1,119 @@
+//! The presigned URL in copies from another region (`aws.cross_region`): which calls get one, what is in it, and its
+//! signature, which is AWS's Python client's for the same call at the same time.
+
+import core.sys
+import std.bytes
+import std.time
+import aws.client
+import aws.config
+import aws.cross_region
+import aws.docdb
+import aws.ec2
+import aws.identity
+import aws.neptune
+import aws.rds
+import aws.sigv4
+import aws.transport
+import smithy.client as sc
+
+fn s(x: str) -> String { String.from(x) }
+
+fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap() }
+
+/// Prints a form or query, a field a line, the URL's own fields under it. What changes with the clock is left out.
+fn fields(form: List[u8], indent: str) uses io {
+    for part in bytes.split(form, 38) {
+        let k = bytes.find_byte(part, 61, 0).unwrap()
+        let name = text(sigv4.uri_decode(bytes.slice(part, 0, k)))
+        let v = sigv4.uri_decode(bytes.slice(part, k + 1, part.len()))
+        if name == s("PresignedUrl") || name == s("PreSignedUrl") {
+            let q = bytes.find_byte(v, 63, 0).unwrap()
+            let at = text(bytes.slice(v, 0, q))
+            print("{indent}{name}: {at}")
+            fields(bytes.slice(v, q + 1, v.len()), "      ")
+        } else if name == s("X-Amz-Date") || name == s("X-Amz-Signature") {
+            let n = v.len()
+            print("{indent}{name}: {n} characters")
+        } else if name == s("X-Amz-Credential") {
+            let a = text(bytes.slice(v, 0, 12))
+            let b = text(bytes.slice(v, 20, v.len()))
+            print("{indent}{name}: {a}(date){b}")
+        } else {
+            let t = text(v)
+            print("{indent}{name}: {t}")
+        }
+    }
+}
+
+fn show(o: transport.Outgoing) -> Result[sc.Response, sc.Error] uses io {
+    let u = o.url.copy()
+    print("  {u}")
+    fields(o.body, "    ")
+    Ok(sc.Response(200, List.new(), sys.lit("<r/>")))
+}
+
+fn result[T](what: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => print("{what}: ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("{what}: {t}")
+        }
+    }
+}
+
+/// The signature of `form`'s URL as made at 2026-01-02T03:04:05Z.
+fn signature(what: str, id: str, op: str, form: str, host: str, service: str, creds: identity.Credentials) uses io {
+    let copy = cross_region.needed(s(id), s(op), s("us-east-1"), sys.lit(form)).unwrap().unwrap()
+    let region = copy.source_region.copy()
+    let mut base = s("https://")
+    base.push_str(host)
+    let out = cross_region.with_url(sys.lit(form), copy, base, sys.lit(host), sys.lit("/"), s("us-east-1"), creds, region, s(service), time.unix(1767323045))
+    let key = sys.lit("X-Amz-Signature%3D")
+    let i = bytes.find(out, key, 0).unwrap() + key.len()
+    let sig = text(bytes.slice(out, i, i + 64))
+    print("{what}: {sig}")
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let mut v: Map[String, String] = Map.new()
+    v.insert(s("AWS_ACCESS_KEY_ID"), s("AKIDEXAMPLE"))
+    v.insert(s("AWS_SECRET_ACCESS_KEY"), s("secret"))
+    v.insert(s("AWS_REGION"), s("us-east-1"))
+    let cfg = client.from_env(config.vars_only(v)).unwrap().with_sender(|o: transport.Outgoing| -> Result[sc.Response, sc.Error] show(o))
+
+    let e = ec2.new(cfg).unwrap()
+    let mut cs = ec2.new_copy_snapshot_request(s("us-west-2"), s("snap-1"))
+    cs.description = Some(s("a b+c/ü"))
+    cs.encrypted = Some(true)
+    result("ec2", ec2.copy_snapshot(e, cs.copy()))
+    cs.destination_region = Some(s("elsewhere"))
+    result("ec2, the destination is where the call goes", ec2.copy_snapshot(e, cs.copy()))
+    cs.presigned_url = Some(s("https://given/?a=b"))
+    result("ec2, a URL of the caller's", ec2.copy_snapshot(e, cs))
+    result("ec2, no region", ec2.copy_snapshot(e, ec2.new_copy_snapshot_request(s("evil.example/"), s("snap-1"))))
+
+    let r = rds.new(cfg).unwrap()
+    let there = "arn:aws:rds:eu-west-1:123456789012:snapshot:s"
+    result("rds", rds.copy_db_snapshot(r, rds.new_copy_db_snapshot_message(s(there), s("t"))))
+    result("rds, same region", rds.copy_db_snapshot(r, rds.new_copy_db_snapshot_message(s("arn:aws:rds:us-east-1:123456789012:snapshot:s"), s("t"))))
+    result("rds, a name", rds.copy_db_snapshot(r, rds.new_copy_db_snapshot_message(s("s"), s("t"))))
+    result("rds, no region", rds.copy_db_snapshot(r, rds.new_copy_db_snapshot_message(s("arn:aws:rds:x/y:1:snapshot:s"), s("t"))))
+    result("rds cluster snapshot", rds.copy_db_cluster_snapshot(r, rds.new_copy_db_cluster_snapshot_message(s(there), s("t"))))
+    let mut cl = rds.new_create_db_cluster_message(s("c"), s("mysql"))
+    result("rds cluster", rds.create_db_cluster(r, cl.copy()))
+    cl.replication_source_identifier = Some(s(there))
+    result("rds cluster replica", rds.create_db_cluster(r, cl))
+    let mut rr = rds.new_create_db_instance_read_replica_message(s("i"))
+    rr.source_db_instance_identifier = Some(s(there))
+    result("rds read replica", rds.create_db_instance_read_replica(r, rr))
+    result("rds backups", rds.start_db_instance_automated_backups_replication(r, rds.new_start_db_instance_automated_backups_replication_message(s(there))))
+    result("neptune", neptune.copy_db_cluster_snapshot(neptune.new(cfg).unwrap(), neptune.new_copy_db_cluster_snapshot_message(s(there), s("t"))))
+    result("docdb", docdb.copy_db_cluster_snapshot(docdb.new(cfg).unwrap(), docdb.new_copy_db_cluster_snapshot_message(s(there), s("t"))))
+
+    let long = identity.keys("AKIDEXAMPLE", "secret")
+    let short = identity.credentials(s("AKIDEXAMPLE"), s("secret"), Some(s("tok/en+=")), "test")
+    signature("ec2 signature", "EC2", "CopySnapshot", "Action=CopySnapshot&Version=2016-11-15&Description=a%20b%2Bc%2F%C3%BC&Encrypted=true&SourceRegion=us-west-2&SourceSnapshotId=snap-1", "ec2.us-west-2.amazonaws.com", "ec2", long)
+    signature("ec2 signature, session token", "EC2", "CopySnapshot", "Action=CopySnapshot&Version=2016-11-15&SourceRegion=us-east-1&SourceSnapshotId=snap-1", "ec2.us-east-1.amazonaws.com", "ec2", short)
+    signature("rds signature", "RDS", "CopyDBSnapshot", "Action=CopyDBSnapshot&Version=2014-10-31&SourceDBSnapshotIdentifier=arn%3Aaws%3Ards%3Aeu-west-1%3A123456789012%3Asnapshot%3As&TargetDBSnapshotIdentifier=t&KmsKeyId=k", "rds.eu-west-1.amazonaws.com", "rds", long)
+}

@@ -1,0 +1,117 @@
+//! aws.cross_region: the presigned URL in a copy from another region.
+//!
+//! The region a snapshot is copied to fetches it with a request to the source region, which the caller
+//! signs beforehand: a presigned URL of the same operation there. AWS's SDKs make it themselves, and so does
+//! `client.invoke`, for EC2's `CopySnapshot` and for the copies and replicas of RDS, Neptune and
+//! DocumentDB. EC2's input names the source region. The others' doesn't: it is the one in the
+//! source's ARN, which those services want for a source in another region.
+
+import core.sys
+import std.bytes
+import std.time
+import aws.identity
+import aws.sigv4
+import smithy.codec
+
+/// How long the URL is valid, as in AWS's SDKs.
+const EXPIRES_SECS: i64 = 3600
+
+/// A copy that needs a URL: the region it is from, and the form field the URL goes in.
+pub type Copy = { source_region: String, field: String }
+
+fn text(b: List[u8]) -> String {
+    match String.from_bytes(b) {
+        Ok(s) => s
+        Err(_) => String.from("")
+    }
+}
+
+/// The input field that names the source, for the operations of the RDS family that take a URL.
+fn source_field(op: String) -> Option[str] {
+    if op == String.from("CopyDBSnapshot") { return Some("SourceDBSnapshotIdentifier") }
+    if op == String.from("CopyDBClusterSnapshot") { return Some("SourceDBClusterSnapshotIdentifier") }
+    if op == String.from("CreateDBCluster") { return Some("ReplicationSourceIdentifier") }
+    if op == String.from("CreateDBInstanceReadReplica") { return Some("SourceDBInstanceIdentifier") }
+    if op == String.from("StartDBInstanceAutomatedBackupsReplication") { return Some("SourceDBInstanceArn") }
+    None
+}
+
+/// Whether `r` can be a region's name. It becomes part of a host name, so nothing else may pass.
+fn is_region(r: List[u8]) -> bool {
+    if r.len() == 0 || r.len() > 63 || r[0] == 45 || r[r.len() - 1] == 45 { return false }
+    for c in r {
+        if !(bytes.is_alpha(c) || bytes.is_digit(c) || c == 45) { return false }
+    }
+    true
+}
+
+/// The form's fields, decoded.
+fn fields(form: List[u8]) -> List[(String, String)] {
+    let mut out: List[(String, String)] = List.new()
+    for part in bytes.split(form, 38) {
+        match bytes.find_byte(part, 61, 0) {
+            Some(k) => out.push((text(sigv4.uri_decode(bytes.slice(part, 0, k))), text(sigv4.uri_decode(bytes.slice(part, k + 1, part.len())))))
+            None => {}
+        }
+    }
+    out
+}
+
+fn field(fs: List[(String, String)], name: str) -> Option[String] {
+    for (k, v) in fs {
+        if k == String.from(name) { return Some(v.copy()) }
+    }
+    None
+}
+
+/// What `op` of the service `id` needs with this form, sent to `region`. None for every other
+/// operation, when the caller passes a URL, and for an RDS source that is in `region` or isn't an ARN.
+/// Err for a source region that can't be one.
+pub fn needed(id: String, op: String, region: String, form: List[u8]) -> Result[Option[Copy], String] {
+    if id == String.from("EC2") {
+        if op != String.from("CopySnapshot") { return Ok(None) }
+        let fs = fields(form)
+        if field(fs, "PresignedUrl").is_some() { return Ok(None) }
+        let from = field(fs, "SourceRegion").unwrap_or(String.from(""))
+        if !is_region(from.bytes()) { return Err(String.from("source_region is not a region's name")) }
+        return Ok(Some(Copy(from, String.from("PresignedUrl"))))
+    }
+    if id != String.from("RDS") && id != String.from("Neptune") && id != String.from("DocDB") { return Ok(None) }
+    let name = match source_field(op) {
+        Some(n) => n
+        None => return Ok(None)
+    }
+    let fs = fields(form)
+    if field(fs, "PreSignedUrl").is_some() { return Ok(None) }
+    let arn = bytes.split(field(fs, name).unwrap_or(String.from("")).bytes(), 58)
+    if arn.len() < 6 || !bytes.eq(arn[0], sys.lit("arn")) || arn[3].len() == 0 || bytes.eq(arn[3], region.bytes()) { return Ok(None) }
+    if !is_region(arn[3]) { return Err(String.from("the region in the source's ARN is not a region's name")) }
+    Ok(Some(Copy(text(arn[3].copy()), String.from("PreSignedUrl"))))
+}
+
+/// `form` with the URL for `copy`: the same operation as a GET of the source region's endpoint
+/// `base` (its `Host` and path are `host` and `path`), signed with `creds` for `signing_region` and `service`. `region` is where the call itself goes.
+pub fn with_url(form: List[u8], copy: Copy, base: String, host: List[u8], path: List[u8], region: String, creds: identity.Credentials, signing_region: String, service: String, at: time.Timestamp) -> List[u8] {
+    let ec2 = copy.field == String.from("PresignedUrl")
+    let mut own: List[(String, String)] = List.new()
+    for (k, v) in fields(form) {
+        if k != String.from("DestinationRegion") { own.push((k.copy(), v.copy())) }
+    }
+    let mut there = own.copy()
+    there.push((String.from("DestinationRegion"), region.copy()))
+    let mut req = sigv4.request("GET", "", "")
+    req.path = path.copy()
+    req.query = codec.form_body(there)
+    req.headers.push(sigv4.Header(sys.lit("host"), host))
+    let mut p = sigv4.params(creds.access_key_id.bytes(), creds.secret_access_key.bytes(), identity.token_bytes(creds), signing_region.bytes(), service.bytes(), at)
+    p.expires_secs = EXPIRES_SECS
+    let mut url = base.bytes()
+    // `https://host` alone has the path `/`
+    if bytes.eq(path, sys.lit("/")) && url[url.len() - 1] != 47 { url.push(47) }
+    url.push(63)
+    bytes.append(inout url, sigv4.presign(req, p).request.query)
+    // EC2 wants the destination in the call too; the others don't know the field
+    let mut out = if ec2 { there } else { own }
+    out.push((copy.field.copy(), text(url)))
+    codec.form_body(out)
+}

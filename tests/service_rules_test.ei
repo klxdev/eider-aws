@@ -1,5 +1,5 @@
 //! What some services need beyond their model: S3 Control's host, Glacier's headers and tree hash, API
-//! Gateway's `Accept`, Route 53's IDs, calls without credentials and calls with a bearer token.
+//! Gateway's `Accept`, Route 53's IDs, Machine Learning's `Predict` host, calls without credentials and calls with a bearer token.
 
 import core.sys
 import std.bytes
@@ -10,6 +10,7 @@ import aws.codecatalyst
 import aws.cognitoidentityprovider as cognito
 import aws.config
 import aws.glacier
+import aws.machinelearning
 import aws.route53
 import aws.s3control
 import aws.transport
@@ -86,6 +87,11 @@ fn main() uses net, io, clock, threads, fs {
     let mut lz = route53.new_list_hosted_zones_request()
     lz.delegation_set_id = Some(s("/delegationset/N1"))
     result("route53 delegation set", route53.list_hosted_zones(r, lz))
+
+    let ml = machinelearning.new(cfg).unwrap()
+    for at in ["https://realtime.machinelearning.us-east-1.amazonaws.com", ""] {
+        result("machinelearning predict", machinelearning.predict(ml, machinelearning.new_predict_input(s("ml-1"), s(at))))
+    }
 
     // no credentials: sign-up needs none, the administrator's calls do
     let u = cognito.new(none).unwrap()
