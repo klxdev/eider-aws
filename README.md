@@ -427,3 +427,9 @@ sh scripts/test.sh      # build, then run tests/*.ei against their .out files, a
 EIDER_TOOLCHAIN=../eider-lang sh scripts/test.sh   # the same, against an eider-lang checkout
 sh scripts/generate.sh  # regenerate the services and protocol tests (eider-smithy's smithy-gen)
 ```
+
+## Licence
+
+Copyright 2026 klxdev. Licensed under the [Apache License, Version 2.0](LICENSE).
+Material from other projects, such as test data and code generated from their definitions,
+stays under its own licence.
