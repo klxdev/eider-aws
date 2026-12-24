@@ -4687,6 +4687,7 @@ pub fn create_api_key(c: Client, input: CreateApiKeyRequest) -> Result[ApiKey, c
     js_CreateApiKeyRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4709,6 +4710,7 @@ pub fn create_authorizer(c: Client, input: CreateAuthorizerRequest) -> Result[Au
     js_CreateAuthorizerRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4735,6 +4737,7 @@ pub fn create_base_path_mapping(c: Client, input: CreateBasePathMappingRequest) 
     js_CreateBasePathMappingRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4757,6 +4760,7 @@ pub fn create_deployment(c: Client, input: CreateDeploymentRequest) -> Result[De
     js_CreateDeploymentRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4779,6 +4783,7 @@ pub fn create_documentation_part(c: Client, input: CreateDocumentationPartReques
     js_CreateDocumentationPartRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4801,6 +4806,7 @@ pub fn create_documentation_version(c: Client, input: CreateDocumentationVersion
     js_CreateDocumentationVersionRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4821,6 +4827,7 @@ pub fn create_domain_name(c: Client, input: CreateDomainNameRequest) -> Result[D
     js_CreateDomainNameRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4841,6 +4848,7 @@ pub fn create_domain_name_access_association(c: Client, input: CreateDomainNameA
     js_CreateDomainNameAccessAssociationRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4863,6 +4871,7 @@ pub fn create_model(c: Client, input: CreateModelRequest) -> Result[Model, clien
     js_CreateModelRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4885,6 +4894,7 @@ pub fn create_request_validator(c: Client, input: CreateRequestValidatorRequest)
     js_CreateRequestValidatorRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4908,6 +4918,7 @@ pub fn create_resource(c: Client, input: CreateResourceRequest) -> Result[Resour
     js_CreateResourceRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4928,6 +4939,7 @@ pub fn create_rest_api(c: Client, input: CreateRestApiRequest) -> Result[RestApi
     js_CreateRestApiRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4950,6 +4962,7 @@ pub fn create_stage(c: Client, input: CreateStageRequest) -> Result[Stage, clien
     js_CreateStageRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4970,6 +4983,7 @@ pub fn create_usage_plan(c: Client, input: CreateUsagePlanRequest) -> Result[Usa
     js_CreateUsagePlanRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -4992,6 +5006,7 @@ pub fn create_usage_plan_key(c: Client, input: CreateUsagePlanKeyRequest) -> Res
     js_CreateUsagePlanKeyRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5012,6 +5027,7 @@ pub fn create_vpc_link(c: Client, input: CreateVpcLinkRequest) -> Result[VpcLink
     js_CreateVpcLinkRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5029,6 +5045,7 @@ pub fn delete_api_key(c: Client, input: DeleteApiKeyRequest) -> Result[(), clien
     path.push_str("/apikeys/")
     path.append(codec.label(input.api_key.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5044,6 +5061,7 @@ pub fn delete_authorizer(c: Client, input: DeleteAuthorizerRequest) -> Result[()
     path.push_str("/authorizers/")
     path.append(codec.label(input.authorizer_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5063,6 +5081,7 @@ pub fn delete_base_path_mapping(c: Client, input: DeleteBasePathMappingRequest) 
         Some(x) => req.query.push(codec.query_pair(String.from("domainNameId"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5076,6 +5095,7 @@ pub fn delete_client_certificate(c: Client, input: DeleteClientCertificateReques
     path.push_str("/clientcertificates/")
     path.append(codec.label(input.client_certificate_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5091,6 +5111,7 @@ pub fn delete_deployment(c: Client, input: DeleteDeploymentRequest) -> Result[()
     path.push_str("/deployments/")
     path.append(codec.label(input.deployment_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5106,6 +5127,7 @@ pub fn delete_documentation_part(c: Client, input: DeleteDocumentationPartReques
     path.push_str("/documentation/parts/")
     path.append(codec.label(input.documentation_part_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5121,6 +5143,7 @@ pub fn delete_documentation_version(c: Client, input: DeleteDocumentationVersion
     path.push_str("/documentation/versions/")
     path.append(codec.label(input.documentation_version.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5138,6 +5161,7 @@ pub fn delete_domain_name(c: Client, input: DeleteDomainNameRequest) -> Result[(
         Some(x) => req.query.push(codec.query_pair(String.from("domainNameId"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5151,6 +5175,7 @@ pub fn delete_domain_name_access_association(c: Client, input: DeleteDomainNameA
     path.push_str("/domainnameaccessassociations/")
     path.append(codec.label(input.domain_name_access_association_arn.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5166,6 +5191,7 @@ pub fn delete_gateway_response(c: Client, input: DeleteGatewayResponseRequest) -
     path.push_str("/gatewayresponses/")
     path.append(codec.label(input.response_type.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5184,6 +5210,7 @@ pub fn delete_integration(c: Client, input: DeleteIntegrationRequest) -> Result[
     path.append(codec.label(input.http_method.copy(), false))
     path.push_str("/integration")
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5203,6 +5230,7 @@ pub fn delete_integration_response(c: Client, input: DeleteIntegrationResponseRe
     path.push_str("/integration/responses/")
     path.append(codec.label(input.status_code.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5220,6 +5248,7 @@ pub fn delete_method(c: Client, input: DeleteMethodRequest) -> Result[(), client
     path.push_str("/methods/")
     path.append(codec.label(input.http_method.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5239,6 +5268,7 @@ pub fn delete_method_response(c: Client, input: DeleteMethodResponseRequest) -> 
     path.push_str("/responses/")
     path.append(codec.label(input.status_code.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5254,6 +5284,7 @@ pub fn delete_model(c: Client, input: DeleteModelRequest) -> Result[(), client.E
     path.push_str("/models/")
     path.append(codec.label(input.model_name.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5269,6 +5300,7 @@ pub fn delete_request_validator(c: Client, input: DeleteRequestValidatorRequest)
     path.push_str("/requestvalidators/")
     path.append(codec.label(input.request_validator_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5284,6 +5316,7 @@ pub fn delete_resource(c: Client, input: DeleteResourceRequest) -> Result[(), cl
     path.push_str("/resources/")
     path.append(codec.label(input.resource_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5297,6 +5330,7 @@ pub fn delete_rest_api(c: Client, input: DeleteRestApiRequest) -> Result[(), cli
     path.push_str("/restapis/")
     path.append(codec.label(input.rest_api_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5312,6 +5346,7 @@ pub fn delete_stage(c: Client, input: DeleteStageRequest) -> Result[(), client.E
     path.push_str("/stages/")
     path.append(codec.label(input.stage_name.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5325,6 +5360,7 @@ pub fn delete_usage_plan(c: Client, input: DeleteUsagePlanRequest) -> Result[(),
     path.push_str("/usageplans/")
     path.append(codec.label(input.usage_plan_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5340,6 +5376,7 @@ pub fn delete_usage_plan_key(c: Client, input: DeleteUsagePlanKeyRequest) -> Res
     path.push_str("/keys/")
     path.append(codec.label(input.key_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5353,6 +5390,7 @@ pub fn delete_vpc_link(c: Client, input: DeleteVpcLinkRequest) -> Result[(), cli
     path.push_str("/vpclinks/")
     path.append(codec.label(input.vpc_link_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5369,6 +5407,7 @@ pub fn flush_stage_authorizers_cache(c: Client, input: FlushStageAuthorizersCach
     path.append(codec.label(input.stage_name.copy(), false))
     path.push_str("/cache/authorizers")
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5385,6 +5424,7 @@ pub fn flush_stage_cache(c: Client, input: FlushStageCacheRequest) -> Result[(),
     path.append(codec.label(input.stage_name.copy(), false))
     path.push_str("/cache/data")
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -5401,6 +5441,7 @@ pub fn generate_client_certificate(c: Client, input: GenerateClientCertificateRe
     js_GenerateClientCertificateRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5417,6 +5458,7 @@ pub fn get_account(c: Client, input: GetAccountRequest) -> Result[Account, clien
     let mut path = String.from("")
     path.push_str("/account")
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5438,6 +5480,7 @@ pub fn get_api_key(c: Client, input: GetApiKeyRequest) -> Result[ApiKey, client.
         Some(x) => req.query.push(codec.query_pair(String.from("includeValue"), codec.bool_text(x)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5474,6 +5517,7 @@ pub fn get_api_keys(c: Client, input: GetApiKeysRequest) -> Result[ApiKeys, clie
         Some(x) => req.query.push(codec.query_pair(String.from("includeValues"), codec.bool_text(x)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5516,6 +5560,7 @@ pub fn get_authorizer(c: Client, input: GetAuthorizerRequest) -> Result[Authoriz
     path.push_str("/authorizers/")
     path.append(codec.label(input.authorizer_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5542,6 +5587,7 @@ pub fn get_authorizers(c: Client, input: GetAuthorizersRequest) -> Result[Author
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5565,6 +5611,7 @@ pub fn get_base_path_mapping(c: Client, input: GetBasePathMappingRequest) -> Res
         Some(x) => req.query.push(codec.query_pair(String.from("domainNameId"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5595,6 +5642,7 @@ pub fn get_base_path_mappings(c: Client, input: GetBasePathMappingsRequest) -> R
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5635,6 +5683,7 @@ pub fn get_client_certificate(c: Client, input: GetClientCertificateRequest) -> 
     path.push_str("/clientcertificates/")
     path.append(codec.label(input.client_certificate_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5659,6 +5708,7 @@ pub fn get_client_certificates(c: Client, input: GetClientCertificatesRequest) -
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5709,6 +5759,7 @@ pub fn get_deployment(c: Client, input: GetDeploymentRequest) -> Result[Deployme
         }
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5735,6 +5786,7 @@ pub fn get_deployments(c: Client, input: GetDeploymentsRequest) -> Result[Deploy
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5777,6 +5829,7 @@ pub fn get_documentation_part(c: Client, input: GetDocumentationPartRequest) -> 
     path.push_str("/documentation/parts/")
     path.append(codec.label(input.documentation_part_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5819,6 +5872,7 @@ pub fn get_documentation_parts(c: Client, input: GetDocumentationPartsRequest) -
         Some(x) => req.query.push(codec.query_pair(String.from("locationStatus"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5838,6 +5892,7 @@ pub fn get_documentation_version(c: Client, input: GetDocumentationVersionReques
     path.push_str("/documentation/versions/")
     path.append(codec.label(input.documentation_version.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5864,6 +5919,7 @@ pub fn get_documentation_versions(c: Client, input: GetDocumentationVersionsRequ
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5885,6 +5941,7 @@ pub fn get_domain_name(c: Client, input: GetDomainNameRequest) -> Result[DomainN
         Some(x) => req.query.push(codec.query_pair(String.from("domainNameId"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5913,6 +5970,7 @@ pub fn get_domain_name_access_associations(c: Client, input: GetDomainNameAccess
         Some(x) => req.query.push(codec.query_pair(String.from("resourceOwner"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -5941,6 +5999,7 @@ pub fn get_domain_names(c: Client, input: GetDomainNamesRequest) -> Result[Domai
         Some(x) => req.query.push(codec.query_pair(String.from("resourceOwner"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6019,6 +6078,7 @@ pub fn get_gateway_response(c: Client, input: GetGatewayResponseRequest) -> Resu
     path.push_str("/gatewayresponses/")
     path.append(codec.label(input.response_type.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6045,6 +6105,7 @@ pub fn get_gateway_responses(c: Client, input: GetGatewayResponsesRequest) -> Re
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6067,6 +6128,7 @@ pub fn get_integration(c: Client, input: GetIntegrationRequest) -> Result[Integr
     path.append(codec.label(input.http_method.copy(), false))
     path.push_str("/integration")
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6090,6 +6152,7 @@ pub fn get_integration_response(c: Client, input: GetIntegrationResponseRequest)
     path.push_str("/integration/responses/")
     path.append(codec.label(input.status_code.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6111,6 +6174,7 @@ pub fn get_method(c: Client, input: GetMethodRequest) -> Result[Method, client.E
     path.push_str("/methods/")
     path.append(codec.label(input.http_method.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6134,6 +6198,7 @@ pub fn get_method_response(c: Client, input: GetMethodResponseRequest) -> Result
     path.push_str("/responses/")
     path.append(codec.label(input.status_code.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6157,6 +6222,7 @@ pub fn get_model(c: Client, input: GetModelRequest) -> Result[Model, client.Erro
         Some(x) => req.query.push(codec.query_pair(String.from("flatten"), codec.bool_text(x)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6177,6 +6243,7 @@ pub fn get_model_template(c: Client, input: GetModelTemplateRequest) -> Result[T
     path.append(codec.label(input.model_name.copy(), false))
     path.push_str("/default_template")
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6203,6 +6270,7 @@ pub fn get_models(c: Client, input: GetModelsRequest) -> Result[Models, client.E
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6245,6 +6313,7 @@ pub fn get_request_validator(c: Client, input: GetRequestValidatorRequest) -> Re
     path.push_str("/requestvalidators/")
     path.append(codec.label(input.request_validator_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6271,6 +6340,7 @@ pub fn get_request_validators(c: Client, input: GetRequestValidatorsRequest) -> 
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6298,6 +6368,7 @@ pub fn get_resource(c: Client, input: GetResourceRequest) -> Result[Resource, cl
         }
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6332,6 +6403,7 @@ pub fn get_resources(c: Client, input: GetResourcesRequest) -> Result[Resources,
         }
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6372,6 +6444,7 @@ pub fn get_rest_api(c: Client, input: GetRestApiRequest) -> Result[RestApi, clie
     path.push_str("/restapis/")
     path.append(codec.label(input.rest_api_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6396,6 +6469,7 @@ pub fn get_rest_apis(c: Client, input: GetRestApisRequest) -> Result[RestApis, c
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6446,6 +6520,7 @@ pub fn get_sdk(c: Client, input: GetSdkRequest) -> Result[SdkResponse, client.Er
         }
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_SdkResponse()
     match client.header_of(resp, "Content-Type") {
@@ -6468,6 +6543,7 @@ pub fn get_sdk_type(c: Client, input: GetSdkTypeRequest) -> Result[SdkType, clie
     path.push_str("/sdktypes/")
     path.append(codec.label(input.id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6492,6 +6568,7 @@ pub fn get_sdk_types(c: Client, input: GetSdkTypesRequest) -> Result[SdkTypes, c
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6511,6 +6588,7 @@ pub fn get_stage(c: Client, input: GetStageRequest) -> Result[Stage, client.Erro
     path.push_str("/stages/")
     path.append(codec.label(input.stage_name.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6533,6 +6611,7 @@ pub fn get_stages(c: Client, input: GetStagesRequest) -> Result[Stages, client.E
         Some(x) => req.query.push(codec.query_pair(String.from("deploymentId"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6558,6 +6637,7 @@ pub fn get_tags(c: Client, input: GetTagsRequest) -> Result[Tags, client.Error] 
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6590,6 +6670,7 @@ pub fn get_usage(c: Client, input: GetUsageRequest) -> Result[Usage, client.Erro
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6630,6 +6711,7 @@ pub fn get_usage_plan(c: Client, input: GetUsagePlanRequest) -> Result[UsagePlan
     path.push_str("/usageplans/")
     path.append(codec.label(input.usage_plan_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6649,6 +6731,7 @@ pub fn get_usage_plan_key(c: Client, input: GetUsagePlanKeyRequest) -> Result[Us
     path.push_str("/keys/")
     path.append(codec.label(input.key_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6679,6 +6762,7 @@ pub fn get_usage_plan_keys(c: Client, input: GetUsagePlanKeysRequest) -> Result[
         Some(x) => req.query.push(codec.query_pair(String.from("name"), x.copy()))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6730,6 +6814,7 @@ pub fn get_usage_plans(c: Client, input: GetUsagePlansRequest) -> Result[UsagePl
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6770,6 +6855,7 @@ pub fn get_vpc_link(c: Client, input: GetVpcLinkRequest) -> Result[VpcLink, clie
     path.push_str("/vpclinks/")
     path.append(codec.label(input.vpc_link_id.copy(), false))
     req.path = path
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6794,6 +6880,7 @@ pub fn get_vpc_links(c: Client, input: GetVpcLinksRequest) -> Result[VpcLinks, c
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6841,6 +6928,7 @@ pub fn import_api_keys(c: Client, input: ImportApiKeysRequest) -> Result[ApiKeyI
     }
     req.body = input.body.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6869,6 +6957,7 @@ pub fn import_documentation_parts(c: Client, input: ImportDocumentationPartsRequ
     }
     req.body = input.body.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6901,6 +6990,7 @@ pub fn import_rest_api(c: Client, input: ImportRestApiRequest) -> Result[RestApi
     }
     req.body = input.body.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6924,6 +7014,7 @@ pub fn put_gateway_response(c: Client, input: PutGatewayResponseRequest) -> Resu
     js_PutGatewayResponseRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6950,6 +7041,7 @@ pub fn put_integration(c: Client, input: PutIntegrationRequest) -> Result[Integr
     js_PutIntegrationRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -6977,6 +7069,7 @@ pub fn put_integration_response(c: Client, input: PutIntegrationResponseRequest)
     js_PutIntegrationResponseRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7002,6 +7095,7 @@ pub fn put_method(c: Client, input: PutMethodRequest) -> Result[Method, client.E
     js_PutMethodRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7029,6 +7123,7 @@ pub fn put_method_response(c: Client, input: PutMethodResponseRequest) -> Result
     js_PutMethodResponseRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7065,6 +7160,7 @@ pub fn put_rest_api(c: Client, input: PutRestApiRequest) -> Result[RestApi, clie
     }
     req.body = input.body.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7083,6 +7179,7 @@ pub fn reject_domain_name_access_association(c: Client, input: RejectDomainNameA
     req.path = path
     req.query.push(codec.query_pair(String.from("domainNameAccessAssociationArn"), input.domain_name_access_association_arn.copy()))
     req.query.push(codec.query_pair(String.from("domainNameArn"), input.domain_name_arn.copy()))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -7100,6 +7197,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[(), client.E
     js_TagResourceRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -7119,6 +7217,7 @@ pub fn test_invoke_authorizer(c: Client, input: TestInvokeAuthorizerRequest) -> 
     js_TestInvokeAuthorizerRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7144,6 +7243,7 @@ pub fn test_invoke_method(c: Client, input: TestInvokeMethodRequest) -> Result[T
     js_TestInvokeMethodRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7164,6 +7264,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[(), clie
     for x in input.tag_keys {
         req.query.push(codec.query_pair(String.from("tagKeys"), x.copy()))
     }
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -7180,6 +7281,7 @@ pub fn update_account(c: Client, input: UpdateAccountRequest) -> Result[Account,
     js_UpdateAccountRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7201,6 +7303,7 @@ pub fn update_api_key(c: Client, input: UpdateApiKeyRequest) -> Result[ApiKey, c
     js_UpdateApiKeyRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7224,6 +7327,7 @@ pub fn update_authorizer(c: Client, input: UpdateAuthorizerRequest) -> Result[Au
     js_UpdateAuthorizerRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7251,6 +7355,7 @@ pub fn update_base_path_mapping(c: Client, input: UpdateBasePathMappingRequest) 
     js_UpdateBasePathMappingRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7272,6 +7377,7 @@ pub fn update_client_certificate(c: Client, input: UpdateClientCertificateReques
     js_UpdateClientCertificateRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7295,6 +7401,7 @@ pub fn update_deployment(c: Client, input: UpdateDeploymentRequest) -> Result[De
     js_UpdateDeploymentRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7318,6 +7425,7 @@ pub fn update_documentation_part(c: Client, input: UpdateDocumentationPartReques
     js_UpdateDocumentationPartRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7341,6 +7449,7 @@ pub fn update_documentation_version(c: Client, input: UpdateDocumentationVersion
     js_UpdateDocumentationVersionRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7366,6 +7475,7 @@ pub fn update_domain_name(c: Client, input: UpdateDomainNameRequest) -> Result[D
     js_UpdateDomainNameRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7389,6 +7499,7 @@ pub fn update_gateway_response(c: Client, input: UpdateGatewayResponseRequest) -
     js_UpdateGatewayResponseRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7415,6 +7526,7 @@ pub fn update_integration(c: Client, input: UpdateIntegrationRequest) -> Result[
     js_UpdateIntegrationRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7442,6 +7554,7 @@ pub fn update_integration_response(c: Client, input: UpdateIntegrationResponseRe
     js_UpdateIntegrationResponseRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7467,6 +7580,7 @@ pub fn update_method(c: Client, input: UpdateMethodRequest) -> Result[Method, cl
     js_UpdateMethodRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7494,6 +7608,7 @@ pub fn update_method_response(c: Client, input: UpdateMethodResponseRequest) -> 
     js_UpdateMethodResponseRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7517,6 +7632,7 @@ pub fn update_model(c: Client, input: UpdateModelRequest) -> Result[Model, clien
     js_UpdateModelRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7540,6 +7656,7 @@ pub fn update_request_validator(c: Client, input: UpdateRequestValidatorRequest)
     js_UpdateRequestValidatorRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7563,6 +7680,7 @@ pub fn update_resource(c: Client, input: UpdateResourceRequest) -> Result[Resour
     js_UpdateResourceRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7584,6 +7702,7 @@ pub fn update_rest_api(c: Client, input: UpdateRestApiRequest) -> Result[RestApi
     js_UpdateRestApiRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7607,6 +7726,7 @@ pub fn update_stage(c: Client, input: UpdateStageRequest) -> Result[Stage, clien
     js_UpdateStageRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7631,6 +7751,7 @@ pub fn update_usage(c: Client, input: UpdateUsageRequest) -> Result[Usage, clien
     js_UpdateUsageRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7652,6 +7773,7 @@ pub fn update_usage_plan(c: Client, input: UpdateUsagePlanRequest) -> Result[Usa
     js_UpdateUsagePlanRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -7673,6 +7795,7 @@ pub fn update_vpc_link(c: Client, input: UpdateVpcLinkRequest) -> Result[VpcLink
     js_UpdateVpcLinkRequest(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("Accept", sys.lit("application/json"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x

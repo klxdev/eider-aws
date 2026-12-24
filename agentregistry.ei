@@ -583,6 +583,7 @@ fn jd_SearchDiscoverableRegistryRecordsResponse(d: json.Doc, id: u32) -> SearchD
 /// Retrieves multiple discoverable registry records by ID from a single registry.
 pub fn batch_get_discoverable_registry_record(c: Client, input: BatchGetDiscoverableRegistryRecordRequest) -> Result[BatchGetDiscoverableRegistryRecordResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("BatchGetDiscoverableRegistryRecord")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/discoverable-records-batch")
@@ -603,6 +604,7 @@ pub fn batch_get_discoverable_registry_record(c: Client, input: BatchGetDiscover
 /// Lists the discoverable registry records in a registry.
 pub fn list_discoverable_registry_records(c: Client, input: ListDiscoverableRegistryRecordsRequest) -> Result[ListDiscoverableRegistryRecordsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListDiscoverableRegistryRecords")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/registries/")
@@ -648,6 +650,7 @@ pub fn list_discoverable_registry_records_pages(c: Client, input: ListDiscoverab
 /// Searches the discoverable registry records in a registry using a natural language query.
 pub fn search_discoverable_registry_records(c: Client, input: SearchDiscoverableRegistryRecordsRequest) -> Result[SearchDiscoverableRegistryRecordsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SearchDiscoverableRegistryRecords")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/discoverable-records-search")

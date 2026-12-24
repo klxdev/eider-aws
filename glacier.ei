@@ -14,6 +14,7 @@ import smithy.xml
 import aws.client as runtime
 import aws.partitions
 import aws.streaming
+import aws.tree_hash
 
 /// A Glacier client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -1741,6 +1742,8 @@ fn jd_UploadMultipartPartOutput(d: json.Doc, id: u32) -> UploadMultipartPartOutp
 /// This operation aborts a multipart upload identified by the upload ID.
 pub fn abort_multipart_upload(c: Client, input: AbortMultipartUploadInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AbortMultipartUpload")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/")
@@ -1750,6 +1753,7 @@ pub fn abort_multipart_upload(c: Client, input: AbortMultipartUploadInput) -> Re
     path.push_str("/multipart-uploads/")
     path.append(codec.label(input.upload_id.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1758,6 +1762,8 @@ pub fn abort_multipart_upload(c: Client, input: AbortMultipartUploadInput) -> Re
 /// This operation aborts the vault locking process if the vault lock is not in the Locked state.
 pub fn abort_vault_lock(c: Client, input: AbortVaultLockInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AbortVaultLock")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/")
@@ -1766,6 +1772,7 @@ pub fn abort_vault_lock(c: Client, input: AbortVaultLockInput) -> Result[(), cli
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/lock-policy")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1774,6 +1781,8 @@ pub fn abort_vault_lock(c: Client, input: AbortVaultLockInput) -> Result[(), cli
 /// This operation adds the specified tags to a vault.
 pub fn add_tags_to_vault(c: Client, input: AddTagsToVaultInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AddTagsToVault")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -1787,6 +1796,7 @@ pub fn add_tags_to_vault(c: Client, input: AddTagsToVaultInput) -> Result[(), cl
     js_AddTagsToVaultInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1795,6 +1805,8 @@ pub fn add_tags_to_vault(c: Client, input: AddTagsToVaultInput) -> Result[(), cl
 /// You call this operation to inform Amazon Glacier (Glacier) that all the archive parts have been uploaded and that Glacier can now assemble the archive from the uploaded parts.
 pub fn complete_multipart_upload(c: Client, input: CompleteMultipartUploadInput) -> Result[ArchiveCreationOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CompleteMultipartUpload")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -1812,6 +1824,7 @@ pub fn complete_multipart_upload(c: Client, input: CompleteMultipartUploadInput)
         Some(x) => req.header("x-amz-sha256-tree-hash", x.copy().bytes())
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_ArchiveCreationOutput()
     match client.header_of(resp, "Location") {
@@ -1832,6 +1845,8 @@ pub fn complete_multipart_upload(c: Client, input: CompleteMultipartUploadInput)
 /// This operation completes the vault locking process by transitioning the vault lock from the InProgress state to the Locked state, which causes the vault lock policy to become unchangeable.
 pub fn complete_vault_lock(c: Client, input: CompleteVaultLockInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CompleteVaultLock")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -1841,6 +1856,7 @@ pub fn complete_vault_lock(c: Client, input: CompleteVaultLockInput) -> Result[(
     path.push_str("/lock-policy/")
     path.append(codec.label(input.lock_id.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1849,6 +1865,8 @@ pub fn complete_vault_lock(c: Client, input: CompleteVaultLockInput) -> Result[(
 /// This operation creates a new vault with the specified name.
 pub fn create_vault(c: Client, input: CreateVaultInput) -> Result[CreateVaultOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateVault")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/")
@@ -1856,6 +1874,7 @@ pub fn create_vault(c: Client, input: CreateVaultInput) -> Result[CreateVaultOut
     path.push_str("/vaults/")
     path.append(codec.label(input.vault_name.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_CreateVaultOutput()
     match client.header_of(resp, "Location") {
@@ -1868,6 +1887,8 @@ pub fn create_vault(c: Client, input: CreateVaultInput) -> Result[CreateVaultOut
 /// This operation deletes an archive from a vault.
 pub fn delete_archive(c: Client, input: DeleteArchiveInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteArchive")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/")
@@ -1877,6 +1898,7 @@ pub fn delete_archive(c: Client, input: DeleteArchiveInput) -> Result[(), client
     path.push_str("/archives/")
     path.append(codec.label(input.archive_id.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1885,6 +1907,8 @@ pub fn delete_archive(c: Client, input: DeleteArchiveInput) -> Result[(), client
 /// This operation deletes a vault.
 pub fn delete_vault(c: Client, input: DeleteVaultInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteVault")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/")
@@ -1892,6 +1916,7 @@ pub fn delete_vault(c: Client, input: DeleteVaultInput) -> Result[(), client.Err
     path.push_str("/vaults/")
     path.append(codec.label(input.vault_name.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1900,6 +1925,8 @@ pub fn delete_vault(c: Client, input: DeleteVaultInput) -> Result[(), client.Err
 /// This operation deletes the access policy associated with the specified vault.
 pub fn delete_vault_access_policy(c: Client, input: DeleteVaultAccessPolicyInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteVaultAccessPolicy")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/")
@@ -1908,6 +1935,7 @@ pub fn delete_vault_access_policy(c: Client, input: DeleteVaultAccessPolicyInput
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/access-policy")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1916,6 +1944,8 @@ pub fn delete_vault_access_policy(c: Client, input: DeleteVaultAccessPolicyInput
 /// This operation deletes the notification configuration set for a vault.
 pub fn delete_vault_notifications(c: Client, input: DeleteVaultNotificationsInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteVaultNotifications")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/")
@@ -1924,6 +1954,7 @@ pub fn delete_vault_notifications(c: Client, input: DeleteVaultNotificationsInpu
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/notification-configuration")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -1932,6 +1963,8 @@ pub fn delete_vault_notifications(c: Client, input: DeleteVaultNotificationsInpu
 /// This operation returns information about a job you previously initiated, including the job initiation date, the user who initiated the job, the job status code/message and the Amazon SNS topic to...
 pub fn describe_job(c: Client, input: DescribeJobInput) -> Result[GlacierJobDescription, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DescribeJob")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -1941,6 +1974,7 @@ pub fn describe_job(c: Client, input: DescribeJobInput) -> Result[GlacierJobDesc
     path.push_str("/jobs/")
     path.append(codec.label(input.job_id.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -1953,6 +1987,8 @@ pub fn describe_job(c: Client, input: DescribeJobInput) -> Result[GlacierJobDesc
 /// This operation returns information about a vault, including the vault's Amazon Resource Name (ARN), the date the vault was created, the number of archives it contains, and the total size of all...
 pub fn describe_vault(c: Client, input: DescribeVaultInput) -> Result[DescribeVaultOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DescribeVault")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -1960,6 +1996,7 @@ pub fn describe_vault(c: Client, input: DescribeVaultInput) -> Result[DescribeVa
     path.push_str("/vaults/")
     path.append(codec.label(input.vault_name.copy(), false))
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -1972,12 +2009,15 @@ pub fn describe_vault(c: Client, input: DescribeVaultInput) -> Result[DescribeVa
 /// This operation returns the current data retrieval policy for the account and region specified in the GET request.
 pub fn get_data_retrieval_policy(c: Client, input: GetDataRetrievalPolicyInput) -> Result[GetDataRetrievalPolicyOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetDataRetrievalPolicy")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
     path.append(codec.label(input.account_id.copy(), false))
     path.push_str("/policies/data-retrieval")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -1989,6 +2029,8 @@ pub fn get_data_retrieval_policy(c: Client, input: GetDataRetrievalPolicyInput) 
 
 fn rq_get_job_output(input: GetJobOutputInput) -> client.Request uses io {
     let mut req = client.request("GetJobOutput")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2003,6 +2045,7 @@ fn rq_get_job_output(input: GetJobOutputInput) -> client.Request uses io {
         Some(x) => req.header("Range", x.copy().bytes())
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     req
 }
 
@@ -2075,6 +2118,8 @@ pub fn get_job_output(c: Client, input: GetJobOutputInput) -> Result[GetJobOutpu
 /// This operation retrieves the access-policy subresource set on the vault; for more information on setting this subresource, see Set Vault Access Policy (PUT access-policy).
 pub fn get_vault_access_policy(c: Client, input: GetVaultAccessPolicyInput) -> Result[GetVaultAccessPolicyOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetVaultAccessPolicy")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2083,6 +2128,7 @@ pub fn get_vault_access_policy(c: Client, input: GetVaultAccessPolicyInput) -> R
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/access-policy")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetVaultAccessPolicyOutput()
     let pd = match codec.j_parse(resp.body.copy()) {
@@ -2096,6 +2142,8 @@ pub fn get_vault_access_policy(c: Client, input: GetVaultAccessPolicyInput) -> R
 /// This operation retrieves the following attributes from the lock-policy subresource set on the specified vault: The vault lock policy set on the vault.
 pub fn get_vault_lock(c: Client, input: GetVaultLockInput) -> Result[GetVaultLockOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetVaultLock")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2104,6 +2152,7 @@ pub fn get_vault_lock(c: Client, input: GetVaultLockInput) -> Result[GetVaultLoc
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/lock-policy")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2116,6 +2165,8 @@ pub fn get_vault_lock(c: Client, input: GetVaultLockInput) -> Result[GetVaultLoc
 /// This operation retrieves the notification-configuration subresource of the specified vault.
 pub fn get_vault_notifications(c: Client, input: GetVaultNotificationsInput) -> Result[GetVaultNotificationsOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetVaultNotifications")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2124,6 +2175,7 @@ pub fn get_vault_notifications(c: Client, input: GetVaultNotificationsInput) -> 
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/notification-configuration")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_GetVaultNotificationsOutput()
     let pd = match codec.j_parse(resp.body.copy()) {
@@ -2137,6 +2189,8 @@ pub fn get_vault_notifications(c: Client, input: GetVaultNotificationsInput) -> 
 /// This operation initiates a job of the specified type, which can be a select, an archival retrieval, or a vault retrieval.
 pub fn initiate_job(c: Client, input: InitiateJobInput) -> Result[InitiateJobOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("InitiateJob")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -2157,6 +2211,7 @@ pub fn initiate_job(c: Client, input: InitiateJobInput) -> Result[InitiateJobOut
             req.header("Content-Type", sys.lit("application/json"))
         }
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InitiateJobOutput()
     match client.header_of(resp, "Location") {
@@ -2177,6 +2232,8 @@ pub fn initiate_job(c: Client, input: InitiateJobInput) -> Result[InitiateJobOut
 /// This operation initiates a multipart upload.
 pub fn initiate_multipart_upload(c: Client, input: InitiateMultipartUploadInput) -> Result[InitiateMultipartUploadOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("InitiateMultipartUpload")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -2193,6 +2250,7 @@ pub fn initiate_multipart_upload(c: Client, input: InitiateMultipartUploadInput)
         Some(x) => req.header("x-amz-part-size", x.copy().bytes())
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InitiateMultipartUploadOutput()
     match client.header_of(resp, "Location") {
@@ -2209,6 +2267,8 @@ pub fn initiate_multipart_upload(c: Client, input: InitiateMultipartUploadInput)
 /// This operation initiates the vault locking process by doing the following: Installing a vault lock policy on the specified vault.
 pub fn initiate_vault_lock(c: Client, input: InitiateVaultLockInput) -> Result[InitiateVaultLockOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("InitiateVaultLock")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -2229,6 +2289,7 @@ pub fn initiate_vault_lock(c: Client, input: InitiateVaultLockInput) -> Result[I
             req.header("Content-Type", sys.lit("application/json"))
         }
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InitiateVaultLockOutput()
     match client.header_of(resp, "x-amz-lock-id") {
@@ -2241,6 +2302,8 @@ pub fn initiate_vault_lock(c: Client, input: InitiateVaultLockInput) -> Result[I
 /// This operation lists jobs for a vault, including jobs that are in-progress and jobs that have recently finished.
 pub fn list_jobs(c: Client, input: ListJobsInput) -> Result[ListJobsOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListJobs")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2265,6 +2328,7 @@ pub fn list_jobs(c: Client, input: ListJobsInput) -> Result[ListJobsOutput, clie
         Some(x) => req.query.push(codec.query_pair(String.from("completed"), x.copy()))
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2300,6 +2364,8 @@ pub fn list_jobs_pages(c: Client, input: ListJobsInput, max_pages: usize) -> Res
 /// This operation lists in-progress multipart uploads for the specified vault.
 pub fn list_multipart_uploads(c: Client, input: ListMultipartUploadsInput) -> Result[ListMultipartUploadsOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListMultipartUploads")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2316,6 +2382,7 @@ pub fn list_multipart_uploads(c: Client, input: ListMultipartUploadsInput) -> Re
         Some(x) => req.query.push(codec.query_pair(String.from("marker"), x.copy()))
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2351,6 +2418,8 @@ pub fn list_multipart_uploads_pages(c: Client, input: ListMultipartUploadsInput,
 /// This operation lists the parts of an archive that have been uploaded in a specific multipart upload.
 pub fn list_parts(c: Client, input: ListPartsInput) -> Result[ListPartsOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListParts")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2368,6 +2437,7 @@ pub fn list_parts(c: Client, input: ListPartsInput) -> Result[ListPartsOutput, c
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2403,12 +2473,15 @@ pub fn list_parts_pages(c: Client, input: ListPartsInput, max_pages: usize) -> R
 /// This operation lists the provisioned capacity units for the specified AWS account.
 pub fn list_provisioned_capacity(c: Client, input: ListProvisionedCapacityInput) -> Result[ListProvisionedCapacityOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListProvisionedCapacity")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
     path.append(codec.label(input.account_id.copy(), false))
     path.push_str("/provisioned-capacity")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2421,6 +2494,8 @@ pub fn list_provisioned_capacity(c: Client, input: ListProvisionedCapacityInput)
 /// This operation lists all the tags attached to a vault.
 pub fn list_tags_for_vault(c: Client, input: ListTagsForVaultInput) -> Result[ListTagsForVaultOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListTagsForVault")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2429,6 +2504,7 @@ pub fn list_tags_for_vault(c: Client, input: ListTagsForVaultInput) -> Result[Li
     path.append(codec.label(input.vault_name.copy(), false))
     path.push_str("/tags")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2441,6 +2517,8 @@ pub fn list_tags_for_vault(c: Client, input: ListTagsForVaultInput) -> Result[Li
 /// This operation lists all vaults owned by the calling user's account.
 pub fn list_vaults(c: Client, input: ListVaultsInput) -> Result[ListVaultsOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListVaults")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/")
@@ -2455,6 +2533,7 @@ pub fn list_vaults(c: Client, input: ListVaultsInput) -> Result[ListVaultsOutput
         Some(x) => req.query.push(codec.query_pair(String.from("limit"), codec.int_text(x as i64)))
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x
@@ -2490,12 +2569,15 @@ pub fn list_vaults_pages(c: Client, input: ListVaultsInput, max_pages: usize) ->
 /// This operation purchases a provisioned capacity unit for an AWS account.
 pub fn purchase_provisioned_capacity(c: Client, input: PurchaseProvisionedCapacityInput) -> Result[PurchaseProvisionedCapacityOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PurchaseProvisionedCapacity")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
     path.append(codec.label(input.account_id.copy(), false))
     path.push_str("/provisioned-capacity")
     req.path = path
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_PurchaseProvisionedCapacityOutput()
     match client.header_of(resp, "x-amz-capacity-id") {
@@ -2508,6 +2590,8 @@ pub fn purchase_provisioned_capacity(c: Client, input: PurchaseProvisionedCapaci
 /// This operation removes one or more tags from the set of tags attached to a vault.
 pub fn remove_tags_from_vault(c: Client, input: RemoveTagsFromVaultInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("RemoveTagsFromVault")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -2521,6 +2605,7 @@ pub fn remove_tags_from_vault(c: Client, input: RemoveTagsFromVaultInput) -> Res
     js_RemoveTagsFromVaultInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -2529,6 +2614,8 @@ pub fn remove_tags_from_vault(c: Client, input: RemoveTagsFromVaultInput) -> Res
 /// This operation sets and then enacts a data retrieval policy in the region specified in the PUT request.
 pub fn set_data_retrieval_policy(c: Client, input: SetDataRetrievalPolicyInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SetDataRetrievalPolicy")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/")
@@ -2539,6 +2626,7 @@ pub fn set_data_retrieval_policy(c: Client, input: SetDataRetrievalPolicyInput) 
     js_SetDataRetrievalPolicyInput(inout w, input)
     req.body = w.out
     req.header("Content-Type", sys.lit("application/json"))
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -2547,6 +2635,8 @@ pub fn set_data_retrieval_policy(c: Client, input: SetDataRetrievalPolicyInput) 
 /// This operation configures an access policy for a vault and will overwrite an existing policy.
 pub fn set_vault_access_policy(c: Client, input: SetVaultAccessPolicyInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SetVaultAccessPolicy")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/")
@@ -2567,6 +2657,7 @@ pub fn set_vault_access_policy(c: Client, input: SetVaultAccessPolicyInput) -> R
             req.header("Content-Type", sys.lit("application/json"))
         }
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -2575,6 +2666,8 @@ pub fn set_vault_access_policy(c: Client, input: SetVaultAccessPolicyInput) -> R
 /// This operation configures notifications that will be sent when specific events happen to a vault.
 pub fn set_vault_notifications(c: Client, input: SetVaultNotificationsInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SetVaultNotifications")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/")
@@ -2595,6 +2688,7 @@ pub fn set_vault_notifications(c: Client, input: SetVaultNotificationsInput) -> 
             req.header("Content-Type", sys.lit("application/json"))
         }
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -2603,6 +2697,8 @@ pub fn set_vault_notifications(c: Client, input: SetVaultNotificationsInput) -> 
 /// This operation adds an archive to a vault.
 pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCreationOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UploadArchive")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/")
@@ -2626,6 +2722,8 @@ pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCre
         }
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
+    if input.checksum.is_none() { req.header("x-amz-sha256-tree-hash", tree_hash.hex(req.body).bytes()) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_ArchiveCreationOutput()
     match client.header_of(resp, "Location") {
@@ -2646,6 +2744,8 @@ pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCre
 /// This operation uploads a part of an archive.
 pub fn upload_multipart_part(c: Client, input: UploadMultipartPartInput) -> Result[UploadMultipartPartOutput, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UploadMultipartPart")
+    let mut input = input.copy()
+    if input.account_id.is_empty() { input.account_id = String.from("-") }
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/")
@@ -2670,6 +2770,8 @@ pub fn upload_multipart_part(c: Client, input: UploadMultipartPartInput) -> Resu
         }
         None => {}
     }
+    req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
+    if input.checksum.is_none() { req.header("x-amz-sha256-tree-hash", tree_hash.hex(req.body).bytes()) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_UploadMultipartPartOutput()
     match client.header_of(resp, "x-amz-sha256-tree-hash") {

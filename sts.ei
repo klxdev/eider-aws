@@ -1009,6 +1009,7 @@ pub fn assume_role(c: Client, input: AssumeRoleRequest) -> Result[AssumeRoleResp
 /// Returns a set of temporary security credentials for users who have been authenticated via a SAML authentication response.
 pub fn assume_role_with_saml(c: Client, input: AssumeRoleWithSAMLRequest) -> Result[AssumeRoleWithSAMLResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AssumeRoleWithSAML")
+    req.proof = client.NoProof
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("AssumeRoleWithSAML")))
     f.push((String.from("Version"), String.from("2011-06-15")))
@@ -1029,6 +1030,7 @@ pub fn assume_role_with_saml(c: Client, input: AssumeRoleWithSAMLRequest) -> Res
 /// Returns a set of temporary security credentials for users who have been authenticated in a mobile or web application with a web identity provider.
 pub fn assume_role_with_web_identity(c: Client, input: AssumeRoleWithWebIdentityRequest) -> Result[AssumeRoleWithWebIdentityResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AssumeRoleWithWebIdentity")
+    req.proof = client.NoProof
     let mut f: List[(String, String)] = List.new()
     f.push((String.from("Action"), String.from("AssumeRoleWithWebIdentity")))
     f.push((String.from("Version"), String.from("2011-06-15")))

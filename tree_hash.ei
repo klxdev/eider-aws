@@ -1,0 +1,48 @@
+//! aws.tree_hash: Glacier's checksum. It is the SHA-256 of each MiB of the data, joined in pairs and hashed
+//! again until one is left. `aws.glacier` sends it with `upload_archive` and `upload_multipart_part`;
+//! `complete_multipart_upload` needs the whole archive's, which is `join` of the parts' when every part
+//! but the last has the same size, a power of two in MiB (as Glacier requires).
+
+import crypto
+import std.bytes
+import std.encoding
+
+const MIB: usize = 1048576
+
+/// The tree hash of `data`: 32 bytes.
+pub fn sum(data: List[u8]) -> List[u8] {
+    let mut level: List[List[u8]] = List.new()
+    let mut at: usize = 0
+    while at < data.len() {
+        let end = if data.len() - at > MIB { at + MIB } else { data.len() }
+        level.push(crypto.sha256(bytes.slice(data, at, end)))
+        at = end
+    }
+    if level.len() == 0 { return crypto.sha256(List.new()) }
+    join(level)
+}
+
+/// The tree hash of parts from their tree hashes, in order.
+pub fn join(parts: List[List[u8]]) -> List[u8] {
+    if parts.len() == 0 { return crypto.sha256(List.new()) }
+    let mut level = parts.copy()
+    while level.len() > 1 {
+        let mut up: List[List[u8]] = List.new()
+        let mut i: usize = 0
+        while i < level.len() {
+            if i + 1 < level.len() {
+                let mut two = level[i].copy()
+                bytes.append(inout two, level[i + 1].copy())
+                up.push(crypto.sha256(two))
+            } else {
+                up.push(level[i].copy())
+            }
+            i += 2
+        }
+        level = up
+    }
+    level[0].copy()
+}
+
+/// `sum` in hexadecimal, as Glacier's `checksum` members take it.
+pub fn hex(data: List[u8]) -> String { encoding.hex(sum(data)) }

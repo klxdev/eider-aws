@@ -354,6 +354,7 @@ fn jd_StartDeviceAuthorizationResponse(d: json.Doc, id: u32) -> StartDeviceAutho
 /// Creates and returns access and refresh tokens for clients that are authenticated using client secrets.
 pub fn create_token(c: Client, input: CreateTokenRequest) -> Result[CreateTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateToken")
+    req.proof = client.NoProof
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/token")
@@ -395,6 +396,7 @@ pub fn create_token_with_iam(c: Client, input: CreateTokenWithIAMRequest) -> Res
 /// Registers a public client with IAM Identity Center.
 pub fn register_client(c: Client, input: RegisterClientRequest) -> Result[RegisterClientResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("RegisterClient")
+    req.proof = client.NoProof
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/client/register")
@@ -415,6 +417,7 @@ pub fn register_client(c: Client, input: RegisterClientRequest) -> Result[Regist
 /// Initiates device authorization by requesting a pair of verification codes from the authorization service.
 pub fn start_device_authorization(c: Client, input: StartDeviceAuthorizationRequest) -> Result[StartDeviceAuthorizationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartDeviceAuthorization")
+    req.proof = client.NoProof
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/device_authorization")

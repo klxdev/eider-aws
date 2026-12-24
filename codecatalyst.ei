@@ -2123,6 +2123,7 @@ fn jd_VerifySessionResponse(d: json.Doc, id: u32) -> VerifySessionResponse {
 /// Creates a personal access token (PAT) for the current user.
 pub fn create_access_token(c: Client, input: CreateAccessTokenRequest) -> Result[CreateAccessTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateAccessToken")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/accessTokens")
@@ -2143,6 +2144,7 @@ pub fn create_access_token(c: Client, input: CreateAccessTokenRequest) -> Result
 /// Creates a Dev Environment in Amazon CodeCatalyst, a cloud-based development environment that you can use to quickly work on the code stored in the source repositories of your project.
 pub fn create_dev_environment(c: Client, input: CreateDevEnvironmentRequest) -> Result[CreateDevEnvironmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateDevEnvironment")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2167,6 +2169,7 @@ pub fn create_dev_environment(c: Client, input: CreateDevEnvironmentRequest) -> 
 /// Creates a project in a specified space.
 pub fn create_project(c: Client, input: CreateProjectRequest) -> Result[CreateProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateProject")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2189,6 +2192,7 @@ pub fn create_project(c: Client, input: CreateProjectRequest) -> Result[CreatePr
 /// Creates an empty Git-based source repository in a specified project.
 pub fn create_source_repository(c: Client, input: CreateSourceRepositoryRequest) -> Result[CreateSourceRepositoryResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateSourceRepository")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2214,6 +2218,7 @@ pub fn create_source_repository(c: Client, input: CreateSourceRepositoryRequest)
 /// Creates a branch in a specified source repository in Amazon CodeCatalyst.
 pub fn create_source_repository_branch(c: Client, input: CreateSourceRepositoryBranchRequest) -> Result[CreateSourceRepositoryBranchResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateSourceRepositoryBranch")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2241,6 +2246,7 @@ pub fn create_source_repository_branch(c: Client, input: CreateSourceRepositoryB
 /// Deletes a specified personal access token (PAT).
 pub fn delete_access_token(c: Client, input: DeleteAccessTokenRequest) -> Result[DeleteAccessTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteAccessToken")
+    req.proof = client.BearerToken
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/accessTokens/")
@@ -2254,6 +2260,7 @@ pub fn delete_access_token(c: Client, input: DeleteAccessTokenRequest) -> Result
 /// Deletes a Dev Environment.
 pub fn delete_dev_environment(c: Client, input: DeleteDevEnvironmentRequest) -> Result[DeleteDevEnvironmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteDevEnvironment")
+    req.proof = client.BearerToken
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2275,6 +2282,7 @@ pub fn delete_dev_environment(c: Client, input: DeleteDevEnvironmentRequest) -> 
 /// Deletes a project in a space.
 pub fn delete_project(c: Client, input: DeleteProjectRequest) -> Result[DeleteProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteProject")
+    req.proof = client.BearerToken
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2294,6 +2302,7 @@ pub fn delete_project(c: Client, input: DeleteProjectRequest) -> Result[DeletePr
 /// Deletes a source repository in Amazon CodeCatalyst.
 pub fn delete_source_repository(c: Client, input: DeleteSourceRepositoryRequest) -> Result[DeleteSourceRepositoryResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteSourceRepository")
+    req.proof = client.BearerToken
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2315,6 +2324,7 @@ pub fn delete_source_repository(c: Client, input: DeleteSourceRepositoryRequest)
 /// Deletes a space.
 pub fn delete_space(c: Client, input: DeleteSpaceRequest) -> Result[DeleteSpaceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteSpace")
+    req.proof = client.BearerToken
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2332,6 +2342,7 @@ pub fn delete_space(c: Client, input: DeleteSpaceRequest) -> Result[DeleteSpaceR
 /// Returns information about a Dev Environment for a source repository in a project.
 pub fn get_dev_environment(c: Client, input: GetDevEnvironmentRequest) -> Result[GetDevEnvironmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetDevEnvironment")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2353,6 +2364,7 @@ pub fn get_dev_environment(c: Client, input: GetDevEnvironmentRequest) -> Result
 /// Returns information about a project.
 pub fn get_project(c: Client, input: GetProjectRequest) -> Result[GetProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetProject")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2372,6 +2384,7 @@ pub fn get_project(c: Client, input: GetProjectRequest) -> Result[GetProjectResp
 /// Returns information about a source repository.
 pub fn get_source_repository(c: Client, input: GetSourceRepositoryRequest) -> Result[GetSourceRepositoryResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetSourceRepository")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2393,6 +2406,7 @@ pub fn get_source_repository(c: Client, input: GetSourceRepositoryRequest) -> Re
 /// Returns information about the URLs that can be used with a Git client to clone a source repository.
 pub fn get_source_repository_clone_urls(c: Client, input: GetSourceRepositoryCloneUrlsRequest) -> Result[GetSourceRepositoryCloneUrlsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetSourceRepositoryCloneUrls")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2415,6 +2429,7 @@ pub fn get_source_repository_clone_urls(c: Client, input: GetSourceRepositoryClo
 /// Returns information about an space.
 pub fn get_space(c: Client, input: GetSpaceRequest) -> Result[GetSpaceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetSpace")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2432,6 +2447,7 @@ pub fn get_space(c: Client, input: GetSpaceRequest) -> Result[GetSpaceResponse, 
 /// Returns information about the Amazon Web Services account used for billing purposes and the billing plan for the space.
 pub fn get_subscription(c: Client, input: GetSubscriptionRequest) -> Result[GetSubscriptionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetSubscription")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2450,6 +2466,7 @@ pub fn get_subscription(c: Client, input: GetSubscriptionRequest) -> Result[GetS
 /// Returns information about a user.
 pub fn get_user_details(c: Client, input: GetUserDetailsRequest) -> Result[GetUserDetailsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetUserDetails")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/userDetails")
@@ -2474,6 +2491,7 @@ pub fn get_user_details(c: Client, input: GetUserDetailsRequest) -> Result[GetUs
 /// Returns information about a workflow.
 pub fn get_workflow(c: Client, input: GetWorkflowRequest) -> Result[GetWorkflowResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetWorkflow")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2495,6 +2513,7 @@ pub fn get_workflow(c: Client, input: GetWorkflowRequest) -> Result[GetWorkflowR
 /// Returns information about a specified run of a workflow.
 pub fn get_workflow_run(c: Client, input: GetWorkflowRunRequest) -> Result[GetWorkflowRunResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetWorkflowRun")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2516,6 +2535,7 @@ pub fn get_workflow_run(c: Client, input: GetWorkflowRunRequest) -> Result[GetWo
 /// Lists all personal access tokens (PATs) associated with the user who calls the API.
 pub fn list_access_tokens(c: Client, input: ListAccessTokensRequest) -> Result[ListAccessTokensResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAccessTokens")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/accessTokens")
@@ -2559,6 +2579,7 @@ pub fn list_access_tokens_pages(c: Client, input: ListAccessTokensRequest, max_p
 /// Retrieves a list of active sessions for a Dev Environment in a project.
 pub fn list_dev_environment_sessions(c: Client, input: ListDevEnvironmentSessionsRequest) -> Result[ListDevEnvironmentSessionsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListDevEnvironmentSessions")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2608,6 +2629,7 @@ pub fn list_dev_environment_sessions_pages(c: Client, input: ListDevEnvironmentS
 /// Retrieves a list of Dev Environments in a project.
 pub fn list_dev_environments(c: Client, input: ListDevEnvironmentsRequest) -> Result[ListDevEnvironmentsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListDevEnvironments")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2653,6 +2675,7 @@ pub fn list_dev_environments_pages(c: Client, input: ListDevEnvironmentsRequest,
 /// Retrieves a list of events that occurred during a specific time in a space.
 pub fn list_event_logs(c: Client, input: ListEventLogsRequest) -> Result[ListEventLogsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListEventLogs")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2698,6 +2721,7 @@ pub fn list_event_logs_pages(c: Client, input: ListEventLogsRequest, max_pages: 
 /// Retrieves a list of projects.
 pub fn list_projects(c: Client, input: ListProjectsRequest) -> Result[ListProjectsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListProjects")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2743,6 +2767,7 @@ pub fn list_projects_pages(c: Client, input: ListProjectsRequest, max_pages: usi
 /// Retrieves a list of source repositories in a project.
 pub fn list_source_repositories(c: Client, input: ListSourceRepositoriesRequest) -> Result[ListSourceRepositoriesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListSourceRepositories")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2790,6 +2815,7 @@ pub fn list_source_repositories_pages(c: Client, input: ListSourceRepositoriesRe
 /// Retrieves a list of branches in a specified source repository.
 pub fn list_source_repository_branches(c: Client, input: ListSourceRepositoryBranchesRequest) -> Result[ListSourceRepositoryBranchesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListSourceRepositoryBranches")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2839,6 +2865,7 @@ pub fn list_source_repository_branches_pages(c: Client, input: ListSourceReposit
 /// Retrieves a list of spaces.
 pub fn list_spaces(c: Client, input: ListSpacesRequest) -> Result[ListSpacesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListSpaces")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces")
@@ -2882,6 +2909,7 @@ pub fn list_spaces_pages(c: Client, input: ListSpacesRequest, max_pages: usize) 
 /// Retrieves a list of workflow runs of a specified workflow.
 pub fn list_workflow_runs(c: Client, input: ListWorkflowRunsRequest) -> Result[ListWorkflowRunsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListWorkflowRuns")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2941,6 +2969,7 @@ pub fn list_workflow_runs_pages(c: Client, input: ListWorkflowRunsRequest, max_p
 /// Retrieves a list of workflows in a specified project.
 pub fn list_workflows(c: Client, input: ListWorkflowsRequest) -> Result[ListWorkflowsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListWorkflows")
+    req.proof = client.BearerToken
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -2996,6 +3025,7 @@ pub fn list_workflows_pages(c: Client, input: ListWorkflowsRequest, max_pages: u
 /// Starts a specified Dev Environment and puts it into an active state.
 pub fn start_dev_environment(c: Client, input: StartDevEnvironmentRequest) -> Result[StartDevEnvironmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartDevEnvironment")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3022,6 +3052,7 @@ pub fn start_dev_environment(c: Client, input: StartDevEnvironmentRequest) -> Re
 /// Starts a session for a specified Dev Environment.
 pub fn start_dev_environment_session(c: Client, input: StartDevEnvironmentSessionRequest) -> Result[StartDevEnvironmentSessionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartDevEnvironmentSession")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3048,6 +3079,7 @@ pub fn start_dev_environment_session(c: Client, input: StartDevEnvironmentSessio
 /// Begins a run of a specified workflow.
 pub fn start_workflow_run(c: Client, input: StartWorkflowRunRequest) -> Result[StartWorkflowRunResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartWorkflowRun")
+    req.proof = client.BearerToken
     let mut input = input.copy()
     if input.client_token.is_none() { input.client_token = Some(client.token()) }
     req.method = String.from("PUT")
@@ -3075,6 +3107,7 @@ pub fn start_workflow_run(c: Client, input: StartWorkflowRunRequest) -> Result[S
 /// Pauses a specified Dev Environment and places it in a non-running state.
 pub fn stop_dev_environment(c: Client, input: StopDevEnvironmentRequest) -> Result[StopDevEnvironmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StopDevEnvironment")
+    req.proof = client.BearerToken
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3097,6 +3130,7 @@ pub fn stop_dev_environment(c: Client, input: StopDevEnvironmentRequest) -> Resu
 /// Stops a session for a specified Dev Environment.
 pub fn stop_dev_environment_session(c: Client, input: StopDevEnvironmentSessionRequest) -> Result[StopDevEnvironmentSessionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StopDevEnvironmentSession")
+    req.proof = client.BearerToken
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3120,6 +3154,7 @@ pub fn stop_dev_environment_session(c: Client, input: StopDevEnvironmentSessionR
 /// Changes one or more values for a Dev Environment.
 pub fn update_dev_environment(c: Client, input: UpdateDevEnvironmentRequest) -> Result[UpdateDevEnvironmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateDevEnvironment")
+    req.proof = client.BearerToken
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3145,6 +3180,7 @@ pub fn update_dev_environment(c: Client, input: UpdateDevEnvironmentRequest) -> 
 /// Changes one or more values for a project.
 pub fn update_project(c: Client, input: UpdateProjectRequest) -> Result[UpdateProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateProject")
+    req.proof = client.BearerToken
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3168,6 +3204,7 @@ pub fn update_project(c: Client, input: UpdateProjectRequest) -> Result[UpdatePr
 /// Changes one or more values for a space.
 pub fn update_space(c: Client, input: UpdateSpaceRequest) -> Result[UpdateSpaceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateSpace")
+    req.proof = client.BearerToken
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/v1/spaces/")
@@ -3189,6 +3226,7 @@ pub fn update_space(c: Client, input: UpdateSpaceRequest) -> Result[UpdateSpaceR
 /// Verifies whether the calling user has a valid Amazon CodeCatalyst login and session.
 pub fn verify_session(c: Client) -> Result[VerifySessionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("VerifySession")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/session")

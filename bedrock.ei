@@ -12741,6 +12741,7 @@ fn jd_UpdateProvisionedModelThroughputResponse(d: json.Doc, id: u32) -> UpdatePr
 /// Archives a project.
 pub fn archive_project(c: Client, input: ArchiveProjectRequest) -> Result[ArchiveProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ArchiveProject")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/projects/")
@@ -12759,6 +12760,7 @@ pub fn archive_project(c: Client, input: ArchiveProjectRequest) -> Result[Archiv
 /// Deletes one or more advanced prompt optimization jobs.
 pub fn batch_delete_advanced_prompt_optimization_job(c: Client, input: BatchDeleteAdvancedPromptOptimizationJobRequest) -> Result[BatchDeleteAdvancedPromptOptimizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("BatchDeleteAdvancedPromptOptimizationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/advanced-prompt-optimization-job/batch-delete")
@@ -12779,6 +12781,7 @@ pub fn batch_delete_advanced_prompt_optimization_job(c: Client, input: BatchDele
 /// Deletes a batch of evaluation jobs.
 pub fn batch_delete_evaluation_job(c: Client, input: BatchDeleteEvaluationJobRequest) -> Result[BatchDeleteEvaluationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("BatchDeleteEvaluationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/evaluation-jobs/batch-delete")
@@ -12799,6 +12802,7 @@ pub fn batch_delete_evaluation_job(c: Client, input: BatchDeleteEvaluationJobReq
 /// Cancels a running Automated Reasoning policy build workflow.
 pub fn cancel_automated_reasoning_policy_build_workflow(c: Client, input: CancelAutomatedReasoningPolicyBuildWorkflowRequest) -> Result[CancelAutomatedReasoningPolicyBuildWorkflowResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CancelAutomatedReasoningPolicyBuildWorkflow")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -12815,6 +12819,7 @@ pub fn cancel_automated_reasoning_policy_build_workflow(c: Client, input: Cancel
 /// Creates an advanced prompt optimization job.
 pub fn create_advanced_prompt_optimization_job(c: Client, input: CreateAdvancedPromptOptimizationJobRequest) -> Result[CreateAdvancedPromptOptimizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateAdvancedPromptOptimizationJob")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_token.is_none() { input.client_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12837,6 +12842,7 @@ pub fn create_advanced_prompt_optimization_job(c: Client, input: CreateAdvancedP
 /// Creates an Automated Reasoning policy for Amazon Bedrock Guardrails.
 pub fn create_automated_reasoning_policy(c: Client, input: CreateAutomatedReasoningPolicyRequest) -> Result[CreateAutomatedReasoningPolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateAutomatedReasoningPolicy")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12859,6 +12865,7 @@ pub fn create_automated_reasoning_policy(c: Client, input: CreateAutomatedReason
 /// Creates a test for an Automated Reasoning policy.
 pub fn create_automated_reasoning_policy_test_case(c: Client, input: CreateAutomatedReasoningPolicyTestCaseRequest) -> Result[CreateAutomatedReasoningPolicyTestCaseResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateAutomatedReasoningPolicyTestCase")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12883,6 +12890,7 @@ pub fn create_automated_reasoning_policy_test_case(c: Client, input: CreateAutom
 /// Creates a new version of an existing Automated Reasoning policy.
 pub fn create_automated_reasoning_policy_version(c: Client, input: CreateAutomatedReasoningPolicyVersionRequest) -> Result[CreateAutomatedReasoningPolicyVersionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateAutomatedReasoningPolicyVersion")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12907,6 +12915,7 @@ pub fn create_automated_reasoning_policy_version(c: Client, input: CreateAutomat
 /// Creates a new custom model in Amazon Bedrock.
 pub fn create_custom_model(c: Client, input: CreateCustomModelRequest) -> Result[CreateCustomModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateCustomModel")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12929,6 +12938,7 @@ pub fn create_custom_model(c: Client, input: CreateCustomModelRequest) -> Result
 /// Deploys a custom model for on-demand inference in Amazon Bedrock.
 pub fn create_custom_model_deployment(c: Client, input: CreateCustomModelDeploymentRequest) -> Result[CreateCustomModelDeploymentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateCustomModelDeployment")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12951,6 +12961,7 @@ pub fn create_custom_model_deployment(c: Client, input: CreateCustomModelDeploym
 /// Creates an evaluation job.
 pub fn create_evaluation_job(c: Client, input: CreateEvaluationJobRequest) -> Result[CreateEvaluationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateEvaluationJob")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -12973,6 +12984,7 @@ pub fn create_evaluation_job(c: Client, input: CreateEvaluationJobRequest) -> Re
 /// Request a model access agreement for the specified model.
 pub fn create_foundation_model_agreement(c: Client, input: CreateFoundationModelAgreementRequest) -> Result[CreateFoundationModelAgreementResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateFoundationModelAgreement")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/create-foundation-model-agreement")
@@ -12993,6 +13005,7 @@ pub fn create_foundation_model_agreement(c: Client, input: CreateFoundationModel
 /// Creates a guardrail to block topics and to implement safeguards for your generative AI applications.
 pub fn create_guardrail(c: Client, input: CreateGuardrailRequest) -> Result[CreateGuardrailResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateGuardrail")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13015,6 +13028,7 @@ pub fn create_guardrail(c: Client, input: CreateGuardrailRequest) -> Result[Crea
 /// Creates a version of the guardrail.
 pub fn create_guardrail_version(c: Client, input: CreateGuardrailVersionRequest) -> Result[CreateGuardrailVersionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateGuardrailVersion")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13038,6 +13052,7 @@ pub fn create_guardrail_version(c: Client, input: CreateGuardrailVersionRequest)
 /// Creates an application inference profile to track metrics and costs when invoking a model.
 pub fn create_inference_profile(c: Client, input: CreateInferenceProfileRequest) -> Result[CreateInferenceProfileResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateInferenceProfile")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13060,6 +13075,7 @@ pub fn create_inference_profile(c: Client, input: CreateInferenceProfileRequest)
 /// Creates an endpoint for a model from Amazon Bedrock Marketplace.
 pub fn create_marketplace_model_endpoint(c: Client, input: CreateMarketplaceModelEndpointRequest) -> Result[CreateMarketplaceModelEndpointResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateMarketplaceModelEndpoint")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13082,6 +13098,7 @@ pub fn create_marketplace_model_endpoint(c: Client, input: CreateMarketplaceMode
 /// Copies a model to another region so that it can be used there.
 pub fn create_model_copy_job(c: Client, input: CreateModelCopyJobRequest) -> Result[CreateModelCopyJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateModelCopyJob")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13104,6 +13121,7 @@ pub fn create_model_copy_job(c: Client, input: CreateModelCopyJobRequest) -> Res
 /// Creates a fine-tuning job to customize a base model.
 pub fn create_model_customization_job(c: Client, input: CreateModelCustomizationJobRequest) -> Result[CreateModelCustomizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateModelCustomizationJob")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13126,6 +13144,7 @@ pub fn create_model_customization_job(c: Client, input: CreateModelCustomization
 /// Creates a model import job to import model that you have customized in other environments, such as Amazon SageMaker.
 pub fn create_model_import_job(c: Client, input: CreateModelImportJobRequest) -> Result[CreateModelImportJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateModelImportJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model-import-jobs")
@@ -13146,6 +13165,7 @@ pub fn create_model_import_job(c: Client, input: CreateModelImportJobRequest) ->
 /// Creates a batch inference job to invoke a model on multiple prompts.
 pub fn create_model_invocation_job(c: Client, input: CreateModelInvocationJobRequest) -> Result[CreateModelInvocationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateModelInvocationJob")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13168,6 +13188,7 @@ pub fn create_model_invocation_job(c: Client, input: CreateModelInvocationJobReq
 /// Creates a project: a workload boundary within the account that inference requests can be associated with.
 pub fn create_project(c: Client, input: CreateProjectRequest) -> Result[CreateProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateProject")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/projects")
@@ -13188,6 +13209,7 @@ pub fn create_project(c: Client, input: CreateProjectRequest) -> Result[CreatePr
 /// Creates a prompt router that manages the routing of requests between multiple foundation models based on the routing criteria.
 pub fn create_prompt_router(c: Client, input: CreatePromptRouterRequest) -> Result[CreatePromptRouterResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreatePromptRouter")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13210,6 +13232,7 @@ pub fn create_prompt_router(c: Client, input: CreatePromptRouterRequest) -> Resu
 /// Creates dedicated throughput for a base or custom model with the model units and for the duration that you specify.
 pub fn create_provisioned_model_throughput(c: Client, input: CreateProvisionedModelThroughputRequest) -> Result[CreateProvisionedModelThroughputResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateProvisionedModelThroughput")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -13232,6 +13255,7 @@ pub fn create_provisioned_model_throughput(c: Client, input: CreateProvisionedMo
 /// Deletes your account's retention storage configuration for a model provider.
 pub fn delete_account_data_retention_storage(c: Client, input: DeleteAccountDataRetentionStorageRequest) -> Result[DeleteAccountDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteAccountDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/data_retention/storage/")
@@ -13245,6 +13269,7 @@ pub fn delete_account_data_retention_storage(c: Client, input: DeleteAccountData
 /// Deletes an Automated Reasoning policy or policy version.
 pub fn delete_automated_reasoning_policy(c: Client, input: DeleteAutomatedReasoningPolicyRequest) -> Result[DeleteAutomatedReasoningPolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteAutomatedReasoningPolicy")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13262,6 +13287,7 @@ pub fn delete_automated_reasoning_policy(c: Client, input: DeleteAutomatedReason
 /// Deletes an Automated Reasoning policy build workflow and its associated artifacts.
 pub fn delete_automated_reasoning_policy_build_workflow(c: Client, input: DeleteAutomatedReasoningPolicyBuildWorkflowRequest) -> Result[DeleteAutomatedReasoningPolicyBuildWorkflowResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteAutomatedReasoningPolicyBuildWorkflow")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13278,6 +13304,7 @@ pub fn delete_automated_reasoning_policy_build_workflow(c: Client, input: Delete
 /// Deletes an Automated Reasoning policy test.
 pub fn delete_automated_reasoning_policy_test_case(c: Client, input: DeleteAutomatedReasoningPolicyTestCaseRequest) -> Result[DeleteAutomatedReasoningPolicyTestCaseResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteAutomatedReasoningPolicyTestCase")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13294,6 +13321,7 @@ pub fn delete_automated_reasoning_policy_test_case(c: Client, input: DeleteAutom
 /// Deletes a custom model that you created earlier.
 pub fn delete_custom_model(c: Client, input: DeleteCustomModelRequest) -> Result[DeleteCustomModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteCustomModel")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/custom-models/")
@@ -13307,6 +13335,7 @@ pub fn delete_custom_model(c: Client, input: DeleteCustomModelRequest) -> Result
 /// Deletes a custom model deployment.
 pub fn delete_custom_model_deployment(c: Client, input: DeleteCustomModelDeploymentRequest) -> Result[DeleteCustomModelDeploymentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteCustomModelDeployment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/model-customization/custom-model-deployments/")
@@ -13320,6 +13349,7 @@ pub fn delete_custom_model_deployment(c: Client, input: DeleteCustomModelDeploym
 /// Deletes the account-level enforced guardrail configuration.
 pub fn delete_enforced_guardrail_configuration(c: Client, input: DeleteEnforcedGuardrailConfigurationRequest) -> Result[DeleteEnforcedGuardrailConfigurationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteEnforcedGuardrailConfiguration")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/enforcedGuardrailsConfiguration/")
@@ -13333,6 +13363,7 @@ pub fn delete_enforced_guardrail_configuration(c: Client, input: DeleteEnforcedG
 /// Delete the model access agreement for the specified model.
 pub fn delete_foundation_model_agreement(c: Client, input: DeleteFoundationModelAgreementRequest) -> Result[DeleteFoundationModelAgreementResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteFoundationModelAgreement")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/delete-foundation-model-agreement")
@@ -13349,6 +13380,7 @@ pub fn delete_foundation_model_agreement(c: Client, input: DeleteFoundationModel
 /// Deletes a guardrail.
 pub fn delete_guardrail(c: Client, input: DeleteGuardrailRequest) -> Result[DeleteGuardrailResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteGuardrail")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/guardrails/")
@@ -13366,6 +13398,7 @@ pub fn delete_guardrail(c: Client, input: DeleteGuardrailRequest) -> Result[Dele
 /// Deletes a custom model that you imported earlier.
 pub fn delete_imported_model(c: Client, input: DeleteImportedModelRequest) -> Result[DeleteImportedModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteImportedModel")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/imported-models/")
@@ -13379,6 +13412,7 @@ pub fn delete_imported_model(c: Client, input: DeleteImportedModelRequest) -> Re
 /// Deletes an application inference profile.
 pub fn delete_inference_profile(c: Client, input: DeleteInferenceProfileRequest) -> Result[DeleteInferenceProfileResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteInferenceProfile")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/inference-profiles/")
@@ -13392,6 +13426,7 @@ pub fn delete_inference_profile(c: Client, input: DeleteInferenceProfileRequest)
 /// Deletes an endpoint for a model from Amazon Bedrock Marketplace.
 pub fn delete_marketplace_model_endpoint(c: Client, input: DeleteMarketplaceModelEndpointRequest) -> Result[DeleteMarketplaceModelEndpointResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteMarketplaceModelEndpoint")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/marketplace-model/endpoints/")
@@ -13405,6 +13440,7 @@ pub fn delete_marketplace_model_endpoint(c: Client, input: DeleteMarketplaceMode
 /// Delete the invocation logging.
 pub fn delete_model_invocation_logging_configuration(c: Client, input: DeleteModelInvocationLoggingConfigurationRequest) -> Result[DeleteModelInvocationLoggingConfigurationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteModelInvocationLoggingConfiguration")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/logging/modelinvocations")
@@ -13417,6 +13453,7 @@ pub fn delete_model_invocation_logging_configuration(c: Client, input: DeleteMod
 /// Deletes the organization's retention storage configuration for a model provider.
 pub fn delete_organization_data_retention_storage(c: Client, input: DeleteOrganizationDataRetentionStorageRequest) -> Result[DeleteOrganizationDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteOrganizationDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/data_retention/organization-storage/")
@@ -13430,6 +13467,7 @@ pub fn delete_organization_data_retention_storage(c: Client, input: DeleteOrgani
 /// Deletes a project's retention storage configuration for a model provider.
 pub fn delete_project_data_retention_storage(c: Client, input: DeleteProjectDataRetentionStorageRequest) -> Result[DeleteProjectDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteProjectDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/v1/projects/")
@@ -13445,6 +13483,7 @@ pub fn delete_project_data_retention_storage(c: Client, input: DeleteProjectData
 /// Deletes a specified prompt router.
 pub fn delete_prompt_router(c: Client, input: DeletePromptRouterRequest) -> Result[DeletePromptRouterResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeletePromptRouter")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/prompt-routers/")
@@ -13458,6 +13497,7 @@ pub fn delete_prompt_router(c: Client, input: DeletePromptRouterRequest) -> Resu
 /// Deletes a Provisioned Throughput.
 pub fn delete_provisioned_model_throughput(c: Client, input: DeleteProvisionedModelThroughputRequest) -> Result[DeleteProvisionedModelThroughputResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteProvisionedModelThroughput")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/provisioned-model-throughput/")
@@ -13471,6 +13511,7 @@ pub fn delete_provisioned_model_throughput(c: Client, input: DeleteProvisionedMo
 /// Deletes a previously created Bedrock resource policy.
 pub fn delete_resource_policy(c: Client, input: DeleteResourcePolicyRequest) -> Result[DeleteResourcePolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteResourcePolicy")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/resource-policy/")
@@ -13484,6 +13525,7 @@ pub fn delete_resource_policy(c: Client, input: DeleteResourcePolicyRequest) -> 
 /// Deregisters an endpoint for a model from Amazon Bedrock Marketplace.
 pub fn deregister_marketplace_model_endpoint(c: Client, input: DeregisterMarketplaceModelEndpointRequest) -> Result[DeregisterMarketplaceModelEndpointResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeregisterMarketplaceModelEndpoint")
+    req.proof = client.TokenOrSignature
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/marketplace-model/endpoints/")
@@ -13498,6 +13540,7 @@ pub fn deregister_marketplace_model_endpoint(c: Client, input: DeregisterMarketp
 /// Exports the policy definition for an Automated Reasoning policy version.
 pub fn export_automated_reasoning_policy_version(c: Client, input: ExportAutomatedReasoningPolicyVersionRequest) -> Result[ExportAutomatedReasoningPolicyVersionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ExportAutomatedReasoningPolicyVersion")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13517,6 +13560,7 @@ pub fn export_automated_reasoning_policy_version(c: Client, input: ExportAutomat
 /// Returns the account-wide data retention mode for Amazon Bedrock.
 pub fn get_account_data_retention(c: Client, input: GetAccountDataRetentionRequest) -> Result[GetAccountDataRetentionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAccountDataRetention")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/data-retention")
@@ -13533,6 +13577,7 @@ pub fn get_account_data_retention(c: Client, input: GetAccountDataRetentionReque
 /// Returns your account's stored retention storage configuration for a model provider.
 pub fn get_account_data_retention_storage(c: Client, input: GetAccountDataRetentionStorageRequest) -> Result[GetAccountDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAccountDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/data_retention/storage/")
@@ -13550,6 +13595,7 @@ pub fn get_account_data_retention_storage(c: Client, input: GetAccountDataRetent
 /// Gets information about an advanced prompt optimization job.
 pub fn get_advanced_prompt_optimization_job(c: Client, input: GetAdvancedPromptOptimizationJobRequest) -> Result[GetAdvancedPromptOptimizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAdvancedPromptOptimizationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/advanced-prompt-optimization-jobs/")
@@ -13567,6 +13613,7 @@ pub fn get_advanced_prompt_optimization_job(c: Client, input: GetAdvancedPromptO
 /// Retrieves details about an Automated Reasoning policy or policy version.
 pub fn get_automated_reasoning_policy(c: Client, input: GetAutomatedReasoningPolicyRequest) -> Result[GetAutomatedReasoningPolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicy")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13584,6 +13631,7 @@ pub fn get_automated_reasoning_policy(c: Client, input: GetAutomatedReasoningPol
 /// Retrieves the current annotations for an Automated Reasoning policy build workflow.
 pub fn get_automated_reasoning_policy_annotations(c: Client, input: GetAutomatedReasoningPolicyAnnotationsRequest) -> Result[GetAutomatedReasoningPolicyAnnotationsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicyAnnotations")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13604,6 +13652,7 @@ pub fn get_automated_reasoning_policy_annotations(c: Client, input: GetAutomated
 /// Retrieves detailed information about an Automated Reasoning policy build workflow, including its status, configuration, and metadata.
 pub fn get_automated_reasoning_policy_build_workflow(c: Client, input: GetAutomatedReasoningPolicyBuildWorkflowRequest) -> Result[GetAutomatedReasoningPolicyBuildWorkflowResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicyBuildWorkflow")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13623,6 +13672,7 @@ pub fn get_automated_reasoning_policy_build_workflow(c: Client, input: GetAutoma
 /// Retrieves the resulting assets from a completed Automated Reasoning policy build workflow, including build logs, quality reports, and generated policy artifacts.
 pub fn get_automated_reasoning_policy_build_workflow_result_assets(c: Client, input: GetAutomatedReasoningPolicyBuildWorkflowResultAssetsRequest) -> Result[GetAutomatedReasoningPolicyBuildWorkflowResultAssetsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicyBuildWorkflowResultAssets")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13648,6 +13698,7 @@ pub fn get_automated_reasoning_policy_build_workflow_result_assets(c: Client, in
 /// Retrieves the next test scenario for validating an Automated Reasoning policy.
 pub fn get_automated_reasoning_policy_next_scenario(c: Client, input: GetAutomatedReasoningPolicyNextScenarioRequest) -> Result[GetAutomatedReasoningPolicyNextScenarioResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicyNextScenario")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13668,6 +13719,7 @@ pub fn get_automated_reasoning_policy_next_scenario(c: Client, input: GetAutomat
 /// Retrieves details about a specific Automated Reasoning policy test.
 pub fn get_automated_reasoning_policy_test_case(c: Client, input: GetAutomatedReasoningPolicyTestCaseRequest) -> Result[GetAutomatedReasoningPolicyTestCaseResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicyTestCase")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13687,6 +13739,7 @@ pub fn get_automated_reasoning_policy_test_case(c: Client, input: GetAutomatedRe
 /// Retrieves the test result for a specific Automated Reasoning policy test.
 pub fn get_automated_reasoning_policy_test_result(c: Client, input: GetAutomatedReasoningPolicyTestResultRequest) -> Result[GetAutomatedReasoningPolicyTestResultResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAutomatedReasoningPolicyTestResult")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -13709,6 +13762,7 @@ pub fn get_automated_reasoning_policy_test_result(c: Client, input: GetAutomated
 /// Get the properties associated with a Amazon Bedrock custom model that you have created.
 pub fn get_custom_model(c: Client, input: GetCustomModelRequest) -> Result[GetCustomModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetCustomModel")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/custom-models/")
@@ -13726,6 +13780,7 @@ pub fn get_custom_model(c: Client, input: GetCustomModelRequest) -> Result[GetCu
 /// Retrieves information about a custom model deployment, including its status, configuration, and metadata.
 pub fn get_custom_model_deployment(c: Client, input: GetCustomModelDeploymentRequest) -> Result[GetCustomModelDeploymentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetCustomModelDeployment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-customization/custom-model-deployments/")
@@ -13743,6 +13798,7 @@ pub fn get_custom_model_deployment(c: Client, input: GetCustomModelDeploymentReq
 /// Gets information about an evaluation job, such as the status of the job.
 pub fn get_evaluation_job(c: Client, input: GetEvaluationJobRequest) -> Result[GetEvaluationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetEvaluationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/evaluation-jobs/")
@@ -13760,6 +13816,7 @@ pub fn get_evaluation_job(c: Client, input: GetEvaluationJobRequest) -> Result[G
 /// Get details about a Amazon Bedrock foundation model.
 pub fn get_foundation_model(c: Client, input: GetFoundationModelRequest) -> Result[GetFoundationModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetFoundationModel")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/foundation-models/")
@@ -13781,6 +13838,7 @@ pub fn get_foundation_model(c: Client, input: GetFoundationModelRequest) -> Resu
 /// Get information about the Foundation model availability.
 pub fn get_foundation_model_availability(c: Client, input: GetFoundationModelAvailabilityRequest) -> Result[GetFoundationModelAvailabilityResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetFoundationModelAvailability")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/foundation-model-availability/")
@@ -13798,6 +13856,7 @@ pub fn get_foundation_model_availability(c: Client, input: GetFoundationModelAva
 /// Gets details about a guardrail.
 pub fn get_guardrail(c: Client, input: GetGuardrailRequest) -> Result[GetGuardrailResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetGuardrail")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/guardrails/")
@@ -13819,6 +13878,7 @@ pub fn get_guardrail(c: Client, input: GetGuardrailRequest) -> Result[GetGuardra
 /// Gets properties associated with a customized model you imported.
 pub fn get_imported_model(c: Client, input: GetImportedModelRequest) -> Result[GetImportedModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetImportedModel")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/imported-models/")
@@ -13836,6 +13896,7 @@ pub fn get_imported_model(c: Client, input: GetImportedModelRequest) -> Result[G
 /// Gets information about an inference profile.
 pub fn get_inference_profile(c: Client, input: GetInferenceProfileRequest) -> Result[GetInferenceProfileResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetInferenceProfile")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/inference-profiles/")
@@ -13857,6 +13918,7 @@ pub fn get_inference_profile(c: Client, input: GetInferenceProfileRequest) -> Re
 /// Retrieves details about a specific endpoint for a model from Amazon Bedrock Marketplace.
 pub fn get_marketplace_model_endpoint(c: Client, input: GetMarketplaceModelEndpointRequest) -> Result[GetMarketplaceModelEndpointResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetMarketplaceModelEndpoint")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/marketplace-model/endpoints/")
@@ -13874,6 +13936,7 @@ pub fn get_marketplace_model_endpoint(c: Client, input: GetMarketplaceModelEndpo
 /// Retrieves information about a model copy job.
 pub fn get_model_copy_job(c: Client, input: GetModelCopyJobRequest) -> Result[GetModelCopyJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetModelCopyJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-copy-jobs/")
@@ -13891,6 +13954,7 @@ pub fn get_model_copy_job(c: Client, input: GetModelCopyJobRequest) -> Result[Ge
 /// Retrieves the properties associated with a model-customization job, including the status of the job.
 pub fn get_model_customization_job(c: Client, input: GetModelCustomizationJobRequest) -> Result[GetModelCustomizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetModelCustomizationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-customization-jobs/")
@@ -13908,6 +13972,7 @@ pub fn get_model_customization_job(c: Client, input: GetModelCustomizationJobReq
 /// Retrieves the properties associated with import model job, including the status of the job.
 pub fn get_model_import_job(c: Client, input: GetModelImportJobRequest) -> Result[GetModelImportJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetModelImportJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-import-jobs/")
@@ -13925,6 +13990,7 @@ pub fn get_model_import_job(c: Client, input: GetModelImportJobRequest) -> Resul
 /// Gets details about a batch inference job.
 pub fn get_model_invocation_job(c: Client, input: GetModelInvocationJobRequest) -> Result[GetModelInvocationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetModelInvocationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-invocation-job/")
@@ -13942,6 +14008,7 @@ pub fn get_model_invocation_job(c: Client, input: GetModelInvocationJobRequest) 
 /// Get the current configuration values for model invocation logging.
 pub fn get_model_invocation_logging_configuration(c: Client, input: GetModelInvocationLoggingConfigurationRequest) -> Result[GetModelInvocationLoggingConfigurationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetModelInvocationLoggingConfiguration")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/logging/modelinvocations")
@@ -13958,6 +14025,7 @@ pub fn get_model_invocation_logging_configuration(c: Client, input: GetModelInvo
 /// Returns the organization's retention storage configuration for a model provider.
 pub fn get_organization_data_retention_storage(c: Client, input: GetOrganizationDataRetentionStorageRequest) -> Result[GetOrganizationDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetOrganizationDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/data_retention/organization-storage/")
@@ -13975,6 +14043,7 @@ pub fn get_organization_data_retention_storage(c: Client, input: GetOrganization
 /// Retrieves a project.
 pub fn get_project(c: Client, input: GetProjectRequest) -> Result[GetProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetProject")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/projects/")
@@ -13992,6 +14061,7 @@ pub fn get_project(c: Client, input: GetProjectRequest) -> Result[GetProjectResp
 /// Returns a project's retention storage configuration for a model provider.
 pub fn get_project_data_retention_storage(c: Client, input: GetProjectDataRetentionStorageRequest) -> Result[GetProjectDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetProjectDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/v1/projects/")
@@ -14011,6 +14081,7 @@ pub fn get_project_data_retention_storage(c: Client, input: GetProjectDataRetent
 /// Retrieves details about a prompt router.
 pub fn get_prompt_router(c: Client, input: GetPromptRouterRequest) -> Result[GetPromptRouterResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetPromptRouter")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/prompt-routers/")
@@ -14028,6 +14099,7 @@ pub fn get_prompt_router(c: Client, input: GetPromptRouterRequest) -> Result[Get
 /// Returns details for a Provisioned Throughput.
 pub fn get_provisioned_model_throughput(c: Client, input: GetProvisionedModelThroughputRequest) -> Result[GetProvisionedModelThroughputResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetProvisionedModelThroughput")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/provisioned-model-throughput/")
@@ -14045,6 +14117,7 @@ pub fn get_provisioned_model_throughput(c: Client, input: GetProvisionedModelThr
 /// Gets the resource policy document for a Bedrock resource
 pub fn get_resource_policy(c: Client, input: GetResourcePolicyRequest) -> Result[GetResourcePolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetResourcePolicy")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/resource-policy/")
@@ -14062,6 +14135,7 @@ pub fn get_resource_policy(c: Client, input: GetResourcePolicyRequest) -> Result
 /// Gets trusted access program details and resolves participation for your account and its current organization.
 pub fn get_trusted_access_program(c: Client, input: GetTrustedAccessProgramRequest) -> Result[GetTrustedAccessProgramResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetTrustedAccessProgram")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -14083,6 +14157,7 @@ pub fn get_trusted_access_program(c: Client, input: GetTrustedAccessProgramReque
 /// Gets the calling account's stored enrollment setting for a trusted access program.
 pub fn get_trusted_access_program_account_enrollment(c: Client, input: GetTrustedAccessProgramAccountEnrollmentRequest) -> Result[GetTrustedAccessProgramAccountEnrollmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetTrustedAccessProgramAccountEnrollment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -14101,6 +14176,7 @@ pub fn get_trusted_access_program_account_enrollment(c: Client, input: GetTruste
 /// Gets the current organization's stored enrollment setting for a trusted access program.
 pub fn get_trusted_access_program_organization_enrollment(c: Client, input: GetTrustedAccessProgramOrganizationEnrollmentRequest) -> Result[GetTrustedAccessProgramOrganizationEnrollmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetTrustedAccessProgramOrganizationEnrollment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -14119,6 +14195,7 @@ pub fn get_trusted_access_program_organization_enrollment(c: Client, input: GetT
 /// Gets a named project's stored enrollment setting for a trusted access program.
 pub fn get_trusted_access_program_project_enrollment(c: Client, input: GetTrustedAccessProgramProjectEnrollmentRequest) -> Result[GetTrustedAccessProgramProjectEnrollmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetTrustedAccessProgramProjectEnrollment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -14138,6 +14215,7 @@ pub fn get_trusted_access_program_project_enrollment(c: Client, input: GetTruste
 /// Get usecase for model access.
 pub fn get_use_case_for_model_access(c: Client, input: GetUseCaseForModelAccessRequest) -> Result[GetUseCaseForModelAccessResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetUseCaseForModelAccess")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/use-case-for-model-access")
@@ -14154,6 +14232,7 @@ pub fn get_use_case_for_model_access(c: Client, input: GetUseCaseForModelAccessR
 /// Lists the advanced prompt optimization jobs in your account.
 pub fn list_advanced_prompt_optimization_jobs(c: Client, input: ListAdvancedPromptOptimizationJobsRequest) -> Result[ListAdvancedPromptOptimizationJobsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAdvancedPromptOptimizationJobs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/advanced-prompt-optimization-jobs")
@@ -14209,6 +14288,7 @@ pub fn list_advanced_prompt_optimization_jobs_pages(c: Client, input: ListAdvanc
 /// Lists all Automated Reasoning policies in your account, with optional filtering by policy ARN.
 pub fn list_automated_reasoning_policies(c: Client, input: ListAutomatedReasoningPoliciesRequest) -> Result[ListAutomatedReasoningPoliciesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAutomatedReasoningPolicies")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies")
@@ -14260,6 +14340,7 @@ pub fn list_automated_reasoning_policies_pages(c: Client, input: ListAutomatedRe
 /// Lists all build workflows for an Automated Reasoning policy, showing the history of policy creation and modification attempts.
 pub fn list_automated_reasoning_policy_build_workflows(c: Client, input: ListAutomatedReasoningPolicyBuildWorkflowsRequest) -> Result[ListAutomatedReasoningPolicyBuildWorkflowsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAutomatedReasoningPolicyBuildWorkflows")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -14309,6 +14390,7 @@ pub fn list_automated_reasoning_policy_build_workflows_pages(c: Client, input: L
 /// Lists tests for an Automated Reasoning policy.
 pub fn list_automated_reasoning_policy_test_cases(c: Client, input: ListAutomatedReasoningPolicyTestCasesRequest) -> Result[ListAutomatedReasoningPolicyTestCasesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAutomatedReasoningPolicyTestCases")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -14358,6 +14440,7 @@ pub fn list_automated_reasoning_policy_test_cases_pages(c: Client, input: ListAu
 /// Lists test results for an Automated Reasoning policy, showing how the policy performed against various test scenarios and validation checks.
 pub fn list_automated_reasoning_policy_test_results(c: Client, input: ListAutomatedReasoningPolicyTestResultsRequest) -> Result[ListAutomatedReasoningPolicyTestResultsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAutomatedReasoningPolicyTestResults")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -14409,6 +14492,7 @@ pub fn list_automated_reasoning_policy_test_results_pages(c: Client, input: List
 /// Lists custom model deployments in your account.
 pub fn list_custom_model_deployments(c: Client, input: ListCustomModelDeploymentsRequest) -> Result[ListCustomModelDeploymentsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListCustomModelDeployments")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-customization/custom-model-deployments")
@@ -14484,6 +14568,7 @@ pub fn list_custom_model_deployments_pages(c: Client, input: ListCustomModelDepl
 /// Returns a list of the custom models that you have created with the CreateModelCustomizationJob operation.
 pub fn list_custom_models(c: Client, input: ListCustomModelsRequest) -> Result[ListCustomModelsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListCustomModels")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/custom-models")
@@ -14567,6 +14652,7 @@ pub fn list_custom_models_pages(c: Client, input: ListCustomModelsRequest, max_p
 /// Lists the account-level enforced guardrail configurations.
 pub fn list_enforced_guardrails_configuration(c: Client, input: ListEnforcedGuardrailsConfigurationRequest) -> Result[ListEnforcedGuardrailsConfigurationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListEnforcedGuardrailsConfiguration")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/enforcedGuardrailsConfiguration")
@@ -14610,6 +14696,7 @@ pub fn list_enforced_guardrails_configuration_pages(c: Client, input: ListEnforc
 /// Lists all existing evaluation jobs.
 pub fn list_evaluation_jobs(c: Client, input: ListEvaluationJobsRequest) -> Result[ListEvaluationJobsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListEvaluationJobs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/evaluation-jobs")
@@ -14685,6 +14772,7 @@ pub fn list_evaluation_jobs_pages(c: Client, input: ListEvaluationJobsRequest, m
 /// Get the offers associated with the specified model.
 pub fn list_foundation_model_agreement_offers(c: Client, input: ListFoundationModelAgreementOffersRequest) -> Result[ListFoundationModelAgreementOffersResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListFoundationModelAgreementOffers")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/list-foundation-model-agreement-offers/")
@@ -14706,6 +14794,7 @@ pub fn list_foundation_model_agreement_offers(c: Client, input: ListFoundationMo
 /// Lists Amazon Bedrock foundation models that you can use.
 pub fn list_foundation_models(c: Client, input: ListFoundationModelsRequest) -> Result[ListFoundationModelsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListFoundationModels")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/foundation-models")
@@ -14742,6 +14831,7 @@ pub fn list_foundation_models(c: Client, input: ListFoundationModelsRequest) -> 
 /// Lists details about all the guardrails in an account.
 pub fn list_guardrails(c: Client, input: ListGuardrailsRequest) -> Result[ListGuardrailsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListGuardrails")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/guardrails")
@@ -14793,6 +14883,7 @@ pub fn list_guardrails_pages(c: Client, input: ListGuardrailsRequest, max_pages:
 /// Returns a list of models you've imported.
 pub fn list_imported_models(c: Client, input: ListImportedModelsRequest) -> Result[ListImportedModelsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListImportedModels")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/imported-models")
@@ -14860,6 +14951,7 @@ pub fn list_imported_models_pages(c: Client, input: ListImportedModelsRequest, m
 /// Returns a list of inference profiles that you can use.
 pub fn list_inference_profiles(c: Client, input: ListInferenceProfilesRequest) -> Result[ListInferenceProfilesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListInferenceProfiles")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/inference-profiles")
@@ -14915,6 +15007,7 @@ pub fn list_inference_profiles_pages(c: Client, input: ListInferenceProfilesRequ
 /// Lists the endpoints for models from Amazon Bedrock Marketplace in your Amazon Web Services account.
 pub fn list_marketplace_model_endpoints(c: Client, input: ListMarketplaceModelEndpointsRequest) -> Result[ListMarketplaceModelEndpointsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListMarketplaceModelEndpoints")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/marketplace-model/endpoints")
@@ -14966,6 +15059,7 @@ pub fn list_marketplace_model_endpoints_pages(c: Client, input: ListMarketplaceM
 /// Returns a list of model copy jobs that you have submitted.
 pub fn list_model_copy_jobs(c: Client, input: ListModelCopyJobsRequest) -> Result[ListModelCopyJobsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListModelCopyJobs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-copy-jobs")
@@ -15045,6 +15139,7 @@ pub fn list_model_copy_jobs_pages(c: Client, input: ListModelCopyJobsRequest, ma
 /// Returns a list of model customization jobs that you have submitted.
 pub fn list_model_customization_jobs(c: Client, input: ListModelCustomizationJobsRequest) -> Result[ListModelCustomizationJobsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListModelCustomizationJobs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-customization-jobs")
@@ -15116,6 +15211,7 @@ pub fn list_model_customization_jobs_pages(c: Client, input: ListModelCustomizat
 /// Returns a list of import jobs you've submitted.
 pub fn list_model_import_jobs(c: Client, input: ListModelImportJobsRequest) -> Result[ListModelImportJobsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListModelImportJobs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-import-jobs")
@@ -15187,6 +15283,7 @@ pub fn list_model_import_jobs_pages(c: Client, input: ListModelImportJobsRequest
 /// Lists all batch inference jobs in the account.
 pub fn list_model_invocation_jobs(c: Client, input: ListModelInvocationJobsRequest) -> Result[ListModelInvocationJobsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListModelInvocationJobs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/model-invocation-jobs")
@@ -15258,6 +15355,7 @@ pub fn list_model_invocation_jobs_pages(c: Client, input: ListModelInvocationJob
 /// Lists the account's projects.
 pub fn list_projects(c: Client, input: ListProjectsRequest) -> Result[ListProjectsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListProjects")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/projects")
@@ -15309,6 +15407,7 @@ pub fn list_projects_pages(c: Client, input: ListProjectsRequest, max_pages: usi
 /// Retrieves a list of prompt routers.
 pub fn list_prompt_routers(c: Client, input: ListPromptRoutersRequest) -> Result[ListPromptRoutersResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListPromptRouters")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/prompt-routers")
@@ -15360,6 +15459,7 @@ pub fn list_prompt_routers_pages(c: Client, input: ListPromptRoutersRequest, max
 /// Lists the Provisioned Throughputs in the account.
 pub fn list_provisioned_model_throughputs(c: Client, input: ListProvisionedModelThroughputsRequest) -> Result[ListProvisionedModelThroughputsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListProvisionedModelThroughputs")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/provisioned-model-throughputs")
@@ -15435,6 +15535,7 @@ pub fn list_provisioned_model_throughputs_pages(c: Client, input: ListProvisione
 /// List the tags associated with the specified resource.
 pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> Result[ListTagsForResourceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListTagsForResource")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/listTagsForResource")
@@ -15455,6 +15556,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
 /// Lists all trusted access programs visible to your account, ordered by program ID.
 pub fn list_trusted_access_programs(c: Client, input: ListTrustedAccessProgramsRequest) -> Result[ListTrustedAccessProgramsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListTrustedAccessPrograms")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs")
@@ -15506,6 +15608,7 @@ pub fn list_trusted_access_programs_pages(c: Client, input: ListTrustedAccessPro
 /// Sets the account-wide data retention mode for Amazon Bedrock.
 pub fn put_account_data_retention(c: Client, input: PutAccountDataRetentionRequest) -> Result[PutAccountDataRetentionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutAccountDataRetention")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/data-retention")
@@ -15526,6 +15629,7 @@ pub fn put_account_data_retention(c: Client, input: PutAccountDataRetentionReque
 /// Creates or replaces the calling account's retention storage record for a model provider.
 pub fn put_account_data_retention_storage(c: Client, input: PutAccountDataRetentionStorageRequest) -> Result[PutAccountDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutAccountDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/data_retention/storage/")
@@ -15547,6 +15651,7 @@ pub fn put_account_data_retention_storage(c: Client, input: PutAccountDataRetent
 /// Sets the account-level enforced guardrail configuration.
 pub fn put_enforced_guardrail_configuration(c: Client, input: PutEnforcedGuardrailConfigurationRequest) -> Result[PutEnforcedGuardrailConfigurationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutEnforcedGuardrailConfiguration")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/enforcedGuardrailsConfiguration")
@@ -15567,6 +15672,7 @@ pub fn put_enforced_guardrail_configuration(c: Client, input: PutEnforcedGuardra
 /// Set the configuration values for model invocation logging.
 pub fn put_model_invocation_logging_configuration(c: Client, input: PutModelInvocationLoggingConfigurationRequest) -> Result[PutModelInvocationLoggingConfigurationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutModelInvocationLoggingConfiguration")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/logging/modelinvocations")
@@ -15583,6 +15689,7 @@ pub fn put_model_invocation_logging_configuration(c: Client, input: PutModelInvo
 /// Creates or replaces the organization's retention storage record for a model provider.
 pub fn put_organization_data_retention_storage(c: Client, input: PutOrganizationDataRetentionStorageRequest) -> Result[PutOrganizationDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutOrganizationDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/data_retention/organization-storage/")
@@ -15604,6 +15711,7 @@ pub fn put_organization_data_retention_storage(c: Client, input: PutOrganization
 /// Creates or replaces a project's retention storage record for a model provider.
 pub fn put_project_data_retention_storage(c: Client, input: PutProjectDataRetentionStorageRequest) -> Result[PutProjectDataRetentionStorageResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutProjectDataRetentionStorage")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/v1/projects/")
@@ -15627,6 +15735,7 @@ pub fn put_project_data_retention_storage(c: Client, input: PutProjectDataRetent
 /// Adds a resource policy for a Bedrock resource.
 pub fn put_resource_policy(c: Client, input: PutResourcePolicyRequest) -> Result[PutResourcePolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutResourcePolicy")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/resource-policy")
@@ -15647,6 +15756,7 @@ pub fn put_resource_policy(c: Client, input: PutResourcePolicyRequest) -> Result
 /// Sets your account's enrollment preference for a trusted access program.
 pub fn put_trusted_access_program_account_enrollment(c: Client, input: PutTrustedAccessProgramAccountEnrollmentRequest) -> Result[PutTrustedAccessProgramAccountEnrollmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutTrustedAccessProgramAccountEnrollment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -15669,6 +15779,7 @@ pub fn put_trusted_access_program_account_enrollment(c: Client, input: PutTruste
 /// Sets the current organization's enrollment preference for a trusted access program.
 pub fn put_trusted_access_program_organization_enrollment(c: Client, input: PutTrustedAccessProgramOrganizationEnrollmentRequest) -> Result[PutTrustedAccessProgramOrganizationEnrollmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutTrustedAccessProgramOrganizationEnrollment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -15691,6 +15802,7 @@ pub fn put_trusted_access_program_organization_enrollment(c: Client, input: PutT
 /// Sets a named project's enrollment preference for a trusted access program.
 pub fn put_trusted_access_program_project_enrollment(c: Client, input: PutTrustedAccessProgramProjectEnrollmentRequest) -> Result[PutTrustedAccessProgramProjectEnrollmentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutTrustedAccessProgramProjectEnrollment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -15714,6 +15826,7 @@ pub fn put_trusted_access_program_project_enrollment(c: Client, input: PutTruste
 /// Put usecase for model access.
 pub fn put_use_case_for_model_access(c: Client, input: PutUseCaseForModelAccessRequest) -> Result[PutUseCaseForModelAccessResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("PutUseCaseForModelAccess")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/use-case-for-model-access")
@@ -15730,6 +15843,7 @@ pub fn put_use_case_for_model_access(c: Client, input: PutUseCaseForModelAccessR
 /// Registers an existing Amazon SageMaker endpoint with Amazon Bedrock Marketplace, allowing it to be used with Amazon Bedrock APIs.
 pub fn register_marketplace_model_endpoint(c: Client, input: RegisterMarketplaceModelEndpointRequest) -> Result[RegisterMarketplaceModelEndpointResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("RegisterMarketplaceModelEndpoint")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/marketplace-model/endpoints/")
@@ -15752,6 +15866,7 @@ pub fn register_marketplace_model_endpoint(c: Client, input: RegisterMarketplace
 /// Starts a new build workflow for an Automated Reasoning policy.
 pub fn start_automated_reasoning_policy_build_workflow(c: Client, input: StartAutomatedReasoningPolicyBuildWorkflowRequest) -> Result[StartAutomatedReasoningPolicyBuildWorkflowResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartAutomatedReasoningPolicyBuildWorkflow")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -15782,6 +15897,7 @@ pub fn start_automated_reasoning_policy_build_workflow(c: Client, input: StartAu
 /// Initiates a test workflow to validate Automated Reasoning policy tests.
 pub fn start_automated_reasoning_policy_test_workflow(c: Client, input: StartAutomatedReasoningPolicyTestWorkflowRequest) -> Result[StartAutomatedReasoningPolicyTestWorkflowResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartAutomatedReasoningPolicyTestWorkflow")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")
@@ -15808,6 +15924,7 @@ pub fn start_automated_reasoning_policy_test_workflow(c: Client, input: StartAut
 /// Prepare a provider application handoff for the calling account.
 pub fn start_trusted_access_program_account_application(c: Client, input: StartTrustedAccessProgramAccountApplicationRequest) -> Result[StartTrustedAccessProgramAccountApplicationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartTrustedAccessProgramAccountApplication")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -15826,6 +15943,7 @@ pub fn start_trusted_access_program_account_application(c: Client, input: StartT
 /// Prepare a provider application handoff for the calling account's current organization.
 pub fn start_trusted_access_program_organization_application(c: Client, input: StartTrustedAccessProgramOrganizationApplicationRequest) -> Result[StartTrustedAccessProgramOrganizationApplicationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartTrustedAccessProgramOrganizationApplication")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -15844,6 +15962,7 @@ pub fn start_trusted_access_program_organization_application(c: Client, input: S
 /// Prepare a provider application handoff for a named project.
 pub fn start_trusted_access_program_project_application(c: Client, input: StartTrustedAccessProgramProjectApplicationRequest) -> Result[StartTrustedAccessProgramProjectApplicationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartTrustedAccessProgramProjectApplication")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/trusted-access-programs/")
@@ -15863,6 +15982,7 @@ pub fn start_trusted_access_program_project_application(c: Client, input: StartT
 /// Stops an advanced prompt optimization job that is in progress.
 pub fn stop_advanced_prompt_optimization_job(c: Client, input: StopAdvancedPromptOptimizationJobRequest) -> Result[StopAdvancedPromptOptimizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StopAdvancedPromptOptimizationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/advanced-prompt-optimization-jobs/")
@@ -15877,6 +15997,7 @@ pub fn stop_advanced_prompt_optimization_job(c: Client, input: StopAdvancedPromp
 /// Stops an evaluation job that is current being created or running.
 pub fn stop_evaluation_job(c: Client, input: StopEvaluationJobRequest) -> Result[StopEvaluationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StopEvaluationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/evaluation-job/")
@@ -15891,6 +16012,7 @@ pub fn stop_evaluation_job(c: Client, input: StopEvaluationJobRequest) -> Result
 /// Stops an active model customization job.
 pub fn stop_model_customization_job(c: Client, input: StopModelCustomizationJobRequest) -> Result[StopModelCustomizationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StopModelCustomizationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model-customization-jobs/")
@@ -15905,6 +16027,7 @@ pub fn stop_model_customization_job(c: Client, input: StopModelCustomizationJobR
 /// Stops a batch inference job.
 pub fn stop_model_invocation_job(c: Client, input: StopModelInvocationJobRequest) -> Result[StopModelInvocationJobResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StopModelInvocationJob")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model-invocation-job/")
@@ -15919,6 +16042,7 @@ pub fn stop_model_invocation_job(c: Client, input: StopModelInvocationJobRequest
 /// Associate tags with a resource.
 pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("TagResource")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/tagResource")
@@ -15935,6 +16059,7 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceR
 /// Remove one or more tags from a resource.
 pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagResourceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UntagResource")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/untagResource")
@@ -15951,6 +16076,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
 /// Updates an existing Automated Reasoning policy with new rules, variables, or configuration.
 pub fn update_automated_reasoning_policy(c: Client, input: UpdateAutomatedReasoningPolicyRequest) -> Result[UpdateAutomatedReasoningPolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateAutomatedReasoningPolicy")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -15972,6 +16098,7 @@ pub fn update_automated_reasoning_policy(c: Client, input: UpdateAutomatedReason
 /// Updates the annotations for an Automated Reasoning policy build workflow.
 pub fn update_automated_reasoning_policy_annotations(c: Client, input: UpdateAutomatedReasoningPolicyAnnotationsRequest) -> Result[UpdateAutomatedReasoningPolicyAnnotationsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateAutomatedReasoningPolicyAnnotations")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/automated-reasoning-policies/")
@@ -15996,6 +16123,7 @@ pub fn update_automated_reasoning_policy_annotations(c: Client, input: UpdateAut
 /// Updates an existing Automated Reasoning policy test.
 pub fn update_automated_reasoning_policy_test_case(c: Client, input: UpdateAutomatedReasoningPolicyTestCaseRequest) -> Result[UpdateAutomatedReasoningPolicyTestCaseResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateAutomatedReasoningPolicyTestCase")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("PATCH")
@@ -16021,6 +16149,7 @@ pub fn update_automated_reasoning_policy_test_case(c: Client, input: UpdateAutom
 /// Updates a custom model deployment with a new custom model.
 pub fn update_custom_model_deployment(c: Client, input: UpdateCustomModelDeploymentRequest) -> Result[UpdateCustomModelDeploymentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateCustomModelDeployment")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/model-customization/custom-model-deployments/")
@@ -16042,6 +16171,7 @@ pub fn update_custom_model_deployment(c: Client, input: UpdateCustomModelDeploym
 /// Updates a guardrail with the values you specify.
 pub fn update_guardrail(c: Client, input: UpdateGuardrailRequest) -> Result[UpdateGuardrailResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateGuardrail")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PUT")
     let mut path = String.from("")
     path.push_str("/guardrails/")
@@ -16063,6 +16193,7 @@ pub fn update_guardrail(c: Client, input: UpdateGuardrailRequest) -> Result[Upda
 /// Updates the configuration of an existing endpoint for a model from Amazon Bedrock Marketplace.
 pub fn update_marketplace_model_endpoint(c: Client, input: UpdateMarketplaceModelEndpointRequest) -> Result[UpdateMarketplaceModelEndpointResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateMarketplaceModelEndpoint")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("PATCH")
@@ -16086,6 +16217,7 @@ pub fn update_marketplace_model_endpoint(c: Client, input: UpdateMarketplaceMode
 /// Updates one mutable project field per call: exactly one of name or dataRetention must be set.
 pub fn update_project(c: Client, input: UpdateProjectRequest) -> Result[UpdateProjectResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateProject")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/projects/")
@@ -16107,6 +16239,7 @@ pub fn update_project(c: Client, input: UpdateProjectRequest) -> Result[UpdatePr
 /// Updates the name or associated model for a Provisioned Throughput.
 pub fn update_provisioned_model_throughput(c: Client, input: UpdateProvisionedModelThroughputRequest) -> Result[UpdateProvisionedModelThroughputResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateProvisionedModelThroughput")
+    req.proof = client.TokenOrSignature
     req.method = String.from("PATCH")
     let mut path = String.from("")
     path.push_str("/provisioned-model-throughput/")

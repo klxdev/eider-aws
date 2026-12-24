@@ -5,6 +5,20 @@ with (`eider` in eider.toml), the PATCH its own.
 
 ## Unreleased
 
+- **Fixed: API Gateway's (`apigateway`) lists and other nested results came back empty**, without an error: the
+  requests didn't ask for the JSON the model describes.
+- **Fixed: `s3control` didn't work**: the account was in the host name twice, for its 92 operations with
+  an account.
+- **Fixed: `glacier` didn't work**: its API version header was missing. An empty `account_id` is now `-`, the
+  caller's own, and uploads send the tree hash (`aws.tree_hash`, also for `complete_multipart_upload`).
+- Calls for users without AWS credentials (49: Cognito sign-up and sign-in, SSO, SSO OIDC, `sign-in` and STS with SAML or web
+  identity) are sent without a signature and need no credentials.
+- Bearer tokens: `with_bearer_token`, for CodeCatalyst and Account Access Runtime, which take nothing else, and for
+  Bedrock and Agent Registry. Bedrock also takes an API key from `AWS_BEARER_TOKEN_BEDROCK`. **Breaking** for code that builds
+  a `client.Config` record itself: it has a new field.
+- `route53` takes the IDs it returns (`/hostedzone/Z...`).
+- Live checks of 82 more services, one read-only call each (`scripts/live-lists.py . <dir> reads`), and
+  `live/service_rules.ei`.
 - Operations with an event stream each way, the ten that were left out: Transcribe streaming (four), Polly
   `start_speech_synthesis_stream`, Bedrock `invoke_model_with_bidirectional_stream`, SageMaker, Lex, Q Business and
   Connect Health. They return a `...Stream` that sends signed events while it reads the service's, over

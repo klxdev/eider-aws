@@ -1,0 +1,101 @@
+//! Services with a rule of their own, on real AWS; nothing is created. `AWS_ACCOUNT_ID` is the account.
+//! `service_rules signed` needs AWS credentials; `service_rules anonymous` must have none (it checks the
+//! calls for users without them); `service_rules token` takes a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`
+//! and must have no credentials either.
+
+import std.bytes
+import std.env
+import core.sys
+import aws.apigateway
+import aws.bedrock
+import aws.client
+import aws.cognitoidentityprovider as cognito
+import aws.glacier
+import aws.route53
+import aws.s3control
+import aws.sso
+import aws.ssooidc
+import smithy.client as sc
+
+fn var(name: str) -> String uses io {
+    String.from_bytes(env.get(name.bytes()).unwrap_or(List.new())).unwrap_or(String.from(""))
+}
+
+fn code(e: client.Error) -> String {
+    match sc.code(e) {
+        Some(c) => c
+        None => client.error_text(e)
+    }
+}
+
+fn signed(cfg: client.Config) -> Result[(), String] uses net, io, clock, threads, fs {
+    match s3control.get_public_access_block(s3control.new(cfg)?, s3control.new_get_public_access_block_request(var("AWS_ACCOUNT_ID"))) {
+        Ok(_) => print("s3control: a configuration")
+        Err(e) => print("s3control: {code(e)}")
+    }
+    match glacier.list_vaults(glacier.new(cfg)?, glacier.new_list_vaults_input(String.from(""))) {
+        Ok(r) => { let n = r.vault_list.unwrap_or(List.new()).len()
+            print("glacier: {n} vaults") }
+        Err(e) => print("glacier: {code(e)}")
+    }
+    let mut up = glacier.new_upload_archive_input(String.from("eider-aws-test-none"), String.from(""))
+    up.body = Some(sys.lit("not kept: there is no such vault"))
+    match glacier.upload_archive(glacier.new(cfg)?, up) {
+        Ok(_) => print("glacier: uploaded")
+        Err(e) => print("glacier upload: {code(e)}")
+    }
+    match apigateway.get_sdk_types(apigateway.new(cfg)?, apigateway.new_get_sdk_types_request()) {
+        Ok(r) => { let n = r.items.unwrap_or(List.new()).len()
+            print("apigateway: {n} SDK types") }
+        Err(e) => print("apigateway: {code(e)}")
+    }
+    match route53.get_hosted_zone(route53.new(cfg)?, route53.new_get_hosted_zone_request(String.from("/hostedzone/Z00000000EIDERNONE00"))) {
+        Ok(_) => print("route53: a zone")
+        Err(e) => { let t = client.error_text(e)
+            print("route53: {t}") }
+    }
+    Ok(())
+}
+
+fn anonymous(cfg: client.Config) -> Result[(), String] uses net, io, clock, threads, fs {
+    match cognito.get_user(cognito.new(cfg)?, cognito.new_get_user_request(String.from("eyJub25lIjoxfQ.none.none"))) {
+        Ok(_) => print("cognito: a user")
+        Err(e) => print("cognito: {code(e)}")
+    }
+    match sso.list_accounts(sso.new(cfg)?, sso.new_list_accounts_request(String.from("none"))) {
+        Ok(_) => print("sso: accounts")
+        Err(e) => print("sso: {code(e)}")
+    }
+    match ssooidc.start_device_authorization(ssooidc.new(cfg)?, ssooidc.new_start_device_authorization_request(String.from("none"), String.from("none"), String.from("https://none.awsapps.com/start"))) {
+        Ok(_) => print("sso-oidc: started")
+        Err(e) => print("sso-oidc: {code(e)}")
+    }
+    Ok(())
+}
+
+fn token(cfg: client.Config) -> Result[(), String] uses net, io, clock, threads, fs {
+    match bedrock.list_foundation_models(bedrock.new(cfg)?, bedrock.new_list_foundation_models_request()) {
+        Ok(r) => { let some = r.model_summaries.unwrap_or(List.new()).len() > 0
+            print("bedrock with an API key: models {some}") }
+        Err(e) => print("bedrock: {code(e)}")
+    }
+    match apigateway.get_account(apigateway.new(cfg)?, apigateway.new_get_account_request()) {
+        Ok(_) => print("apigateway: answered without credentials")
+        Err(e) => { let c = match e { sc.Auth(_) => true, _ => false }
+            print("apigateway still wants credentials: {c}") }
+    }
+    Ok(())
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let mut mode: List[u8] = List.new()
+    for a in env.args() { mode = a.copy() }
+    let r = match client.load() {
+        Err(e) => Err(e)
+        Ok(cfg) => if bytes.eq(mode, sys.lit("anonymous")) { anonymous(cfg) } else if bytes.eq(mode, sys.lit("token")) { token(cfg) } else { signed(cfg) }
+    }
+    match r {
+        Ok(_) => {}
+        Err(e) => print("config: {e}")
+    }
+}

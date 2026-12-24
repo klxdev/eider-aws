@@ -4845,6 +4845,7 @@ fn jd_StartAsyncInvokeResponse(d: json.Doc, id: u32) -> StartAsyncInvokeResponse
 /// The action to apply a guardrail.
 pub fn apply_guardrail(c: Client, input: ApplyGuardrailRequest) -> Result[ApplyGuardrailResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ApplyGuardrail")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/guardrail/")
@@ -4869,6 +4870,7 @@ pub fn apply_guardrail(c: Client, input: ApplyGuardrailRequest) -> Result[ApplyG
 /// Sends messages to the specified Amazon Bedrock model.
 pub fn converse(c: Client, input: ConverseRequest) -> Result[ConverseResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("Converse")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model/")
@@ -4890,6 +4892,7 @@ pub fn converse(c: Client, input: ConverseRequest) -> Result[ConverseResponse, c
 
 fn rq_converse_stream(input: ConverseStreamRequest) -> client.Request uses io {
     let mut req = client.request("ConverseStream")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model/")
@@ -4952,6 +4955,7 @@ pub fn converse_stream(c: Client, input: ConverseStreamRequest) -> Result[Conver
 /// Returns the token count for a given inference request.
 pub fn count_tokens(c: Client, input: CountTokensRequest) -> Result[CountTokensResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CountTokens")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model/")
@@ -4974,6 +4978,7 @@ pub fn count_tokens(c: Client, input: CountTokensRequest) -> Result[CountTokensR
 /// Retrieve information about an asynchronous invocation.
 pub fn get_async_invoke(c: Client, input: GetAsyncInvokeRequest) -> Result[GetAsyncInvokeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetAsyncInvoke")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/async-invoke/")
@@ -4991,6 +4996,7 @@ pub fn get_async_invoke(c: Client, input: GetAsyncInvokeRequest) -> Result[GetAs
 /// Evaluates messages against inline guardrail checks.
 pub fn invoke_guardrail_checks(c: Client, input: InvokeGuardrailChecksRequest) -> Result[InvokeGuardrailChecksResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("InvokeGuardrailChecks")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/guardrail-checks/invoke")
@@ -5011,6 +5017,7 @@ pub fn invoke_guardrail_checks(c: Client, input: InvokeGuardrailChecksRequest) -
 /// Invokes the specified Amazon Bedrock model to run inference using the prompt and inference parameters provided in the request body.
 pub fn invoke_model(c: Client, input: InvokeModelRequest) -> Result[InvokeModelResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("InvokeModel")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model/")
@@ -5080,6 +5087,7 @@ pub fn invoke_model(c: Client, input: InvokeModelRequest) -> Result[InvokeModelR
 
 fn rq_invoke_model_with_bidirectional_stream(input: InvokeModelWithBidirectionalStreamRequest) -> client.Request uses io {
     let mut req = client.request("InvokeModelWithBidirectionalStream")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model/")
@@ -5144,6 +5152,7 @@ pub fn invoke_model_with_bidirectional_stream(c: Client, input: InvokeModelWithB
 
 fn rq_invoke_model_with_response_stream(input: InvokeModelWithResponseStreamRequest) -> client.Request uses io {
     let mut req = client.request("InvokeModelWithResponseStream")
+    req.proof = client.TokenOrSignature
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/model/")
@@ -5269,6 +5278,7 @@ pub fn invoke_model_with_response_stream(c: Client, input: InvokeModelWithRespon
 /// Lists asynchronous invocations.
 pub fn list_async_invokes(c: Client, input: ListAsyncInvokesRequest) -> Result[ListAsyncInvokesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAsyncInvokes")
+    req.proof = client.TokenOrSignature
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/async-invoke")
@@ -5336,6 +5346,7 @@ pub fn list_async_invokes_pages(c: Client, input: ListAsyncInvokesRequest, max_p
 /// Starts an asynchronous invocation.
 pub fn start_async_invoke(c: Client, input: StartAsyncInvokeRequest) -> Result[StartAsyncInvokeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartAsyncInvoke")
+    req.proof = client.TokenOrSignature
     let mut input = input.copy()
     if input.client_request_token.is_none() { input.client_request_token = Some(client.token()) }
     req.method = String.from("POST")

@@ -7661,10 +7661,6 @@ pub fn associate_access_grants_identity_center(c: Client, input: AssociateAccess
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7688,10 +7684,6 @@ pub fn create_access_grant(c: Client, input: CreateAccessGrantRequest) -> Result
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7719,10 +7711,6 @@ pub fn create_access_grants_instance(c: Client, input: CreateAccessGrantsInstanc
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7750,10 +7738,6 @@ pub fn create_access_grants_location(c: Client, input: CreateAccessGrantsLocatio
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7781,10 +7765,6 @@ pub fn create_access_point(c: Client, input: CreateAccessPointRequest) -> Result
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -7814,10 +7794,6 @@ pub fn create_access_point_for_object_lambda(c: Client, input: CreateAccessPoint
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7915,10 +7891,6 @@ pub fn create_job(c: Client, input: CreateJobRequest) -> Result[CreateJobResult,
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7946,10 +7918,6 @@ pub fn create_multi_region_access_point(c: Client, input: CreateMultiRegionAcces
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7976,10 +7944,6 @@ pub fn create_storage_lens_group(c: Client, input: CreateStorageLensGroupRequest
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -7997,10 +7961,6 @@ pub fn delete_access_grant(c: Client, input: DeleteAccessGrantRequest) -> Result
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8017,10 +7977,6 @@ pub fn delete_access_grants_instance(c: Client, input: DeleteAccessGrantsInstanc
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8037,10 +7993,6 @@ pub fn delete_access_grants_instance_resource_policy(c: Client, input: DeleteAcc
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8058,10 +8010,6 @@ pub fn delete_access_grants_location(c: Client, input: DeleteAccessGrantsLocatio
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8078,10 +8026,6 @@ pub fn delete_access_point(c: Client, input: DeleteAccessPointRequest) -> Result
     path.append(codec.label(input.name.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -8099,10 +8043,6 @@ pub fn delete_access_point_for_object_lambda(c: Client, input: DeleteAccessPoint
     path.append(codec.label(input.name.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8120,10 +8060,6 @@ pub fn delete_access_point_policy(c: Client, input: DeleteAccessPointPolicyReque
     path.push_str("/policy")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -8142,10 +8078,6 @@ pub fn delete_access_point_policy_for_object_lambda(c: Client, input: DeleteAcce
     path.push_str("/policy")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8181,10 +8113,6 @@ pub fn delete_bucket(c: Client, input: DeleteBucketRequest) -> Result[(), client
     path.append(codec.label(input.bucket.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8203,10 +8131,6 @@ pub fn delete_bucket_lifecycle_configuration(c: Client, input: DeleteBucketLifec
     path.push_str("/lifecycleconfiguration")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8225,10 +8149,6 @@ pub fn delete_bucket_policy(c: Client, input: DeleteBucketPolicyRequest) -> Resu
     path.push_str("/policy")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8247,10 +8167,6 @@ pub fn delete_bucket_replication(c: Client, input: DeleteBucketReplicationReques
     path.push_str("/replication")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8269,10 +8185,6 @@ pub fn delete_bucket_tagging(c: Client, input: DeleteBucketTaggingRequest) -> Re
     path.push_str("/tagging")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8291,10 +8203,6 @@ pub fn delete_job_tagging(c: Client, input: DeleteJobTaggingRequest) -> Result[D
     path.push_str("/tagging")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8318,10 +8226,6 @@ pub fn delete_multi_region_access_point(c: Client, input: DeleteMultiRegionAcces
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8341,10 +8245,6 @@ pub fn delete_public_access_block(c: Client, input: DeletePublicAccessBlockReque
     path.push_str("/v20180820/configuration/publicAccessBlock")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8361,10 +8261,6 @@ pub fn delete_storage_lens_configuration(c: Client, input: DeleteStorageLensConf
     path.append(codec.label(input.config_id.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8382,10 +8278,6 @@ pub fn delete_storage_lens_configuration_tagging(c: Client, input: DeleteStorage
     path.push_str("/tagging")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8402,10 +8294,6 @@ pub fn delete_storage_lens_group(c: Client, input: DeleteStorageLensGroupRequest
     path.append(codec.label(input.name.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8422,10 +8310,6 @@ pub fn describe_job(c: Client, input: DescribeJobRequest) -> Result[DescribeJobR
     path.append(codec.label(input.job_id.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8447,10 +8331,6 @@ pub fn describe_multi_region_access_point_operation(c: Client, input: DescribeMu
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8471,10 +8351,6 @@ pub fn dissociate_access_grants_identity_center(c: Client, input: DissociateAcce
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8492,10 +8368,6 @@ pub fn get_access_grant(c: Client, input: GetAccessGrantRequest) -> Result[GetAc
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8516,10 +8388,6 @@ pub fn get_access_grants_instance(c: Client, input: GetAccessGrantsInstanceReque
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8541,10 +8409,6 @@ pub fn get_access_grants_instance_for_prefix(c: Client, input: GetAccessGrantsIn
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.query.push(codec.query_pair(String.from("s3prefix"), input.s3_prefix.copy()))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8565,10 +8429,6 @@ pub fn get_access_grants_instance_resource_policy(c: Client, input: GetAccessGra
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8590,10 +8450,6 @@ pub fn get_access_grants_location(c: Client, input: GetAccessGrantsLocationReque
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8614,10 +8470,6 @@ pub fn get_access_point(c: Client, input: GetAccessPointRequest) -> Result[GetAc
     path.append(codec.label(input.name.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -8640,10 +8492,6 @@ pub fn get_access_point_configuration_for_object_lambda(c: Client, input: GetAcc
     path.push_str("/configuration")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8664,10 +8512,6 @@ pub fn get_access_point_for_object_lambda(c: Client, input: GetAccessPointForObj
     path.append(codec.label(input.name.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8689,10 +8533,6 @@ pub fn get_access_point_policy(c: Client, input: GetAccessPointPolicyRequest) ->
     path.push_str("/policy")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -8715,10 +8555,6 @@ pub fn get_access_point_policy_for_object_lambda(c: Client, input: GetAccessPoin
     path.push_str("/policy")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8740,10 +8576,6 @@ pub fn get_access_point_policy_status(c: Client, input: GetAccessPointPolicyStat
     path.push_str("/policyStatus")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -8766,10 +8598,6 @@ pub fn get_access_point_policy_status_for_object_lambda(c: Client, input: GetAcc
     path.push_str("/policyStatus")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -8813,10 +8641,6 @@ pub fn get_bucket(c: Client, input: GetBucketRequest) -> Result[GetBucketResult,
     path.append(codec.label(input.bucket.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8839,10 +8663,6 @@ pub fn get_bucket_lifecycle_configuration(c: Client, input: GetBucketLifecycleCo
     path.push_str("/lifecycleconfiguration")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8865,10 +8685,6 @@ pub fn get_bucket_policy(c: Client, input: GetBucketPolicyRequest) -> Result[Get
     path.push_str("/policy")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8891,10 +8707,6 @@ pub fn get_bucket_replication(c: Client, input: GetBucketReplicationRequest) -> 
     path.push_str("/replication")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8917,10 +8729,6 @@ pub fn get_bucket_tagging(c: Client, input: GetBucketTaggingRequest) -> Result[G
     path.push_str("/tagging")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8943,10 +8751,6 @@ pub fn get_bucket_versioning(c: Client, input: GetBucketVersioningRequest) -> Re
     path.push_str("/versioning")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -8990,10 +8794,6 @@ pub fn get_data_access(c: Client, input: GetDataAccessRequest) -> Result[GetData
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9015,10 +8815,6 @@ pub fn get_job_tagging(c: Client, input: GetJobTaggingRequest) -> Result[GetJobT
     path.push_str("/tagging")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9040,10 +8836,6 @@ pub fn get_multi_region_access_point(c: Client, input: GetMultiRegionAccessPoint
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9066,10 +8858,6 @@ pub fn get_multi_region_access_point_policy(c: Client, input: GetMultiRegionAcce
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9092,10 +8880,6 @@ pub fn get_multi_region_access_point_policy_status(c: Client, input: GetMultiReg
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9118,10 +8902,6 @@ pub fn get_multi_region_access_point_routes(c: Client, input: GetMultiRegionAcce
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9141,10 +8921,6 @@ pub fn get_public_access_block(c: Client, input: GetPublicAccessBlockRequest) ->
     path.push_str("/v20180820/configuration/publicAccessBlock")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9166,10 +8942,6 @@ pub fn get_storage_lens_configuration(c: Client, input: GetStorageLensConfigurat
     path.append(codec.label(input.config_id.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9192,10 +8964,6 @@ pub fn get_storage_lens_configuration_tagging(c: Client, input: GetStorageLensCo
     path.push_str("/tagging")
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9216,10 +8984,6 @@ pub fn get_storage_lens_group(c: Client, input: GetStorageLensGroupRequest) -> R
     path.append(codec.label(input.name.copy(), false))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9269,10 +9033,6 @@ pub fn list_access_grants(c: Client, input: ListAccessGrantsRequest) -> Result[L
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9324,10 +9084,6 @@ pub fn list_access_grants_instances(c: Client, input: ListAccessGrantsInstancesR
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9383,10 +9139,6 @@ pub fn list_access_grants_locations(c: Client, input: ListAccessGrantsLocationsR
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9449,10 +9201,6 @@ pub fn list_access_points(c: Client, input: ListAccessPointsRequest) -> Result[L
         Some(x) => req.query.push(codec.query_pair(String.from("dataSourceType"), x.copy()))
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     match input.bucket {
@@ -9562,10 +9310,6 @@ pub fn list_access_points_for_object_lambda(c: Client, input: ListAccessPointsFo
         Some(x) => req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(x as i64)))
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9629,10 +9373,6 @@ pub fn list_caller_access_grants(c: Client, input: ListCallerAccessGrantsRequest
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9691,10 +9431,6 @@ pub fn list_jobs(c: Client, input: ListJobsRequest) -> Result[ListJobsResult, cl
         Some(x) => req.query.push(codec.query_pair(String.from("maxResults"), codec.int_text(x as i64)))
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9746,10 +9482,6 @@ pub fn list_multi_region_access_points(c: Client, input: ListMultiRegionAccessPo
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9804,10 +9536,6 @@ pub fn list_regional_buckets(c: Client, input: ListRegionalBucketsRequest) -> Re
         Some(x) => req.header("x-amz-outpost-id", x.copy().bytes())
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     match input.outpost_id {
@@ -9858,10 +9586,6 @@ pub fn list_storage_lens_configurations(c: Client, input: ListStorageLensConfigu
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9908,10 +9632,6 @@ pub fn list_storage_lens_groups(c: Client, input: ListStorageLensGroupsRequest) 
         Some(x) => req.query.push(codec.query_pair(String.from("nextToken"), x.copy()))
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -9955,10 +9675,6 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     path.append(codec.label(input.resource_arn.copy(), true))
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
@@ -9987,10 +9703,6 @@ pub fn put_access_grants_instance_resource_policy(c: Client, input: PutAccessGra
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10019,10 +9731,6 @@ pub fn put_access_point_configuration_for_object_lambda(c: Client, input: PutAcc
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10047,10 +9755,6 @@ pub fn put_access_point_policy(c: Client, input: PutAccessPointPolicyRequest) ->
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("AccessPointName", endpoints.Str(input.name.copy()))
@@ -10076,10 +9780,6 @@ pub fn put_access_point_policy_for_object_lambda(c: Client, input: PutAccessPoin
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10136,10 +9836,6 @@ pub fn put_bucket_lifecycle_configuration(c: Client, input: PutBucketLifecycleCo
         None => {}
     }
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -10170,10 +9866,6 @@ pub fn put_bucket_policy(c: Client, input: PutBucketPolicyRequest) -> Result[(),
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -10200,10 +9892,6 @@ pub fn put_bucket_replication(c: Client, input: PutBucketReplicationRequest) -> 
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -10230,10 +9918,6 @@ pub fn put_bucket_tagging(c: Client, input: PutBucketTaggingRequest) -> Result[(
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -10264,10 +9948,6 @@ pub fn put_bucket_versioning(c: Client, input: PutBucketVersioningRequest) -> Re
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("Bucket", endpoints.Str(input.bucket.copy()))
@@ -10293,10 +9973,6 @@ pub fn put_job_tagging(c: Client, input: PutJobTaggingRequest) -> Result[PutJobT
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10320,10 +9996,6 @@ pub fn put_multi_region_access_point_policy(c: Client, input: PutMultiRegionAcce
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10350,10 +10022,6 @@ pub fn put_public_access_block(c: Client, input: PutPublicAccessBlockRequest) ->
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10377,10 +10045,6 @@ pub fn put_storage_lens_configuration(c: Client, input: PutStorageLensConfigurat
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10405,10 +10069,6 @@ pub fn put_storage_lens_configuration_tagging(c: Client, input: PutStorageLensCo
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10434,10 +10094,6 @@ pub fn submit_multi_region_access_point_routes(c: Client, input: SubmitMultiRegi
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10461,10 +10117,6 @@ pub fn tag_resource(c: Client, input: TagResourceRequest) -> Result[TagResourceR
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
@@ -10485,10 +10137,6 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
     for x in input.tag_keys {
         req.query.push(codec.query_pair(String.from("tagKeys"), x.copy()))
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     req.param("ResourceArn", endpoints.Str(input.resource_arn.copy()))
@@ -10514,10 +10162,6 @@ pub fn update_access_grants_location(c: Client, input: UpdateAccessGrantsLocatio
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
     req.header("Content-MD5", codec.md5_b64(req.body).bytes())
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10540,10 +10184,6 @@ pub fn update_job_priority(c: Client, input: UpdateJobPriorityRequest) -> Result
     req.path = path
     req.header("x-amz-account-id", input.account_id.copy().bytes())
     req.query.push(codec.query_pair(String.from("priority"), codec.int_text(input.priority as i64)))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10570,10 +10210,6 @@ pub fn update_job_status(c: Client, input: UpdateJobStatusRequest) -> Result[Upd
         Some(x) => req.query.push(codec.query_pair(String.from("statusUpdateReason"), x.copy()))
         None => {}
     }
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?
@@ -10601,10 +10237,6 @@ pub fn update_storage_lens_group(c: Client, input: UpdateStorageLensGroupRequest
     xml.end(inout xw)
     req.body = xml.finish(xw).unwrap_or(List.new())
     req.header("Content-Type", sys.lit("application/xml"))
-    let mut hp = String.from("")
-    hp.append(input.account_id.copy())
-    hp.push_str(".")
-    req.host_prefix = hp
     req.param("RequiresAccountId", endpoints.Bool(true))
     req.param("AccountId", endpoints.Str(input.account_id.copy()))
     let resp = runtime.invoke(c.cfg, c.svc, req)?

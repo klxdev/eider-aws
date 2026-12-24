@@ -129,6 +129,8 @@ fn signed_with(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Resul
             let mut p = sigv4.params(sg.creds.access_key_id.bytes(), sg.creds.secret_access_key.bytes(), identity.token_bytes(sg.creds), sg.region.bytes(), sg.service.bytes(), now)
             if sg.s3 { p = sigv4.for_s3(p) }
             if sg.payload_hash.len() > 0 { p.payload_hash = sg.payload_hash.copy() }
+            // Glacier refuses uploads without it
+            if sg.service == String.from("glacier") { p.content_sha256_header = true }
             // the service has to be told that the body is signed event by event
             if bytes.eq(sg.payload_hash.copy(), sys.lit(sigv4.STREAMING_EVENTS)) { p.content_sha256_header = true }
             let s = sigv4.sign(req, p)

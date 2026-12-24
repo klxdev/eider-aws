@@ -181,6 +181,7 @@ fn js_LogoutRequest(inout w: json.Writer, v: LogoutRequest) {
 /// Returns the STS short-term credentials for a given role name that is assigned to the user.
 pub fn get_role_credentials(c: Client, input: GetRoleCredentialsRequest) -> Result[GetRoleCredentialsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetRoleCredentials")
+    req.proof = client.NoProof
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/federation/credentials")
@@ -200,6 +201,7 @@ pub fn get_role_credentials(c: Client, input: GetRoleCredentialsRequest) -> Resu
 /// Lists all roles that are assigned to the user for a given AWS account.
 pub fn list_account_roles(c: Client, input: ListAccountRolesRequest) -> Result[ListAccountRolesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAccountRoles")
+    req.proof = client.NoProof
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/assignment/roles")
@@ -249,6 +251,7 @@ pub fn list_account_roles_pages(c: Client, input: ListAccountRolesRequest, max_p
 /// Lists all AWS accounts assigned to the user.
 pub fn list_accounts(c: Client, input: ListAccountsRequest) -> Result[ListAccountsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListAccounts")
+    req.proof = client.NoProof
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/assignment/accounts")
@@ -297,6 +300,7 @@ pub fn list_accounts_pages(c: Client, input: ListAccountsRequest, max_pages: usi
 /// Removes the locally stored SSO tokens from the client-side cache and sends an API call to the IAM Identity Center service to invalidate the corresponding server-side IAM Identity Center sign in...
 pub fn logout(c: Client, input: LogoutRequest) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("Logout")
+    req.proof = client.NoProof
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/logout")

@@ -1,0 +1,124 @@
+//! What some services need beyond their model: S3 Control's host, Glacier's headers and tree hash, API
+//! Gateway's `Accept`, Route 53's IDs, calls without credentials and calls with a bearer token.
+
+import core.sys
+import std.bytes
+import aws.apigateway
+import aws.bedrock
+import aws.client
+import aws.codecatalyst
+import aws.cognitoidentityprovider as cognito
+import aws.config
+import aws.glacier
+import aws.route53
+import aws.s3control
+import aws.transport
+import aws.tree_hash
+import smithy.client as sc
+
+fn s(x: str) -> String { String.from(x) }
+
+/// Prints the parts of a request these services differ in, and answers with an empty document.
+fn show(o: transport.Outgoing) -> Result[sc.Response, sc.Error] uses io {
+    let m = o.method.copy()
+    let u = o.url.copy()
+    print("  {m} {u}")
+    for h in o.headers {
+        let n = String.from_bytes(h.name.copy()).unwrap()
+        if n == s("Accept") || n == s("Authorization") || n == s("x-amz-glacier-version") || n == s("x-amz-sha256-tree-hash") || n == s("x-amz-account-id") {
+            let v = String.from_bytes(h.value.copy()).unwrap()
+            print("  {n}: {v}")
+        }
+    }
+    let xml = bytes.find(u.bytes(), sys.lit("s3-control"), 0).is_some() || bytes.find(u.bytes(), sys.lit("route53"), 0).is_some()
+    Ok(sc.Response(200, List.new(), sys.lit(if xml { "<r/>" } else { r"{}" })))
+}
+
+fn settings(vars: Map[String, String]) -> client.Config uses fs, io {
+    let mut v = vars.copy()
+    v.insert(s("AWS_REGION"), s("us-east-1"))
+    v.insert(s("AWS_EC2_METADATA_DISABLED"), s("true"))
+    client.from_env(config.vars_only(v)).unwrap().with_sender(|o: transport.Outgoing| -> Result[sc.Response, sc.Error] show(o))
+}
+
+fn result[T](what: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => print("{what}: ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("{what}: {t}")
+        }
+    }
+}
+
+/// `n` bytes counting up to 250 and again from 0.
+fn data(n: usize) -> List[u8] {
+    let mut out: List[u8] = List.new()
+    for i in 0..n { out.push((i % 251) as u8) }
+    out
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let mut keys: Map[String, String] = Map.new()
+    keys.insert(s("AWS_ACCESS_KEY_ID"), s("AKIDEXAMPLE"))
+    keys.insert(s("AWS_SECRET_ACCESS_KEY"), s("secret"))
+    let cfg = settings(keys)
+    let none = settings(Map.new())
+
+    result("s3control", s3control.get_public_access_block(s3control.new(cfg).unwrap(), s3control.new_get_public_access_block_request(s("123456789012"))))
+
+    let g = glacier.new(cfg).unwrap()
+    result("glacier, own account", glacier.list_vaults(g, glacier.new_list_vaults_input(s(""))))
+    result("glacier, an account", glacier.list_vaults(g, glacier.new_list_vaults_input(s("123456789012"))))
+    let mut up = glacier.new_upload_archive_input(s("photos"), s(""))
+    up.body = Some(data(5))
+    result("glacier upload", glacier.upload_archive(g, up.copy()))
+    up.checksum = Some(s("given"))
+    result("glacier upload with a checksum", glacier.upload_archive(g, up))
+
+    result("apigateway", apigateway.get_sdk_types(apigateway.new(cfg).unwrap(), apigateway.new_get_sdk_types_request()))
+
+    let r = route53.new(cfg).unwrap()
+    for id in ["/hostedzone/Z123", "Z123"] {
+        result("route53", route53.delete_hosted_zone(r, route53.new_delete_hosted_zone_request(s(id))))
+    }
+    result("route53 change", route53.get_change(r, route53.new_get_change_request(s("/change/C1"))))
+    let mut lz = route53.new_list_hosted_zones_request()
+    lz.delegation_set_id = Some(s("/delegationset/N1"))
+    result("route53 delegation set", route53.list_hosted_zones(r, lz))
+
+    // no credentials: sign-up needs none, the administrator's calls do
+    let u = cognito.new(none).unwrap()
+    result("cognito sign_up", cognito.sign_up(u, cognito.new_sign_up_request(s("app"), s("jo"))))
+    result("cognito describe_user_pool", cognito.describe_user_pool(u, cognito.new_describe_user_pool_request(s("us-east-1_x"))))
+
+    // bearer tokens
+    let cc = codecatalyst.new_list_spaces_request()
+    result("codecatalyst, no token", codecatalyst.list_spaces(codecatalyst.new(cfg).unwrap(), cc.copy()))
+    let tok = cfg.with_bearer_token("token-1")
+    result("codecatalyst", codecatalyst.list_spaces(codecatalyst.new(tok).unwrap(), cc))
+    result("bedrock with a token", bedrock.list_foundation_models(bedrock.new(tok).unwrap(), bedrock.new_list_foundation_models_request()))
+    result("bedrock with AWS credentials", bedrock.list_foundation_models(bedrock.new(cfg).unwrap(), bedrock.new_list_foundation_models_request()))
+    let mut key: Map[String, String] = Map.new()
+    key.insert(s("AWS_BEARER_TOKEN_BEDROCK"), s("key-1"))
+    let bk = settings(key)
+    result("bedrock with an API key", bedrock.list_foundation_models(bedrock.new(bk).unwrap(), bedrock.new_list_foundation_models_request()))
+    result("route53 has no use for a token", route53.get_change(route53.new(bk.with_bearer_token("token-1")).unwrap(), route53.new_get_change_request(s("C1"))))
+    result("a token over http", bedrock.list_foundation_models(bedrock.new(tok.with_endpoint("http://127.0.0.1:1")).unwrap(), bedrock.new_list_foundation_models_request()))
+
+    // the tree hashes AWS's Python client gives
+    for n in [5 as usize, 1048576, 1048577, 3145735, 4194304] {
+        let h = tree_hash.hex(data(n))
+        print("{n} {h}")
+    }
+    let whole = tree_hash.sum(data(3145735))
+    let d = data(3145735)
+    let mut parts: List[List[u8]] = List.new()
+    for (a, b) in [(0 as usize, 2097152 as usize), (2097152, 3145735)] {
+        let mut part: List[u8] = List.new()
+        for i in a..b { part.push(d[i]) }
+        parts.push(tree_hash.sum(part))
+    }
+    let same = tree_hash.join(parts) == whole
+    print("joined from parts: {same}")
+}

@@ -136,6 +136,7 @@ fn jd_ListRolesResponse(d: json.Doc, id: u32) -> ListRolesResponse {
 /// Returns temporary Amazon Web Services credentials for a role that you are entitled to assume within a tenant.
 pub fn get_role_credentials(c: Client, input: GetRoleCredentialsRequest) -> Result[GetRoleCredentialsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetRoleCredentials")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/access/credentials")
@@ -163,6 +164,7 @@ pub fn get_role_credentials(c: Client, input: GetRoleCredentialsRequest) -> Resu
 /// Returns the roles that you are entitled to access within a tenant.
 pub fn list_roles(c: Client, input: ListRolesRequest) -> Result[ListRolesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListRoles")
+    req.proof = client.BearerToken
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/access")

@@ -145,6 +145,11 @@ Credentials are cached and refreshed five minutes before they expire. A call tha
 `ExpiredToken` refreshes them once and tries again. `credentials.profile(env, name)` and
 `cfg.with_credentials(creds)` choose others.
 
+Calls for users without AWS credentials (Cognito's sign-up and sign-in, SSO, STS with SAML or web
+identity) are sent without a signature and need none. CodeCatalyst and Account Access Runtime take a bearer token in
+place of credentials: `cfg.with_bearer_token(token)`. Bedrock and Agent Registry take either; for Bedrock
+an API key in `AWS_BEARER_TOKEN_BEDROCK` is used too.
+
 ### Retries
 
 The standard mode: up to `max_attempts` attempts for throttling errors, transient errors,

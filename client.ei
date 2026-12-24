@@ -80,6 +80,7 @@ pub type Config = {
     open_with: Option[Opener],
     message_checksums: bool,
     discovered: sync.Lock[Map[String, Found]],
+    bearer_token: Option[String],
 }
 
 /// An address `DescribeEndpoints` gave, and when to ask again (`time.mono_ms`).
@@ -113,42 +114,42 @@ pub fn from_env(e: config.Env) -> Result[Config, String] uses fs {
     }
     let h = http_for(e)?
     let p = credentials.with_client(credentials.DefaultChain, e, http_for(e)?)
-    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None, true, sync.lock(Map.new())))
+    Ok(Config(e.copy(), region, p, h, config.max_attempts(e), time.seconds(60), None, config.use_fips(e), config.use_dual_stack(e), sync.lock(500), config.get(config.profile(e), "sdk_ua_app_id"), None, None, true, sync.lock(Map.new()), None))
 }
 
 impl Config {
     /// The same settings in another region.
     fn with_region[T: strings.Text](self, r: T) -> Config {
-        Config(self.env.copy(), r.text(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+        Config(self.env.copy(), r.text(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 
     /// Every service at this URL (a local emulator, a VPC endpoint).
     fn with_endpoint[T: strings.Text](self, url: T) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(url.text()), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, Some(url.text()), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 
     /// These credentials, whatever the environment says.
     fn with_credentials(self, creds: identity.Credentials) -> Config {
-        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+        Config(self.env.copy(), self.region.copy(), credentials.fixed(creds, self.env.copy()), self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 
     /// At most `n` attempts per call (1: no retries).
     fn with_max_attempts(self, n: u32) -> Config {
         let m: u32 = if n < 1 { 1 } else { n }
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, m, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 
     /// Requests go to `f` instead of the network, unsigned and without retries (tests: Smithy's
     /// protocol tests, a service's own fakes).
     fn with_sender(self, f: Sender) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with, self.message_checksums, self.discovered)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), Some(f), self.open_with, self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 
     /// As `with_sender`, for the calls whose response is read as it arrives (event streams:
     /// `open`): `f` returns the head and a body it hands out piece by piece. Without it, such a
     /// call takes the whole response from `with_sender`'s function.
     fn with_opener(self, f: Opener) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f), self.message_checksums, self.discovered)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, Some(f), self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 
     /// Whether SQS calls compare the MD5 checksums SQS returns with the messages (they do
@@ -156,17 +157,23 @@ impl Config {
     /// message sent is in the queue by then, and one received is there again once its
     /// visibility timeout is over.
     fn with_message_checksums(self, on: bool) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, on, self.discovered)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, on, self.discovered, self.bearer_token.copy())
+    }
+
+    /// Calls to services that take a bearer token (CodeCatalyst, Account Access Runtime, Bedrock with an API key,
+    /// Agent Registry) send `token` in place of a signature. Other services still use the AWS credentials.
+    fn with_bearer_token[T: strings.Text](self, token: T) -> Config {
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, self.timeout, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered, Some(token.text()))
     }
 
     /// The time each attempt may take.
     fn with_timeout(self, d: time.Duration) -> Config {
-        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered)
+        Config(self.env.copy(), self.region.copy(), self.creds, self.http, self.max_attempts, d, self.endpoint_url.copy(), self.use_fips, self.use_dual_stack, self.quota, self.app_id.copy(), self.send_with, self.open_with, self.message_checksums, self.discovered, self.bearer_token.copy())
     }
 }
 
 fn in_region(c: Config, region: String) -> Config {
-    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with, c.message_checksums, c.discovered)
+    Config(c.env.copy(), region, c.creds, c.http, c.max_attempts, c.timeout, c.endpoint_url.copy(), c.use_fips, c.use_dual_stack, c.quota, c.app_id.copy(), c.send_with, c.open_with, c.message_checksums, c.discovered, c.bearer_token.copy())
 }
 
 fn auth_of(props: endpoints.Value, svc: Service, region: String) -> (String, String, bool) {
@@ -561,10 +568,6 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
     let mut attempt: u32 = 1
     let mut refreshed = false
     while true {
-        let creds = match credentials.resolve(c.creds) {
-            Ok(x) => x
-            Err(m) => return Err(sc.Auth(m))
-        }
         let src = match body {
             None => None
             Some(s) => match started(s) {
@@ -573,6 +576,7 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
             }
         }
         let mut o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
+        let sg = authorize(c, svc, req, inout o, signing_name.copy(), signing_region.copy(), double)?
         match c.send_with {
             Some(f) => {
                 match src {
@@ -598,12 +602,12 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
             }
             None => {}
         }
-        let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
-        sg.s3 = svc.s3 || !double
-        if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
         let sent = match src {
-            Some(s) => transport.send_from(c.http, o, s, checksum, sg, c.timeout)
-            None => transport.send(c.http, o, Some(sg), c.timeout)
+            Some(s) => match sg {
+                Some(k) => transport.send_from(c.http, o, s, checksum, k, c.timeout)
+                None => return Err(sc.Invalid(String.from("a body sent as it is read needs AWS credentials")))
+            }
+            None => transport.send(c.http, o, sg, c.timeout)
         }
         let (err, cost) = match sent {
             Ok(r) => {
@@ -663,11 +667,8 @@ pub fn open(c: Config, svc: Service, req0: Request, stop: pool.Cancel) -> Result
     let mut attempt: u32 = 1
     let mut refreshed = false
     while true {
-        let creds = match credentials.resolve(c.creds) {
-            Ok(x) => x
-            Err(m) => return Err(sc.Auth(m))
-        }
-        let o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
+        let mut o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
+        let sg = authorize(c, svc, req, inout o, signing_name.copy(), signing_region.copy(), double)?
         match c.open_with {
             Some(f) => {
                 let r = f(unsigned(o)?)?
@@ -691,10 +692,7 @@ pub fn open(c: Config, svc: Service, req0: Request, stop: pool.Cancel) -> Result
             }
             None => {}
         }
-        let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
-        sg.s3 = svc.s3 || !double
-        if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
-        let (err, cost) = match transport.open(c.http, o, Some(sg), c.timeout, stop) {
+        let (err, cost) = match transport.open(c.http, o, sg, c.timeout, stop) {
             Ok(r) => {
                 match bucket_region(c, svc, r.head.status, r.head.headers) {
                     Some(region) => {
@@ -796,6 +794,53 @@ fn whole(all: List[u8]) -> pool.Incoming {
         }))
     }
     pool.Incoming(http.Body(pull), || -> () {})
+}
+
+/// What `o` is signed with, None when it goes out as it is: a call for users without AWS credentials, or
+/// one with a bearer token, which this puts on it. The token is `with_bearer_token`'s, or for
+/// Bedrock (as in AWS's SDKs) the API key in `AWS_BEARER_TOKEN_BEDROCK`.
+fn authorize(c: Config, svc: Service, req: Request, inout o: transport.Outgoing, name: String, region: String, double: bool) -> Result[Option[transport.Signing], Error] uses net, io, clock, threads, fs {
+    let token = match req.proof {
+        sc.NoProof => return Ok(None)
+        sc.AwsSignature => None
+        sc.BearerToken => match c.bearer_token.copy() {
+            Some(t) => Some(t)
+            None => return Err(sc.Auth(String.from("this service takes a bearer token and no AWS credentials: set one with with_bearer_token")))
+        }
+        sc.TokenOrSignature => match c.bearer_token.copy() {
+            Some(t) => Some(t)
+            None => if name == String.from("bedrock") { config.var(c.env, "AWS_BEARER_TOKEN_BEDROCK") } else { None }
+        }
+    }
+    match token {
+        Some(t) => {
+            if !bytes.starts_with(o.url.bytes(), sys.lit("https://")) {
+                return Err(sc.Auth(String.from("a bearer token is only sent over https")))
+            }
+            let mut v = sys.lit("Bearer ")
+            bytes.append(inout v, t.bytes())
+            o.headers.push(transport.header("Authorization", v))
+            return Ok(None)
+        }
+        None => {}
+    }
+    let creds = match credentials.resolve(c.creds) {
+        Ok(x) => x
+        Err(m) => return Err(sc.Auth(m))
+    }
+    let mut sg = transport.signing(creds, region, name)
+    sg.s3 = svc.s3 || !double
+    if req.unsigned_payload { sg.payload_hash = sys.lit("UNSIGNED-PAYLOAD") }
+    Ok(Some(sg))
+}
+
+/// The ID in what Route 53 returns as one: `/hostedzone/Z123` is `Z123`. Anything else stays.
+pub fn short_id(id: String) -> String {
+    let b = id.bytes()
+    for p in ["/hostedzone/", "/change/", "/delegationset/"] {
+        if bytes.starts_with(b, sys.lit(p)) { return txt(bytes.slice(b, p.len(), b.len())) }
+    }
+    id
 }
 
 /// The request of one attempt, before signing.

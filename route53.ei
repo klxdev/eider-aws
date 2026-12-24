@@ -4469,6 +4469,8 @@ fn xd_UpdateTrafficPolicyInstanceResponse(d: xml.Doc, id: u32) -> UpdateTrafficP
 /// Activates a key-signing key (KSK) so that it can be used for signing by DNSSEC.
 pub fn activate_key_signing_key(c: Client, input: ActivateKeySigningKeyRequest) -> Result[ActivateKeySigningKeyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ActivateKeySigningKey")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/keysigningkey/")
@@ -4489,6 +4491,8 @@ pub fn activate_key_signing_key(c: Client, input: ActivateKeySigningKeyRequest) 
 /// Associates an Amazon VPC with a private hosted zone.
 pub fn associate_vpc_with_hosted_zone(c: Client, input: AssociateVPCWithHostedZoneRequest) -> Result[AssociateVPCWithHostedZoneResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AssociateVPCWithHostedZone")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -4538,6 +4542,8 @@ pub fn change_cidr_collection(c: Client, input: ChangeCidrCollectionRequest) -> 
 /// Creates, changes, or deletes a resource record set, which contains authoritative DNS information for a specified domain name or subdomain name.
 pub fn change_resource_record_sets(c: Client, input: ChangeResourceRecordSetsRequest) -> Result[ChangeResourceRecordSetsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ChangeResourceRecordSets")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -4668,6 +4674,11 @@ pub fn create_health_check_source(c: Client, input: CreateHealthCheckSourceReque
 /// Creates a new public or private hosted zone.
 pub fn create_hosted_zone(c: Client, input: CreateHostedZoneRequest) -> Result[CreateHostedZoneResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateHostedZone")
+    let mut input = input.copy()
+    match input.delegation_set_id.copy() {
+        Some(x) => { input.delegation_set_id = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone")
@@ -4695,6 +4706,8 @@ pub fn create_hosted_zone(c: Client, input: CreateHostedZoneRequest) -> Result[C
 /// Creates a new key-signing key (KSK) associated with a hosted zone.
 pub fn create_key_signing_key(c: Client, input: CreateKeySigningKeyRequest) -> Result[CreateKeySigningKeyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateKeySigningKey")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/keysigningkey")
@@ -4722,6 +4735,8 @@ pub fn create_key_signing_key(c: Client, input: CreateKeySigningKeyRequest) -> R
 /// Creates a configuration for DNS query logging.
 pub fn create_query_logging_config(c: Client, input: CreateQueryLoggingConfigRequest) -> Result[CreateQueryLoggingConfigResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateQueryLoggingConfig")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/queryloggingconfig")
@@ -4749,6 +4764,8 @@ pub fn create_query_logging_config(c: Client, input: CreateQueryLoggingConfigReq
 /// Creates one or more resource record set protections in a hosted zone.
 pub fn create_resource_record_set_protections(c: Client, input: CreateResourceRecordSetProtectionsRequest) -> Result[CreateResourceRecordSetProtectionsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateResourceRecordSetProtections")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -4770,6 +4787,11 @@ pub fn create_resource_record_set_protections(c: Client, input: CreateResourceRe
 /// Creates a delegation set (a group of four name servers) that can be reused by multiple hosted zones that were created by the same Amazon Web Services account.
 pub fn create_reusable_delegation_set(c: Client, input: CreateReusableDelegationSetRequest) -> Result[CreateReusableDelegationSetResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateReusableDelegationSet")
+    let mut input = input.copy()
+    match input.hosted_zone_id.copy() {
+        Some(x) => { input.hosted_zone_id = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/delegationset")
@@ -4824,6 +4846,8 @@ pub fn create_traffic_policy(c: Client, input: CreateTrafficPolicyRequest) -> Re
 /// Creates resource record sets in a specified hosted zone based on the settings in a specified traffic policy version.
 pub fn create_traffic_policy_instance(c: Client, input: CreateTrafficPolicyInstanceRequest) -> Result[CreateTrafficPolicyInstanceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateTrafficPolicyInstance")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/trafficpolicyinstance")
@@ -4879,6 +4903,8 @@ pub fn create_traffic_policy_version(c: Client, input: CreateTrafficPolicyVersio
 /// Authorizes the Amazon Web Services account that created a specified VPC to submit an AssociateVPCWithHostedZone request to associate the VPC with a specified hosted zone that was created by a...
 pub fn create_vpc_association_authorization(c: Client, input: CreateVPCAssociationAuthorizationRequest) -> Result[CreateVPCAssociationAuthorizationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateVPCAssociationAuthorization")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -4904,6 +4930,8 @@ pub fn create_vpc_association_authorization(c: Client, input: CreateVPCAssociati
 /// Deactivates a key-signing key (KSK) so that it will not be used for signing by DNSSEC.
 pub fn deactivate_key_signing_key(c: Client, input: DeactivateKeySigningKeyRequest) -> Result[DeactivateKeySigningKeyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeactivateKeySigningKey")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/keysigningkey/")
@@ -4967,6 +4995,8 @@ pub fn delete_health_check_source(c: Client, input: DeleteHealthCheckSourceReque
 /// Deletes a hosted zone.
 pub fn delete_hosted_zone(c: Client, input: DeleteHostedZoneRequest) -> Result[DeleteHostedZoneResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteHostedZone")
+    let mut input = input.copy()
+    input.id = runtime.short_id(input.id.copy())
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -4984,6 +5014,8 @@ pub fn delete_hosted_zone(c: Client, input: DeleteHostedZoneRequest) -> Result[D
 /// Deletes a key-signing key (KSK).
 pub fn delete_key_signing_key(c: Client, input: DeleteKeySigningKeyRequest) -> Result[DeleteKeySigningKeyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteKeySigningKey")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/2013-04-01/keysigningkey/")
@@ -5016,6 +5048,8 @@ pub fn delete_query_logging_config(c: Client, input: DeleteQueryLoggingConfigReq
 /// Deletes one or more resource record set protections from a hosted zone.
 pub fn delete_resource_record_set_protections(c: Client, input: DeleteResourceRecordSetProtectionsRequest) -> Result[DeleteResourceRecordSetProtectionsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteResourceRecordSetProtections")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5037,6 +5071,8 @@ pub fn delete_resource_record_set_protections(c: Client, input: DeleteResourceRe
 /// Deletes a reusable delegation set.
 pub fn delete_reusable_delegation_set(c: Client, input: DeleteReusableDelegationSetRequest) -> Result[DeleteReusableDelegationSetResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteReusableDelegationSet")
+    let mut input = input.copy()
+    input.id = runtime.short_id(input.id.copy())
     req.method = String.from("DELETE")
     let mut path = String.from("")
     path.push_str("/2013-04-01/delegationset/")
@@ -5078,6 +5114,8 @@ pub fn delete_traffic_policy_instance(c: Client, input: DeleteTrafficPolicyInsta
 /// Removes authorization to submit an AssociateVPCWithHostedZone request to associate a specified VPC with a hosted zone that was created by a different account.
 pub fn delete_vpc_association_authorization(c: Client, input: DeleteVPCAssociationAuthorizationRequest) -> Result[DeleteVPCAssociationAuthorizationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteVPCAssociationAuthorization")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5099,6 +5137,8 @@ pub fn delete_vpc_association_authorization(c: Client, input: DeleteVPCAssociati
 /// Disables DNSSEC signing in a specific hosted zone.
 pub fn disable_hosted_zone_dnssec(c: Client, input: DisableHostedZoneDNSSECRequest) -> Result[DisableHostedZoneDNSSECResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DisableHostedZoneDNSSEC")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5117,6 +5157,8 @@ pub fn disable_hosted_zone_dnssec(c: Client, input: DisableHostedZoneDNSSECReque
 /// Disassociates an Amazon Virtual Private Cloud (Amazon VPC) from an Amazon Route 53 private hosted zone.
 pub fn disassociate_vpc_from_hosted_zone(c: Client, input: DisassociateVPCFromHostedZoneRequest) -> Result[DisassociateVPCFromHostedZoneResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DisassociateVPCFromHostedZone")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5142,6 +5184,8 @@ pub fn disassociate_vpc_from_hosted_zone(c: Client, input: DisassociateVPCFromHo
 /// Enables DNSSEC signing in a specific hosted zone.
 pub fn enable_hosted_zone_dnssec(c: Client, input: EnableHostedZoneDNSSECRequest) -> Result[EnableHostedZoneDNSSECResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("EnableHostedZoneDNSSEC")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5177,6 +5221,8 @@ pub fn get_account_limit(c: Client, input: GetAccountLimitRequest) -> Result[Get
 /// Returns the current status of a change batch request.
 pub fn get_change(c: Client, input: GetChangeRequest) -> Result[GetChangeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetChange")
+    let mut input = input.copy()
+    input.id = runtime.short_id(input.id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/change/")
@@ -5210,6 +5256,8 @@ pub fn get_checker_ip_ranges(c: Client, input: GetCheckerIpRangesRequest) -> Res
 /// Returns information about DNSSEC for a specific hosted zone, including the key-signing keys (KSKs) in the hosted zone.
 pub fn get_dnssec(c: Client, input: GetDNSSECRequest) -> Result[GetDNSSECResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetDNSSEC")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5342,6 +5390,8 @@ pub fn get_health_check_status(c: Client, input: GetHealthCheckStatusRequest) ->
 /// Gets information about a specified hosted zone including the four name servers assigned to the hosted zone.
 pub fn get_hosted_zone(c: Client, input: GetHostedZoneRequest) -> Result[GetHostedZoneResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetHostedZone")
+    let mut input = input.copy()
+    input.id = runtime.short_id(input.id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5359,6 +5409,9 @@ pub fn get_hosted_zone(c: Client, input: GetHostedZoneRequest) -> Result[GetHost
 /// Returns one change batch from the change history of a hosted zone, including every change in the batch.
 pub fn get_hosted_zone_change_batch(c: Client, input: GetHostedZoneChangeBatchRequest) -> Result[GetHostedZoneChangeBatchResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetHostedZoneChangeBatch")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
+    input.change_id = runtime.short_id(input.change_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5394,6 +5447,8 @@ pub fn get_hosted_zone_count(c: Client, input: GetHostedZoneCountRequest) -> Res
 /// Gets the specified limit for a specified hosted zone, for example, the maximum number of records that you can create in the hosted zone.
 pub fn get_hosted_zone_limit(c: Client, input: GetHostedZoneLimitRequest) -> Result[GetHostedZoneLimitResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetHostedZoneLimit")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzonelimit/")
@@ -5430,6 +5485,8 @@ pub fn get_query_logging_config(c: Client, input: GetQueryLoggingConfigRequest) 
 /// Retrieves information about a specified reusable delegation set, including the four name servers that are assigned to the delegation set.
 pub fn get_reusable_delegation_set(c: Client, input: GetReusableDelegationSetRequest) -> Result[GetReusableDelegationSetResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetReusableDelegationSet")
+    let mut input = input.copy()
+    input.id = runtime.short_id(input.id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/delegationset/")
@@ -5447,6 +5504,8 @@ pub fn get_reusable_delegation_set(c: Client, input: GetReusableDelegationSetReq
 /// Gets the maximum number of hosted zones that you can associate with the specified reusable delegation set.
 pub fn get_reusable_delegation_set_limit(c: Client, input: GetReusableDelegationSetLimitRequest) -> Result[GetReusableDelegationSetLimitResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetReusableDelegationSetLimit")
+    let mut input = input.copy()
+    input.delegation_set_id = runtime.short_id(input.delegation_set_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/reusabledelegationsetlimit/")
@@ -5840,6 +5899,12 @@ pub fn list_health_checks_by_source_pages(c: Client, input: ListHealthChecksBySo
 /// Lists the change batches in an Amazon Route 53 hosted zone.
 pub fn list_hosted_zone_change_batches(c: Client, input: ListHostedZoneChangeBatchesRequest) -> Result[ListHostedZoneChangeBatchesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListHostedZoneChangeBatches")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
+    match input.start_after_change_id.copy() {
+        Some(x) => { input.start_after_change_id = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -5905,6 +5970,11 @@ pub fn list_hosted_zone_change_batches_pages(c: Client, input: ListHostedZoneCha
 /// Retrieves a list of the public and private hosted zones that are associated with the current Amazon Web Services account.
 pub fn list_hosted_zones(c: Client, input: ListHostedZonesRequest) -> Result[ListHostedZonesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListHostedZones")
+    let mut input = input.copy()
+    match input.delegation_set_id.copy() {
+        Some(x) => { input.delegation_set_id = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone")
@@ -5960,6 +6030,11 @@ pub fn list_hosted_zones_pages(c: Client, input: ListHostedZonesRequest, max_pag
 /// Retrieves a list of your hosted zones in lexicographic order.
 pub fn list_hosted_zones_by_name(c: Client, input: ListHostedZonesByNameRequest) -> Result[ListHostedZonesByNameResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListHostedZonesByName")
+    let mut input = input.copy()
+    match input.hosted_zone_id.copy() {
+        Some(x) => { input.hosted_zone_id = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzonesbyname")
@@ -6037,6 +6112,11 @@ pub fn list_hosted_zones_by_vpc_pages(c: Client, input: ListHostedZonesByVPCRequ
 /// Lists the configurations for DNS query logging that are associated with the current Amazon Web Services account or the configuration that is associated with a specified hosted zone.
 pub fn list_query_logging_configs(c: Client, input: ListQueryLoggingConfigsRequest) -> Result[ListQueryLoggingConfigsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListQueryLoggingConfigs")
+    let mut input = input.copy()
+    match input.hosted_zone_id.copy() {
+        Some(x) => { input.hosted_zone_id = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/queryloggingconfig")
@@ -6088,6 +6168,8 @@ pub fn list_query_logging_configs_pages(c: Client, input: ListQueryLoggingConfig
 /// Lists the individual changes in the change history of a hosted zone.
 pub fn list_resource_record_set_changes(c: Client, input: ListResourceRecordSetChangesRequest) -> Result[ListResourceRecordSetChangesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListResourceRecordSetChanges")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -6157,6 +6239,8 @@ pub fn list_resource_record_set_changes_pages(c: Client, input: ListResourceReco
 /// Lists the resource record set protections in a hosted zone.
 pub fn list_resource_record_set_protections(c: Client, input: ListResourceRecordSetProtectionsRequest) -> Result[ListResourceRecordSetProtectionsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListResourceRecordSetProtections")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -6214,6 +6298,8 @@ pub fn list_resource_record_set_protections_pages(c: Client, input: ListResource
 /// Lists the resource record sets in a specified hosted zone.
 pub fn list_resource_record_sets(c: Client, input: ListResourceRecordSetsRequest) -> Result[ListResourceRecordSetsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListResourceRecordSets")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -6339,6 +6425,11 @@ pub fn list_traffic_policies(c: Client, input: ListTrafficPoliciesRequest) -> Re
 /// Gets information about the traffic policy instances that you created by using the current Amazon Web Services account.
 pub fn list_traffic_policy_instances(c: Client, input: ListTrafficPolicyInstancesRequest) -> Result[ListTrafficPolicyInstancesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListTrafficPolicyInstances")
+    let mut input = input.copy()
+    match input.hosted_zone_id_marker.copy() {
+        Some(x) => { input.hosted_zone_id_marker = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/trafficpolicyinstances")
@@ -6371,6 +6462,8 @@ pub fn list_traffic_policy_instances(c: Client, input: ListTrafficPolicyInstance
 /// Gets information about the traffic policy instances that you created in a specified hosted zone.
 pub fn list_traffic_policy_instances_by_hosted_zone(c: Client, input: ListTrafficPolicyInstancesByHostedZoneRequest) -> Result[ListTrafficPolicyInstancesByHostedZoneResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListTrafficPolicyInstancesByHostedZone")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/trafficpolicyinstances/hostedzone")
@@ -6400,6 +6493,11 @@ pub fn list_traffic_policy_instances_by_hosted_zone(c: Client, input: ListTraffi
 /// Gets information about the traffic policy instances that you created by using a specify traffic policy version.
 pub fn list_traffic_policy_instances_by_policy(c: Client, input: ListTrafficPolicyInstancesByPolicyRequest) -> Result[ListTrafficPolicyInstancesByPolicyResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListTrafficPolicyInstancesByPolicy")
+    let mut input = input.copy()
+    match input.hosted_zone_id_marker.copy() {
+        Some(x) => { input.hosted_zone_id_marker = Some(runtime.short_id(x)) }
+        None => {}
+    }
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/trafficpolicyinstances/trafficpolicy")
@@ -6460,6 +6558,8 @@ pub fn list_traffic_policy_versions(c: Client, input: ListTrafficPolicyVersionsR
 /// Gets a list of the VPCs that were created by other accounts and that can be associated with a specified hosted zone because you've submitted one or more CreateVPCAssociationAuthorization requests.
 pub fn list_vpc_association_authorizations(c: Client, input: ListVPCAssociationAuthorizationsRequest) -> Result[ListVPCAssociationAuthorizationsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListVPCAssociationAuthorizations")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -6486,6 +6586,8 @@ pub fn list_vpc_association_authorizations(c: Client, input: ListVPCAssociationA
 /// Gets the value that Amazon Route 53 returns in response to a DNS request for a specified record name and type.
 pub fn test_dns_answer(c: Client, input: TestDNSAnswerRequest) -> Result[TestDNSAnswerResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("TestDNSAnswer")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("GET")
     let mut path = String.from("")
     path.push_str("/2013-04-01/testdnsanswer")
@@ -6541,6 +6643,8 @@ pub fn update_health_check(c: Client, input: UpdateHealthCheckRequest) -> Result
 /// Updates the comment for a specified hosted zone.
 pub fn update_hosted_zone_comment(c: Client, input: UpdateHostedZoneCommentRequest) -> Result[UpdateHostedZoneCommentResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateHostedZoneComment")
+    let mut input = input.copy()
+    input.id = runtime.short_id(input.id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -6565,6 +6669,8 @@ pub fn update_hosted_zone_comment(c: Client, input: UpdateHostedZoneCommentReque
 /// Updates the features configuration for a hosted zone.
 pub fn update_hosted_zone_features(c: Client, input: UpdateHostedZoneFeaturesRequest) -> Result[UpdateHostedZoneFeaturesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateHostedZoneFeatures")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")
@@ -6586,6 +6692,8 @@ pub fn update_hosted_zone_features(c: Client, input: UpdateHostedZoneFeaturesReq
 /// Changes the tier of a hosted zone.
 pub fn update_hosted_zone_tier(c: Client, input: UpdateHostedZoneTierRequest) -> Result[UpdateHostedZoneTierResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateHostedZoneTier")
+    let mut input = input.copy()
+    input.hosted_zone_id = runtime.short_id(input.hosted_zone_id.copy())
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/2013-04-01/hostedzone/")

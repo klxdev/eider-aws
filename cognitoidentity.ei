@@ -1384,6 +1384,7 @@ pub fn describe_identity_pool(c: Client, input: DescribeIdentityPoolInput) -> Re
 /// Returns credentials for the provided identity ID.
 pub fn get_credentials_for_identity(c: Client, input: GetCredentialsForIdentityInput) -> Result[GetCredentialsForIdentityResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetCredentialsForIdentity")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityService.GetCredentialsForIdentity"))
     let mut w = json.writer()
@@ -1400,6 +1401,7 @@ pub fn get_credentials_for_identity(c: Client, input: GetCredentialsForIdentityI
 /// Generates (or retrieves) IdentityID.
 pub fn get_id(c: Client, input: GetIdInput) -> Result[GetIdResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetId")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityService.GetId"))
     let mut w = json.writer()
@@ -1432,6 +1434,7 @@ pub fn get_identity_pool_roles(c: Client, input: GetIdentityPoolRolesInput) -> R
 /// Gets an OpenID token, using a known Cognito ID.
 pub fn get_open_id_token(c: Client, input: GetOpenIdTokenInput) -> Result[GetOpenIdTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetOpenIdToken")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityService.GetOpenIdToken"))
     let mut w = json.writer()
@@ -1641,6 +1644,7 @@ pub fn unlink_developer_identity(c: Client, input: UnlinkDeveloperIdentityInput)
 /// Unlinks a federated identity from an existing account.
 pub fn unlink_identity(c: Client, input: UnlinkIdentityInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UnlinkIdentity")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityService.UnlinkIdentity"))
     let mut w = json.writer()

@@ -1,0 +1,51 @@
+  GET https://123456789012.s3-control.us-east-1.amazonaws.com/v20180820/configuration/publicAccessBlock
+  x-amz-account-id: 123456789012
+s3control: ok
+  GET https://glacier.us-east-1.amazonaws.com/-/vaults
+  x-amz-glacier-version: 2012-06-01
+glacier, own account: ok
+  GET https://glacier.us-east-1.amazonaws.com/123456789012/vaults
+  x-amz-glacier-version: 2012-06-01
+glacier, an account: ok
+  POST https://glacier.us-east-1.amazonaws.com/-/vaults/photos/archives
+  x-amz-glacier-version: 2012-06-01
+  x-amz-sha256-tree-hash: 08bb5e5d6eaac1049ede0893d30ed022b1a4d9b5b48db414871f51c9cb35283d
+glacier upload: ok
+  POST https://glacier.us-east-1.amazonaws.com/-/vaults/photos/archives
+  x-amz-sha256-tree-hash: given
+  x-amz-glacier-version: 2012-06-01
+glacier upload with a checksum: ok
+  GET https://apigateway.us-east-1.amazonaws.com/sdktypes
+  Accept: application/json
+apigateway: ok
+  DELETE https://route53.amazonaws.com/2013-04-01/hostedzone/Z123
+route53: ok
+  DELETE https://route53.amazonaws.com/2013-04-01/hostedzone/Z123
+route53: ok
+  GET https://route53.amazonaws.com/2013-04-01/change/C1
+route53 change: ok
+  GET https://route53.amazonaws.com/2013-04-01/hostedzone?delegationsetid=N1
+route53 delegation set: ok
+  POST https://cognito-idp.us-east-1.amazonaws.com/
+cognito sign_up: ok
+cognito describe_user_pool: credentials: no credentials found (environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are not set; profile: No profiles were defined; web identity: AWS_WEB_IDENTITY_TOKEN_FILE and AWS_ROLE_ARN are not set; container: No environment variables were set to configure ECS provider (AWS_CONTAINER_CREDENTIALS_RELATIVE_URI or AWS_CONTAINER_CREDENTIALS_FULL_URI); IMDS: IMDS is disabled (AWS_EC2_METADATA_DISABLED))
+codecatalyst, no token: credentials: this service takes a bearer token and no AWS credentials: set one with with_bearer_token
+  POST https://codecatalyst.global.api.aws/v1/spaces
+  Authorization: Bearer token-1
+codecatalyst: ok
+  GET https://bedrock.us-east-1.amazonaws.com/foundation-models
+  Authorization: Bearer token-1
+bedrock with a token: ok
+  GET https://bedrock.us-east-1.amazonaws.com/foundation-models
+bedrock with AWS credentials: ok
+  GET https://bedrock.us-east-1.amazonaws.com/foundation-models
+  Authorization: Bearer key-1
+bedrock with an API key: ok
+route53 has no use for a token: credentials: no credentials found (environment: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are not set; profile: No profiles were defined; web identity: AWS_WEB_IDENTITY_TOKEN_FILE and AWS_ROLE_ARN are not set; container: No environment variables were set to configure ECS provider (AWS_CONTAINER_CREDENTIALS_RELATIVE_URI or AWS_CONTAINER_CREDENTIALS_FULL_URI); IMDS: IMDS is disabled (AWS_EC2_METADATA_DISABLED))
+a token over http: credentials: a bearer token is only sent over https
+5 08bb5e5d6eaac1049ede0893d30ed022b1a4d9b5b48db414871f51c9cb35283d
+1048576 631b84027d6b9e52b539c4e8373622d23032dfadc64d60af87339c9037e4f769
+1048577 a9c574ce937d2371daf87cdd0e75396b096d7f74a66c764e4c656bd12b2e7bf9
+3145735 6e58fc0c811c25c9f547ae3989a38ce98fd78521682f2bd4673997a946f829ee
+4194304 c7d749cd55cefa8ed8fbc208202e18d019b7701f29886f7c5d662d77b3903833
+joined from parts: true

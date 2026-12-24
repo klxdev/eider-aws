@@ -10983,6 +10983,7 @@ pub fn admin_user_global_sign_out(c: Client, input: AdminUserGlobalSignOutReques
 /// Begins setup of time-based one-time password (TOTP) multi-factor authentication (MFA) for a user, with a unique private key that Amazon Cognito generates and returns in the API response.
 pub fn associate_software_token(c: Client, input: AssociateSoftwareTokenRequest) -> Result[AssociateSoftwareTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("AssociateSoftwareToken")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.AssociateSoftwareToken"))
     let mut w = json.writer()
@@ -11015,6 +11016,7 @@ pub fn cancel_point_in_time_recovery(c: Client, input: CancelPointInTimeRecovery
 /// Changes the password for the currently signed-in user.
 pub fn change_password(c: Client, input: ChangePasswordRequest) -> Result[ChangePasswordResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ChangePassword")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ChangePassword"))
     let mut w = json.writer()
@@ -11031,6 +11033,7 @@ pub fn change_password(c: Client, input: ChangePasswordRequest) -> Result[Change
 /// Completes registration of a passkey authenticator for the currently signed-in user.
 pub fn complete_web_authn_registration(c: Client, input: CompleteWebAuthnRegistrationRequest) -> Result[CompleteWebAuthnRegistrationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CompleteWebAuthnRegistration")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.CompleteWebAuthnRegistration"))
     let mut w = json.writer()
@@ -11047,6 +11050,7 @@ pub fn complete_web_authn_registration(c: Client, input: CompleteWebAuthnRegistr
 /// Confirms a device that a user wants to remember.
 pub fn confirm_device(c: Client, input: ConfirmDeviceRequest) -> Result[ConfirmDeviceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ConfirmDevice")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ConfirmDevice"))
     let mut w = json.writer()
@@ -11063,6 +11067,7 @@ pub fn confirm_device(c: Client, input: ConfirmDeviceRequest) -> Result[ConfirmD
 /// This public API operation accepts a confirmation code that Amazon Cognito sent to a user and accepts a new password for that user.
 pub fn confirm_forgot_password(c: Client, input: ConfirmForgotPasswordRequest) -> Result[ConfirmForgotPasswordResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ConfirmForgotPassword")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ConfirmForgotPassword"))
     let mut w = json.writer()
@@ -11079,6 +11084,7 @@ pub fn confirm_forgot_password(c: Client, input: ConfirmForgotPasswordRequest) -
 /// Confirms the account of a new user.
 pub fn confirm_sign_up(c: Client, input: ConfirmSignUpRequest) -> Result[ConfirmSignUpResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ConfirmSignUp")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ConfirmSignUp"))
     let mut w = json.writer()
@@ -11352,6 +11358,7 @@ pub fn delete_terms(c: Client, input: DeleteTermsRequest) -> Result[(), client.E
 /// Deletes the profile of the currently signed-in user.
 pub fn delete_user(c: Client, input: DeleteUserRequest) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteUser")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.DeleteUser"))
     let mut w = json.writer()
@@ -11365,6 +11372,7 @@ pub fn delete_user(c: Client, input: DeleteUserRequest) -> Result[(), client.Err
 /// Deletes attributes from the currently signed-in user.
 pub fn delete_user_attributes(c: Client, input: DeleteUserAttributesRequest) -> Result[DeleteUserAttributesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteUserAttributes")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.DeleteUserAttributes"))
     let mut w = json.writer()
@@ -11455,6 +11463,7 @@ pub fn delete_user_pool_replica(c: Client, input: DeleteUserPoolReplicaRequest) 
 /// Deletes a registered passkey, or WebAuthn, authenticator for the currently signed-in user.
 pub fn delete_web_authn_credential(c: Client, input: DeleteWebAuthnCredentialRequest) -> Result[DeleteWebAuthnCredentialResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("DeleteWebAuthnCredential")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.DeleteWebAuthnCredential"))
     let mut w = json.writer()
@@ -11679,6 +11688,7 @@ pub fn describe_user_pool_domain(c: Client, input: DescribeUserPoolDomainRequest
 /// Given a device key, deletes a remembered device as the currently signed-in user.
 pub fn forget_device(c: Client, input: ForgetDeviceRequest) -> Result[(), client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ForgetDevice")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ForgetDevice"))
     let mut w = json.writer()
@@ -11692,6 +11702,7 @@ pub fn forget_device(c: Client, input: ForgetDeviceRequest) -> Result[(), client
 /// Sends a password-reset confirmation code to the email address or phone number of the requested username.
 pub fn forgot_password(c: Client, input: ForgotPasswordRequest) -> Result[ForgotPasswordResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ForgotPassword")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ForgotPassword"))
     let mut w = json.writer()
@@ -11756,6 +11767,7 @@ pub fn get_derived_token(c: Client, input: GetDerivedTokenRequest) -> Result[Get
 /// Given a device key, returns information about a remembered device for the current user.
 pub fn get_device(c: Client, input: GetDeviceRequest) -> Result[GetDeviceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetDevice")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.GetDevice"))
     let mut w = json.writer()
@@ -11852,6 +11864,7 @@ pub fn get_signing_certificate(c: Client, input: GetSigningCertificateRequest) -
 /// Given a refresh token, issues new ID, access, and optionally refresh tokens for the user who owns the submitted token.
 pub fn get_tokens_from_refresh_token(c: Client, input: GetTokensFromRefreshTokenRequest) -> Result[GetTokensFromRefreshTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetTokensFromRefreshToken")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.GetTokensFromRefreshToken"))
     let mut w = json.writer()
@@ -11884,6 +11897,7 @@ pub fn get_ui_customization(c: Client, input: GetUICustomizationRequest) -> Resu
 /// Gets user attributes and and MFA settings for the currently signed-in user.
 pub fn get_user(c: Client, input: GetUserRequest) -> Result[GetUserResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetUser")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.GetUser"))
     let mut w = json.writer()
@@ -11900,6 +11914,7 @@ pub fn get_user(c: Client, input: GetUserRequest) -> Result[GetUserResponse, cli
 /// Given an attribute name, sends a user attribute verification code for the specified attribute name to the currently signed-in user.
 pub fn get_user_attribute_verification_code(c: Client, input: GetUserAttributeVerificationCodeRequest) -> Result[GetUserAttributeVerificationCodeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetUserAttributeVerificationCode")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.GetUserAttributeVerificationCode"))
     let mut w = json.writer()
@@ -11916,6 +11931,7 @@ pub fn get_user_attribute_verification_code(c: Client, input: GetUserAttributeVe
 /// Lists the authentication options for the currently signed-in user.
 pub fn get_user_auth_factors(c: Client, input: GetUserAuthFactorsRequest) -> Result[GetUserAuthFactorsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GetUserAuthFactors")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.GetUserAuthFactors"))
     let mut w = json.writer()
@@ -11980,6 +11996,7 @@ pub fn get_user_pool_session_configuration(c: Client, input: GetUserPoolSessionC
 /// Invalidates the identity, access, and refresh tokens that Amazon Cognito issued to a user.
 pub fn global_sign_out(c: Client, input: GlobalSignOutRequest) -> Result[GlobalSignOutResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("GlobalSignOut")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.GlobalSignOut"))
     let mut w = json.writer()
@@ -11996,6 +12013,7 @@ pub fn global_sign_out(c: Client, input: GlobalSignOutRequest) -> Result[GlobalS
 /// Declares an authentication flow and initiates sign-in for a user in the Amazon Cognito user directory.
 pub fn initiate_auth(c: Client, input: InitiateAuthRequest) -> Result[InitiateAuthResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("InitiateAuth")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.InitiateAuth"))
     let mut w = json.writer()
@@ -12106,6 +12124,7 @@ pub fn list_client_metadata_ur_ls_pages(c: Client, input: ListClientMetadataURLs
 /// Lists the devices that Amazon Cognito has registered to the currently signed-in user.
 pub fn list_devices(c: Client, input: ListDevicesRequest) -> Result[ListDevicesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListDevices")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ListDevices"))
     let mut w = json.writer()
@@ -12413,6 +12432,7 @@ pub fn list_user_pools_pages(c: Client, input: ListUserPoolsRequest, max_pages: 
 /// Lists the active sessions for the currently signed-in user.
 pub fn list_user_sessions(c: Client, input: ListUserSessionsRequest) -> Result[ListUserSessionsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListUserSessions")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ListUserSessions"))
     let mut w = json.writer()
@@ -12507,6 +12527,7 @@ pub fn list_users_in_group_pages(c: Client, input: ListUsersInGroupRequest, max_
 /// Generates a list of the currently signed-in user's registered passkey, or WebAuthn, credentials.
 pub fn list_web_authn_credentials(c: Client, input: ListWebAuthnCredentialsRequest) -> Result[ListWebAuthnCredentialsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ListWebAuthnCredentials")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ListWebAuthnCredentials"))
     let mut w = json.writer()
@@ -12523,6 +12544,7 @@ pub fn list_web_authn_credentials(c: Client, input: ListWebAuthnCredentialsReque
 /// Resends the code that confirms a new account for a user who has signed up in your user pool.
 pub fn resend_confirmation_code(c: Client, input: ResendConfirmationCodeRequest) -> Result[ResendConfirmationCodeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("ResendConfirmationCode")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.ResendConfirmationCode"))
     let mut w = json.writer()
@@ -12539,6 +12561,7 @@ pub fn resend_confirmation_code(c: Client, input: ResendConfirmationCodeRequest)
 /// Some API operations in a user pool generate a challenge, like a prompt for an MFA code, for device authentication that bypasses MFA, or for a custom authentication challenge.
 pub fn respond_to_auth_challenge(c: Client, input: RespondToAuthChallengeRequest) -> Result[RespondToAuthChallengeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("RespondToAuthChallenge")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.RespondToAuthChallenge"))
     let mut w = json.writer()
@@ -12555,6 +12578,7 @@ pub fn respond_to_auth_challenge(c: Client, input: RespondToAuthChallengeRequest
 /// Revokes all of the access tokens generated by, and at the same time as, the specified refresh token.
 pub fn revoke_token(c: Client, input: RevokeTokenRequest) -> Result[RevokeTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("RevokeToken")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.RevokeToken"))
     let mut w = json.writer()
@@ -12571,6 +12595,7 @@ pub fn revoke_token(c: Client, input: RevokeTokenRequest) -> Result[RevokeTokenR
 /// Revokes a specific session for the currently signed-in user.
 pub fn revoke_user_session(c: Client, input: RevokeUserSessionRequest) -> Result[RevokeUserSessionResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("RevokeUserSession")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.RevokeUserSession"))
     let mut w = json.writer()
@@ -12635,6 +12660,7 @@ pub fn set_ui_customization(c: Client, input: SetUICustomizationRequest) -> Resu
 /// Set the user's multi-factor authentication (MFA) method preference, including which MFA factors are activated and if any are preferred.
 pub fn set_user_mfa_preference(c: Client, input: SetUserMFAPreferenceRequest) -> Result[SetUserMFAPreferenceResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SetUserMFAPreference")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.SetUserMFAPreference"))
     let mut w = json.writer()
@@ -12699,6 +12725,7 @@ pub fn set_user_pool_session_configuration(c: Client, input: SetUserPoolSessionC
 /// This action is no longer supported.
 pub fn set_user_settings(c: Client, input: SetUserSettingsRequest) -> Result[SetUserSettingsResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SetUserSettings")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.SetUserSettings"))
     let mut w = json.writer()
@@ -12715,6 +12742,7 @@ pub fn set_user_settings(c: Client, input: SetUserSettingsRequest) -> Result[Set
 /// Registers a user with an app client and requests a user name, password, and user attributes in the user pool.
 pub fn sign_up(c: Client, input: SignUpRequest) -> Result[SignUpResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("SignUp")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.SignUp"))
     let mut w = json.writer()
@@ -12763,6 +12791,7 @@ pub fn start_user_import_job(c: Client, input: StartUserImportJobRequest) -> Res
 /// Requests credential creation options from your user pool for the currently signed-in user.
 pub fn start_web_authn_registration(c: Client, input: StartWebAuthnRegistrationRequest) -> Result[StartWebAuthnRegistrationResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("StartWebAuthnRegistration")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.StartWebAuthnRegistration"))
     let mut w = json.writer()
@@ -12827,6 +12856,7 @@ pub fn untag_resource(c: Client, input: UntagResourceRequest) -> Result[UntagRes
 /// Provides the feedback for an authentication event generated by threat protection features.
 pub fn update_auth_event_feedback(c: Client, input: UpdateAuthEventFeedbackRequest) -> Result[UpdateAuthEventFeedbackResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateAuthEventFeedback")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.UpdateAuthEventFeedback"))
     let mut w = json.writer()
@@ -12875,6 +12905,7 @@ pub fn update_client_metadata_url_state(c: Client, input: UpdateClientMetadataUR
 /// Updates the status of a the currently signed-in user's device so that it is marked as remembered or not remembered for the purpose of device authentication.
 pub fn update_device_status(c: Client, input: UpdateDeviceStatusRequest) -> Result[UpdateDeviceStatusResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateDeviceStatus")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.UpdateDeviceStatus"))
     let mut w = json.writer()
@@ -12987,6 +13018,7 @@ pub fn update_terms(c: Client, input: UpdateTermsRequest) -> Result[UpdateTermsR
 /// Updates the currently signed-in user's attributes.
 pub fn update_user_attributes(c: Client, input: UpdateUserAttributesRequest) -> Result[UpdateUserAttributesResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("UpdateUserAttributes")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.UpdateUserAttributes"))
     let mut w = json.writer()
@@ -13067,6 +13099,7 @@ pub fn update_user_pool_replica(c: Client, input: UpdateUserPoolReplicaRequest) 
 /// Registers the current user's time-based one-time password (TOTP) authenticator with a code generated in their authenticator app from a private key that's supplied by your user pool.
 pub fn verify_software_token(c: Client, input: VerifySoftwareTokenRequest) -> Result[VerifySoftwareTokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("VerifySoftwareToken")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.VerifySoftwareToken"))
     let mut w = json.writer()
@@ -13083,6 +13116,7 @@ pub fn verify_software_token(c: Client, input: VerifySoftwareTokenRequest) -> Re
 /// Submits a verification code for a signed-in user who has added or changed a value of an auto-verified attribute.
 pub fn verify_user_attribute(c: Client, input: VerifyUserAttributeRequest) -> Result[VerifyUserAttributeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("VerifyUserAttribute")
+    req.proof = client.NoProof
     req.header("Content-Type", sys.lit("application/x-amz-json-1.1"))
     req.header("X-Amz-Target", sys.lit("AWSCognitoIdentityProviderService.VerifyUserAttribute"))
     let mut w = json.writer()

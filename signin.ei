@@ -1074,6 +1074,7 @@ pub fn create_bearer_token(c: Client, input: CreateBearerTokenRequest) -> Result
 /// Exchanges an authorization code or refresh token for an OAuth 2.0 access token and refresh token.
 pub fn create_o_auth2_token(c: Client, input: CreateOAuth2TokenRequest) -> Result[CreateOAuth2TokenResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateOAuth2Token")
+    req.proof = client.NoProof
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/token")
@@ -1118,6 +1119,7 @@ pub fn create_o_auth2_token_with_iam(c: Client, input: CreateOAuth2TokenWithIAMR
 /// Exchanges a supported token for an OAuth 2.0 access token scoped to a resource, which you can use to access AWS services from applications.
 pub fn create_o_auth2_token_with_token_exchange(c: Client, input: CreateOAuth2TokenWithTokenExchangeRequest) -> Result[CreateOAuth2TokenWithTokenExchangeResponse, client.Error] uses net, io, clock, threads, fs {
     let mut req = client.request("CreateOAuth2TokenWithTokenExchange")
+    req.proof = client.NoProof
     req.method = String.from("POST")
     let mut path = String.from("")
     path.push_str("/v1/token")
