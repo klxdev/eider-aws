@@ -6349,6 +6349,20 @@ pub fn open_streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Re
     Ok(StreamingTraitsStream(out, streaming.body(opened.body, stop)))
 }
 
+/// `streaming_traits` with `body` in place of the input's `blob`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn streaming_traits_from(c: Client, input: StreamingTraitsInputOutput, body: streaming.Source) -> Result[StreamingTraitsInputOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_StreamingTraitsInputOutput()
+    match client.header_of(resp, "X-Foo") {
+        Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.blob = resp.body.copy()
+    Ok(out)
+}
+
 /// This examples serializes a streaming blob shape in the request body.
 pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[StreamingTraitsInputOutput, client.Error] uses net, io, clock, threads, fs {
     let req = rq_streaming_traits(input)
@@ -6362,8 +6376,7 @@ pub fn streaming_traits(c: Client, input: StreamingTraitsInputOutput) -> Result[
     Ok(out)
 }
 
-/// This examples serializes a streaming blob shape with a required content length in the request body.
-pub fn streaming_traits_require_length(c: Client, input: StreamingTraitsRequireLengthInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+fn rq_streaming_traits_require_length(input: StreamingTraitsRequireLengthInput) -> client.Request uses io {
     let mut req = client.request("StreamingTraitsRequireLength")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -6380,6 +6393,21 @@ pub fn streaming_traits_require_length(c: Client, input: StreamingTraitsRequireL
         }
         None => {}
     }
+    req
+}
+
+/// `streaming_traits_require_length` with `body` in place of the input's `blob`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn streaming_traits_require_length_from(c: Client, input: StreamingTraitsRequireLengthInput, body: streaming.Source) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits_require_length(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let _unused = resp.status
+    Ok(())
+}
+
+/// This examples serializes a streaming blob shape with a required content length in the request body.
+pub fn streaming_traits_require_length(c: Client, input: StreamingTraitsRequireLengthInput) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits_require_length(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let _unused = resp.status
     Ok(())
@@ -6417,6 +6445,20 @@ pub fn open_streaming_traits_with_media_type(c: Client, input: StreamingTraitsWi
     }
     out.blob = resp.body.copy()
     Ok(StreamingTraitsWithMediaTypeStream(out, streaming.body(opened.body, stop)))
+}
+
+/// `streaming_traits_with_media_type` with `body` in place of the input's `blob`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn streaming_traits_with_media_type_from(c: Client, input: StreamingTraitsWithMediaTypeInputOutput, body: streaming.Source) -> Result[StreamingTraitsWithMediaTypeInputOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_streaming_traits_with_media_type(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_StreamingTraitsWithMediaTypeInputOutput()
+    match client.header_of(resp, "X-Foo") {
+        Some(h) => { out.foo = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    out.blob = resp.body.copy()
+    Ok(out)
 }
 
 /// This examples serializes a streaming media-typed blob shape in the request body.

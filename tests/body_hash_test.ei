@@ -1,0 +1,184 @@
+//! `<operation>_from` where the signature covers the body's hash: the body is read once for it and once to
+//! be sent. A local server works out each signature again from what it got. Also SHA-256 and Glacier's tree
+//! hash of data in pieces, against the same of it whole.
+
+import core.sys
+import crypto
+import std.bytes
+import std.net
+import std.stream
+import std.sync
+import std.task
+import std.time
+import http
+import http.pool
+import http.server
+import smithy.client as client
+import aws.client as runtime
+import aws.cloudsearchdomain
+import aws.codeartifact
+import aws.config
+import aws.glacier
+import aws.lambda_
+import aws.sha256
+import aws.sigv4
+import aws.streaming
+import aws.tree_hash
+import aws.tests.protocol.check
+
+fn s(x: str) -> String { String.from(x) }
+
+fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap() }
+
+fn head(r: http.Request, name: str) -> String { text(r.header(name).unwrap_or("-".bytes())) }
+
+fn data(n: usize) -> List[u8] {
+    let mut b: List[u8] = List.new()
+    for i in 0..n { b.push((i % 251) as u8) }
+    b
+}
+
+fn between(b: List[u8], from: str, to: str) -> List[u8] {
+    let i = bytes.find(b, sys.lit(from), 0).unwrap() + from.len()
+    let j = bytes.find(b, sys.lit(to), i).unwrap_or(b.len())
+    bytes.slice(b, i, j)
+}
+
+/// Whether the request's signature is right for the body that came.
+fn signature_right(r: http.Request) -> bool {
+    let auth = r.header("authorization").unwrap()
+    let d = text(r.header("x-amz-date").unwrap())
+    let p = |a: usize, b: usize| -> String { text(bytes.slice(d.bytes(), a, b)) }
+    let stamp = "{p(0, 4)}-{p(4, 6)}-{p(6, 8)}T{p(9, 11)}:{p(11, 13)}:{p(13, 15)}Z"
+    let scope = bytes.split(between(auth, "Credential=", ","), 47)
+    let mut q = sigv4.request("POST", "", "")
+    q.method = r.method.copy()
+    match bytes.find_byte(r.target, 63, 0) {
+        Some(k) => {
+            q.path = bytes.slice(r.target, 0, k)
+            q.query = bytes.slice(r.target, k + 1, r.target.len())
+        }
+        None => { q.path = r.target.copy() }
+    }
+    for n in bytes.split(between(auth, "SignedHeaders=", ","), 59) {
+        for h in r.headers {
+            if bytes.eq(http.lower(h.name), n) { q.headers.push(sigv4.Header(n.copy(), h.value.copy())) }
+        }
+    }
+    q.body = r.body.copy()
+    let mut ps = sigv4.params("AKIDEXAMPLE".bytes(), "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY".bytes(), List.new(), scope[2].copy(), scope[3].copy(), time.parse_timestamp(stamp.bytes()).unwrap())
+    ps.content_sha256_header = r.header("x-amz-content-sha256").is_some()
+    sigv4.sign(q, ps).signature == between(auth, "Signature=", ",")
+}
+
+fn answer(r: http.Request, asked: sync.Lock[i32]) -> http.Response uses io {
+    let n = asked.modify(|inout x: i32| -> i32 {
+        x += 1
+        x
+    })
+    let (m, u, size) = (text(r.method), text(r.target), r.body.len())
+    print("  {m} {u}: {size} bytes, signature right: {signature_right(r)}")
+    let tree = head(r, "x-amz-sha256-tree-hash")
+    if tree != s("-") { print("  tree hash {tree}, right: {tree == tree_hash.hex(r.body)}") }
+    if bytes.find(r.target, sys.lit("flaky"), 0).is_some() && n == 1 { return http.respond(503, "application/json", r"{}".bytes()) }
+    http.respond(200, "application/json", r"{}".bytes())
+}
+
+fn show[T](what: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => print("{what}: ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("{what}: {t}")
+        }
+    }
+}
+
+fn main() uses net, io, clock, threads, fs {
+    // in pieces of many sizes, over the edges of a block (64) and a MiB
+    let mut bad = 0
+    for n in [0 as usize, 1, 55, 56, 63, 64, 65, 119, 128, 1000] {
+        let d = data(n)
+        for step in [1 as usize, 7, 64, 100] {
+            let mut h = sha256.start()
+            let mut at: usize = 0
+            while at < n {
+                let end = if n - at < step { n } else { at + step }
+                sha256.update(inout h, bytes.slice(d, at, end))
+                at = end
+            }
+            if sha256.finish(h) != crypto.sha256(d) { bad += 1 }
+        }
+    }
+    print("sha256 in pieces, wrong: {bad}")
+    bad = 0
+    for n in [0 as usize, 5, 1048576, 1048577, 3145735] {
+        let d = data(n)
+        for step in [65536 as usize, 1000003, 4000000] {
+            let mut h = tree_hash.start()
+            let mut at: usize = 0
+            while at < n {
+                let end = if n - at < step { n } else { at + step }
+                tree_hash.update(inout h, bytes.slice(d, at, end))
+                at = end
+            }
+            if tree_hash.finish(h) != tree_hash.sum(d) { bad += 1 }
+        }
+    }
+    print("tree hash in pieces, wrong: {bad}")
+
+    let asked = sync.lock(0 as i32)
+    let mut cfg = server.config()
+    cfg.log = None
+    cfg.limits.max_body = 4194304
+    let srv = server.listen(net.ipv4(127, 0, 0, 1, 0), cfg).unwrap()
+    let tok = task.root()
+    let t = tok
+    let th = spawn(|| -> server.Stats { srv.serve(|r: http.Request| -> http.Response { answer(r, asked) }, t).unwrap() })
+    let mut vars = check.vars()
+    vars.insert(s("AWS_ENDPOINT_URL"), "http://127.0.0.1:{srv.port()}")
+    let conf = runtime.from_env(config.vars_only(vars)).unwrap()
+
+    let body = data(200000)
+    let from = streaming.from_bytes(body)
+    let l = lambda_.new(conf).unwrap()
+    show("lambda", lambda_.invoke_async_from(l, lambda_.new_invoke_async_request(s("f"), List.new()), from))
+    show("lambda, empty", lambda_.invoke_async_from(l, lambda_.new_invoke_async_request(s("f"), List.new()), streaming.from_bytes(List.new())))
+    let ca = codeartifact.new(conf).unwrap()
+    let pk = codeartifact.new_publish_package_version_request(s("d"), s("r"), s("generic"), s("p"), s("1.0"), List.new(), s("a.bin"), text(bytes.hex(crypto.sha256(body))))
+    show("codeartifact", codeartifact.publish_package_version_from(ca, pk.copy(), from))
+    let left = sync.lock(body)
+    let pipe = http.Body(|max: usize, _dl: time.Deadline| -> Result[List[u8], stream.Error] {
+        Ok(left.modify(|inout b: List[u8]| -> List[u8] {
+            let n = if b.len() < max { b.len() } else { max }
+            let x = bytes.slice(b, 0, n)
+            b = bytes.slice(b, n, b.len())
+            x
+        }))
+    })
+    show("codeartifact, its hash given and the body read only once", codeartifact.publish_package_version_from(ca, pk.copy(), streaming.once(pipe, 200000)))
+    let mut held = pk.copy()
+    held.asset_content = body
+    show("codeartifact, held whole", codeartifact.publish_package_version(ca, held))
+    let cs = cloudsearchdomain.new(conf).unwrap()
+    show("cloudsearch", cloudsearchdomain.upload_documents_from(cs, cloudsearchdomain.new_upload_documents_request(List.new(), s("application/json")), from))
+
+    let g = glacier.new(conf).unwrap()
+    let mut up = glacier.new_upload_archive_input(s("photos"), s(""))
+    let big = data(1048577)
+    show("glacier", glacier.upload_archive_from(g, up.copy(), streaming.from_bytes(big)))
+    let mut whole = up.copy()
+    whole.body = Some(big)
+    show("glacier, held whole", glacier.upload_archive(g, whole))
+    up.checksum = Some(s("given"))
+    show("glacier, the caller's tree hash", glacier.upload_archive_from(g, up, from))
+    show("glacier, a part", glacier.upload_multipart_part_from(g, glacier.new_upload_multipart_part_input(s(""), s("photos"), s("u1")), from))
+
+    asked.modify(|inout x: i32| -> () { x = 0 })
+    show("tried again", lambda_.invoke_async_from(l, lambda_.new_invoke_async_request(s("flaky"), List.new()), from))
+    let once = http.Body(|_max: usize, _dl: time.Deadline| -> Result[List[u8], stream.Error] { Ok(List.new()) })
+    show("read only once", lambda_.invoke_async_from(l, lambda_.new_invoke_async_request(s("f"), List.new()), streaming.once(once, 0)))
+    show("another size than said", lambda_.invoke_async_from(l, lambda_.new_invoke_async_request(s("f"), List.new()), pool.Source(Some(7), from.open)))
+    tok.cancel()
+    let _st = th.join()
+}

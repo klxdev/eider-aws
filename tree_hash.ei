@@ -3,6 +3,7 @@
 //! `complete_multipart_upload` needs the whole archive's, which is `join` of the parts' when every part
 //! but the last has the same size, a power of two in MiB (as Glacier requires).
 
+import aws.sha256
 import crypto
 import std.bytes
 import std.encoding
@@ -46,3 +47,32 @@ pub fn join(parts: List[List[u8]]) -> List[u8] {
 
 /// `sum` in hexadecimal, as Glacier's `checksum` members take it.
 pub fn hex(data: List[u8]) -> String { encoding.hex(sum(data)) }
+
+/// A tree hash of data that comes in pieces: `start`, `update` for each, `finish`.
+pub type Hasher = { level: List[List[u8]], part: sha256.Hasher, n: usize }
+
+pub fn start() -> Hasher { Hasher(List.new(), sha256.start(), 0) }
+
+/// Adds `data`, of any size.
+pub fn update(inout h: Hasher, data: List[u8]) {
+    let mut at: usize = 0
+    while at < data.len() {
+        let room = MIB - h.n
+        let end = if data.len() - at > room { at + room } else { data.len() }
+        sha256.update(inout h.part, if at == 0 && end == data.len() { data } else { bytes.slice(data, at, end) })
+        h.n += end - at
+        at = end
+        if h.n == MIB {
+            h.level.push(sha256.finish(h.part))
+            h.part = sha256.start()
+            h.n = 0
+        }
+    }
+}
+
+/// The tree hash of everything added: 32 bytes.
+pub fn finish(h: Hasher) -> List[u8] {
+    let mut level = h.level.copy()
+    if h.n > 0 { level.push(sha256.finish(h.part)) }
+    join(level)
+}

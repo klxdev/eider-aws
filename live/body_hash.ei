@@ -1,0 +1,59 @@
+//! Uploads whose signature covers the body's hash, on real AWS, to a function and a repository that don't exist:
+//! nothing is created. AWS checks the signature first, so "not found" means it was right; the last call sends
+//! another body than the one hashed, and must be refused for its signature.
+//! `body_hash <file>` sends the file as a Glacier archive to `AWS_ENDPOINT_URL`, a server of your own (to see the memory it takes).
+
+import std.env
+import std.sync
+import core.sys
+import http
+import http.pool
+import aws.client
+import aws.codeartifact
+import aws.glacier
+import aws.lambda_
+import aws.streaming
+
+fn show[T](what: str, r: Result[T, client.Error]) uses io {
+    match r {
+        Ok(_) => print("{what}: ok")
+        Err(e) => {
+            let t = client.error_text(e)
+            print("{what}: {t}")
+        }
+    }
+}
+
+fn s(x: str) -> String { String.from(x) }
+
+fn main() uses net, io, clock, threads, fs {
+    let cfg = client.load().unwrap()
+    let a = env.args()
+    if a.len() > 1 {
+        let g = glacier.new(cfg).unwrap()
+        show("sent", glacier.upload_archive_from(g, glacier.new_upload_archive_input(s("v"), s("")), streaming.from_file(a[1].copy()).unwrap()))
+        return
+    }
+    let l = lambda_.new(cfg).unwrap()
+    let none = lambda_.new_invoke_async_request(s("eider-aws-test-none"), List.new())
+    let body = sys.lit(r#"{"a":1}"#)
+    show("lambda", lambda_.invoke_async_from(l, none, streaming.from_bytes(body)))
+    let sum = s("015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862")
+    let mut pk = codeartifact.new_publish_package_version_request(s("eider-aws-test-none"), s("none"), s("generic"), s("p"), s("1.0"), List.new(), s("a.json"), sum)
+    pk.namespace = Some(s("n"))
+    let ca = codeartifact.new(cfg).unwrap()
+    show("codeartifact", codeartifact.publish_package_version_from(ca, pk.copy(), streaming.from_bytes(body)))
+    pk.asset_content = body
+    show("codeartifact, held whole", codeartifact.publish_package_version(ca, pk))
+    let n = sync.lock(0 as i32)
+    let first = streaming.from_bytes(body)
+    let then = streaming.from_bytes(sys.lit(r#"{"a":2}"#))
+    show("lambda, another body than was hashed", lambda_.invoke_async_from(l, none, pool.Source(Some(7), || -> Result[http.Body, String] {
+        let i = n.modify(|inout x: i32| -> i32 {
+            x += 1
+            x
+        })
+        let f = if i == 1 { first.open } else { then.open }
+        f()
+    })))
+}

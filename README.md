@@ -22,6 +22,7 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.dynamodb_transact` | why a transaction was canceled, item by item |
 | `aws.dynamodbstreams_reader` | every change in a DynamoDB stream, across its shards |
 | `aws.cross_region` | The presigned URL in snapshot copies from another region (`client.invoke` uses it) |
+| `aws.sha256`, `aws.tree_hash` | SHA-256 of data in pieces, and Glacier's tree hash |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
 | `aws.<service>` | a client for each of the 459 services AWS publishes a model for (20,937 operations), generated from those models. The name is the model's directory in [api-models-aws](https://github.com/aws/api-models-aws) without dashes (`aws.route53`, `aws.secretsmanager`, `aws.apigateway`); `lambda` is `aws.lambda_` and CloudWatch Logs is `aws.logs` |
@@ -320,10 +321,11 @@ while true {
 }
 ```
 
-- `<operation>_from` exists for S3's uploads and the operations of other services whose payload need not be
-  signed. The size has to be known. A retry reads the body again from its start; one that can be
-  read only once (`streaming.once`) isn't tried again. S3 gets the body signed in chunks, with its
-  CRC-32 after them.
+- `<operation>_from` exists for every operation of the REST protocols that takes a streamed blob. The size has to be
+  known. A retry reads the body again from its start; one that can be read only once (`streaming.once`) isn't tried
+  again. S3 gets the body signed in chunks, with its CRC-32 after them.
+- Glacier's uploads, CloudSearch's documents and Lambda's `invoke_async` want the whole body's hash in the signature: the body is
+  read twice, first for the hash, and can't be a `once`. For CodeArtifact the input has the hash (`asset_sha256`).
 - `open_<operation>` exists for every operation of the REST protocols whose response is a streamed blob or an
   event stream (S3 Select, Lambda response streaming, Bedrock's `converse_stream`): it returns
   when the response's head is there. Read to the end, or `close`.
@@ -395,8 +397,6 @@ while true {
 ## What isn't there yet
 
 - `iotdataplane`: its endpoint takes TLS 1.2 only, eider-http speaks TLS 1.3 (#16).
-- `<operation>_from` for the services that want the whole body's hash in the signature
-  (CloudSearch documents, CodeArtifact, Glacier).
 - Parallel parts in `aws.s3_transfer`.
 - SigV4a (multi-region access points) and S3 Express directory buckets' session signing.
 
