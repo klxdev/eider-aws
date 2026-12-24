@@ -344,11 +344,44 @@ or a connection that drops inside one is an error. One message at a time is held
 16 MiB). A live tail is billed by the minute while it is open. In tests,
 `Config.with_opener` gives the response in pieces in place of the network.
 
+### Both ways at once
+
+An operation with an event stream each way (Transcribe streaming, Polly's `start_speech_synthesis_stream`,
+Bedrock's `invoke_model_with_bidirectional_stream`, Lex, Q Business, SageMaker) returns its `...Stream` as soon
+as the request is on its way. `send` and `finish` send; `next` reads. Send from another task than the one
+that reads: a service may stop taking events while its own aren't read.
+
+```
+let mut s = transcribe.start_stream_transcription(c, input)?
+let tx = s.sender                              // sends on the same stream
+let feeding = spawn(|| -> bool {
+    for piece in audio {
+        let e = transcribe.AudioStream_AudioEvent(transcribe.AudioEvent(Some(piece)))
+        if tx.send(e).is_err() { return false }        // `next` has the service's reason
+    }
+    tx.finish().is_ok()
+})
+while true {
+    match s.next()? {
+        Some(transcribe.TranscriptResultStream_TranscriptEvent(t)) => { /* t.transcript */ }
+        Some(_) => {}
+        None => break
+    }
+}
+```
+
+- `output` has the output's other members, once the response's head is there. Some services send it only
+  after the first event.
+- A refused request is an error of `next` or `output`, not of the call that opened the stream. Nothing is sent
+  again, except when no connection could be made.
+- Each stream has an HTTP/2 connection of its own, which ends with it: at `close`, or when the last copy
+  of the `...Stream` is dropped (a `sender` alone doesn't keep it).
+- `Config.with_sender` and `with_opener` can't stand in for these: give `with_endpoint` an `http://` server
+  that speaks HTTP/2 (`tests/two_way_test.ei` has one).
+
 ## What isn't there yet
 
 - `iotdataplane`: its endpoint takes TLS 1.2 only, eider-http speaks TLS 1.3 (#16).
-- Operations with an input event stream (Transcribe streaming, Bedrock's bidirectional
-  stream) and event streams over rpcv2Cbor are left out.
 - `<operation>_from` for the services that want the whole body's hash in the signature
   (CloudSearch documents, CodeArtifact, Glacier).
 - Parallel parts in `aws.s3_transfer`.

@@ -33,6 +33,7 @@ import aws.credentials
 import smithy.client as sc
 import smithy.rules as endpoints
 import aws.identity
+import aws.streaming
 import aws.transport
 
 pub const VERSION: str = "0.10.1"
@@ -726,6 +727,39 @@ pub fn open(c: Config, svc: Service, req0: Request, stop: pool.Cancel) -> Result
         }
         if attempt >= c.max_attempts { return Err(err) }
         if !take(c.quota, cost) { return Err(err) }
+        backoff(attempt)
+        attempt += 1
+    }
+    Err(sc.Invalid(String.from("unreachable")))
+}
+
+/// Opens a request whose body is a stream of events, sent while the response's events are read
+/// (`aws.streaming`'s `Duplex`), over an HTTP/2 connection of its own. Returns once the request's head is
+/// sent. A connection that can't be made is retried as `invoke` retries it; nothing is after that, because
+/// the events sent are gone: a refusal comes out of the `Duplex`.
+pub fn duplex(c: Config, svc: Service, req: Request) -> Result[streaming.Duplex, Error] uses net, io, clock, threads, fs {
+    if c.open_with.is_some() || c.send_with.is_some() {
+        return Err(sc.Invalid(String.from("with_sender and with_opener can't stand in for a request with an event stream: use with_endpoint and an HTTP/2 server")))
+    }
+    let ep = endpoint(c, svc, req)?
+    let base = if req.host_prefix.is_empty() { ep.url.copy() } else { with_host_prefix(ep.url.copy(), req.host_prefix.copy()) }
+    let url = join_url(base, req.path.copy(), req.query.copy())
+    let (signing_name, signing_region, double) = auth_of(ep.properties, svc, c.region.copy())
+    let inv = invocation_id()
+    let mut attempt: u32 = 1
+    while true {
+        let creds = match credentials.resolve(c.creds) {
+            Ok(x) => x
+            Err(m) => return Err(sc.Auth(m))
+        }
+        let mut sg = transport.signing(creds, signing_region.copy(), signing_name.copy())
+        sg.s3 = svc.s3 || !double
+        let err = match transport.open_two_way(c.http, outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt), sg, c.timeout) {
+            Ok(t) => return Ok(streaming.duplex(t, svc.protocol, c.timeout))
+            Err(e) => sc.Transport(transport.error_text(e))
+        }
+        if attempt >= c.max_attempts { return Err(err) }
+        if !take(c.quota, 10) { return Err(err) }
         backoff(attempt)
         attempt += 1
     }

@@ -1,0 +1,314 @@
+// Operations with an event stream each way (`aws.streaming`'s `Duplex`), through generated clients, against
+// an HTTP/2 server here that checks the request, the chain of signatures and each event, and answers
+// while the client is still sending. No keys but the tests' own, no network but loopback.
+
+import core.sys
+import std.bytes
+import std.encoding
+import std.fd
+import std.net
+import std.strings
+import std.sync
+import std.task
+import std.time
+import http
+import http.h2
+import smithy.client
+import smithy.eventstream
+import aws.client as runtime
+import aws.sigv4
+import aws.streaming
+import aws.tests.protocol.check
+import aws.sagemakerruntimehttp2 as sagemaker
+import aws.transcribestreaming as transcribe
+
+const SECRET: str = "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"
+
+fn text(b: List[u8]) -> String { String.from_bytes(b).unwrap_or(String.from("?")) }
+
+fn field(hs: List[http.Header], name: str) -> String { text(http.find_s(hs, name).unwrap_or(List.new())) }
+
+fn far() -> time.Deadline uses clock { time.after(time.seconds(10)) }
+
+// ---- the server
+
+/// What the server has to say, printed (`flush`) once the request it is about is over: its lines and the
+/// client's would come in any order otherwise.
+type Log = { lines: sync.Lock[List[String]], over: sync.Lock[i32] }
+
+impl Log {
+    fn say[T: strings.Text](self, t: T) {
+        let l = t.text()
+        self.lines.modify(|inout x: List[String]| -> () { x.push(l) }) }
+
+    fn flush(self) uses io, clock {
+        let dl = far()
+        while self.over.modify(|inout n: i32| -> bool { n == 0 }) && !dl.expired() { time.sleep_ms(2) }
+        self.over.modify(|inout n: i32| -> () { n = 0 })
+        for l in self.lines.modify(|inout x: List[String]| -> List[String] {
+            let all = x.copy()
+            x = List.new()
+            all
+        }) { print("  server: {l}") }
+    }
+}
+
+/// Reads the messages a client sends and checks their signatures.
+type Incoming = { log: Log, stream: h2.Stream, buf: List[u8], signer: sigv4.EventSigner }
+
+fn incoming(log: Log, s: h2.Stream, hs: List[http.Header], service: str) -> Incoming {
+    let auth = field(hs, "authorization").bytes()
+    let at = bytes.find(auth, sys.lit("Signature="), 0).unwrap()
+    let p = sigv4.params(sys.lit("AKIDEXAMPLE"), sys.lit(SECRET), List.new(), sys.lit("us-east-1"), sys.lit(service), time.unix(0))
+    Incoming(log, s, List.new(), sigv4.events(p, bytes.slice(auth, at + 10, auth.len())))
+}
+
+impl Incoming {
+    /// The next event; None at the signed end of the body.
+    fn next(inout self) -> Option[eventstream.Message] uses io, clock {
+        while true {
+            if self.buf.len() >= 4 {
+                let n = ((self.buf[0] as usize) << 24) | ((self.buf[1] as usize) << 16) | ((self.buf[2] as usize) << 8) | (self.buf[3] as usize)
+                if self.buf.len() >= n {
+                    let m = eventstream.decode(bytes.slice(self.buf, 0, n)).unwrap()[0].copy()
+                    self.buf = bytes.slice(self.buf, n, self.buf.len())
+                    let date = eventstream.encode(eventstream.Message(List[m.headers[0].copy()], List.new()))
+                    let want = self.signer.sign(time.unix(m.headers[0].num / 1000), bytes.slice(date, 12, date.len() - 4), m.payload)
+                    if m.headers.len() != 2 || eventstream.header(m, ":chunk-signature") != Some(want) { self.log.say("WRONG SIGNATURE") }
+                    if m.payload.len() == 0 {
+                        let rest = self.stream.read(100, far()).unwrap()
+                        self.log.say("the end, {self.buf.len() + rest.len()} bytes after it")
+                        return None
+                    }
+                    return Some(eventstream.decode(m.payload).unwrap()[0].copy())
+                }
+            }
+            match self.stream.read(65536, far()) {
+                Ok(b) => {
+                    if b.len() == 0 {
+                        self.log.say("the body ended without a signed end")
+                        return None
+                    }
+                    bytes.append(inout self.buf, b)
+                }
+                Err(_) => {
+                    self.log.say("the client gave up")
+                    return None
+                }
+            }
+        }
+        None
+    }
+}
+
+fn show(log: Log, m: eventstream.Message) {
+    let mut l = String.from("event")
+    for h in m.headers { l.append(" {text(h.name)}={text(h.data)}") }
+    log.say("{l}, {text(m.payload)}")
+}
+
+fn event(kind: str, name: str, payload: String) -> List[u8] {
+    let header = if kind == "event" { ":event-type" } else { ":exception-type" }
+    eventstream.encode(eventstream.Message(List[eventstream.string_header(":message-type", sys.lit(kind)), eventstream.string_header(header, sys.lit(name))], payload.bytes()))
+}
+
+fn answer(s: h2.Stream, status: str, extra: List[http.Header]) uses io, clock {
+    let mut hs = List[http.Header(":status".bytes(), sys.lit(status)), http.Header("content-type".bytes(), "application/vnd.amazon.eventstream".bytes())]
+    for h in extra { hs.push(h) }
+    s.send_headers(hs, false).unwrap()
+}
+
+fn heard(n: i32) -> List[u8] {
+    event("event", "TranscriptEvent", "{{\"Transcript\":{{\"Results\":[{{\"IsPartial\":false,\"Alternatives\":[{{\"Transcript\":\"piece {n}\"}}]}}]}}}}")
+}
+
+fn serve(log: Log, s: h2.Stream) uses io, clock {
+    let hs = s.headers(far()).unwrap()
+    let path = field(hs, ":path")
+    let what = field(hs, "x-amzn-transcribe-vocabulary-name")
+    if path != String.from("/stream-transcription") {
+        // the head comes only after the first event
+        let method = field(hs, ":method")
+        log.say("{method} {path}")
+        let mut input = incoming(log, s, hs, "sagemaker")
+        show(log, input.next().unwrap())
+        answer(s, "200", List[http.Header("x-amzn-invoked-production-variant".bytes(), "blue".bytes())])
+        let reply = eventstream.Message(List[eventstream.string_header(":message-type", "event".bytes()), eventstream.string_header(":event-type", "PayloadPart".bytes()), eventstream.string_header("DataType", "UTF8".bytes()), eventstream.string_header("CompletionState", "COMPLETE".bytes())], "hello".bytes())
+        s.send(eventstream.encode(reply), false, far()).unwrap()
+        while true {
+            match input.next() {
+                Some(m) => show(log, m)
+                None => { break }
+            }
+        }
+        s.finish().unwrap()
+        return
+    }
+    let mut input = incoming(log, s, hs, "transcribe")
+    if what == String.from("talk") {
+        for n in [":scheme", "content-type", "x-amz-content-sha256", "x-amzn-transcribe-language-code", "x-amzn-transcribe-sample-rate"] { log.say("{n}: {field(hs, n)}") }
+        answer(s, "200", List[http.Header("x-amzn-transcribe-session-id".bytes(), "s1".bytes())])
+        let mut n: i32 = 0
+        while true {
+            match input.next() {
+                Some(m) => {
+                    show(log, m)
+                    n += 1
+                    s.send(heard(n), false, far()).unwrap()
+                }
+                None => { break }
+            }
+        }
+        s.send(heard(n + 1), true, far()).unwrap()
+    } else if what == String.from("refuse") {
+        s.send_headers(List[http.Header(":status".bytes(), "400".bytes()), http.Header("x-amzn-errortype".bytes(), "BadRequestException".bytes())], false).unwrap()
+        s.send("{{\"Message\":\"not that\"}}".bytes(), true, far()).unwrap()
+    } else if what == String.from("exception") {
+        answer(s, "200", List.new())
+        s.send(event("exception", "LimitExceededException", String.from("{{\"Message\":\"too long\"}}")), true, far()).unwrap()
+    } else {
+        // says nothing until the client goes away
+        answer(s, "200", List.new())
+        let _m = input.next()
+    }
+}
+
+// ---- the client
+
+fn open(cfg: runtime.Config, what: str) -> Result[transcribe.StartStreamTranscriptionStream, client.Error] uses net, io, clock, threads, fs {
+    let mut input = transcribe.new_start_stream_transcription_request(16000, String.from("pcm"))
+    input.language_code = Some(String.from("en-US"))
+    input.vocabulary_name = Some(String.from(what))
+    transcribe.start_stream_transcription(transcribe.new(cfg).unwrap(), input)
+}
+
+fn audio(b: str) -> transcribe.AudioStream { transcribe.AudioStream_AudioEvent(transcribe.AudioEvent(Some(sys.lit(b)))) }
+
+fn said(e: Option[transcribe.TranscriptResultStream]) -> String {
+    match e {
+        Some(transcribe.TranscriptResultStream_TranscriptEvent(t)) => t.transcript.unwrap().results.unwrap()[0].alternatives.unwrap()[0].transcript.copy().unwrap()
+        Some(_) => String.from("another event")
+        None => String.from("the end")
+    }
+}
+
+/// Each event is answered before the next is sent, so both directions are open at once.
+fn talk(cfg: runtime.Config) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let mut s = open(cfg, "talk")?
+    print("session {s.output()?.session_id.unwrap()}")
+    for b in ["one", "two"] {
+        s.send(audio(b))?
+        print("{said(s.next()?)}")
+    }
+    match s.next_by(time.after_ms(50)) {
+        Ok(_) => print("an event too many")
+        Err(e) => print("nothing more yet: {streaming.timed_out(e)}")
+    }
+    // from another task, by the sender alone
+    let tx = s.sender
+    let t = spawn(|| -> bool { tx.send(audio("three")).is_ok() && tx.finish().is_ok() })
+    print("{said(s.next()?)}")
+    print("{said(s.next()?)}")
+    print("{said(s.next()?)}, {t.join()}")
+    let late = s.send(audio("four"))
+    print("sent after the end: {late.is_ok()}, finished twice: {s.finish().is_ok()}")
+    Ok(())
+}
+
+fn sagemaker_talk(cfg: runtime.Config) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let mut input = sagemaker.new_invoke_endpoint_with_bidirectional_stream_input(String.from("my endpoint"))
+    let mut part = sagemaker.new_request_payload_part()
+    part.bytes = Some("hi".bytes())
+    part.data_type = Some(String.from("UTF8"))
+    // an event in the input goes out first
+    input.body.push(sagemaker.RequestStreamEvent_PayloadPart(part))
+    let mut s = sagemaker.invoke_endpoint_with_bidirectional_stream(sagemaker.new(cfg).unwrap(), input)?
+    print("variant {s.output()?.invoked_production_variant.unwrap()}")
+    match s.next()? {
+        Some(sagemaker.ResponseStreamEvent_PayloadPart(p)) => print("{text(p.bytes.unwrap())} {p.data_type.unwrap()} {p.completion_state.unwrap()} {p.p.is_none()}")
+        _ => print("another event")
+    }
+    s.finish()?
+    print("the end: {s.next()?.is_none()}")
+    Ok(())
+}
+
+fn failing(cfg: runtime.Config, what: str) uses net, io, clock, threads, fs {
+    let mut s = open(cfg, what).unwrap()
+    match s.next() {
+        Ok(_) => print("no error")
+        Err(e) => print("{client.error_text(e)}")
+    }
+    print("then the end: {s.next().unwrap().is_none()}")
+}
+
+fn cancelled(cfg: runtime.Config) uses net, io, clock, threads, fs {
+    let mut s = open(cfg, "quiet").unwrap()
+    let stop = s.canceller()
+    let t = spawn(|| -> i32 {
+        time.sleep_ms(100)
+        stop.cancel()
+        0
+    })
+    print("the end: {s.next().unwrap().is_none()}")
+    let _t = t.join()
+    s.close()
+    s.close()
+}
+
+fn dropped(cfg: runtime.Config) uses net, io, clock, threads, fs {
+    let s = open(cfg, "quiet").unwrap()
+    let _head = s.output().unwrap()
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let ls = net.listener(net.ipv4(127, 0, 0, 1, 0), true).unwrap()
+    let port = net.local_addr(ls).unwrap().port
+    let tok = task.root()
+    let log = Log(sync.lock(List.new()), sync.lock(0))
+    let server = spawn(|| -> i32 {
+        h2.serve_listener(ls, h2.options(), 100, |s: h2.Stream| -> () {
+            serve(log, s)
+            log.over.modify(|inout n: i32| -> () { n += 1 })
+        }, tok)
+        0
+    })
+    let cfg = check.config().with_endpoint("http://127.0.0.1:{port}").with_timeout(time.seconds(10))
+    let t0 = time.mono_ms()
+    print("-- a conversation")
+    match talk(cfg) {
+        Ok(_) => {}
+        Err(e) => print("FAIL {client.error_text(e)}")
+    }
+    log.flush()
+    print("-- a head that waits for the first event")
+    match sagemaker_talk(cfg) {
+        Ok(_) => {}
+        Err(e) => print("FAIL {client.error_text(e)}")
+    }
+    log.flush()
+    print("-- refused")
+    failing(cfg, "refuse")
+    log.flush()
+    print("-- an exception")
+    failing(cfg, "exception")
+    log.flush()
+    print("-- cancelled")
+    cancelled(cfg)
+    log.flush()
+    print("-- dropped")
+    dropped(cfg)
+    log.flush()
+    print("-- nowhere to connect")
+    match open(cfg.with_endpoint("http://127.0.0.1:1"), "talk") {
+        Ok(_) => print("connected")
+        Err(client.Transport(_)) => print("a transport error")
+        Err(e) => print("FAIL {client.error_text(e)}")
+    }
+    tok.cancel()
+    let _s = server.join()
+    let _c = fd.close(ls)
+    let took = time.mono_ms() - t0
+    print("no waiting: {took < 5000}")
+    if took >= 5000 { print("{took} ms") }
+}

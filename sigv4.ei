@@ -60,6 +60,9 @@ pub const STREAMING_PAYLOAD: str = "STREAMING-AWS4-HMAC-SHA256-PAYLOAD"
 /// The same with a trailer after the last chunk (a checksum), signed too.
 pub const STREAMING_PAYLOAD_TRAILER: str = "STREAMING-AWS4-HMAC-SHA256-PAYLOAD-TRAILER"
 
+/// `payload_hash` of a request whose body is a stream of signed events (`events`).
+pub const STREAMING_EVENTS: str = "STREAMING-AWS4-HMAC-SHA256-EVENTS"
+
 /// A request with no headers or body.
 pub fn request(method: str, path: str, query: str) -> Request {
     Request(sys.lit(method), sys.lit(path), sys.lit(query), List.new(), List.new())
@@ -510,6 +513,30 @@ impl Chunks {
         }
         bytes.append(inout out, sys.lit("\r\n"))
         out
+    }
+}
+
+/// Signs the messages of an event stream that a request sends. The request itself is signed first,
+/// with `STREAMING_EVENTS` as `payload_hash`; each message's signature covers the one before it.
+pub type EventSigner = { p: Params, previous: List[u8] }
+
+/// The signer of the events of the request that `sign(_, p)` gave `signature` to.
+pub fn events(p: Params, signature: List[u8]) -> EventSigner { EventSigner(p, signature) }
+
+impl EventSigner {
+    /// The signature (raw, 32 bytes) of a message sent at `at`: `date` is its encoded `:date` header, `payload`
+    /// the encoded event it wraps, empty for the one that ends the stream.
+    fn sign(inout self, at: time.Timestamp, date: List[u8], payload: List[u8]) -> List[u8] {
+        let stamp = amz_date(at)
+        let day = bytes.slice(stamp, 0, 8)
+        let mut s = sys.lit("AWS4-HMAC-SHA256-PAYLOAD")
+        for x in List[stamp, scope(self.p, day), self.previous, encoding.hex(crypto.sha256(date)).bytes(), encoding.hex(crypto.sha256(payload)).bytes()] {
+            s.push(10)
+            bytes.append(inout s, x)
+        }
+        let mac = hmac(signing_key(self.p.secret_access_key, day, self.p.region, self.p.service), s)
+        self.previous = encoding.hex(mac).bytes()
+        mac
     }
 }
 

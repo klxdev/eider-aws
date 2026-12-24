@@ -1,14 +1,16 @@
 // Output event streams (S3 SelectObjectContent) through the generated client, the response
-// given in place of the network.
+// given in place of the network; and over rpcv2Cbor (Assurance Chat), read as they arrive.
 
 import core.sys
 import std.bytes
 import std.strings
+import smithy.cbor
 import smithy.client as client
 import smithy.eventstream
 import aws.client as runtime
 import aws.transport
 import aws.tests.protocol.check
+import aws.assurance
 import aws.s3
 import aws.lambda_
 
@@ -102,9 +104,72 @@ fn invoke() uses net, io, clock, threads, fs {
     }
 }
 
+// ---- rpcv2Cbor
+
+fn cbor_event(header: str, name: str, fields: List[(str, str)], number: Option[i64]) -> List[u8] {
+    let mut w = cbor.writer()
+    w.begin_object()
+    for (k, v) in fields {
+        w.key(sys.lit(k))
+        w.string(sys.lit(v))
+    }
+    match number {
+        Some(n) => {
+            w.key("sequenceNumber".bytes())
+            w.int(n)
+        }
+        None => {}
+    }
+    w.end_object()
+    let kind = if header == ":event-type" { "event" } else { "exception" }
+    eventstream.encode(eventstream.Message(List[eventstream.string_header(":message-type", sys.lit(kind)), eventstream.string_header(header, sys.lit(name))], w.out))
+}
+
+fn chatting(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] uses io {
+    for h in o.headers {
+        if h.name == "Accept".bytes() { print("accepts {String.from_bytes(h.value.copy()).unwrap()}") }
+    }
+    let mut body = cbor_event(":event-type", "initial-response", List[("sessionId", "s-1")], Some(7))
+    bytes.append(inout body, cbor_event(":event-type", "chunk", List[("message", "hello")], None))
+    bytes.append(inout body, cbor_event(":event-type", "toolCall", List[("message", "look"), ("eventDescription", "a search")], None))
+    bytes.append(inout body, cbor_event(":event-type", "response", List.new(), None))
+    bytes.append(inout body, cbor_event(":exception-type", "ThrottlingException", List[("message", "slow down")], None))
+    check.response(200, List.new(), body)
+}
+
+/// No `initial-response`: `output` has nothing to say, and the event it met isn't lost.
+fn abrupt(o: transport.Outgoing) -> Result[runtime.Response, runtime.Error] {
+    check.response(200, List.new(), cbor_event(":event-type", "chunk", List[("message", "first")], None))
+}
+
+fn chat(send: runtime.Sender, output_first: bool) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let c = assurance.new(check.config().with_sender(send)).unwrap()
+    let mut s = assurance.chat(c, assurance.new_chat_input(String.from("hi"), String.from("arn")))?
+    if output_first {
+        let out = s.output()?
+        print("session `{out.session_id}`, number {out.sequence_number}")
+    }
+    while true {
+        match s.next() {
+            Ok(Some(assurance.ChatEventStream_chunk(x))) => print("chunk {x.message.unwrap()}")
+            Ok(Some(assurance.ChatEventStream_toolCall(x))) => print("tool call {x.message.unwrap()}: {x.event_description.unwrap()}")
+            Ok(Some(assurance.ChatEventStream_response)) => print("response")
+            Ok(Some(_)) => print("another event")
+            Ok(None) => { break }
+            Err(e) => print("{client.error_text(e)}")
+        }
+    }
+    let after = s.output()?
+    print("the end, session `{after.session_id}`")
+    Ok(())
+}
+
 fn main() uses net, io, clock, threads, fs {
     select(records)
     select(failing)
     select(cut)
     invoke()
+    chat(chatting, true).unwrap()
+    chat(chatting, false).unwrap()
+    chat(abrupt, true).unwrap()
 }

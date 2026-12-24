@@ -10,6 +10,7 @@ import std.sync
 import std.time
 import http
 import http.client
+import http.h2
 import http.pool
 import http.secure
 import compression.checksum
@@ -103,8 +104,8 @@ pub fn signed(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result
     Ok(out)
 }
 
-/// `signed`, and what signs the body's chunks after it.
-fn signed_with(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result[(Outgoing, Option[sigv4.Chunks]), Error] {
+/// `signed`, and what the body's own signatures continue from: the parameters and the request's signature.
+fn signed_with(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Result[(Outgoing, Option[(sigv4.Params, List[u8])]), Error] {
     let (_, host, target) = split_url(o.url.copy())?
     let mut hs: List[http.Header] = List.new()
     hs.push(header("Host", host))
@@ -128,11 +129,13 @@ fn signed_with(o: Outgoing, sign: Option[Signing], now: time.Timestamp) -> Resul
             let mut p = sigv4.params(sg.creds.access_key_id.bytes(), sg.creds.secret_access_key.bytes(), identity.token_bytes(sg.creds), sg.region.bytes(), sg.service.bytes(), now)
             if sg.s3 { p = sigv4.for_s3(p) }
             if sg.payload_hash.len() > 0 { p.payload_hash = sg.payload_hash.copy() }
+            // the service has to be told that the body is signed event by event
+            if bytes.eq(sg.payload_hash.copy(), sys.lit(sigv4.STREAMING_EVENTS)) { p.content_sha256_header = true }
             let s = sigv4.sign(req, p)
             let mut out = o.copy()
             out.headers = List.new()
             for h in s.request.headers { out.headers.push(http.Header(h.name.copy(), h.value.copy())) }
-            Ok((out, Some(sigv4.chunks(p, s.signature))))
+            Ok((out, Some((p, s.signature))))
         }
     }
 }
@@ -188,14 +191,15 @@ pub fn send_from(c: pool.Client, o: Outgoing, src: pool.Source, checksum: bool, 
         if checksum { q.headers.push(header("x-amz-trailer", sys.lit(CRC32))) }
         sg.payload_hash = sys.lit(if checksum { sigv4.STREAMING_PAYLOAD_TRAILER } else { sigv4.STREAMING_PAYLOAD })
     }
-    let (s, chunks) = signed_with(q, Some(sg), time.now_utc())?
+    let (s, after) = signed_with(q, Some(sg), time.now_utc())?
     let mut call = pool.call("PUT", s.url.bytes()).with_timeout(timeout).with_max_redirects(0)
     call.method = s.method.bytes()
     for h in s.headers { call.headers.push(h.copy()) }
     call.source = Some(if chunked {
         // CRC-32 in base64 is 8 characters
         let wire = sigv4.chunks_length(size, CHUNK as u64, if checksum { Some((CRC32, 8)) } else { None })
-        let ch = chunks.unwrap()
+        let (p, signature) = after.unwrap()
+        let ch = sigv4.chunks(p, signature)
         pool.Source(Some(wire), || -> Result[http.Body, String] {
             let f = src.open
             Ok(in_chunks(f()?, ch.copy(), checksum))
@@ -206,6 +210,64 @@ pub fn send_from(c: pool.Client, o: Outgoing, src: pool.Source, checksum: bool, 
     match c.send(call) {
         Ok(r) => Ok(r)
         Err(e) => Err(Transport(e))
+    }
+}
+
+/// A request whose body is a stream of events, sent while the response is read: an HTTP/2 connection of its
+/// own, the open stream (its head sent, nothing else), and what signs the events. The connection ends
+/// when its last copy is dropped.
+pub type TwoWay = { conn: h2.Client, stream: h2.Stream, signer: sigv4.EventSigner }
+
+/// Connects to `o`'s endpoint and sends the signed head, all before `timeout`. HTTP/2 only: over TLS
+/// the server must select it, and a plain `http://` endpoint (a test's) must speak it from the start.
+pub fn open_two_way(c: pool.Client, o: Outgoing, sign: Signing, timeout: time.Duration) -> Result[TwoWay, Error] uses net, io, clock, threads {
+    let dl = time.after(timeout)
+    let mut sg = sign.copy()
+    sg.payload_hash = sys.lit(sigv4.STREAMING_EVENTS)
+    let (s, after) = signed_with(o, Some(sg), time.now_utc())?
+    let u = match secure.parse_url(s.url.bytes()) {
+        Ok(x) => x
+        Err(e) => return Err(BadUrl(e))
+    }
+    let how = if u.secure {
+        match c.tls {
+            Some(tls) => Some(tls.connector_alpn(u.host.copy(), List["h2".bytes()]))
+            None => return Err(Transport(String.from("an https endpoint needs a trust configuration")))
+        }
+    } else {
+        None
+    }
+    let mut cn = match client.connect_bytes(u.host.copy(), u.port, http.limits(), how, dl) {
+        Ok(x) => x
+        Err(e) => return Err(Transport(e))
+    }
+    if u.secure && !http.eq_s(cn.alpn(), "h2") {
+        cn.close()
+        return Err(Transport(String.from("the endpoint doesn't speak HTTP/2, which a request with an event stream needs")))
+    }
+    let conn = match h2.connect(h2.wire_of_transport(cn.transport()), h2.options()) {
+        Ok(x) => x
+        Err(e) => {
+            cn.close()
+            return Err(Transport(e.why))
+        }
+    }
+    let mut hs = List[http.Header(":method".bytes(), s.method.bytes()), http.Header(":scheme".bytes(), if u.secure { "https".bytes() } else { "http".bytes() }), http.Header(":path".bytes(), u.target.copy())]
+    for h in s.headers {
+        if http.eq_ci_s(h.name, "host") { hs.push(http.Header(":authority".bytes(), h.value.copy())) }
+    }
+    for h in s.headers {
+        if !http.eq_ci_s(h.name, "host") { hs.push(http.Header(http.lower(h.name), h.value.copy())) }
+    }
+    match conn.open(hs, false, dl) {
+        Ok(st) => {
+            let (p, signature) = after.unwrap()
+            Ok(TwoWay(conn, st, sigv4.events(p, signature)))
+        }
+        Err(e) => {
+            conn.close()
+            Err(Transport(e.why))
+        }
     }
 }
 

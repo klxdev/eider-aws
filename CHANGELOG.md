@@ -3,6 +3,17 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
+## Unreleased
+
+- Operations with an event stream each way, the ten that were left out: Transcribe streaming (four), Polly
+  `start_speech_synthesis_stream`, Bedrock `invoke_model_with_bidirectional_stream`, SageMaker, Lex, Q Business and
+  Connect Health. They return a `...Stream` that sends signed events while it reads the service's, over
+  an HTTP/2 connection of its own (`aws.streaming`'s `Duplex`, `client.duplex`, `sigv4.events`).
+- Event streams over rpcv2Cbor: Assurance `chat` and Context `agentic_retrieve_stream`. Every operation
+  of the 459 services is now generated.
+- `Events.initial_response`: the output members an RPC protocol sends before the events (`output` of
+  Assurance's `ChatStream`).
+
 ## 0.10.1
 
 Works with Eider 0.10.3 and newer. Eider 0.10.6 is recommended: it fetches this package in about

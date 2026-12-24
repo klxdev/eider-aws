@@ -10,3 +10,19 @@ status 200
 chunk hel
 chunk lo
 complete Unhandled bG9n
+accepts application/vnd.amazon.eventstream
+session `s-1`, number 7
+chunk hello
+tool call look: a search
+response
+ThrottlingException: slow down (HTTP 200)
+the end, session `s-1`
+accepts application/vnd.amazon.eventstream
+chunk hello
+tool call look: a search
+response
+ThrottlingException: slow down (HTTP 200)
+the end, session `s-1`
+session ``, number 0
+chunk first
+the end, session ``

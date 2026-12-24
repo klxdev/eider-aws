@@ -1,0 +1,137 @@
+// Live check, not run by scripts/test.sh: event streams both ways at once. Polly speaks a sentence it is
+// sent in two events (`start_speech_synthesis_stream`), and Transcribe writes down that speech while it
+// is still being sent (`start_stream_transcription`). Creates nothing; costs well under a cent.
+import core.sys
+import std.bytes
+import std.time
+import aws.client
+import aws.polly
+import aws.transcribestreaming as transcribe
+
+fn fail(what: str, e: client.Error) uses io { print("FAIL  {what}: {client.error_text(e)}") }
+
+/// The sentence as 16 kHz, 16-bit samples.
+fn speak(cfg: client.Config) -> Result[List[u8], client.Error] uses net, io, clock, threads, fs {
+    let c = match polly.new(cfg) {
+        Ok(x) => x
+        Err(m) => return Err(client.invalid(m))
+    }
+    let mut input = polly.new_start_speech_synthesis_stream_input(String.from("generative"), String.from("pcm"), String.from("Matthew"))
+    input.sample_rate = Some(String.from("16000"))
+    let mut s = polly.start_speech_synthesis_stream(c, input)?
+    for part in ["The quick brown fox ", "jumps over the lazy dog."] {
+        s.send(polly.StartSpeechSynthesisStreamActionStream_TextEvent(polly.new_text_event(String.from(part))))?
+    }
+    s.send(polly.StartSpeechSynthesisStreamActionStream_CloseStreamEvent)?
+    s.finish()?
+    let mut pcm: List[u8] = List.new()
+    let mut n = 0
+    while true {
+        match s.next()? {
+            Some(polly.StartSpeechSynthesisStreamEventStream_AudioEvent(a)) => {
+                n += 1
+                bytes.append(inout pcm, a.audio_chunk.unwrap_or(List.new()))
+            }
+            Some(polly.StartSpeechSynthesisStreamEventStream_StreamClosedEvent(e)) => print("ok    polly: closed the stream, {e.request_characters} characters")
+            Some(_) => print("FAIL  polly: another event")
+            None => { break }
+        }
+    }
+    print("ok    polly: {pcm.len()} bytes of speech in {n} events")
+    Ok(pcm)
+}
+
+fn listen(cfg: client.Config, pcm: List[u8]) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let c = match transcribe.new(cfg) {
+        Ok(x) => x
+        Err(m) => return Err(client.invalid(m))
+    }
+    let mut input = transcribe.new_start_stream_transcription_request(16000, String.from("pcm"))
+    input.language_code = Some(String.from("en-US"))
+    let mut s = transcribe.start_stream_transcription(c, input)?
+    let out = s.output()?
+    let language = out.language_code.unwrap_or(String.from("no language"))
+    print("ok    transcribe: {language}, session {out.session_id.is_some()}, before any audio")
+    let tx = s.sender
+    // 100 ms of audio every 100 ms, from another task than the one that reads
+    let feeding = spawn(|| -> Option[client.Error] {
+        let mut at: usize = 0
+        while at < pcm.len() {
+            let end = if at + 3200 < pcm.len() { at + 3200 } else { pcm.len() }
+            let mut a = transcribe.new_audio_event()
+            a.audio_chunk = Some(bytes.slice(pcm, at, end))
+            match tx.send(transcribe.AudioStream_AudioEvent(a)) {
+                Ok(_) => {}
+                Err(e) => return Some(e)
+            }
+            at = end
+            time.sleep_ms(100)
+        }
+        match tx.finish() {
+            Ok(_) => None
+            Err(e) => Some(e)
+        }
+    })
+    let mut partial = 0
+    while true {
+        match s.next()? {
+            Some(transcribe.TranscriptResultStream_TranscriptEvent(t)) => {
+                match t.transcript {
+                    Some(tr) => {
+                        for r in tr.results.unwrap_or(List.new()) {
+                            if r.is_partial {
+                                partial += 1
+                                continue
+                            }
+                            for a in r.alternatives.unwrap_or(List.new()) {
+                                let heard = a.transcript.unwrap_or(String.from("nothing"))
+                                print("ok    transcribe: \"{heard}\" after {partial} partial results")
+                            }
+                        }
+                    }
+                    None => {}
+                }
+            }
+            Some(_) => print("FAIL  transcribe: another event")
+            None => { break }
+        }
+    }
+    match feeding.join() {
+        Some(e) => Err(e)
+        None => Ok(())
+    }
+}
+
+/// A request the service refuses: its error comes out of `next`.
+fn refused(cfg: client.Config) -> Result[(), client.Error] uses net, io, clock, threads, fs {
+    let c = transcribe.new(cfg).unwrap()
+    let mut input = transcribe.new_start_stream_transcription_request(16000, String.from("pcm"))
+    input.language_code = Some(String.from("xx-XX"))
+    let mut s = transcribe.start_stream_transcription(c, input)?
+    let _event = s.next()?
+    Ok(())
+}
+
+fn main() uses net, io, clock, threads, fs {
+    let cfg = match client.load() {
+        Ok(x) => x.with_region("us-east-1")
+        Err(m) => {
+            print("FAIL  configuration: {m}")
+            return
+        }
+    }
+    match speak(cfg) {
+        Ok(pcm) => match listen(cfg, pcm) {
+            Ok(_) => {}
+            Err(e) => fail("transcribe", e)
+        }
+        Err(e) => fail("polly", e)
+    }
+    match refused(cfg) {
+        Ok(_) => print("FAIL  refused: accepted")
+        Err(e) => {
+            let code = client.code(e.copy()).unwrap_or(client.error_text(e))
+            print("ok    refused: {code}")
+        }
+    }
+}

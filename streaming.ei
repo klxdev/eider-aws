@@ -8,16 +8,24 @@
 //!
 //! And requests sent as they are read: a `Source` (`from_file`, `from_bytes`, `once`) is the body of
 //! the generated `<operation>_from` functions, S3's `put_object_from` and `upload_part_from` among them.
+//!
+//! And both at once: a `Duplex` sends events while it reads others (Transcribe's
+//! `start_stream_transcription`, Bedrock's `invoke_model_with_bidirectional_stream`).
 
 import core.sys
 import std.bytes
 import std.stream
+import std.sync
 import std.time
 import http
+import http.h2
+import http.h2frame
 import http.pool
 import smithy.client as sc
 import smithy.codec
 import smithy.eventstream
+import aws.sigv4
+import aws.transport
 
 /// The largest message accepted: AWS's limits (16 MiB of payload, 128 KiB of headers).
 pub const MAX_MESSAGE: usize = 16908288
@@ -75,10 +83,10 @@ impl Body {
 /// `exception` or `error` message and a body that stops inside a message are errors. After
 /// the end or an error (other than a timeout) the connection is given up and every further
 /// call returns None.
-pub type Events = { body: pool.Incoming, proto: sc.Protocol, buf: List[u8], over: bool, stop: Cancel }
+pub type Events = { body: pool.Incoming, proto: sc.Protocol, buf: List[u8], over: bool, stop: Cancel, initial: Option[List[u8]], held: Option[eventstream.Message] }
 
 /// The events of an opened response's `body`. `stop` is the one it was opened with.
-pub fn events(body: pool.Incoming, proto: sc.Protocol, stop: Cancel) -> Events { Events(body, proto, List.new(), false, stop) }
+pub fn events(body: pool.Incoming, proto: sc.Protocol, stop: Cancel) -> Events { Events(body, proto, List.new(), false, stop, None, None) }
 
 fn failed(why: str) -> sc.Error {
     let mut m = String.from("event stream: ")
@@ -122,6 +130,41 @@ impl Events {
     /// The next message, or a timeout (`timed_out`) at `dl`, after which the stream can be
     /// read again: what had arrived of a message is kept.
     fn next_by(inout self, dl: time.Deadline) -> Result[Option[eventstream.Message], sc.Error] uses io, clock, threads {
+        match self.held.copy() {
+            Some(m) => {
+                self.held = None
+                return Ok(Some(m))
+            }
+            None => {}
+        }
+        while true {
+            match self.read_by(dl)? {
+                Some(m) => {
+                    if !is_initial(m) { return Ok(Some(m)) }
+                    self.initial = Some(m.payload.copy())
+                }
+                None => { break }
+            }
+        }
+        Ok(None)
+    }
+
+    /// The payload of the stream's `initial-response`, where the RPC protocols put the output's other
+    /// members: it comes before the events, and is waited for if nothing has been read yet. None when the
+    /// service sent none.
+    fn initial_response(inout self) -> Result[Option[List[u8]], sc.Error] uses io, clock, threads {
+        if self.initial.is_none() && self.held.is_none() {
+            match self.read_by(time.never())? {
+                Some(m) => {
+                    if is_initial(m) { self.initial = Some(m.payload.copy()) } else { self.held = Some(m) }
+                }
+                None => {}
+            }
+        }
+        Ok(self.initial.copy())
+    }
+
+    fn read_by(inout self, dl: time.Deadline) -> Result[Option[eventstream.Message], sc.Error] uses io, clock, threads {
         while !self.over {
             if self.stop.cancelled() {
                 self.close()
@@ -140,8 +183,7 @@ impl Events {
                         let one = bytes.slice(self.buf, 0, n)
                         self.buf = bytes.slice(self.buf, n, self.buf.len())
                         match message(one, self.proto) {
-                            Ok(None) => continue
-                            Ok(Some(m)) => return Ok(Some(m))
+                            Ok(m) => return Ok(Some(m))
                             Err(e) => {
                                 self.close()
                                 return Err(e)
@@ -187,9 +229,10 @@ impl Events {
     }
 }
 
-/// A whole message: None for the protocol's `initial-response`, an error for an `error` or
-/// `exception` message.
-fn message(src: List[u8], proto: sc.Protocol) -> Result[Option[eventstream.Message], sc.Error] {
+fn is_initial(m: eventstream.Message) -> bool { eventstream.header_text(m, ":event-type") == String.from("initial-response") }
+
+/// A whole message; an `error` or `exception` message is an error.
+fn message(src: List[u8], proto: sc.Protocol) -> Result[eventstream.Message, sc.Error] {
     let msgs = match eventstream.decode(src) {
         Ok(x) => x
         Err(m) => return Err(sc.Decode(m))
@@ -202,6 +245,190 @@ fn message(src: List[u8], proto: sc.Protocol) -> Result[Option[eventstream.Messa
     if mt == String.from("exception") {
         return Err(sc.stream_error(proto, eventstream.header_text(m, ":exception-type"), m.payload.copy()))
     }
-    if eventstream.header_text(m, ":event-type") == String.from("initial-response") { return Ok(None) }
-    Ok(Some(m))
+    Ok(m)
 }
+
+// ------------------------------------------------------------------ both ways
+
+/// The sending side of a `Duplex`. A copy sends on the same stream; messages from several tasks go
+/// out one after the other.
+pub type Sender = { stream: h2.Stream, box: sync.Lock[Outbox], wait: time.Duration }
+
+/// What sending changes: the chain of signatures, and whether no more can be sent.
+pub type Outbox = { signer: sigv4.EventSigner, over: bool }
+
+impl Sender {
+    /// Signs `m` and sends it, waiting at most the client's timeout for the service to take it. An error ends
+    /// the sending; when the service has ended the stream, `Duplex.next` has its reason.
+    fn send(self, m: eventstream.Message) -> Result[(), sc.Error] uses io, clock, threads {
+        self.put(eventstream.encode(m), false)
+    }
+
+    /// Says that no more messages come: sends the empty message that ends the body. Safe to call twice.
+    fn finish(self) -> Result[(), sc.Error] uses io, clock, threads { self.put(List.new(), true) }
+
+    fn put(self, event: List[u8], last: bool) -> Result[(), sc.Error] uses io, clock, threads {
+        let st = self.stream
+        let wait = self.wait
+        self.box.modify(|inout b: Outbox| -> Result[(), sc.Error] {
+            if b.over { return if last { Ok(()) } else { Err(sc.Transport(String.from("event stream: closed for sending"))) } }
+            // to the second, as the signature's own time is
+            let at = time.unix(time.now_utc().unix_seconds())
+            let date = eventstream.Header(sys.lit(":date"), 8, at.unix_seconds() * 1000, List.new())
+            let whole = eventstream.encode(eventstream.Message(List[date], List.new()))
+            // the header alone: between the 12 bytes of the prelude and the checksum
+            let signature = b.signer.sign(at, bytes.slice(whole, 12, whole.len() - 4), event)
+            let out = eventstream.encode(eventstream.Message(List[date, eventstream.Header(sys.lit(":chunk-signature"), 6, 0, signature)], event))
+            if last { b.over = true }
+            match st.send(out, last, time.after(wait)) {
+                Ok(_) => Ok(())
+                Err(e) => {
+                    b.over = true
+                    let mut m = String.from("event stream: ")
+                    m.append(e.why)
+                    Err(sc.Transport(m))
+                }
+            }
+        })
+    }
+}
+
+/// An event stream each way on one request. `sender` and `next` may be used at the same time from two
+/// tasks, and mostly are: a service may answer an event before the next one is sent, and one that isn't
+/// read may stop taking events. The service refuses a request, or ends a stream, in `next`. The
+/// connection ends with the stream, and when the last copy of the `Duplex` is dropped.
+pub type Duplex = { sender: Sender, events: Events, answer: sync.Lock[Option[Answer]], proto: sc.Protocol, own: Mutex[Owner] }
+
+/// Ends the stream when the last copy of a `Duplex` goes. (Never locked: a copy taken out of the Mutex would be
+/// dropped too.)
+pub type Owner = { end: fn() -> () }
+
+impl Drop for Owner {
+    fn drop(inout self) {
+        let f = self.end
+        f()
+    }
+}
+
+/// The response's head, or the refusal, once it is there.
+type Answer = { head: sc.Response, refused: Option[sc.Error] }
+
+/// The stream of `t`, just opened. `wait` is the longest one read, or the sending of one event, may take.
+pub fn duplex(t: transport.TwoWay, proto: sc.Protocol, wait: time.Duration) -> Duplex uses io, clock, threads {
+    let st = t.stream
+    let conn = t.conn
+    let stop = canceller()
+    let sender = Sender(st, sync.lock(Outbox(t.signer, false)), wait)
+    let ended = sync.lock(false)
+    let pull = |max: usize, dl: time.Deadline| -> Result[List[u8], stream.Error] {
+        let limit = dl.earlier(time.after(wait))
+        while true {
+            if stop.cancelled() { return Err(stream.error(stream.NotConnected, "the read was cancelled")) }
+            match st.read(max, limit.earlier(time.after_ms(pool.CANCEL_STEP_MS))) {
+                Ok(b) => return Ok(b)
+                Err(e) => {
+                    if e.kind != h2.ERR_TIMEOUT { return Err(stream.error_text(stream.ConnectionReset, e.why)) }
+                    if limit.expired() { return Err(stream.error_text(stream.TimedOut, e.why)) }
+                }
+            }
+        }
+        Err(stream.error(stream.Other, "unreachable"))
+    }
+    let box = sender.box
+    let end = || -> () {
+        ended.modify(|inout done: bool| -> () {
+            if done { return }
+            done = true
+            // the reset makes a send in another task return; once it has, the stream can be let go, and
+            // only then the connection closed: it waits for its streams
+            st.reset(h2frame.CANCEL)
+            box.modify(|inout b: Outbox| -> () { b.over = true })
+            st.release()
+            conn.close()
+        })
+    }
+    Duplex(sender, events(pool.Incoming(http.Body(pull), end), proto, stop), sync.lock(None), proto, Mutex.new(Owner(end)))
+}
+
+impl Duplex {
+    /// The handle that ends this stream from another task.
+    fn canceller(self) -> Cancel { self.events.stop }
+
+    /// The response's status and headers (its body empty), waiting for them at most the client's timeout. Some
+    /// services send them only after the first event. Any status but a 2xx is the service's error.
+    fn head(self) -> Result[sc.Response, sc.Error] uses io, clock, threads { self.head_by(time.never()) }
+
+    fn head_by(self, dl: time.Deadline) -> Result[sc.Response, sc.Error] uses io, clock, threads {
+        let limit = dl.earlier(time.after(self.sender.wait))
+        let st = self.sender.stream
+        while true {
+            match self.answer.modify(|inout a: Option[Answer]| -> Option[Answer] { a.copy() }) {
+                Some(a) => match a.refused {
+                    Some(e) => return Err(e)
+                    None => return Ok(a.head)
+                }
+                None => {}
+            }
+            if self.events.stop.cancelled() { return Err(sc.Transport(String.from("event stream: cancelled"))) }
+            let fields = match st.headers(limit.earlier(time.after_ms(pool.CANCEL_STEP_MS))) {
+                Ok(x) => x
+                Err(e) => {
+                    if e.kind == h2.ERR_TIMEOUT {
+                        if limit.expired() { return Err(sc.Transport(String.from(TIMED_OUT))) }
+                        continue
+                    }
+                    let mut m = String.from("event stream: ")
+                    m.append(e.why)
+                    return Err(sc.Transport(m))
+                }
+            }
+            let mut head = sc.Response(0, List.new(), List.new())
+            for f in fields {
+                if http.eq_s(f.name, ":status") {
+                    head.status = bytes.parse_u64(f.value).unwrap_or(0) as i32
+                } else if f.name.len() > 0 && f.name[0] != 58 {
+                    head.headers.push(f.copy())
+                }
+            }
+            let mut refused: Option[sc.Error] = None
+            if head.status < 200 || head.status > 299 {
+                let mut body: List[u8] = List.new()
+                while body.len() < MAX_ERROR_BODY {
+                    match st.read(16384, limit) {
+                        Ok(b) => {
+                            if b.len() == 0 { break }
+                            bytes.append(inout body, b)
+                        }
+                        Err(_) => { break }
+                    }
+                }
+                refused = Some(sc.error_of(self.proto, head.status, head.headers.copy(), body))
+            }
+            self.answer.modify(|inout a: Option[Answer]| -> () { a = Some(Answer(head, refused)) })
+        }
+        Err(sc.Invalid(String.from("unreachable")))
+    }
+
+    /// The next message, as `Events.next` gives it; the first call waits for the response's head too.
+    fn next(inout self) -> Result[Option[eventstream.Message], sc.Error] uses io, clock, threads { self.next_by(time.never()) }
+
+    /// The next message, or a timeout (`timed_out`) at `dl`, after which the stream can be read again.
+    fn next_by(inout self, dl: time.Deadline) -> Result[Option[eventstream.Message], sc.Error] uses io, clock, threads {
+        if self.events.over { return Ok(None) }
+        match self.head_by(dl) {
+            Ok(_) => self.events.next_by(dl)
+            Err(e) => {
+                if timed_out(e.copy()) { return Err(e) }
+                self.close()
+                if self.events.stop.cancelled() { return Ok(None) }
+                Err(e)
+            }
+        }
+    }
+
+    /// Gives up both directions and the connection. Safe to call twice; call it from the task that reads.
+    fn close(inout self) uses io, clock, threads { self.events.close() }
+}
+
+/// The most read of a refusal's error document.
+const MAX_ERROR_BODY: usize = 1048576

@@ -1,0 +1,39 @@
+-- a conversation
+session s1
+piece 1
+piece 2
+nothing more yet: true
+piece 3
+piece 4
+the end, true
+sent after the end: false, finished twice: true
+  server: :scheme: http
+  server: content-type: application/vnd.amazon.eventstream
+  server: x-amz-content-sha256: STREAMING-AWS4-HMAC-SHA256-EVENTS
+  server: x-amzn-transcribe-language-code: en-US
+  server: x-amzn-transcribe-sample-rate: 16000
+  server: event :message-type=event :event-type=AudioEvent :content-type=application/octet-stream, one
+  server: event :message-type=event :event-type=AudioEvent :content-type=application/octet-stream, two
+  server: event :message-type=event :event-type=AudioEvent :content-type=application/octet-stream, three
+  server: the end, 0 bytes after it
+-- a head that waits for the first event
+variant blue
+hello UTF8 COMPLETE true
+the end: true
+  server: POST /endpoints/my%20endpoint/invocations-bidirectional-stream
+  server: event :message-type=event :event-type=PayloadPart DataType=UTF8 :content-type=application/octet-stream, hi
+  server: the end, 0 bytes after it
+-- refused
+BadRequestException: not that (HTTP 400)
+then the end: true
+-- an exception
+LimitExceededException: too long (HTTP 200)
+then the end: true
+-- cancelled
+the end: true
+  server: the client gave up
+-- dropped
+  server: the client gave up
+-- nowhere to connect
+a transport error
+no waiting: true
