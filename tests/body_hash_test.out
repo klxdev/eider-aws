@@ -1,0 +1,31 @@
+sha256 in pieces, wrong: 0
+tree hash in pieces, wrong: 0
+  POST /2014-11-13/functions/f/invoke-async: 200000 bytes, signature right: true
+lambda: ok
+  POST /2014-11-13/functions/f/invoke-async: 0 bytes, signature right: true
+lambda, empty: ok
+  POST /v1/package/version/publish?domain=d&repository=r&format=generic&package=p&version=1.0&asset=a.bin: 200000 bytes, signature right: true
+codeartifact: ok
+  POST /v1/package/version/publish?domain=d&repository=r&format=generic&package=p&version=1.0&asset=a.bin: 200000 bytes, signature right: true
+codeartifact, its hash given and the body read only once: ok
+  POST /v1/package/version/publish?domain=d&repository=r&format=generic&package=p&version=1.0&asset=a.bin: 200000 bytes, signature right: true
+codeartifact, held whole: ok
+  POST /2013-01-01/documents/batch?format=sdk: 200000 bytes, signature right: true
+cloudsearch: ok
+  POST /-/vaults/photos/archives: 1048577 bytes, signature right: true
+  tree hash a9c574ce937d2371daf87cdd0e75396b096d7f74a66c764e4c656bd12b2e7bf9, right: true
+glacier: ok
+  POST /-/vaults/photos/archives: 1048577 bytes, signature right: true
+  tree hash a9c574ce937d2371daf87cdd0e75396b096d7f74a66c764e4c656bd12b2e7bf9, right: true
+glacier, held whole: ok
+  POST /-/vaults/photos/archives: 200000 bytes, signature right: true
+  tree hash given, right: false
+glacier, the caller's tree hash: ok
+  PUT /-/vaults/photos/multipart-uploads/u1: 200000 bytes, signature right: true
+  tree hash e24bc62381f1224fbbb74688663f8f9743b9680b193edd666835e97b06e730eb, right: true
+glacier, a part: ok
+  POST /2014-11-13/functions/flaky/invoke-async: 200000 bytes, signature right: true
+  POST /2014-11-13/functions/flaky/invoke-async: 200000 bytes, signature right: true
+tried again: ok
+read only once: invalid request: the request body can't be sent again: it can be read only once (this service's signature needs the body's hash, so it is read before it is sent)
+another size than said: invalid request: the request body has 200000 bytes, not the 7 it was said to have

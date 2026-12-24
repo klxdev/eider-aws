@@ -3604,8 +3604,7 @@ pub fn list_tags_for_resource(c: Client, input: ListTagsForResourceRequest) -> R
     Ok(out)
 }
 
-/// Creates a new package version containing one or more assets (or files).
-pub fn publish_package_version(c: Client, input: PublishPackageVersionRequest) -> Result[PublishPackageVersionResult, client.Error] uses net, io, clock, threads, fs {
+fn rq_publish_package_version(input: PublishPackageVersionRequest) -> client.Request uses io {
     let mut req = client.request("PublishPackageVersion")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -3632,6 +3631,25 @@ pub fn publish_package_version(c: Client, input: PublishPackageVersionRequest) -
     }
     req.body = input.asset_content.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req
+}
+
+/// `publish_package_version` with `body` in place of the input's `asset_content`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn publish_package_version_from(c: Client, input: PublishPackageVersionRequest, body: streaming.Source) -> Result[PublishPackageVersionResult, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_publish_package_version(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let d = match codec.j_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = jd_PublishPackageVersionResult(d, d.root)
+    Ok(out)
+}
+
+/// Creates a new package version containing one or more assets (or files).
+pub fn publish_package_version(c: Client, input: PublishPackageVersionRequest) -> Result[PublishPackageVersionResult, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_publish_package_version(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x

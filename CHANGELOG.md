@@ -19,6 +19,10 @@ with (`eider` in eider.toml), the PATCH its own.
 - `route53` takes the IDs it returns (`/hostedzone/Z...`).
 - Copies from another region make their own presigned URL (`aws.cross_region`), as AWS's SDKs do: EC2 `copy_snapshot`, and
   the snapshot copies, replicas and backup replication of RDS, Neptune and DocumentDB, when the source is an ARN in another region.
+- `<operation>_from` for the five operations left out: Glacier `upload_archive` and `upload_multipart_part`, CodeArtifact
+  `publish_package_version`, CloudSearch `upload_documents` and Lambda `invoke_async`. Where the signature needs the body's hash, the
+  body is read once for it before it is sent. `aws.sha256` hashes data in pieces, and so does `aws.tree_hash` now.
+- **Fixed: CodeArtifact's `publish_package_version` didn't work**: its signature left out the hash header.
 - Machine Learning's `predict` goes to the endpoint in its input.
 - Live checks of 82 more services, one read-only call each (`scripts/live-lists.py . <dir> reads`), and
   `live/service_rules.ei`.

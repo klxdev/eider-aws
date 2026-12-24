@@ -34,8 +34,10 @@ import aws.cross_region
 import smithy.client as sc
 import smithy.rules as endpoints
 import aws.identity
+import aws.sha256
 import aws.streaming
 import aws.transport
+import aws.tree_hash
 
 pub const VERSION: str = "0.10.1"
 
@@ -462,7 +464,8 @@ fn with_copy_url(c: Config, svc: Service, req: Request, copy: cross_region.Copy)
 /// `invoke` with a body read from `src` while it is sent (the generated `<operation>_from`), in place of
 /// the request's own. Its size must be known. The timeout then holds for each piece of the body and for the response.
 /// A retry starts `src` again; one that can be read only once isn't sent again, and the call ends
-/// with the first attempt's error. `checksum`: S3 gets the body's CRC-32 after it.
+/// with the first attempt's error. Where the signature covers the body and it can't be signed in chunks as S3's is,
+/// `src` is read once before it is sent, for its hash, and has to be one that can be started again. `checksum`: S3 gets the body's CRC-32 after it.
 pub fn invoke_from(c: Config, svc: Service, req0: Request, src: pool.Source, checksum: bool) -> Result[Response, Error] uses net, io, clock, threads, fs {
     if src.size.is_none() { return Err(sc.Invalid(String.from("the size of the request body must be known"))) }
     let mut req = req0.copy()
@@ -597,7 +600,27 @@ fn described(c: Config, svc: Service) -> Result[Found, Error] uses net, io, cloc
 fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], checksum: bool, at: Option[String]) -> Result[Response, Error] uses net, io, clock, threads, fs {
     let mut failed: Option[Error] = None
     let ep = endpoint(c, svc, req0)?
-    let req = compressed(c, req0)
+    let mut req = compressed(c, req0)
+    let mut hash: List[u8] = List.new()
+    match body {
+        Some(s) => {
+            // CodeArtifact's callers give the hash
+            let given = match sc.header_value(req, "x-amz-content-sha256") {
+                Some(v) => v.len() > 0
+                None => false
+            }
+            if !svc.s3 && !req.unsigned_payload && !given {
+                let tree = svc.id == String.from("Glacier") && sc.header_value(req, "x-amz-sha256-tree-hash").is_none()
+                let (h, th) = match hashes_of(s, tree, c.timeout) {
+                    Ok(x) => x
+                    Err(m) => return Err(sc.Invalid(m))
+                }
+                hash = h
+                if tree { req.header("x-amz-sha256-tree-hash", th) }
+            }
+        }
+        None => {}
+    }
     let home = at.unwrap_or(ep.url.copy())
     let base = if req.host_prefix.is_empty() { home } else { with_host_prefix(home, req.host_prefix.copy()) }
     let url = join_url(base, req.path.copy(), req.query.copy())
@@ -610,11 +633,21 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
             None => None
             Some(s) => match started(s) {
                 Ok(x) => Some(x)
-                Err(m) => return Err(failed.unwrap_or(sc.Invalid(m)))
+                Err(m) => {
+                    let why = if hash.len() > 0 && failed.is_none() { "{m} (this service's signature needs the body's hash, so it is read before it is sent)" } else { m }
+                    return Err(failed.unwrap_or(sc.Invalid(why)))
+                }
             }
         }
         let mut o = outgoing_of(c, svc, req, url.copy(), ep, inv.copy(), attempt)
-        let sg = authorize(c, svc, req, inout o, signing_name.copy(), signing_region.copy(), double)?
+        let sg = match authorize(c, svc, req, inout o, signing_name.copy(), signing_region.copy(), double)? {
+            Some(k) => {
+                let mut k2 = k.copy()
+                if hash.len() > 0 { k2.payload_hash = hash.copy() }
+                Some(k2)
+            }
+            None => None
+        }
         match c.send_with {
             Some(f) => {
                 match src {
@@ -686,6 +719,34 @@ fn calling(c: Config, svc: Service, req0: Request, body: Option[pool.Source], ch
         attempt += 1
     }
     Err(sc.Invalid(String.from("unreachable")))
+}
+
+/// The SHA-256 of what `src` gives, in hexadecimal, and with `tree` Glacier's tree hash of it.
+/// `timeout` is for each piece.
+fn hashes_of(src: pool.Source, tree: bool, timeout: time.Duration) -> Result[(List[u8], List[u8]), String] uses io, clock {
+    let f = src.open
+    let b = f()?
+    let pull = b.pull
+    let mut h = sha256.start()
+    let mut t = tree_hash.start()
+    let mut n: u64 = 0
+    while true {
+        match pull(65536, time.after(timeout)) {
+            Ok(x) => {
+                if x.len() == 0 { break }
+                n += x.len() as u64
+                sha256.update(inout h, x)
+                if tree { tree_hash.update(inout t, x) }
+            }
+            Err(e) => return Err(e.message.copy())
+        }
+    }
+    match src.size {
+        Some(want) => { if want != n { return Err("the request body has {n} bytes, not the {want} it was said to have") } }
+        None => {}
+    }
+    let of_tree = if tree { bytes.hex(tree_hash.finish(t)) } else { List.new() }
+    Ok((bytes.hex(sha256.finish(h)), of_tree))
 }
 
 /// The most read of a refused streaming request's error document.

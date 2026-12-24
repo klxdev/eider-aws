@@ -2694,8 +2694,7 @@ pub fn set_vault_notifications(c: Client, input: SetVaultNotificationsInput) -> 
     Ok(())
 }
 
-/// This operation adds an archive to a vault.
-pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCreationOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_upload_archive(input: UploadArchiveInput) -> client.Request uses io {
     let mut req = client.request("UploadArchive")
     let mut input = input.copy()
     if input.account_id.is_empty() { input.account_id = String.from("-") }
@@ -2723,6 +2722,33 @@ pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCre
         None => {}
     }
     req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
+    req
+}
+
+/// `upload_archive` with `body` in place of the input's `body`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn upload_archive_from(c: Client, input: UploadArchiveInput, body: streaming.Source) -> Result[ArchiveCreationOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_archive(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_ArchiveCreationOutput()
+    match client.header_of(resp, "Location") {
+        Some(h) => { out.location = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-sha256-tree-hash") {
+        Some(h) => { out.checksum = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    match client.header_of(resp, "x-amz-archive-id") {
+        Some(h) => { out.archive_id = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
+/// This operation adds an archive to a vault.
+pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCreationOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = rq_upload_archive(input)
     if input.checksum.is_none() { req.header("x-amz-sha256-tree-hash", tree_hash.hex(req.body).bytes()) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_ArchiveCreationOutput()
@@ -2741,8 +2767,7 @@ pub fn upload_archive(c: Client, input: UploadArchiveInput) -> Result[ArchiveCre
     Ok(out)
 }
 
-/// This operation uploads a part of an archive.
-pub fn upload_multipart_part(c: Client, input: UploadMultipartPartInput) -> Result[UploadMultipartPartOutput, client.Error] uses net, io, clock, threads, fs {
+fn rq_upload_multipart_part(input: UploadMultipartPartInput) -> client.Request uses io {
     let mut req = client.request("UploadMultipartPart")
     let mut input = input.copy()
     if input.account_id.is_empty() { input.account_id = String.from("-") }
@@ -2771,6 +2796,25 @@ pub fn upload_multipart_part(c: Client, input: UploadMultipartPartInput) -> Resu
         None => {}
     }
     req.header("x-amz-glacier-version", sys.lit("2012-06-01"))
+    req
+}
+
+/// `upload_multipart_part` with `body` in place of the input's `body`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn upload_multipart_part_from(c: Client, input: UploadMultipartPartInput, body: streaming.Source) -> Result[UploadMultipartPartOutput, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_multipart_part(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_UploadMultipartPartOutput()
+    match client.header_of(resp, "x-amz-sha256-tree-hash") {
+        Some(h) => { out.checksum = Some(String.from_bytes(h).unwrap_or(String.from(""))) }
+        None => {}
+    }
+    Ok(out)
+}
+
+/// This operation uploads a part of an archive.
+pub fn upload_multipart_part(c: Client, input: UploadMultipartPartInput) -> Result[UploadMultipartPartOutput, client.Error] uses net, io, clock, threads, fs {
+    let mut req = rq_upload_multipart_part(input)
     if input.checksum.is_none() { req.header("x-amz-sha256-tree-hash", tree_hash.hex(req.body).bytes()) }
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_UploadMultipartPartOutput()

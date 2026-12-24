@@ -13,6 +13,7 @@ import smithy.rules as endpoints
 import smithy.xml
 import aws.client as runtime
 import aws.partitions
+import aws.streaming
 
 /// A CloudSearch Domain client: the shared configuration and the service's endpoint rules.
 pub type Client = { cfg: runtime.Config, svc: runtime.Service }
@@ -471,8 +472,7 @@ pub fn suggest(c: Client, input: SuggestRequest) -> Result[SuggestResponse, clie
     Ok(out)
 }
 
-/// Posts a batch of documents to a search domain for indexing.
-pub fn upload_documents(c: Client, input: UploadDocumentsRequest) -> Result[UploadDocumentsResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_upload_documents(input: UploadDocumentsRequest) -> client.Request uses io {
     let mut req = client.request("UploadDocuments")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -482,6 +482,25 @@ pub fn upload_documents(c: Client, input: UploadDocumentsRequest) -> Result[Uplo
     req.header("Content-Type", input.content_type.copy().bytes())
     req.body = input.documents.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req
+}
+
+/// `upload_documents` with `body` in place of the input's `documents`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn upload_documents_from(c: Client, input: UploadDocumentsRequest, body: streaming.Source) -> Result[UploadDocumentsResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_documents(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let d = match codec.j_parse(resp.body.copy()) {
+        Ok(x) => x
+        Err(m) => return Err(client.Decode(m))
+    }
+    let mut out = jd_UploadDocumentsResponse(d, d.root)
+    Ok(out)
+}
+
+/// Posts a batch of documents to a search domain for indexing.
+pub fn upload_documents(c: Client, input: UploadDocumentsRequest) -> Result[UploadDocumentsResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_upload_documents(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let d = match codec.j_parse(resp.body.copy()) {
         Ok(x) => x

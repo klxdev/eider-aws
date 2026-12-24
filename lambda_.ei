@@ -8495,8 +8495,7 @@ pub fn invoke(c: Client, input: InvocationRequest) -> Result[InvocationResponse,
     Ok(out)
 }
 
-/// For asynchronous function invocation, use Invoke.
-pub fn invoke_async(c: Client, input: InvokeAsyncRequest) -> Result[InvokeAsyncResponse, client.Error] uses net, io, clock, threads, fs {
+fn rq_invoke_async(input: InvokeAsyncRequest) -> client.Request uses io {
     let mut req = client.request("InvokeAsync")
     req.method = String.from("POST")
     let mut path = String.from("")
@@ -8506,6 +8505,22 @@ pub fn invoke_async(c: Client, input: InvokeAsyncRequest) -> Result[InvokeAsyncR
     req.path = path
     req.body = input.invoke_args.copy()
     if client.header_value(req, "Content-Type").is_none() { req.header("Content-Type", sys.lit("application/octet-stream")) }
+    req
+}
+
+/// `invoke_async` with `body` in place of the input's `invoke_args`, read while it is sent (`aws.streaming`'s
+/// `from_file`, `from_bytes`, `once`). The client's timeout is then for each piece, not the whole.
+pub fn invoke_async_from(c: Client, input: InvokeAsyncRequest, body: streaming.Source) -> Result[InvokeAsyncResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_async(input)
+    let resp = runtime.invoke_from(c.cfg, c.svc, req, body, false)?
+    let mut out = zero_InvokeAsyncResponse()
+    out.status = resp.status
+    Ok(out)
+}
+
+/// For asynchronous function invocation, use Invoke.
+pub fn invoke_async(c: Client, input: InvokeAsyncRequest) -> Result[InvokeAsyncResponse, client.Error] uses net, io, clock, threads, fs {
+    let req = rq_invoke_async(input)
     let resp = runtime.invoke(c.cfg, c.svc, req)?
     let mut out = zero_InvokeAsyncResponse()
     out.status = resp.status
