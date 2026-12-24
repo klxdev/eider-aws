@@ -3,7 +3,9 @@
 eider-aws's versions (semver). Before 1.0 the MAJOR.MINOR is the Eider toolchain's it goes
 with (`eider` in eider.toml), the PATCH its own.
 
-## Unreleased
+## 0.10.2
+
+Works with Eider 0.10.3 and newer; 0.10.6 is recommended (it fetches this package much faster).
 
 - **Fixed: API Gateway's (`apigateway`) lists and other nested results came back empty**, without an error: the
   requests didn't ask for the JSON the model describes.
@@ -34,6 +36,7 @@ with (`eider` in eider.toml), the PATCH its own.
   of the 459 services is now generated.
 - `Events.initial_response`: the output members an RPC protocol sends before the events (`output` of
   Assurance's `ChatStream`).
+- Needs eider-smithy 0.10.2.
 
 ## 0.10.1
 

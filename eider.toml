@@ -1,6 +1,6 @@
 [package]
 name = "aws"
-version = "0.10.1"
+version = "0.10.2"
 # the 0.10 series from 0.10.3 on: aws.endpoints matches the partitions' region patterns with
 # std.regex (new in 0.10.2), and 0.10.3 is the first that reads a patch floor (README, "Using it")
 eider = ">=0.10.3, <0.11"
@@ -21,7 +21,7 @@ version = "0.10.0"
 # request, response and error types the generated modules use
 [deps.smithy]
 git = "https://github.com/klxdev/eider-smithy.git"
-version = "0.10.1"
+version = "0.10.2"
 uses = ["clock", "io"]
 
 # gzip for @requestCompression (CloudWatch's PutMetricData); the codecs are pure, the grant

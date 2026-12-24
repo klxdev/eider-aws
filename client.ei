@@ -39,7 +39,7 @@ import aws.streaming
 import aws.transport
 import aws.tree_hash
 
-pub const VERSION: str = "0.10.1"
+pub const VERSION: str = "0.10.2"
 
 /// The protocol-neutral types the generated modules use, from eider-smithy's
 /// `smithy.client`: a call's `Error`, the `Request` a protocol layer builds, the `Response`.

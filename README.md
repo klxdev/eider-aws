@@ -25,7 +25,7 @@ The plan and its issues are in [#13](https://github.com/klxdev/eider-aws/issues/
 | `aws.sha256`, `aws.tree_hash` | SHA-256 of data in pieces, and Glacier's tree hash |
 | `aws.sigv4` | Signature Version 4 signing, header and presigned forms |
 | `aws.lambda_runtime` | the Lambda runtime API, for functions written in Eider |
-| `aws.<service>` | a client for each of the 459 services AWS publishes a model for (20,937 operations), generated from those models. The name is the model's directory in [api-models-aws](https://github.com/aws/api-models-aws) without dashes (`aws.route53`, `aws.secretsmanager`, `aws.apigateway`); `lambda` is `aws.lambda_` and CloudWatch Logs is `aws.logs` |
+| `aws.<service>` | a client for each of the 459 services AWS publishes a model for (20,949 operations), generated from those models. The name is the model's directory in [api-models-aws](https://github.com/aws/api-models-aws) without dashes (`aws.route53`, `aws.secretsmanager`, `aws.apigateway`); `lambda` is `aws.lambda_` and CloudWatch Logs is `aws.logs` |
 
 Every module type-checks; most have not been called against AWS. Only the modules a program imports are compiled into it.
 
@@ -36,7 +36,7 @@ eider.toml:
 ```toml
 [deps.aws]
 git = "https://github.com/klxdev/eider-aws.git"
-version = "0.10.1"
+version = "0.10.2"
 uses = ["clock", "fs", "io", "net", "threads"]
 
 [deps.crypto]
@@ -97,7 +97,7 @@ fn put_and_get(table: String) -> Result[Option[dynamodb.AttributeValue], client.
   `client.code(e)` gives the error code (`ResourceNotFoundException`, `NoSuchKey`), and
   `client.error_text(e)` a line for logs. To `match` on the variants themselves, add
   eider-smithy to your own package (`[deps.smithy]`, as above for `aws`, with its git URL
-  `https://github.com/klxdev/eider-smithy.git`, `version = "0.10.1"` and `uses = ["clock", "io"]`)
+  `https://github.com/klxdev/eider-smithy.git`, `version = "0.10.2"` and `uses = ["clock", "io"]`)
   and `import smithy.client`.
 - **Pagination**: `<op>_pages(c, input, max_pages)` follows the operation's tokens.
 - **Waiters**: `wait_<name>(c, input, max_wait_secs)`, such as `dynamodb.wait_table_exists`
